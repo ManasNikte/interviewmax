@@ -1,0 +1,3460 @@
+[
+  {
+    "id": "sql-01-employee-directory",
+    "lesson": "sql-01",
+    "title": "Employee directory",
+    "difficulty": "Easy",
+    "kind": "sql",
+    "statement": "Build the company directory. Return one row per employee with three columns:\n\n- `employee`: the employee's name\n- `start_date`: their `hired_at` value\n- `email`: the name in lower case followed by `@corp.io` (Ava becomes `ava@corp.io`)\n\nRow order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "employee | start_date | email\nAva | 2019-03-01 | ava@corp.io\nBen | 2020-06-15 | ben@corp.io\nCara | 2021-01-10 | cara@corp.io\nDan | 2022-08-01 | dan@corp.io\nEve | 2019-11-20 | eve@corp.io\nFinn | 2023-02-14 | finn@corp.io\nGia | 2021-09-05 | gia@corp.io\nHal | 2020-04-01 | hal@corp.io\nIvy | 2022-05-30 | ivy@corp.io\nJay | 2024-01-08 | jay@corp.io"
+      }
+    ],
+    "hints": [
+      "Rename a column with `AS`.",
+      "SQLite concatenates strings with `||`; `lower()` lower-cases text."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT\n  *  -- choose the three columns and alias them\nFROM employees;"
+    },
+    "solution": {
+      "sql": "SELECT name AS employee,\n       hired_at AS start_date,\n       lower(name) || '@corp.io' AS email\nFROM employees;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "employee",
+            "start_date",
+            "email"
+          ],
+          "rows": [
+            [
+              "Ava",
+              "2019-03-01",
+              "ava@corp.io"
+            ],
+            [
+              "Ben",
+              "2020-06-15",
+              "ben@corp.io"
+            ],
+            [
+              "Cara",
+              "2021-01-10",
+              "cara@corp.io"
+            ],
+            [
+              "Dan",
+              "2022-08-01",
+              "dan@corp.io"
+            ],
+            [
+              "Eve",
+              "2019-11-20",
+              "eve@corp.io"
+            ],
+            [
+              "Finn",
+              "2023-02-14",
+              "finn@corp.io"
+            ],
+            [
+              "Gia",
+              "2021-09-05",
+              "gia@corp.io"
+            ],
+            [
+              "Hal",
+              "2020-04-01",
+              "hal@corp.io"
+            ],
+            [
+              "Ivy",
+              "2022-05-30",
+              "ivy@corp.io"
+            ],
+            [
+              "Jay",
+              "2024-01-08",
+              "jay@corp.io"
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "start_date",
+            "email"
+          ],
+          "rows": [
+            [
+              "Ava",
+              "2019-03-01",
+              "ava@corp.io"
+            ],
+            [
+              "Ben",
+              "2020-06-15",
+              "ben@corp.io"
+            ],
+            [
+              "Cara",
+              "2021-01-10",
+              "cara@corp.io"
+            ],
+            [
+              "Dan",
+              "2022-08-01",
+              "dan@corp.io"
+            ],
+            [
+              "Eve",
+              "2019-11-20",
+              "eve@corp.io"
+            ],
+            [
+              "Finn",
+              "2023-02-14",
+              "finn@corp.io"
+            ],
+            [
+              "Gia",
+              "2021-09-05",
+              "gia@corp.io"
+            ],
+            [
+              "Hal",
+              "2020-04-01",
+              "hal@corp.io"
+            ],
+            [
+              "Ivy",
+              "2022-05-30",
+              "ivy@corp.io"
+            ],
+            [
+              "Jay",
+              "2024-01-08",
+              "jay@corp.io"
+            ],
+            [
+              "McKay",
+              "2025-03-03",
+              "mckay@corp.io"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'McKay', 2, 72000, 5, '2025-03-03');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "start_date",
+            "email"
+          ],
+          "rows": [
+            [
+              "Ava",
+              "2019-03-01",
+              "ava@corp.io"
+            ],
+            [
+              "Ben",
+              "2020-06-15",
+              "ben@corp.io"
+            ],
+            [
+              "Cara",
+              "2021-01-10",
+              "cara@corp.io"
+            ]
+          ]
+        },
+        "setup": "DELETE FROM employees WHERE id > 3;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "start_date",
+            "email"
+          ],
+          "rows": [
+            [
+              "Ava",
+              "2019-03-01",
+              "ava@corp.io"
+            ],
+            [
+              "Ben",
+              "2020-06-15",
+              "ben@corp.io"
+            ],
+            [
+              "Cara",
+              "2021-01-10",
+              "cara@corp.io"
+            ],
+            [
+              "Dan",
+              "2022-08-01",
+              "dan@corp.io"
+            ],
+            [
+              "Eve",
+              "2019-11-20",
+              "eve@corp.io"
+            ],
+            [
+              "Finn",
+              "2023-02-14",
+              "finn@corp.io"
+            ],
+            [
+              "Gia",
+              "2021-09-05",
+              "gia@corp.io"
+            ],
+            [
+              "Hal",
+              "2020-04-01",
+              "hal@corp.io"
+            ],
+            [
+              "Ivy",
+              "2022-05-30",
+              "ivy@corp.io"
+            ],
+            [
+              "Jay",
+              "2024-01-08",
+              "jay@corp.io"
+            ],
+            [
+              "Zoe",
+              "2025-07-07",
+              "zoe@corp.io"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (12, 'Zoe', NULL, 50000, NULL, '2025-07-07');"
+      }
+    ]
+  },
+  {
+    "id": "sql-02-non-engineering-mid-band",
+    "lesson": "sql-02",
+    "title": "Mid-band salaries outside Engineering",
+    "difficulty": "Easy",
+    "kind": "sql",
+    "statement": "Return `name` and `salary` of every employee who is NOT in Engineering (`dept_id = 1`) and earns between\n80000 and 115000, both ends included.\n\nEmployees with no department (`dept_id` is NULL) are not in Engineering, so they count. Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "name | salary\nEve | 110000\nGia | 115000\nHal | 85000\nIvy | 90000"
+      }
+    ],
+    "hints": [
+      "`BETWEEN a AND b` includes both ends.",
+      "`dept_id <> 1` is NULL (not true) when `dept_id` is NULL, so it silently drops those rows.",
+      "Combine `dept_id <> 1 OR dept_id IS NULL` in parentheses, then AND the salary range."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT name, salary\nFROM employees\nWHERE salary > 0;"
+    },
+    "solution": {
+      "sql": "SELECT name, salary\nFROM employees\nWHERE (dept_id <> 1 OR dept_id IS NULL)\n  AND salary BETWEEN 80000 AND 115000;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Hal",
+              85000
+            ],
+            [
+              "Ivy",
+              90000
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Hal",
+              85000
+            ],
+            [
+              "Ivy",
+              90000
+            ],
+            [
+              "Kai",
+              100000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', NULL, 100000, NULL, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Hal",
+              85000
+            ],
+            [
+              "Ivy",
+              90000
+            ],
+            [
+              "Lou",
+              80000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (12, 'Lou', 3, 80000, 8, '2025-02-02'),\n  (13, 'Max', 2, 115001, 5, '2025-02-03');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Hal",
+              85000
+            ],
+            [
+              "Ivy",
+              90000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (14, 'Ned', 1, 100000, 1, '2025-04-04'),\n  (15, 'Oli', NULL, 79999, NULL, '2025-04-05');"
+      }
+    ]
+  },
+  {
+    "id": "sql-03-top-three-earners",
+    "lesson": "sql-03",
+    "title": "Top three earners",
+    "difficulty": "Easy",
+    "kind": "sql",
+    "statement": "Return the `name` and `salary` of the three highest-paid employees, highest first. When two people earn\nthe same, order them by name A to Z. If there are fewer than three employees, return them all.\n\nThe order of rows matters.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "name | salary\nAva | 150000\nBen | 120000\nCara | 120000"
+      }
+    ],
+    "hints": [
+      "Sort by more than one column: `ORDER BY salary DESC, name ASC`.",
+      "`LIMIT 3` is applied after sorting."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT name, salary\nFROM employees;"
+    },
+    "solution": {
+      "sql": "SELECT name, salary\nFROM employees\nORDER BY salary DESC, name ASC\nLIMIT 3;"
+    },
+    "ordered": true,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Ben",
+              120000
+            ],
+            [
+              "Cara",
+              120000
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Abe",
+              120000
+            ],
+            [
+              "Ben",
+              120000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Abe', 1, 120000, 1, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Zed",
+              200000
+            ],
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Ben",
+              120000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (12, 'Zed', 2, 200000, 1, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Dan",
+              95000
+            ]
+          ]
+        },
+        "setup": "DELETE FROM employees WHERE id NOT IN (4, 7);"
+      }
+    ]
+  },
+  {
+    "id": "sql-04-second-highest-salary",
+    "lesson": "sql-04",
+    "title": "Second-highest salary",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "Return a single row with one column, `second_highest`: the second-highest DISTINCT salary in the company.\n\nIf there is no second-highest salary (one employee, or everyone earns the same), return one row whose value is NULL.\nTwo people tied for the top salary do not make that salary the second-highest.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "second_highest\n120000"
+      }
+    ],
+    "hints": [
+      "Remove duplicate salaries before you skip the first one.",
+      "`ORDER BY salary DESC LIMIT 1 OFFSET 1` skips one row.",
+      "Wrap the query in a scalar subquery: `SELECT (subquery) AS second_highest` returns NULL instead of no rows."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT MAX(salary) AS second_highest\nFROM employees;"
+    },
+    "solution": {
+      "sql": "SELECT (\n  SELECT DISTINCT salary\n  FROM employees\n  ORDER BY salary DESC\n  LIMIT 1 OFFSET 1\n) AS second_highest;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "second_highest"
+          ],
+          "rows": [
+            [
+              120000
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "second_highest"
+          ],
+          "rows": [
+            [
+              120000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 1, 150000, 1, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "second_highest"
+          ],
+          "rows": [
+            [
+              null
+            ]
+          ]
+        },
+        "setup": "DELETE FROM employees WHERE id > 1;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "second_highest"
+          ],
+          "rows": [
+            [
+              null
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET salary = 100000;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "second_highest"
+          ],
+          "rows": [
+            [
+              130000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (12, 'Lia', 2, 130000, 1, '2025-01-01');"
+      }
+    ]
+  },
+  {
+    "id": "sql-05-hire-into-legal",
+    "lesson": "sql-05",
+    "title": "Staff the Legal team",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "Legal is hiring its first two people. Add both rows to `employees`:\n\n- Kai: id 11, salary 98000, manager_id 1, hired_at '2026-01-05'\n- Lena: id 12, salary 91000, manager_id 11 (she reports to Kai), hired_at '2026-02-01'\n\nBoth go in the department NAMED 'Legal'. Look its id up by name: do not hard-code 4, because some tests renumber the\ndepartments. Then return `name`, `salary` and `manager_id` of everyone in Legal (including anyone already there).\nRow order does not matter.\n\nWrite several statements separated by `;`. Only the rows of your LAST statement are compared, so finish with the SELECT described above.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "name | salary | manager_id\nKai | 98000 | 1\nLena | 91000 | 11"
+      }
+    ],
+    "hints": [
+      "List the columns explicitly in `INSERT INTO employees (id, name, ...)`.",
+      "A scalar subquery works inside VALUES: `(SELECT id FROM departments WHERE name = 'Legal')`.",
+      "For the final SELECT, join departments and filter on `d.name = 'Legal'`."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "-- 1) INSERT Kai and Lena into Legal\n-- 2) finish with a SELECT of everyone in Legal\nSELECT name, salary, manager_id\nFROM employees\nLIMIT 0;"
+    },
+    "solution": {
+      "sql": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', (SELECT id FROM departments WHERE name = 'Legal'), 98000, 1, '2026-01-05'),\n  (12, 'Lena', (SELECT id FROM departments WHERE name = 'Legal'), 91000, 11, '2026-02-01');\nSELECT e.name, e.salary, e.manager_id\nFROM employees AS e\nJOIN departments AS d ON d.id = e.dept_id\nWHERE d.name = 'Legal';"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "name",
+            "salary",
+            "manager_id"
+          ],
+          "rows": [
+            [
+              "Kai",
+              98000,
+              1
+            ],
+            [
+              "Lena",
+              91000,
+              11
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary",
+            "manager_id"
+          ],
+          "rows": [
+            [
+              "Kai",
+              98000,
+              1
+            ],
+            [
+              "Lena",
+              91000,
+              11
+            ]
+          ]
+        },
+        "setup": "UPDATE departments SET id = 40 WHERE name = 'Legal';"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary",
+            "manager_id"
+          ],
+          "rows": [
+            [
+              "Kai",
+              98000,
+              1
+            ],
+            [
+              "Lena",
+              91000,
+              11
+            ],
+            [
+              "Omar",
+              105000,
+              1
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (20, 'Omar', 4, 105000, 1, '2025-05-05');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary",
+            "manager_id"
+          ],
+          "rows": [
+            [
+              "Kai",
+              98000,
+              1
+            ],
+            [
+              "Lena",
+              91000,
+              11
+            ]
+          ]
+        },
+        "setup": "INSERT INTO departments (id, name) VALUES (5, 'Legal Ops');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (21, 'Pia', 5, 99000, 1, '2025-06-06');"
+      }
+    ]
+  },
+  {
+    "id": "sql-06-tenure-raise",
+    "lesson": "sql-06",
+    "title": "Tenure raise for Sales and Marketing",
+    "difficulty": "Easy",
+    "kind": "sql",
+    "statement": "Give a 10% raise to every employee in the Sales or Marketing department who was hired BEFORE 2022-01-01.\nCompute the new salary as `salary * 11 / 10` (integer arithmetic, so salaries stay whole numbers). Find the departments\nby name, because some tests renumber them. Nobody else changes, including employees with no department.\n\nThen return `name` and `salary` of every employee. Row order does not matter.\n\nWrite several statements separated by `;`. Only the rows of your LAST statement are compared, so finish with the SELECT described above.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "name | salary\nAva | 150000\nBen | 120000\nCara | 120000\nDan | 95000\nEve | 121000\nFinn | 70000\nGia | 126500\nHal | 93500\nIvy | 90000\nJay | 60000"
+      }
+    ],
+    "hints": [
+      "ISO date strings compare correctly as text: `hired_at < '2022-01-01'`.",
+      "Filter departments with `dept_id IN (SELECT id FROM departments WHERE name IN ('Sales', 'Marketing'))`.",
+      "Run the WHERE clause as a SELECT first to see exactly which rows will change."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "-- UPDATE first, then show everyone\nSELECT name, salary\nFROM employees;"
+    },
+    "solution": {
+      "sql": "UPDATE employees\nSET salary = salary * 11 / 10\nWHERE hired_at < '2022-01-01'\n  AND dept_id IN (SELECT id FROM departments WHERE name IN ('Sales', 'Marketing'));\nSELECT name, salary\nFROM employees;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Ben",
+              120000
+            ],
+            [
+              "Cara",
+              120000
+            ],
+            [
+              "Dan",
+              95000
+            ],
+            [
+              "Eve",
+              121000
+            ],
+            [
+              "Finn",
+              70000
+            ],
+            [
+              "Gia",
+              126500
+            ],
+            [
+              "Hal",
+              93500
+            ],
+            [
+              "Ivy",
+              90000
+            ],
+            [
+              "Jay",
+              60000
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Ben",
+              120000
+            ],
+            [
+              "Cara",
+              120000
+            ],
+            [
+              "Dan",
+              95000
+            ],
+            [
+              "Eve",
+              121000
+            ],
+            [
+              "Finn",
+              70000
+            ],
+            [
+              "Gia",
+              126500
+            ],
+            [
+              "Hal",
+              93500
+            ],
+            [
+              "Ivy",
+              90000
+            ],
+            [
+              "Jay",
+              60000
+            ],
+            [
+              "Kai",
+              80000
+            ],
+            [
+              "Lou",
+              50000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 2, 80000, 5, '2022-01-01'),\n  (12, 'Lou', NULL, 50000, NULL, '2018-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Ben",
+              120000
+            ],
+            [
+              "Cara",
+              120000
+            ],
+            [
+              "Dan",
+              95000
+            ],
+            [
+              "Eve",
+              121000
+            ],
+            [
+              "Finn",
+              70000
+            ],
+            [
+              "Gia",
+              126500
+            ],
+            [
+              "Hal",
+              93500
+            ],
+            [
+              "Ivy",
+              90000
+            ],
+            [
+              "Jay",
+              60000
+            ]
+          ]
+        },
+        "setup": "UPDATE departments SET id = 30 WHERE name = 'Marketing';\nUPDATE employees SET dept_id = 30 WHERE dept_id = 3;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Ben",
+              120000
+            ],
+            [
+              "Cara",
+              120000
+            ],
+            [
+              "Dan",
+              95000
+            ],
+            [
+              "Eve",
+              121000
+            ],
+            [
+              "Finn",
+              70000
+            ],
+            [
+              "Gia",
+              126500
+            ],
+            [
+              "Hal",
+              93500
+            ],
+            [
+              "Ivy",
+              90000
+            ],
+            [
+              "Jay",
+              60000
+            ],
+            [
+              "Mo",
+              90000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (13, 'Mo', 1, 90000, 1, '2018-05-05');"
+      }
+    ]
+  },
+  {
+    "id": "sql-07-delete-duplicates",
+    "lesson": "sql-07",
+    "title": "Delete duplicate employees",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "A buggy import inserted some employees twice. Two rows are duplicates when they have the same `name` AND the\nsame `hired_at`. Delete the duplicates, keeping only the row with the LOWEST id in each group. Rows with the same name\nbut a different hire date are different people and must stay.\n\nThen return `id` and `name` of every remaining employee. Row order does not matter.\n\nWrite several statements separated by `;`. Only the rows of your LAST statement are compared, so finish with the SELECT described above.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset plus: INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (12, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (13, 'Finn', 2, 70000, 5, '2023-02-14');",
+        "output": "id | name\n1 | Ava\n2 | Ben\n3 | Cara\n4 | Dan\n5 | Eve\n6 | Finn\n7 | Gia\n8 | Hal\n9 | Ivy\n10 | Jay",
+        "explain": "Ben (id 11) and the two extra Finn rows (12, 13) are deleted; ids 1 to 10 stay."
+      }
+    ],
+    "hints": [
+      "Group by the columns that define a duplicate and keep `MIN(id)` from each group.",
+      "`DELETE FROM employees WHERE id NOT IN (SELECT MIN(id) FROM employees GROUP BY name, hired_at)`.",
+      "The kept row is not always the original: if a duplicate has a smaller id, it is the one that stays."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "-- DELETE the duplicates, then list who is left\nSELECT id, name\nFROM employees;"
+    },
+    "solution": {
+      "sql": "DELETE FROM employees\nWHERE id NOT IN (\n  SELECT MIN(id)\n  FROM employees\n  GROUP BY name, hired_at\n);\nSELECT id, name\nFROM employees;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              1,
+              "Ava"
+            ],
+            [
+              2,
+              "Ben"
+            ],
+            [
+              3,
+              "Cara"
+            ],
+            [
+              4,
+              "Dan"
+            ],
+            [
+              5,
+              "Eve"
+            ],
+            [
+              6,
+              "Finn"
+            ],
+            [
+              7,
+              "Gia"
+            ],
+            [
+              8,
+              "Hal"
+            ],
+            [
+              9,
+              "Ivy"
+            ],
+            [
+              10,
+              "Jay"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (12, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (13, 'Finn', 2, 70000, 5, '2023-02-14');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              1,
+              "Ava"
+            ],
+            [
+              2,
+              "Ben"
+            ],
+            [
+              3,
+              "Cara"
+            ],
+            [
+              4,
+              "Dan"
+            ],
+            [
+              5,
+              "Eve"
+            ],
+            [
+              6,
+              "Finn"
+            ],
+            [
+              7,
+              "Gia"
+            ],
+            [
+              8,
+              "Hal"
+            ],
+            [
+              9,
+              "Ivy"
+            ],
+            [
+              10,
+              "Jay"
+            ],
+            [
+              11,
+              "Dan"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Dan', 1, 95000, 2, '2025-01-01'),\n  (14, 'Ava', 1, 150000, NULL, '2019-03-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              0,
+              "Gia"
+            ],
+            [
+              1,
+              "Ava"
+            ],
+            [
+              2,
+              "Ben"
+            ],
+            [
+              3,
+              "Cara"
+            ],
+            [
+              4,
+              "Dan"
+            ],
+            [
+              5,
+              "Eve"
+            ],
+            [
+              6,
+              "Finn"
+            ],
+            [
+              8,
+              "Hal"
+            ],
+            [
+              9,
+              "Ivy"
+            ],
+            [
+              10,
+              "Jay"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (0, 'Gia', 2, 115000, 5, '2021-09-05');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "id",
+            "name"
+          ],
+          "rows": [
+            [
+              1,
+              "Ava"
+            ],
+            [
+              2,
+              "Ben"
+            ],
+            [
+              3,
+              "Cara"
+            ],
+            [
+              4,
+              "Dan"
+            ],
+            [
+              5,
+              "Eve"
+            ],
+            [
+              6,
+              "Finn"
+            ],
+            [
+              7,
+              "Gia"
+            ],
+            [
+              8,
+              "Hal"
+            ],
+            [
+              9,
+              "Ivy"
+            ],
+            [
+              10,
+              "Jay"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (15, 'Ivy', 3, 1, 8, '2022-05-30'),\n  (16, 'Ivy', 3, 2, 8, '2022-05-30');"
+      }
+    ]
+  },
+  {
+    "id": "sql-08-schema-migration",
+    "lesson": "sql-08",
+    "title": "Run a schema migration",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "Write a small migration:\n\n- Create a table `projects` with columns `id INTEGER PRIMARY KEY`, `name TEXT NOT NULL` and\n  `dept_id INTEGER REFERENCES departments(id)`, declared with exactly those types.\n- Add a column `title` of type `TEXT` to `employees`, NOT NULL with default 'Staff'.\n- Drop the old table `legacy_staff`, but only if it exists: some databases never had it, and the migration must not fail there.\n\nFinish with this query, which lists every table and its columns:\n\n`SELECT m.name AS table_name, p.name AS column_name, p.type AS column_type FROM sqlite_master AS m JOIN pragma_table_info(m.name) AS p WHERE m.type = 'table' ORDER BY m.name, p.cid;`\n\nWrite several statements separated by `;`. Only the rows of your LAST statement are compared, so finish with the SELECT described above.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "table_name | column_name | column_type\ndepartments | id | INTEGER\ndepartments | name | TEXT\nemployees | id | INTEGER\nemployees | name | TEXT\nemployees | dept_id | INTEGER\nemployees | salary | INTEGER\nemployees | manager_id | INTEGER\nemployees | hired_at | TEXT\nemployees | title | TEXT\nprojects | id | INTEGER\nprojects | name | TEXT\nprojects | dept_id | INTEGER"
+      }
+    ],
+    "hints": [
+      "`ALTER TABLE ... ADD COLUMN` needs a non-NULL DEFAULT when the column is NOT NULL and the table has rows.",
+      "`DROP TABLE IF EXISTS` never fails on a missing table.",
+      "In SQLite the column type is whatever text you declare, so write exactly `INTEGER` and `TEXT`."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\nCREATE TABLE legacy_staff (id INTEGER, full_name TEXT);\nINSERT INTO legacy_staff VALUES (1, 'Old Timer');\n",
+    "starter": {
+      "sql": "-- 1) CREATE TABLE projects\n-- 2) ALTER TABLE employees: add title\n-- 3) DROP legacy_staff (only if it exists)\nSELECT m.name AS table_name, p.name AS column_name, p.type AS column_type\nFROM sqlite_master AS m\nJOIN pragma_table_info(m.name) AS p\nWHERE m.type = 'table'\nORDER BY m.name, p.cid;"
+    },
+    "solution": {
+      "sql": "CREATE TABLE projects (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id)\n);\nALTER TABLE employees ADD COLUMN title TEXT NOT NULL DEFAULT 'Staff';\nDROP TABLE IF EXISTS legacy_staff;\nSELECT m.name AS table_name, p.name AS column_name, p.type AS column_type\nFROM sqlite_master AS m\nJOIN pragma_table_info(m.name) AS p\nWHERE m.type = 'table'\nORDER BY m.name, p.cid;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "table_name",
+            "column_name",
+            "column_type"
+          ],
+          "rows": [
+            [
+              "departments",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "departments",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "dept_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "salary",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "manager_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "hired_at",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "title",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "projects",
+              "name",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "dept_id",
+              "INTEGER"
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "table_name",
+            "column_name",
+            "column_type"
+          ],
+          "rows": [
+            [
+              "departments",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "departments",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "dept_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "salary",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "manager_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "hired_at",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "title",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "projects",
+              "name",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "dept_id",
+              "INTEGER"
+            ]
+          ]
+        },
+        "setup": "DROP TABLE legacy_staff;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "table_name",
+            "column_name",
+            "column_type"
+          ],
+          "rows": [
+            [
+              "audit_log",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "audit_log",
+              "note",
+              "TEXT"
+            ],
+            [
+              "departments",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "departments",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "dept_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "salary",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "manager_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "hired_at",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "title",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "projects",
+              "name",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "dept_id",
+              "INTEGER"
+            ]
+          ]
+        },
+        "setup": "CREATE TABLE audit_log (id INTEGER, note TEXT);"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "table_name",
+            "column_name",
+            "column_type"
+          ],
+          "rows": [
+            [
+              "audit_log",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "audit_log",
+              "note",
+              "TEXT"
+            ],
+            [
+              "departments",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "departments",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "name",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "dept_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "salary",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "manager_id",
+              "INTEGER"
+            ],
+            [
+              "employees",
+              "hired_at",
+              "TEXT"
+            ],
+            [
+              "employees",
+              "title",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "id",
+              "INTEGER"
+            ],
+            [
+              "projects",
+              "name",
+              "TEXT"
+            ],
+            [
+              "projects",
+              "dept_id",
+              "INTEGER"
+            ]
+          ]
+        },
+        "setup": "DROP TABLE legacy_staff;\nCREATE TABLE audit_log (id INTEGER, note TEXT);"
+      }
+    ]
+  },
+  {
+    "id": "sql-09-skills-constraints",
+    "lesson": "sql-09",
+    "title": "Let constraints reject bad rows",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "An extra table `staging_skills(id, employee_id, skill, level)` holds raw, partly broken data. Create a table\n`skills(id, employee_id, skill, level)` whose constraints reject the bad rows on their own:\n\n- `employee_id` and `skill` are required (NOT NULL)\n- `level` is required and must be between 1 and 5\n- an employee can list each skill only once (the pair `employee_id, skill` is unique)\n\nThe starter already loads the data with `INSERT OR IGNORE` (which skips any row that breaks a constraint, keeping the\nfirst of two duplicates because rows go in by id) and selects the result. Only change the CREATE TABLE.\nRow order does not matter.\n\nWrite several statements separated by `;`. Only the rows of your LAST statement are compared, so finish with the SELECT described above.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "employee_id | skill | level\n2 | sql | 4\n2 | python | 5\n3 | sql | 3"
+      }
+    ],
+    "hints": [
+      "`CHECK (level BETWEEN 1 AND 5)` on the column.",
+      "A table-level `UNIQUE (employee_id, skill)` covers the pair.",
+      "A CHECK on a NULL value passes (NULL is not false), so `level` also needs NOT NULL."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\nCREATE TABLE staging_skills (\n  id INTEGER PRIMARY KEY,\n  employee_id INTEGER,\n  skill TEXT,\n  level INTEGER\n);\nINSERT INTO staging_skills (id, employee_id, skill, level) VALUES\n  (1, 2, 'sql', 4),\n  (2, 2, 'python', 5),\n  (3, 3, 'sql', 3),\n  (4, 2, 'sql', 2),\n  (5, 4, NULL, 3),\n  (6, 5, 'negotiation', 6),\n  (7, 6, 'excel', 0),\n  (8, NULL, 'sql', 3);\n",
+    "starter": {
+      "sql": "CREATE TABLE skills (\n  id INTEGER PRIMARY KEY,\n  employee_id INTEGER,\n  skill TEXT,\n  level INTEGER\n  -- add the constraints\n);\nINSERT OR IGNORE INTO skills (employee_id, skill, level)\nSELECT employee_id, skill, level FROM staging_skills ORDER BY id;\nSELECT employee_id, skill, level\nFROM skills;"
+    },
+    "solution": {
+      "sql": "CREATE TABLE skills (\n  id INTEGER PRIMARY KEY,\n  employee_id INTEGER NOT NULL,\n  skill TEXT NOT NULL,\n  level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 5),\n  UNIQUE (employee_id, skill)\n);\nINSERT OR IGNORE INTO skills (employee_id, skill, level)\nSELECT employee_id, skill, level FROM staging_skills ORDER BY id;\nSELECT employee_id, skill, level\nFROM skills;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "employee_id",
+            "skill",
+            "level"
+          ],
+          "rows": [
+            [
+              2,
+              "sql",
+              4
+            ],
+            [
+              2,
+              "python",
+              5
+            ],
+            [
+              3,
+              "sql",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee_id",
+            "skill",
+            "level"
+          ],
+          "rows": [
+            [
+              2,
+              "sql",
+              4
+            ],
+            [
+              2,
+              "python",
+              5
+            ],
+            [
+              3,
+              "sql",
+              3
+            ],
+            [
+              7,
+              "sql",
+              1
+            ]
+          ]
+        },
+        "setup": "INSERT INTO staging_skills VALUES (9, 7, 'sql', 1), (10, 7, 'sql', 5);"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee_id",
+            "skill",
+            "level"
+          ],
+          "rows": [
+            [
+              2,
+              "sql",
+              4
+            ],
+            [
+              2,
+              "python",
+              5
+            ],
+            [
+              3,
+              "sql",
+              3
+            ],
+            [
+              8,
+              "excel",
+              5
+            ],
+            [
+              9,
+              "excel",
+              1
+            ]
+          ]
+        },
+        "setup": "INSERT INTO staging_skills VALUES (11, 8, 'excel', 5), (12, 9, 'excel', 1), (13, 9, 'go', NULL);"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee_id",
+            "skill",
+            "level"
+          ],
+          "rows": [
+            [
+              2,
+              "sql",
+              4
+            ],
+            [
+              2,
+              "python",
+              5
+            ],
+            [
+              3,
+              "sql",
+              3
+            ],
+            [
+              5,
+              "negotiation",
+              5
+            ]
+          ]
+        },
+        "setup": "DELETE FROM staging_skills WHERE id IN (4, 6);\nINSERT INTO staging_skills VALUES (14, 5, 'negotiation', 5);"
+      }
+    ]
+  },
+  {
+    "id": "sql-10-employee-departments",
+    "lesson": "sql-10",
+    "title": "Who works where",
+    "difficulty": "Easy",
+    "kind": "sql",
+    "statement": "Return one row per employee who belongs to an existing department, with two columns: `employee` (the\nemployee's name) and `department` (the department's name). Employees without a department, or whose `dept_id` points\nat a department that does not exist, are left out. Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "employee | department\nAva | Engineering\nBen | Engineering\nCara | Engineering\nDan | Engineering\nEve | Sales\nFinn | Sales\nGia | Sales\nHal | Marketing\nIvy | Marketing"
+      }
+    ],
+    "hints": [
+      "Join `employees` to `departments` on `departments.id = employees.dept_id`.",
+      "An INNER JOIN drops rows with no match on either side, which is exactly what is asked."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT e.name AS employee, e.dept_id AS department\nFROM employees AS e;"
+    },
+    "solution": {
+      "sql": "SELECT e.name AS employee, d.name AS department\nFROM employees AS e\nJOIN departments AS d ON d.id = e.dept_id;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "employee",
+            "department"
+          ],
+          "rows": [
+            [
+              "Ava",
+              "Engineering"
+            ],
+            [
+              "Ben",
+              "Engineering"
+            ],
+            [
+              "Cara",
+              "Engineering"
+            ],
+            [
+              "Dan",
+              "Engineering"
+            ],
+            [
+              "Eve",
+              "Sales"
+            ],
+            [
+              "Finn",
+              "Sales"
+            ],
+            [
+              "Gia",
+              "Sales"
+            ],
+            [
+              "Hal",
+              "Marketing"
+            ],
+            [
+              "Ivy",
+              "Marketing"
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "department"
+          ],
+          "rows": [
+            [
+              "Ava",
+              "Engineering"
+            ],
+            [
+              "Ben",
+              "Engineering"
+            ],
+            [
+              "Cara",
+              "Engineering"
+            ],
+            [
+              "Dan",
+              "Engineering"
+            ],
+            [
+              "Eve",
+              "Sales"
+            ],
+            [
+              "Finn",
+              "Sales"
+            ],
+            [
+              "Gia",
+              "Sales"
+            ],
+            [
+              "Hal",
+              "Marketing"
+            ],
+            [
+              "Ivy",
+              "Marketing"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 99, 80000, 1, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "department"
+          ],
+          "rows": [
+            [
+              "Ava",
+              "Engineering"
+            ],
+            [
+              "Ben",
+              "Engineering"
+            ],
+            [
+              "Cara",
+              "Engineering"
+            ],
+            [
+              "Dan",
+              "Engineering"
+            ],
+            [
+              "Eve",
+              "Sales"
+            ],
+            [
+              "Finn",
+              "Sales"
+            ],
+            [
+              "Gia",
+              "Sales"
+            ],
+            [
+              "Hal",
+              "Marketing"
+            ],
+            [
+              "Ivy",
+              "Marketing"
+            ],
+            [
+              "Lou",
+              "Ops"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO departments (id, name) VALUES (5, 'Ops');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (12, 'Lou', 5, 65000, 1, '2025-02-02');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "department"
+          ],
+          "rows": [
+            [
+              "Hal",
+              "Marketing"
+            ],
+            [
+              "Ivy",
+              "Marketing"
+            ]
+          ]
+        },
+        "setup": "DELETE FROM departments WHERE id IN (1, 2);"
+      }
+    ]
+  },
+  {
+    "id": "sql-11-unmatched-both-sides",
+    "lesson": "sql-11",
+    "title": "Orphans on both sides",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "HR wants to clean up the data. Return every row that has NO partner on the other side, with two columns:\n\n- `department`: the department's name, or NULL\n- `employee`: the employee's name, or NULL\n\nThat means departments with no employees (employee is NULL) AND employees whose `dept_id` is NULL or points at a\ndepartment that does not exist (department is NULL). Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "department | employee\nNULL | Jay\nLegal | NULL"
+      }
+    ],
+    "hints": [
+      "A FULL OUTER JOIN keeps unmatched rows from both tables (SQLite 3.39+).",
+      "Keep only the rows where one side is missing: `WHERE e.id IS NULL OR d.id IS NULL`.",
+      "Test for missing with the primary key, which is never NULL in a real row."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT d.name AS department, e.name AS employee\nFROM employees AS e\nJOIN departments AS d ON d.id = e.dept_id;"
+    },
+    "solution": {
+      "sql": "SELECT d.name AS department, e.name AS employee\nFROM employees AS e\nFULL OUTER JOIN departments AS d ON d.id = e.dept_id\nWHERE e.id IS NULL OR d.id IS NULL;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "department",
+            "employee"
+          ],
+          "rows": [
+            [
+              null,
+              "Jay"
+            ],
+            [
+              "Legal",
+              null
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "employee"
+          ],
+          "rows": [
+            [
+              null,
+              "Jay"
+            ],
+            [
+              null,
+              "Kai"
+            ],
+            [
+              "Legal",
+              null
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 99, 80000, 1, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "employee"
+          ],
+          "rows": []
+        },
+        "setup": "UPDATE employees SET dept_id = 4 WHERE id = 10;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "employee"
+          ],
+          "rows": [
+            [
+              "Legal",
+              null
+            ],
+            [
+              "Ops",
+              null
+            ]
+          ]
+        },
+        "setup": "INSERT INTO departments (id, name) VALUES (5, 'Ops');\nUPDATE employees SET dept_id = 1 WHERE id = 10;"
+      }
+    ]
+  },
+  {
+    "id": "sql-12-earns-more-than-manager",
+    "lesson": "sql-12",
+    "title": "Earns more than their manager",
+    "difficulty": "Easy",
+    "kind": "sql",
+    "statement": "Return every employee who earns strictly more than their direct manager, with two columns: `employee` (their\nname) and `manager` (the manager's name). Equal salaries do not count. Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "employee | manager\nGia | Eve\nIvy | Hal"
+      }
+    ],
+    "hints": [
+      "Join `employees` to itself: one alias for the employee, one for the manager.",
+      "`JOIN employees AS m ON m.id = e.manager_id`, then compare `e.salary > m.salary`."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT e.name AS employee, e.manager_id AS manager\nFROM employees AS e;"
+    },
+    "solution": {
+      "sql": "SELECT e.name AS employee, m.name AS manager\nFROM employees AS e\nJOIN employees AS m ON m.id = e.manager_id\nWHERE e.salary > m.salary;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "employee",
+            "manager"
+          ],
+          "rows": [
+            [
+              "Gia",
+              "Eve"
+            ],
+            [
+              "Ivy",
+              "Hal"
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "manager"
+          ],
+          "rows": [
+            [
+              "Dan",
+              "Ben"
+            ],
+            [
+              "Gia",
+              "Eve"
+            ],
+            [
+              "Ivy",
+              "Hal"
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET salary = 120001 WHERE name = 'Dan';"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "manager"
+          ],
+          "rows": []
+        },
+        "setup": "UPDATE employees SET manager_id = NULL;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "manager"
+          ],
+          "rows": [
+            [
+              "Gia",
+              "Eve"
+            ],
+            [
+              "Ivy",
+              "Hal"
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 4, 999999, 77, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "employee",
+            "manager"
+          ],
+          "rows": [
+            [
+              "Ivy",
+              "Hal"
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET salary = 110000 WHERE name = 'Gia';"
+      }
+    ]
+  },
+  {
+    "id": "sql-13-payroll-summary",
+    "lesson": "sql-13",
+    "title": "Payroll summary",
+    "difficulty": "Easy",
+    "kind": "sql",
+    "statement": "Return exactly one row describing the whole company, with these columns:\n\n- `headcount`: number of employees\n- `with_manager`: number of employees who have a manager\n- `departments_covered`: number of different departments that have at least one employee\n- `total_payroll`, `highest`, `lowest`: sum, maximum and minimum salary\n\nIf the table is empty, still return one row (counts are 0, the others NULL).\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "headcount | with_manager | departments_covered | total_payroll | highest | lowest\n10 | 8 | 3 | 1015000 | 150000 | 60000"
+      }
+    ],
+    "hints": [
+      "`COUNT(*)` counts rows; `COUNT(column)` counts non-NULL values; `COUNT(DISTINCT column)` counts different non-NULL values.",
+      "An aggregate query with no GROUP BY always returns exactly one row."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT COUNT(*) AS headcount\nFROM employees;"
+    },
+    "solution": {
+      "sql": "SELECT COUNT(*) AS headcount,\n       COUNT(manager_id) AS with_manager,\n       COUNT(DISTINCT dept_id) AS departments_covered,\n       SUM(salary) AS total_payroll,\n       MAX(salary) AS highest,\n       MIN(salary) AS lowest\nFROM employees;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "headcount",
+            "with_manager",
+            "departments_covered",
+            "total_payroll",
+            "highest",
+            "lowest"
+          ],
+          "rows": [
+            [
+              10,
+              8,
+              3,
+              1015000,
+              150000,
+              60000
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "headcount",
+            "with_manager",
+            "departments_covered",
+            "total_payroll",
+            "highest",
+            "lowest"
+          ],
+          "rows": [
+            [
+              0,
+              0,
+              0,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "setup": "DELETE FROM employees;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "headcount",
+            "with_manager",
+            "departments_covered",
+            "total_payroll",
+            "highest",
+            "lowest"
+          ],
+          "rows": [
+            [
+              12,
+              8,
+              3,
+              1255000,
+              200000,
+              40000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', NULL, 40000, NULL, '2025-01-01'),\n  (12, 'Lou', NULL, 200000, NULL, '2025-01-02');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "headcount",
+            "with_manager",
+            "departments_covered",
+            "total_payroll",
+            "highest",
+            "lowest"
+          ],
+          "rows": [
+            [
+              10,
+              8,
+              1,
+              1015000,
+              150000,
+              60000
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET dept_id = 2;"
+      }
+    ]
+  },
+  {
+    "id": "sql-14-headcount-by-department",
+    "lesson": "sql-14",
+    "title": "Headcount by department",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "Return one row for EVERY department, including departments with nobody in them, with three columns:\n\n- `department`: the department's name\n- `headcount`: how many employees it has (0 if none)\n- `payroll`: the sum of their salaries (0, not NULL, if none)\n\nEmployees with no department are not counted anywhere. Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "department | headcount | payroll\nEngineering | 4 | 485000\nSales | 3 | 295000\nMarketing | 2 | 175000\nLegal | 0 | 0",
+        "explain": "Legal appears with headcount 0 and payroll 0; Jay (no department) is not counted."
+      }
+    ],
+    "hints": [
+      "Start FROM departments and LEFT JOIN employees so empty departments survive.",
+      "`COUNT(e.id)` counts 0 for an empty department; `COUNT(*)` would count 1.",
+      "`COALESCE(SUM(e.salary), 0)` turns the NULL sum of an empty group into 0."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT dept_id, COUNT(*) AS headcount\nFROM employees\nGROUP BY dept_id;"
+    },
+    "solution": {
+      "sql": "SELECT d.name AS department,\n       COUNT(e.id) AS headcount,\n       COALESCE(SUM(e.salary), 0) AS payroll\nFROM departments AS d\nLEFT JOIN employees AS e ON e.dept_id = d.id\nGROUP BY d.id, d.name;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "department",
+            "headcount",
+            "payroll"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              4,
+              485000
+            ],
+            [
+              "Sales",
+              3,
+              295000
+            ],
+            [
+              "Marketing",
+              2,
+              175000
+            ],
+            [
+              "Legal",
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "headcount",
+            "payroll"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              4,
+              485000
+            ],
+            [
+              "Sales",
+              3,
+              295000
+            ],
+            [
+              "Marketing",
+              2,
+              175000
+            ],
+            [
+              "Legal",
+              0,
+              0
+            ],
+            [
+              "Ops",
+              0,
+              0
+            ]
+          ]
+        },
+        "setup": "INSERT INTO departments (id, name) VALUES (5, 'Ops');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "headcount",
+            "payroll"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              4,
+              485000
+            ],
+            [
+              "Sales",
+              5,
+              470000
+            ],
+            [
+              "Marketing",
+              0,
+              0
+            ],
+            [
+              "Legal",
+              0,
+              0
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET dept_id = 2 WHERE dept_id = 3;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "headcount",
+            "payroll"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              0,
+              0
+            ],
+            [
+              "Sales",
+              0,
+              0
+            ],
+            [
+              "Marketing",
+              0,
+              0
+            ],
+            [
+              "Legal",
+              0,
+              0
+            ]
+          ]
+        },
+        "setup": "DELETE FROM employees;"
+      }
+    ]
+  },
+  {
+    "id": "sql-15-high-earner-departments",
+    "lesson": "sql-15",
+    "title": "Departments with several high earners",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "A \"high earner\" makes 100000 or more. Return every department that has AT LEAST TWO high earners, with two\ncolumns: `department` (its name) and `high_earners` (how many it has). Employees with no department are ignored.\nRow order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "department | high_earners\nEngineering | 3\nSales | 2"
+      }
+    ],
+    "hints": [
+      "Filter rows (salary >= 100000) with WHERE, before grouping.",
+      "Filter groups (count >= 2) with HAVING, after grouping."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT d.name AS department, COUNT(*) AS high_earners\nFROM employees AS e\nJOIN departments AS d ON d.id = e.dept_id\nGROUP BY d.id, d.name;"
+    },
+    "solution": {
+      "sql": "SELECT d.name AS department, COUNT(*) AS high_earners\nFROM employees AS e\nJOIN departments AS d ON d.id = e.dept_id\nWHERE e.salary >= 100000\nGROUP BY d.id, d.name\nHAVING COUNT(*) >= 2;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "department",
+            "high_earners"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3
+            ],
+            [
+              "Sales",
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "high_earners"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET salary = 99999 WHERE name = 'Gia';"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "high_earners"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3
+            ],
+            [
+              "Sales",
+              2
+            ],
+            [
+              "Marketing",
+              2
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET salary = 100000 WHERE name IN ('Hal', 'Ivy');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "high_earners"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3
+            ],
+            [
+              "Sales",
+              2
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 4, 200000, 1, '2025-01-01'),\n  (12, 'Lou', NULL, 200000, NULL, '2025-01-01'),\n  (13, 'Mo', NULL, 300000, NULL, '2025-01-01');"
+      }
+    ]
+  },
+  {
+    "id": "sql-16-above-department-average",
+    "lesson": "sql-16",
+    "title": "Paid above their department average",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "Return `name` and `salary` of every employee who earns strictly more than the average salary of THEIR OWN\ndepartment. Employees with no department never qualify. Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "name | salary\nAva | 150000\nEve | 110000\nGia | 115000\nIvy | 90000",
+        "explain": "Engineering averages 121250 (Ava), Sales 98333.33 (Eve, Gia), Marketing 87500 (Ivy)."
+      }
+    ],
+    "hints": [
+      "A correlated subquery can compute the average for the current row's department.",
+      "`WHERE e.salary > (SELECT AVG(x.salary) FROM employees AS x WHERE x.dept_id = e.dept_id)`.",
+      "When `e.dept_id` is NULL the subquery finds no rows, AVG is NULL, and the comparison is not true."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);"
+    },
+    "solution": {
+      "sql": "SELECT e.name, e.salary\nFROM employees AS e\nWHERE e.salary > (\n  SELECT AVG(x.salary)\n  FROM employees AS x\n  WHERE x.dept_id = e.dept_id\n);"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Ivy",
+              90000
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET salary = 90000 WHERE dept_id = 3;"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Ivy",
+              90000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', NULL, 500000, NULL, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "salary"
+          ],
+          "rows": [
+            [
+              "Ava",
+              150000
+            ],
+            [
+              "Eve",
+              110000
+            ],
+            [
+              "Gia",
+              115000
+            ],
+            [
+              "Ivy",
+              90000
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (12, 'Lou', 4, 80000, 1, '2025-01-01');"
+      }
+    ]
+  },
+  {
+    "id": "sql-17-reporting-tree",
+    "lesson": "sql-17",
+    "title": "Ava's reporting tree",
+    "difficulty": "Hard",
+    "kind": "sql",
+    "statement": "Return everyone in Ava's organisation, directly or indirectly, with two columns: `name` and `depth`. Ava\nherself has depth 0, her direct reports depth 1, their reports depth 2, and so on. Find Ava by name. People outside her\ntree (for example Jay, who has no manager) are not returned. Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "name | depth\nAva | 0\nBen | 1\nEve | 1\nHal | 1\nCara | 2\nDan | 2\nFinn | 2\nGia | 2\nIvy | 2"
+      }
+    ],
+    "hints": [
+      "Use `WITH RECURSIVE`: an anchor row for Ava, plus a recursive part that adds the reports of rows already found.",
+      "The recursive part joins `employees AS e` to the CTE on `e.manager_id = tree.id` and adds 1 to the depth.",
+      "Combine the two parts with UNION ALL."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "WITH direct AS (\n  SELECT id, name FROM employees WHERE manager_id = 1\n)\nSELECT name, 1 AS depth\nFROM direct;"
+    },
+    "solution": {
+      "sql": "WITH RECURSIVE tree (id, name, depth) AS (\n  SELECT id, name, 0 FROM employees WHERE name = 'Ava'\n  UNION ALL\n  SELECT e.id, e.name, t.depth + 1\n  FROM employees AS e\n  JOIN tree AS t ON e.manager_id = t.id\n)\nSELECT name, depth\nFROM tree;"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ava",
+              0
+            ],
+            [
+              "Ben",
+              1
+            ],
+            [
+              "Eve",
+              1
+            ],
+            [
+              "Hal",
+              1
+            ],
+            [
+              "Cara",
+              2
+            ],
+            [
+              "Dan",
+              2
+            ],
+            [
+              "Finn",
+              2
+            ],
+            [
+              "Gia",
+              2
+            ],
+            [
+              "Ivy",
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ava",
+              0
+            ],
+            [
+              "Ben",
+              1
+            ],
+            [
+              "Eve",
+              1
+            ],
+            [
+              "Hal",
+              1
+            ],
+            [
+              "Cara",
+              2
+            ],
+            [
+              "Dan",
+              2
+            ],
+            [
+              "Finn",
+              2
+            ],
+            [
+              "Gia",
+              2
+            ],
+            [
+              "Ivy",
+              2
+            ],
+            [
+              "Kai",
+              3
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 1, 80000, 3, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ava",
+              0
+            ],
+            [
+              "Ben",
+              1
+            ],
+            [
+              "Eve",
+              1
+            ],
+            [
+              "Hal",
+              1
+            ],
+            [
+              "Cara",
+              2
+            ],
+            [
+              "Dan",
+              2
+            ],
+            [
+              "Finn",
+              2
+            ],
+            [
+              "Gia",
+              2
+            ],
+            [
+              "Ivy",
+              2
+            ],
+            [
+              "Jay",
+              3
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET manager_id = 9 WHERE name = 'Jay';"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ava",
+              0
+            ],
+            [
+              "Ben",
+              1
+            ],
+            [
+              "Eve",
+              1
+            ],
+            [
+              "Hal",
+              1
+            ],
+            [
+              "Cara",
+              2
+            ],
+            [
+              "Dan",
+              2
+            ],
+            [
+              "Finn",
+              2
+            ],
+            [
+              "Gia",
+              2
+            ],
+            [
+              "Ivy",
+              2
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (12, 'Zed', 1, 300000, NULL, '2018-01-01');\nUPDATE employees SET manager_id = 12 WHERE name = 'Ava';"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "name",
+            "depth"
+          ],
+          "rows": [
+            [
+              "Ava",
+              0
+            ],
+            [
+              "Ben",
+              1
+            ],
+            [
+              "Eve",
+              1
+            ],
+            [
+              "Hal",
+              1
+            ],
+            [
+              "Cara",
+              2
+            ],
+            [
+              "Dan",
+              2
+            ],
+            [
+              "Finn",
+              2
+            ],
+            [
+              "Gia",
+              2
+            ],
+            [
+              "Ivy",
+              2
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET id = 100 WHERE name = 'Ava';\nUPDATE employees SET manager_id = 100 WHERE manager_id = 1;"
+      }
+    ]
+  },
+  {
+    "id": "sql-18-monthly-revenue-trend",
+    "lesson": "sql-18",
+    "title": "Monthly revenue trend",
+    "difficulty": "Hard",
+    "kind": "sql",
+    "statement": "An extra table `orders(id, employee_id, amount, ordered_at)` records sales; `ordered_at` is an ISO date or\ndate-time string. For every calendar month that has at least one order, return:\n\n- `month`: formatted `YYYY-MM`\n- `revenue`: total order amount in that month\n- `running_total`: revenue of this month plus all earlier months\n- `change`: this month's revenue minus the previous month in the result (NULL for the first month)\n\nMonths with no orders do not appear, so \"previous month\" means the previous row. Order the rows by month, oldest first.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "month | revenue | running_total | change\n2026-01 | 2000 | 2000 | NULL\n2026-02 | 3900 | 5900 | 1900\n2026-04 | 2000 | 7900 | -1900\n2026-05 | 900 | 8800 | -1100",
+        "explain": "March has no orders, so April's change is measured against February."
+      }
+    ],
+    "hints": [
+      "First aggregate per month in a CTE: `strftime('%Y-%m', ordered_at)`.",
+      "`SUM(revenue) OVER (ORDER BY month)` gives the running total.",
+      "`revenue - LAG(revenue) OVER (ORDER BY month)` gives the change; LAG returns NULL on the first row."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\nCREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  employee_id INTEGER NOT NULL REFERENCES employees(id),\n  amount INTEGER NOT NULL,\n  ordered_at TEXT NOT NULL\n);\nINSERT INTO orders (id, employee_id, amount, ordered_at) VALUES\n  (1, 5, 1200, '2026-01-05'),\n  (2, 6, 800, '2026-01-20'),\n  (3, 7, 1500, '2026-02-03'),\n  (4, 5, 400, '2026-02-17'),\n  (5, 7, 2000, '2026-02-28'),\n  (6, 6, 700, '2026-04-02'),\n  (7, 5, 1300, '2026-04-15'),\n  (8, 7, 900, '2026-05-09');\n",
+    "starter": {
+      "sql": "SELECT strftime('%Y-%m', ordered_at) AS month, amount AS revenue\nFROM orders;"
+    },
+    "solution": {
+      "sql": "WITH monthly AS (\n  SELECT strftime('%Y-%m', ordered_at) AS month, SUM(amount) AS revenue\n  FROM orders\n  GROUP BY 1\n)\nSELECT month,\n       revenue,\n       SUM(revenue) OVER (ORDER BY month) AS running_total,\n       revenue - LAG(revenue) OVER (ORDER BY month) AS change\nFROM monthly\nORDER BY month;"
+    },
+    "ordered": true,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "month",
+            "revenue",
+            "running_total",
+            "change"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              2000,
+              2000,
+              null
+            ],
+            [
+              "2026-02",
+              3900,
+              5900,
+              1900
+            ],
+            [
+              "2026-04",
+              2000,
+              7900,
+              -1900
+            ],
+            [
+              "2026-05",
+              900,
+              8800,
+              -1100
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "month",
+            "revenue",
+            "running_total",
+            "change"
+          ],
+          "rows": [
+            [
+              "2025-12",
+              500,
+              500,
+              null
+            ],
+            [
+              "2026-01",
+              2000,
+              2500,
+              1500
+            ],
+            [
+              "2026-02",
+              3900,
+              6400,
+              1900
+            ],
+            [
+              "2026-04",
+              2000,
+              8400,
+              -1900
+            ],
+            [
+              "2026-05",
+              900,
+              9300,
+              -1100
+            ]
+          ]
+        },
+        "setup": "INSERT INTO orders VALUES (9, 5, 500, '2025-12-31');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "month",
+            "revenue",
+            "running_total",
+            "change"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              2000,
+              2000,
+              null
+            ],
+            [
+              "2026-02",
+              3900,
+              5900,
+              1900
+            ],
+            [
+              "2026-03",
+              4000,
+              9900,
+              100
+            ],
+            [
+              "2026-04",
+              2000,
+              11900,
+              -2000
+            ],
+            [
+              "2026-05",
+              1150,
+              13050,
+              -850
+            ]
+          ]
+        },
+        "setup": "INSERT INTO orders VALUES (10, 6, 250, '2026-05-31 23:59:59'), (11, 7, 4000, '2026-03-15');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "month",
+            "revenue",
+            "running_total",
+            "change"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              2000,
+              2000,
+              null
+            ]
+          ]
+        },
+        "setup": "DELETE FROM orders WHERE ordered_at >= '2026-02-01';"
+      }
+    ]
+  },
+  {
+    "id": "sql-19-salary-bands-pivot",
+    "lesson": "sql-19",
+    "title": "Salary bands per department",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "Bands: Senior earns 120000 or more, Mid earns at least 90000 but less than 120000, Junior earns less than\n90000. Return one row per department that has employees, with columns `department`, `senior`, `mid`, `junior` (the\nnumber of employees in each band).\n\nEmployees with no department, or whose department does not exist, are grouped together under the department name\n'Unassigned'. Departments with no employees are not returned. Row order does not matter.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "department | senior | mid | junior\nEngineering | 3 | 1 | 0\nMarketing | 0 | 1 | 1\nSales | 0 | 2 | 1\nUnassigned | 0 | 0 | 1"
+      }
+    ],
+    "hints": [
+      "Conditional aggregation: `SUM(CASE WHEN salary >= 120000 THEN 1 ELSE 0 END)`.",
+      "LEFT JOIN departments so employees without one survive, then `COALESCE(d.name, 'Unassigned')`.",
+      "Group by the same COALESCE expression so both kinds of orphans land in one group."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "SELECT dept_id AS department, COUNT(*) AS senior, 0 AS mid, 0 AS junior\nFROM employees\nGROUP BY dept_id;"
+    },
+    "solution": {
+      "sql": "SELECT COALESCE(d.name, 'Unassigned') AS department,\n       SUM(CASE WHEN e.salary >= 120000 THEN 1 ELSE 0 END) AS senior,\n       SUM(CASE WHEN e.salary >= 90000 AND e.salary < 120000 THEN 1 ELSE 0 END) AS mid,\n       SUM(CASE WHEN e.salary < 90000 THEN 1 ELSE 0 END) AS junior\nFROM employees AS e\nLEFT JOIN departments AS d ON d.id = e.dept_id\nGROUP BY COALESCE(d.name, 'Unassigned');"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "department",
+            "senior",
+            "mid",
+            "junior"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3,
+              1,
+              0
+            ],
+            [
+              "Marketing",
+              0,
+              1,
+              1
+            ],
+            [
+              "Sales",
+              0,
+              2,
+              1
+            ],
+            [
+              "Unassigned",
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "senior",
+            "mid",
+            "junior"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3,
+              1,
+              0
+            ],
+            [
+              "Legal",
+              0,
+              2,
+              0
+            ],
+            [
+              "Marketing",
+              0,
+              1,
+              1
+            ],
+            [
+              "Sales",
+              0,
+              2,
+              1
+            ],
+            [
+              "Unassigned",
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 4, 90000, 1, '2025-01-01'),\n  (12, 'Lou', 4, 119999, 1, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "senior",
+            "mid",
+            "junior"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3,
+              1,
+              0
+            ],
+            [
+              "Marketing",
+              0,
+              1,
+              1
+            ],
+            [
+              "Sales",
+              0,
+              2,
+              1
+            ],
+            [
+              "Unassigned",
+              1,
+              0,
+              1
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (13, 'Mo', 99, 125000, 1, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "department",
+            "senior",
+            "mid",
+            "junior"
+          ],
+          "rows": [
+            [
+              "Engineering",
+              3,
+              1,
+              0
+            ],
+            [
+              "Sales",
+              0,
+              2,
+              1
+            ],
+            [
+              "Unassigned",
+              0,
+              1,
+              2
+            ]
+          ]
+        },
+        "setup": "UPDATE employees SET dept_id = NULL WHERE dept_id = 3;"
+      }
+    ]
+  },
+  {
+    "id": "sql-20-index-and-transactions",
+    "lesson": "sql-20",
+    "title": "Index, transfer, and a rollback",
+    "difficulty": "Medium",
+    "kind": "sql",
+    "statement": "Do three things, in this order:\n\n- Create an index named `idx_employees_dept_salary` on `employees(dept_id, salary)`.\n- In ONE transaction (`BEGIN` ... `COMMIT`), move Finn to the Marketing department and make Hal his manager. Look up\n  both ids by name; some tests renumber things.\n- Start a second transaction that deletes every Sales employee, then change your mind and `ROLLBACK`, so nobody is deleted.\n\nFinish with this query:\n\n`SELECT 'index' AS item, name AS value FROM sqlite_master WHERE type = 'index' AND tbl_name = 'employees' UNION ALL SELECT 'finn_department', d.name FROM employees AS e JOIN departments AS d ON d.id = e.dept_id WHERE e.name = 'Finn' UNION ALL SELECT 'finn_manager', m.name FROM employees AS e JOIN employees AS m ON m.id = e.manager_id WHERE e.name = 'Finn' UNION ALL SELECT 'sales_headcount', COUNT(*) FROM employees AS e JOIN departments AS d ON d.id = e.dept_id WHERE d.name = 'Sales';`\n\nWrite several statements separated by `;`. Only the rows of your LAST statement are compared, so finish with the SELECT described above.\n\nSchema (same in every problem):\n- `departments(id, name)`: Engineering (1), Sales (2), Marketing (3), Legal (4). Legal has nobody.\n- `employees(id, name, dept_id, salary, manager_id, hired_at)`: 10 people. Ava (the CEO) and Jay (a contractor) have no manager; Jay has no department; Ben and Cara both earn 120000. `hired_at` is an ISO date string.",
+    "examples": [
+      {
+        "input": "The base dataset",
+        "output": "item | value\nindex | idx_employees_dept_salary\nfinn_department | Marketing\nfinn_manager | Hal\nsales_headcount | 2"
+      }
+    ],
+    "hints": [
+      "`CREATE INDEX name ON table (col1, col2);`",
+      "One UPDATE can set two columns: `SET dept_id = (SELECT ...), manager_id = (SELECT ...)`.",
+      "Everything between BEGIN and ROLLBACK is undone."
+    ],
+    "setup": "CREATE TABLE departments (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE employees (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  dept_id INTEGER REFERENCES departments(id),\n  salary INTEGER NOT NULL,\n  manager_id INTEGER REFERENCES employees(id),\n  hired_at TEXT NOT NULL\n);\nINSERT INTO departments (id, name) VALUES\n  (1, 'Engineering'), (2, 'Sales'), (3, 'Marketing'), (4, 'Legal');\nINSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (1, 'Ava', 1, 150000, NULL, '2019-03-01'),\n  (2, 'Ben', 1, 120000, 1, '2020-06-15'),\n  (3, 'Cara', 1, 120000, 2, '2021-01-10'),\n  (4, 'Dan', 1, 95000, 2, '2022-08-01'),\n  (5, 'Eve', 2, 110000, 1, '2019-11-20'),\n  (6, 'Finn', 2, 70000, 5, '2023-02-14'),\n  (7, 'Gia', 2, 115000, 5, '2021-09-05'),\n  (8, 'Hal', 3, 85000, 1, '2020-04-01'),\n  (9, 'Ivy', 3, 90000, 8, '2022-05-30'),\n  (10, 'Jay', NULL, 60000, NULL, '2024-01-08');\n",
+    "starter": {
+      "sql": "-- 1) CREATE INDEX\n-- 2) BEGIN, move Finn, COMMIT\n-- 3) BEGIN, delete Sales, ROLLBACK\nSELECT 'index' AS item, name AS value FROM sqlite_master WHERE type = 'index' AND tbl_name = 'employees'\nUNION ALL\nSELECT 'finn_department', d.name FROM employees AS e JOIN departments AS d ON d.id = e.dept_id WHERE e.name = 'Finn'\nUNION ALL\nSELECT 'finn_manager', m.name FROM employees AS e JOIN employees AS m ON m.id = e.manager_id WHERE e.name = 'Finn'\nUNION ALL\nSELECT 'sales_headcount', COUNT(*) FROM employees AS e JOIN departments AS d ON d.id = e.dept_id WHERE d.name = 'Sales';"
+    },
+    "solution": {
+      "sql": "CREATE INDEX idx_employees_dept_salary ON employees (dept_id, salary);\nBEGIN;\nUPDATE employees\nSET dept_id = (SELECT id FROM departments WHERE name = 'Marketing'),\n    manager_id = (SELECT id FROM employees WHERE name = 'Hal')\nWHERE name = 'Finn';\nCOMMIT;\nBEGIN;\nDELETE FROM employees\nWHERE dept_id = (SELECT id FROM departments WHERE name = 'Sales');\nROLLBACK;\nSELECT 'index' AS item, name AS value FROM sqlite_master WHERE type = 'index' AND tbl_name = 'employees'\nUNION ALL\nSELECT 'finn_department', d.name FROM employees AS e JOIN departments AS d ON d.id = e.dept_id WHERE e.name = 'Finn'\nUNION ALL\nSELECT 'finn_manager', m.name FROM employees AS e JOIN employees AS m ON m.id = e.manager_id WHERE e.name = 'Finn'\nUNION ALL\nSELECT 'sales_headcount', COUNT(*) FROM employees AS e JOIN departments AS d ON d.id = e.dept_id WHERE d.name = 'Sales';"
+    },
+    "ordered": false,
+    "tests": [
+      {
+        "sample": true,
+        "expected": {
+          "columns": [
+            "item",
+            "value"
+          ],
+          "rows": [
+            [
+              "index",
+              "idx_employees_dept_salary"
+            ],
+            [
+              "finn_department",
+              "Marketing"
+            ],
+            [
+              "finn_manager",
+              "Hal"
+            ],
+            [
+              "sales_headcount",
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "item",
+            "value"
+          ],
+          "rows": [
+            [
+              "index",
+              "idx_employees_dept_salary"
+            ],
+            [
+              "finn_department",
+              "Marketing"
+            ],
+            [
+              "finn_manager",
+              "Hal"
+            ],
+            [
+              "sales_headcount",
+              3
+            ]
+          ]
+        },
+        "setup": "INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES\n  (11, 'Kai', 2, 80000, 5, '2025-01-01');"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "item",
+            "value"
+          ],
+          "rows": [
+            [
+              "index",
+              "idx_employees_hired"
+            ],
+            [
+              "index",
+              "idx_employees_dept_salary"
+            ],
+            [
+              "finn_department",
+              "Marketing"
+            ],
+            [
+              "finn_manager",
+              "Hal"
+            ],
+            [
+              "sales_headcount",
+              2
+            ]
+          ]
+        },
+        "setup": "CREATE INDEX idx_employees_hired ON employees (hired_at);"
+      },
+      {
+        "sample": false,
+        "expected": {
+          "columns": [
+            "item",
+            "value"
+          ],
+          "rows": [
+            [
+              "index",
+              "idx_employees_dept_salary"
+            ],
+            [
+              "finn_department",
+              "Marketing"
+            ],
+            [
+              "finn_manager",
+              "Hal"
+            ],
+            [
+              "sales_headcount",
+              2
+            ]
+          ]
+        },
+        "setup": "UPDATE departments SET id = 30 WHERE name = 'Marketing';\nUPDATE employees SET dept_id = 30 WHERE dept_id = 3;\nUPDATE employees SET id = 80 WHERE name = 'Hal';\nUPDATE employees SET manager_id = 80 WHERE manager_id = 8;"
+      }
+    ]
+  }
+]

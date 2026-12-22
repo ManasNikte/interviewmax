@@ -1,0 +1,12 @@
+{
+  "name": "learning-auto-pilot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Learning Auto Pilot: a single-user course platform with narrated 3D films, exercises, assignments and a LeetCode-style code editor.",
+  "scripts": {
+    "validate": "node tools/validate.mjs && python3 tools/validate.py",
+    "serve": "python3 tools/serve.py 8080",
+    "e2e": "node tools/e2e.mjs"
+  }
+}

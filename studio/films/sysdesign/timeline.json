@@ -1,0 +1,797 @@
+{
+ "total": 564.037,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 20.621
+  },
+  {
+   "n": 1,
+   "start": 20.621,
+   "end": 47.964
+  },
+  {
+   "n": 2,
+   "start": 47.964,
+   "end": 73.619
+  },
+  {
+   "n": 3,
+   "start": 73.619,
+   "end": 98.726
+  },
+  {
+   "n": 4,
+   "start": 98.726,
+   "end": 130.806
+  },
+  {
+   "n": 5,
+   "start": 130.806,
+   "end": 158.858
+  },
+  {
+   "n": 6,
+   "start": 158.858,
+   "end": 182.593
+  },
+  {
+   "n": 7,
+   "start": 182.593,
+   "end": 207.484
+  },
+  {
+   "n": 8,
+   "start": 207.484,
+   "end": 232.408
+  },
+  {
+   "n": 9,
+   "start": 232.408,
+   "end": 259.178
+  },
+  {
+   "n": 10,
+   "start": 259.178,
+   "end": 287.935
+  },
+  {
+   "n": 11,
+   "start": 287.935,
+   "end": 315.723
+  },
+  {
+   "n": 12,
+   "start": 315.723,
+   "end": 344.125
+  },
+  {
+   "n": 13,
+   "start": 344.125,
+   "end": 371.383
+  },
+  {
+   "n": 14,
+   "start": 371.383,
+   "end": 392.92
+  },
+  {
+   "n": 15,
+   "start": 392.92,
+   "end": 418.403
+  },
+  {
+   "n": 16,
+   "start": 418.403,
+   "end": 443.659
+  },
+  {
+   "n": 17,
+   "start": 443.659,
+   "end": 469.618
+  },
+  {
+   "n": 18,
+   "start": 469.618,
+   "end": 494.747
+  },
+  {
+   "n": 19,
+   "start": 494.747,
+   "end": 518.911
+  },
+  {
+   "n": 20,
+   "start": 518.911,
+   "end": 545.461
+  },
+  {
+   "n": 21,
+   "start": 545.461,
+   "end": 564.037
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "System design interviews / keep coming back to about twenty ideas.",
+   "cap": "System design interviews keep coming back to about twenty ideas.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 6.778
+  },
+  {
+   "scene": 0,
+   "say": "Each one fixes a real problem: / too much traffic, too much data, or a machine that dies.",
+   "cap": "Each one fixes a real problem: too much traffic, too much data, or a machine that dies.",
+   "hold": 0,
+   "start": 7.328,
+   "end": 13.455
+  },
+  {
+   "scene": 0,
+   "say": "And every fix buys one thing / and costs another. / Learn to name both.",
+   "cap": "And every fix buys one thing and costs another. Learn to name both.",
+   "hold": 0,
+   "start": 14.005,
+   "end": 18.921
+  },
+  {
+   "scene": 1,
+   "say": "Vertical versus horizontal scaling. / Your one server is running out of room.",
+   "cap": "Vertical versus horizontal scaling. Your one server is running out of room.",
+   "hold": 0,
+   "start": 21.921,
+   "end": 27.111
+  },
+  {
+   "scene": 1,
+   "say": "Scale up: / buy a bigger machine. / Simple, but there's a ceiling, and it's still one box.",
+   "cap": "Scale up: buy a bigger machine. Simple, but there's a ceiling, and it's still one box.",
+   "hold": 0,
+   "start": 27.661,
+   "end": 33.586
+  },
+  {
+   "scene": 1,
+   "say": "Scale out: / add more machines, / and put a load balancer in front.",
+   "cap": "Scale out: add more machines, and put a load balancer in front.",
+   "hold": 1.5,
+   "start": 34.136,
+   "end": 38.842
+  },
+  {
+   "scene": 1,
+   "say": "The catch: / servers must be stateless, / so any one of them can take any request.",
+   "cap": "The catch: servers must be stateless, so any one of them can take any request.",
+   "hold": 0,
+   "start": 40.892,
+   "end": 46.264
+  },
+  {
+   "scene": 2,
+   "say": "Load balancing. / One address in front, many servers behind.",
+   "cap": "Load balancing. One address in front, many servers behind.",
+   "hold": 0,
+   "start": 49.264,
+   "end": 53.679
+  },
+  {
+   "scene": 2,
+   "say": "Round robin hands requests out in turn. / Least connections picks the server doing the least.",
+   "cap": "Round robin hands requests out in turn. Least connections picks the server doing the least.",
+   "hold": 1,
+   "start": 54.229,
+   "end": 59.725
+  },
+  {
+   "scene": 2,
+   "say": "Consistent hashing sends the same user / to the same server every time.",
+   "cap": "Consistent hashing sends the same user to the same server every time.",
+   "hold": 1,
+   "start": 61.275,
+   "end": 65.955
+  },
+  {
+   "scene": 2,
+   "say": "But the balancer is now a single point of failure, / so run two.",
+   "cap": "But the balancer is now a single point of failure, so run two.",
+   "hold": 0,
+   "start": 67.505,
+   "end": 71.919
+  },
+  {
+   "scene": 3,
+   "say": "Caching. / The same hot data is read again and again.",
+   "cap": "Caching. The same hot data is read again and again.",
+   "hold": 0,
+   "start": 74.919,
+   "end": 78.846
+  },
+  {
+   "scene": 3,
+   "say": "Keep a copy in memory, / in Reddis or mem cached.",
+   "cap": "Keep a copy in memory, in Redis or Memcached.",
+   "hold": 0,
+   "start": 79.396,
+   "end": 82.885
+  },
+  {
+   "scene": 3,
+   "say": "A cache hit takes about one millisecond. / A miss goes to the database: / fifty.",
+   "cap": "A cache hit takes about 1 ms. A miss goes to the database: 50 ms.",
+   "hold": 1.5,
+   "start": 83.435,
+   "end": 89.118
+  },
+  {
+   "scene": 3,
+   "say": "The cost: / stale data. / Knowing when to throw a copy away is the hard part.",
+   "cap": "The cost: stale data. Knowing when to throw a copy away is the hard part.",
+   "hold": 0,
+   "start": 91.168,
+   "end": 97.026
+  },
+  {
+   "scene": 4,
+   "say": "Cache strategies. / Cache aside: / the app checks the cache, and on a miss, loads from the database.",
+   "cap": "Cache strategies. Cache-aside: the app checks the cache, and on a miss, loads from the database.",
+   "hold": 1,
+   "start": 100.026,
+   "end": 106.877
+  },
+  {
+   "scene": 4,
+   "say": "Write through: / every write goes to the cache and the database together.",
+   "cap": "Write-through: every write goes to the cache and the database together.",
+   "hold": 1,
+   "start": 108.427,
+   "end": 113.09
+  },
+  {
+   "scene": 4,
+   "say": "Write back: / write to the cache now, the database later. / Fast, but a crash loses data.",
+   "cap": "Write-back: write to the cache now, the database later. Fast, but a crash loses data.",
+   "hold": 1,
+   "start": 114.64,
+   "end": 120.82
+  },
+  {
+   "scene": 4,
+   "say": "When it's full, evict: / L R U drops the least recently used, / L F U the least frequently used.",
+   "cap": "When it's full, evict: LRU drops the least recently used, LFU the least frequently used.",
+   "hold": 0,
+   "start": 122.37,
+   "end": 129.107
+  },
+  {
+   "scene": 5,
+   "say": "Content delivery networks. / Your users are far from your server.",
+   "cap": "Content delivery networks. Your users are far from your server.",
+   "hold": 0,
+   "start": 132.107,
+   "end": 136.525
+  },
+  {
+   "scene": 5,
+   "say": "A C D N copies your images, video and scripts / to edge servers near every user.",
+   "cap": "A CDN copies your images, video and scripts to edge servers near every user.",
+   "hold": 1,
+   "start": 137.075,
+   "end": 142.783
+  },
+  {
+   "scene": 5,
+   "say": "A trip across the world: / two hundred milliseconds. / To the nearest edge: twenty.",
+   "cap": "A trip across the world: 200 ms. To the nearest edge: 20 ms.",
+   "hold": 1,
+   "start": 144.333,
+   "end": 149.78
+  },
+  {
+   "scene": 5,
+   "say": "The cost: / you pay for the network, / and changes take time to purge from every edge.",
+   "cap": "The cost: you pay for the network, and changes take time to purge from every edge.",
+   "hold": 0,
+   "start": 151.33,
+   "end": 157.158
+  },
+  {
+   "scene": 6,
+   "say": "Sequel versus No sequel.",
+   "cap": "SQL vs NoSQL.",
+   "hold": 0,
+   "start": 160.158,
+   "end": 161.95
+  },
+  {
+   "scene": 6,
+   "say": "Sequel databases store tables, / with joins, and acid transactions.",
+   "cap": "SQL databases store tables, with joins and ACID transactions.",
+   "hold": 1,
+   "start": 162.5,
+   "end": 167.268
+  },
+  {
+   "scene": 6,
+   "say": "No sequel stores come in four shapes: / key value, document, wide column, and graph.",
+   "cap": "NoSQL stores come in four shapes: key-value, document, wide-column and graph.",
+   "hold": 1,
+   "start": 168.818,
+   "end": 174.663
+  },
+  {
+   "scene": 6,
+   "say": "They scale out more easily, / but give up some joins and some consistency.",
+   "cap": "They scale out more easily, but give up some joins and some consistency.",
+   "hold": 0,
+   "start": 176.213,
+   "end": 180.893
+  },
+  {
+   "scene": 7,
+   "say": "Database indexing. / Without an index, a lookup scans every row.",
+   "cap": "Database indexing. Without an index, a lookup scans every row.",
+   "hold": 0,
+   "start": 183.893,
+   "end": 188.686
+  },
+  {
+   "scene": 7,
+   "say": "A B tree keeps keys sorted, / so a lookup walks down a few levels instead.",
+   "cap": "A B-tree keeps keys sorted, so a lookup walks down a few levels instead.",
+   "hold": 1.5,
+   "start": 189.236,
+   "end": 194.043
+  },
+  {
+   "scene": 7,
+   "say": "A million rows, / about three hops instead of a million reads.",
+   "cap": "A million rows: about 3 hops instead of a million reads.",
+   "hold": 0,
+   "start": 196.093,
+   "end": 200.374
+  },
+  {
+   "scene": 7,
+   "say": "The cost: / every write must update the index too, / and it takes space.",
+   "cap": "The cost: every write must update the index too, and it takes space.",
+   "hold": 0,
+   "start": 200.924,
+   "end": 205.784
+  },
+  {
+   "scene": 8,
+   "say": "Replication. / Keep copies of the data on several machines.",
+   "cap": "Replication. Keep copies of the data on several machines.",
+   "hold": 0,
+   "start": 208.784,
+   "end": 213.106
+  },
+  {
+   "scene": 8,
+   "say": "Writes go to the leader. / Followers copy them, and serve the reads.",
+   "cap": "Writes go to the leader. Followers copy them, and serve the reads.",
+   "hold": 1.5,
+   "start": 213.656,
+   "end": 217.858
+  },
+  {
+   "scene": 8,
+   "say": "If the leader dies, / a follower takes over.",
+   "cap": "If the leader dies, a follower takes over.",
+   "hold": 1,
+   "start": 219.908,
+   "end": 223.032
+  },
+  {
+   "scene": 8,
+   "say": "The cost: / replication lag. / Read from a follower too soon, and you get old data.",
+   "cap": "The cost: replication lag. Read from a follower too soon, and you get old data.",
+   "hold": 0,
+   "start": 224.582,
+   "end": 230.708
+  },
+  {
+   "scene": 9,
+   "say": "Sharding. / The data no longer fits on one machine.",
+   "cap": "Sharding. The data no longer fits on one machine.",
+   "hold": 0,
+   "start": 233.708,
+   "end": 237.548
+  },
+  {
+   "scene": 9,
+   "say": "Split it by a key. / Users A to H on shard one, I to P on shard two, and so on.",
+   "cap": "Split it by a key. Users A\u2013H on shard 1, I\u2013P on shard 2, and so on.",
+   "hold": 1.5,
+   "start": 238.098,
+   "end": 244.169
+  },
+  {
+   "scene": 9,
+   "say": "Each shard holds less, / and takes a share of the load.",
+   "cap": "Each shard holds less, and takes a share of the load.",
+   "hold": 0,
+   "start": 246.219,
+   "end": 249.613
+  },
+  {
+   "scene": 9,
+   "say": "The cost: / queries across shards, / moving data when you reshard, / and one hot key melting one shard.",
+   "cap": "The cost: queries across shards, moving data when you reshard, and one hot key melting one shard.",
+   "hold": 0,
+   "start": 250.163,
+   "end": 257.478
+  },
+  {
+   "scene": 10,
+   "say": "Consistent hashing. / With hash mod n, adding one server moves almost every key.",
+   "cap": "Consistent hashing. With hash mod N, adding one server moves almost every key.",
+   "hold": 0,
+   "start": 260.478,
+   "end": 266.25
+  },
+  {
+   "scene": 10,
+   "say": "Instead, put servers and keys on a ring. / Each key belongs to the next server clockwise.",
+   "cap": "Instead, put servers and keys on a ring. Each key belongs to the next server clockwise.",
+   "hold": 1.5,
+   "start": 266.8,
+   "end": 272.363
+  },
+  {
+   "scene": 10,
+   "say": "Add a server, / and only the keys just behind it move: / about one in n.",
+   "cap": "Add a server, and only the keys just behind it move: about 1/N.",
+   "hold": 1,
+   "start": 274.413,
+   "end": 279.795
+  },
+  {
+   "scene": 10,
+   "say": "Use virtual nodes, / many points per server, / so the load stays even.",
+   "cap": "Use virtual nodes, many points per server, so the load stays even.",
+   "hold": 0,
+   "start": 281.345,
+   "end": 286.235
+  },
+  {
+   "scene": 11,
+   "say": "The cap theorem. / Consistency, availability, and partition tolerance.",
+   "cap": "The CAP theorem. Consistency, Availability, Partition tolerance.",
+   "hold": 0,
+   "start": 289.235,
+   "end": 294.297
+  },
+  {
+   "scene": 11,
+   "say": "A network partition cuts your cluster in two. / Partitions will happen.",
+   "cap": "A network partition cuts your cluster in two. Partitions will happen.",
+   "hold": 1,
+   "start": 294.847,
+   "end": 299.341
+  },
+  {
+   "scene": 11,
+   "say": "Now choose. / Refuse requests until it heals, and stay consistent. / Or keep answering, and risk stale data.",
+   "cap": "Now choose. Refuse requests until it heals, and stay consistent. Or keep answering, and risk stale data.",
+   "hold": 1.5,
+   "start": 300.891,
+   "end": 308.316
+  },
+  {
+   "scene": 11,
+   "say": "Banks lean consistent. / Social feeds lean available.",
+   "cap": "Banks lean consistent. Social feeds lean available.",
+   "hold": 0,
+   "start": 310.366,
+   "end": 314.023
+  },
+  {
+   "scene": 12,
+   "say": "Consistency models. / After a write, what does the next read see?",
+   "cap": "Consistency models. After a write, what does the next read see?",
+   "hold": 0,
+   "start": 317.023,
+   "end": 321.199
+  },
+  {
+   "scene": 12,
+   "say": "Strong consistency: / every read sees the latest write. / Every copy must agree first.",
+   "cap": "Strong consistency: every read sees the latest write. Every copy must agree first.",
+   "hold": 1,
+   "start": 321.749,
+   "end": 327.629
+  },
+  {
+   "scene": 12,
+   "say": "Eventual consistency: / copies catch up soon, / and a read might be briefly old.",
+   "cap": "Eventual consistency: copies catch up soon, and a read might be briefly old.",
+   "hold": 1.5,
+   "start": 329.179,
+   "end": 334.806
+  },
+  {
+   "scene": 12,
+   "say": "Read your writes / is the middle ground users notice. / Strong is safer, but slower.",
+   "cap": "Read-your-writes is the middle ground users notice. Strong is safer, but slower.",
+   "hold": 0,
+   "start": 336.856,
+   "end": 342.425
+  },
+  {
+   "scene": 13,
+   "say": "Message queues. / A sudden spike of work hits your servers.",
+   "cap": "Message queues. A sudden spike of work hits your servers.",
+   "hold": 0,
+   "start": 345.425,
+   "end": 349.196
+  },
+  {
+   "scene": 13,
+   "say": "Put a queue in between. / Producers drop messages in, / workers take them out at their own pace.",
+   "cap": "Put a queue in between. Producers drop messages in, workers take them out at their own pace.",
+   "hold": 1.5,
+   "start": 349.746,
+   "end": 356.128
+  },
+  {
+   "scene": 13,
+   "say": "Kafka, Rabbit M Q, S Q S. / The spike becomes a backlog, not an outage.",
+   "cap": "Kafka, RabbitMQ, SQS. The spike becomes a backlog, not an outage.",
+   "hold": 1,
+   "start": 358.178,
+   "end": 363.52
+  },
+  {
+   "scene": 13,
+   "say": "The cost: / ordering, retries, / and messages that arrive twice.",
+   "cap": "The cost: ordering, retries, and messages that arrive twice.",
+   "hold": 0,
+   "start": 365.07,
+   "end": 369.683
+  },
+  {
+   "scene": 14,
+   "say": "Pub sub, and event driven design.",
+   "cap": "Pub/sub and event-driven design.",
+   "hold": 0,
+   "start": 372.683,
+   "end": 374.941
+  },
+  {
+   "scene": 14,
+   "say": "A service publishes one event: / order placed.",
+   "cap": "A service publishes one event: order placed.",
+   "hold": 0.5,
+   "start": 375.491,
+   "end": 378.612
+  },
+  {
+   "scene": 14,
+   "say": "Email, billing and analytics / each subscribe, and react on their own.",
+   "cap": "Email, billing and analytics each subscribe, and react on their own.",
+   "hold": 1.5,
+   "start": 379.662,
+   "end": 383.985
+  },
+  {
+   "scene": 14,
+   "say": "Adding a subscriber changes nothing upstream. / But the flow gets harder to trace.",
+   "cap": "Adding a subscriber changes nothing upstream. But the flow gets harder to trace.",
+   "hold": 0,
+   "start": 386.035,
+   "end": 391.22
+  },
+  {
+   "scene": 15,
+   "say": "Rate limiting. / One client is flooding your A P I.",
+   "cap": "Rate limiting. One client is flooding your API.",
+   "hold": 0,
+   "start": 394.22,
+   "end": 397.677
+  },
+  {
+   "scene": 15,
+   "say": "Token bucket: / tokens drip in at a steady rate. / Each request spends one.",
+   "cap": "Token bucket: tokens drip in at a steady rate. Each request spends one.",
+   "hold": 1,
+   "start": 398.227,
+   "end": 403.378
+  },
+  {
+   "scene": 15,
+   "say": "Bucket empty? / The request is rejected, / with error four twenty nine.",
+   "cap": "Bucket empty? The request is rejected, with error 429.",
+   "hold": 1.5,
+   "start": 404.928,
+   "end": 409.798
+  },
+  {
+   "scene": 15,
+   "say": "Across many servers, / the counters must live in shared state, like Reddis.",
+   "cap": "Across many servers, the counters must live in shared state, like Redis.",
+   "hold": 0,
+   "start": 411.848,
+   "end": 416.703
+  },
+  {
+   "scene": 16,
+   "say": "Proxies and A P I gateways.",
+   "cap": "Proxies and API gateways.",
+   "hold": 0,
+   "start": 419.703,
+   "end": 421.777
+  },
+  {
+   "scene": 16,
+   "say": "A forward proxy sits with the clients. / A reverse proxy sits in front of the servers.",
+   "cap": "A forward proxy sits with the clients. A reverse proxy sits in front of the servers.",
+   "hold": 1,
+   "start": 422.327,
+   "end": 427.806
+  },
+  {
+   "scene": 16,
+   "say": "A gateway is a smart reverse proxy: / it checks auth, limits rates, and routes each path to its service.",
+   "cap": "A gateway is a smart reverse proxy: it checks auth, limits rates, and routes each path to its service.",
+   "hold": 1.5,
+   "start": 429.356,
+   "end": 436.186
+  },
+  {
+   "scene": 16,
+   "say": "Everything passes through it, / so it can become the bottleneck.",
+   "cap": "Everything passes through it, so it can become the bottleneck.",
+   "hold": 0,
+   "start": 438.236,
+   "end": 441.959
+  },
+  {
+   "scene": 17,
+   "say": "Availability and redundancy. / Find every single point of failure.",
+   "cap": "Availability and redundancy. Find every single point of failure.",
+   "hold": 0,
+   "start": 444.959,
+   "end": 449.593
+  },
+  {
+   "scene": 17,
+   "say": "Run two of everything, / so when one dies, the other takes over.",
+   "cap": "Run two of everything, so when one dies, the other takes over.",
+   "hold": 1.5,
+   "start": 450.143,
+   "end": 454.34
+  },
+  {
+   "scene": 17,
+   "say": "Three nines, ninety nine point nine percent, / still allows almost nine hours down a year.",
+   "cap": "Three nines, 99.9%, still allows almost 9 hours down a year.",
+   "hold": 1,
+   "start": 456.39,
+   "end": 462.17
+  },
+  {
+   "scene": 17,
+   "say": "Four nines: under an hour. / Each extra nine costs far more.",
+   "cap": "Four nines: under an hour. Each extra nine costs far more.",
+   "hold": 0,
+   "start": 463.72,
+   "end": 467.918
+  },
+  {
+   "scene": 18,
+   "say": "Latency versus throughput. / Latency is the time for one request.",
+   "cap": "Latency versus throughput. Latency is the time for one request.",
+   "hold": 0,
+   "start": 470.918,
+   "end": 475.701
+  },
+  {
+   "scene": 18,
+   "say": "Throughput is how many requests per second.",
+   "cap": "Throughput is how many requests per second.",
+   "hold": 1,
+   "start": 476.251,
+   "end": 478.785
+  },
+  {
+   "scene": 18,
+   "say": "Look at percentiles, not averages. / P fifty is typical. / P ninety nine is your slowest one percent.",
+   "cap": "Look at percentiles, not averages. p50 is typical. p99 is your slowest 1%.",
+   "hold": 1,
+   "start": 480.335,
+   "end": 487.746
+  },
+  {
+   "scene": 18,
+   "say": "Batching raises throughput, / but each request waits longer.",
+   "cap": "Batching raises throughput, but each request waits longer.",
+   "hold": 0,
+   "start": 489.296,
+   "end": 493.047
+  },
+  {
+   "scene": 19,
+   "say": "Back of the envelope estimation. / State your assumptions, then multiply.",
+   "cap": "Back of the envelope estimation. State your assumptions, then multiply.",
+   "hold": 0,
+   "start": 496.047,
+   "end": 501.145
+  },
+  {
+   "scene": 19,
+   "say": "A U R L shortener: / one hundred million new links a month.",
+   "cap": "A URL shortener: 100 million new links a month.",
+   "hold": 0.5,
+   "start": 501.695,
+   "end": 505.684
+  },
+  {
+   "scene": 19,
+   "say": "Times twelve months, / times five years, / times five hundred bytes each.",
+   "cap": "\u00d7 12 months \u00d7 5 years \u00d7 500 bytes each.",
+   "hold": 1.5,
+   "start": 506.734,
+   "end": 511.619
+  },
+  {
+   "scene": 19,
+   "say": "About three terabytes. / And forty writes a second.",
+   "cap": "About 3 TB. And about 40 writes a second.",
+   "hold": 0,
+   "start": 513.669,
+   "end": 517.211
+  },
+  {
+   "scene": 20,
+   "say": "Observability. / Something is slow, and you need to know where.",
+   "cap": "Observability. Something is slow, and you need to know where.",
+   "hold": 0,
+   "start": 520.211,
+   "end": 524.213
+  },
+  {
+   "scene": 20,
+   "say": "Logs say what happened. / Metrics say how much. / Traces follow one request across every service.",
+   "cap": "Logs say what happened. Metrics say how much. Traces follow one request across every service.",
+   "hold": 1.5,
+   "start": 524.763,
+   "end": 531.409
+  },
+  {
+   "scene": 20,
+   "say": "Alerts wake someone up / when a metric crosses a line.",
+   "cap": "Alerts wake someone up when a metric crosses a line.",
+   "hold": 1,
+   "start": 533.459,
+   "end": 536.837
+  },
+  {
+   "scene": 20,
+   "say": "The cost: / storage, / and noise. / Alert on symptoms users feel.",
+   "cap": "The cost: storage, and noise. Alert on symptoms users feel.",
+   "hold": 0,
+   "start": 538.387,
+   "end": 543.761
+  },
+  {
+   "scene": 21,
+   "say": "Twenty concepts. / For each: the problem it solves, / and the price it charges.",
+   "cap": "20 concepts. For each: the problem it solves, and the price it charges.",
+   "hold": 0,
+   "start": 546.761,
+   "end": 552.193
+  },
+  {
+   "scene": 21,
+   "say": "In the interview, / say the trade off out loud / before anyone asks.",
+   "cap": "In the interview, say the trade-off out loud before anyone asks.",
+   "hold": 0,
+   "start": 552.743,
+   "end": 557.537
+  }
+ ]
+}

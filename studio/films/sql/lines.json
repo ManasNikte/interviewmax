@@ -1,0 +1,512 @@
+[
+ {
+  "scene": 0,
+  "say": "Most of the sequel you will ever write / comes down to about twenty commands.",
+  "cap": "Most of the SQL you will ever write comes down to about 20 commands.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "We'll use one small company the whole way: / an employees table, and a departments table.",
+  "cap": "We'll use one small company the whole way: an employees table, and a departments table.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "Watch what each command does to the rows. / That picture is the whole skill.",
+  "cap": "Watch what each command does to the rows. That picture is the whole skill.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Select and from. / Every query starts by naming a table, and the columns you want.",
+  "cap": "SELECT and FROM. Every query starts by naming a table, and the columns you want.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Select name, salary, from employees.",
+  "cap": "SELECT name, salary FROM employees;",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The table is read row by row, / and only the two columns you asked for come out.",
+  "cap": "The table is read row by row, and only the two columns you asked for come out.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Select star returns every column. / Fine for exploring, but name your columns in real code.",
+  "cap": "SELECT * returns every column. Fine for exploring, but name your columns in real code.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Where. / Keep only the rows that match a condition.",
+  "cap": "WHERE. Keep only the rows that match a condition.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Select star from employees, where salary is greater than eighty five.",
+  "cap": "SELECT * FROM employees WHERE salary > 85;",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Each row is tested. / Rows that fail drop out, before anything else happens.",
+  "cap": "Each row is tested. Rows that fail drop out, before anything else happens.",
+  "hold": 2
+ },
+ {
+  "scene": 2,
+  "say": "Where works on single rows, before grouping. / To filter groups, you'll need having.",
+  "cap": "WHERE works on single rows, before grouping. To filter groups, you'll need HAVING.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Order by, and limit. / Sort the result, then keep the first few rows.",
+  "cap": "ORDER BY and LIMIT. Sort the result, then keep the first few rows.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Order by salary, descending, / limit three.",
+  "cap": "ORDER BY salary DESC LIMIT 3;",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "The rows re-stack from highest to lowest, / and everything after the third is cut.",
+  "cap": "The rows re-stack from highest to lowest, and everything after the third is cut.",
+  "hold": 2
+ },
+ {
+  "scene": 3,
+  "say": "Without order by, row order is not guaranteed. / Never rely on it.",
+  "cap": "Without ORDER BY, row order is not guaranteed. Never rely on it.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Distinct. / Remove duplicate rows from the result.",
+  "cap": "DISTINCT. Remove duplicate rows from the result.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Select distinct department I D, from employees.",
+  "cap": "SELECT DISTINCT dept_id FROM employees;",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Seven rows carry only three different values. / The copies merge into one each.",
+  "cap": "Seven rows carry only three different values. The copies merge into one each.",
+  "hold": 2
+ },
+ {
+  "scene": 4,
+  "say": "Distinct applies to the whole selected row, / not just the first column.",
+  "cap": "DISTINCT applies to the whole selected row, not just the first column.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Insert. / Add new rows to a table.",
+  "cap": "INSERT. Add new rows to a table.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Insert into employees, / the values eight, Ivy, sales, eighty five.",
+  "cap": "INSERT INTO employees (id, name, dept_id, salary) VALUES (8, 'Ivy', 2, 85);",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "A new row slides into the table. / Every column gets a value, or its default.",
+  "cap": "A new row slides into the table. Every column gets a value, or its default.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Always list the column names. / Then the insert won't break when the table changes.",
+  "cap": "Always list the column names. Then the INSERT won't break when the table changes.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Update. / Change values in rows that already exist.",
+  "cap": "UPDATE. Change values in rows that already exist.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Update employees, set salary to salary times one point one, / where department is ops.",
+  "cap": "UPDATE employees SET salary = salary * 1.1 WHERE dept_id = 3;",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Only the two matching rows change. / The rest are untouched.",
+  "cap": "Only the two matching rows change. The rest are untouched.",
+  "hold": 2
+ },
+ {
+  "scene": 6,
+  "say": "Forget the where, / and every salary in the company changes.",
+  "cap": "Forget the WHERE, and every salary in the company changes.",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "Delete. / Remove rows from a table.",
+  "cap": "DELETE. Remove rows from a table.",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "Delete from employees, where I D equals five.",
+  "cap": "DELETE FROM employees WHERE id = 5;",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "One row is lifted out, / and the table closes the gap.",
+  "cap": "One row is lifted out, and the table closes the gap.",
+  "hold": 1.5
+ },
+ {
+  "scene": 7,
+  "say": "Without a where, it empties the whole table. / Run it as a select first, to see what you'll hit.",
+  "cap": "Without a WHERE, it empties the whole table. Run it as a SELECT first, to see what you'll hit.",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "Create, alter, and drop. / These change the shape of a table, not its rows.",
+  "cap": "CREATE, ALTER and DROP. These change the shape of a table, not its rows.",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "Create table builds the columns, / each with a type.",
+  "cap": "CREATE TABLE builds the columns, each with a type.",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "Alter table adds or removes a column later. / Drop table deletes the table, and all its data.",
+  "cap": "ALTER TABLE adds or removes a column later. DROP TABLE deletes the table, and all its data.",
+  "hold": 1.5
+ },
+ {
+  "scene": 8,
+  "say": "Drop has no undo. / Treat it with respect.",
+  "cap": "DROP has no undo. Treat it with respect.",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "Constraints. / Rules the database enforces for you.",
+  "cap": "Constraints. Rules the database enforces for you.",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "Primary key: / every row has a unique, non empty I D.",
+  "cap": "PRIMARY KEY: every row has a unique, non-empty id.",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "Foreign key: / department I D must point at a real department. / Unique, not null, and check guard single values.",
+  "cap": "FOREIGN KEY: dept_id must point at a real department. UNIQUE, NOT NULL and CHECK guard single values.",
+  "hold": 1
+ },
+ {
+  "scene": 9,
+  "say": "A bad row is rejected at the door, / so bad data never gets in.",
+  "cap": "A bad row is rejected at the door, so bad data never gets in.",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "Inner join. / Combine rows from two tables where a key matches.",
+  "cap": "INNER JOIN. Combine rows from two tables where a key matches.",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "Join departments on employee department I D equals department I D.",
+  "cap": "SELECT e.name, d.name FROM employees e JOIN departments d ON e.dept_id = d.id;",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "Each employee is wired to its department, / and the two halves fuse into one wider row.",
+  "cap": "Each employee is wired to its department, and the two halves fuse into one wider row.",
+  "hold": 2
+ },
+ {
+  "scene": 10,
+  "say": "Rows without a match on either side are dropped. / Legal has no employees, so it vanishes.",
+  "cap": "Rows without a match on either side are dropped. Legal has no employees, so it vanishes.",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "Outer joins keep the rows that don't match.",
+  "cap": "Outer joins keep the rows that don't match.",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "Left join keeps every row from the left table. / Missing values on the right become null.",
+  "cap": "LEFT JOIN keeps every row from the left table. Missing values on the right become NULL.",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "Departments left join employees, / where employee I D is null: / the departments with no one in them.",
+  "cap": "departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL",
+  "hold": 1.5
+ },
+ {
+  "scene": 11,
+  "say": "Right join is the mirror. / Full join keeps everything from both sides.",
+  "cap": "RIGHT JOIN is the mirror. FULL JOIN keeps everything from both sides.",
+  "hold": 0
+ },
+ {
+  "scene": 12,
+  "say": "Self join. / Join a table to itself, under two names.",
+  "cap": "Self join. Join a table to itself, under two names.",
+  "hold": 0
+ },
+ {
+  "scene": 12,
+  "say": "Employees as E, join employees as M, / on E's manager I D equals M's I D.",
+  "cap": "FROM employees e JOIN employees m ON e.manager_id = m.id",
+  "hold": 0
+ },
+ {
+  "scene": 12,
+  "say": "Every employee is wired up to their manager's row.",
+  "cap": "Every employee is wired up to their manager's row.",
+  "hold": 2
+ },
+ {
+  "scene": 12,
+  "say": "Ada has no manager, so an inner join drops her. / Use a left join to keep her.",
+  "cap": "Ada has no manager, so an INNER JOIN drops her. Use a LEFT JOIN to keep her.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "Aggregates. / Collapse many rows into one number.",
+  "cap": "Aggregates. Collapse many rows into one number.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "Count, sum, average, minimum, and maximum.",
+  "cap": "COUNT, SUM, AVG, MIN and MAX.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "Seven salaries fold down into a single row. / The average is ninety five.",
+  "cap": "7 salaries fold down into a single row. The average is 95.",
+  "hold": 1.5
+ },
+ {
+  "scene": 13,
+  "say": "Count star counts rows. / Count of a column skips nulls, and so do the others.",
+  "cap": "COUNT(*) counts rows. COUNT(column) skips NULLs, and so do the others.",
+  "hold": 0
+ },
+ {
+  "scene": 14,
+  "say": "Group by. / Run the aggregate once per group, instead of once overall.",
+  "cap": "GROUP BY. Run the aggregate once per group, instead of once overall.",
+  "hold": 0
+ },
+ {
+  "scene": 14,
+  "say": "Select department, count, and average salary, / group by department.",
+  "cap": "SELECT dept_id, COUNT(*), AVG(salary) FROM employees GROUP BY dept_id;",
+  "hold": 0
+ },
+ {
+  "scene": 14,
+  "say": "Rows gather into piles, / and each pile collapses into one row.",
+  "cap": "Rows gather into piles, and each pile collapses into one row.",
+  "hold": 2.5
+ },
+ {
+  "scene": 14,
+  "say": "Every selected column must be grouped, / or wrapped in an aggregate.",
+  "cap": "Every selected column must be grouped, or wrapped in an aggregate.",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Having. / Filter the groups, after they're formed.",
+  "cap": "HAVING. Filter the groups, after they're formed.",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Group by department, / having average salary greater than seventy five.",
+  "cap": "GROUP BY dept_id HAVING AVG(salary) > 75;",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Ops averages seventy, / so that whole group drops out.",
+  "cap": "Ops averages 70, so that whole group drops out.",
+  "hold": 1.5
+ },
+ {
+  "scene": 15,
+  "say": "Where filters rows, before grouping. / Having filters groups, after.",
+  "cap": "WHERE filters rows, before grouping. HAVING filters groups, after.",
+  "hold": 0
+ },
+ {
+  "scene": 16,
+  "say": "A sub query / is a query inside another query.",
+  "cap": "Subqueries: a query inside another query.",
+  "hold": 0
+ },
+ {
+  "scene": 16,
+  "say": "Who earns more than average? / Salary greater than, select average salary from employees.",
+  "cap": "Who earns more than average? WHERE salary > (SELECT AVG(salary) FROM employees)",
+  "hold": 0
+ },
+ {
+  "scene": 16,
+  "say": "The inner query runs first, and returns ninety five. / The outer query compares every row to it.",
+  "cap": "The inner query runs first, and returns 95. The outer query compares every row to it.",
+  "hold": 1.5
+ },
+ {
+  "scene": 16,
+  "say": "Only Ada and Cy clear the bar. / Ben earns exactly ninety five, which is not greater. / Sub queries also work with in, and with exists.",
+  "cap": "Only Ada and Cy clear the bar. Ben earns exactly 95, which is not greater. Subqueries also work with IN and EXISTS.",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "Common table expressions. / Name a subquery with with, and use it like a table.",
+  "cap": "Common table expressions. Name a subquery with WITH, and use it like a table.",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "With department averages as a query, / select from it, as if it were real.",
+  "cap": "WITH dept_avg AS (SELECT ...) SELECT * FROM dept_avg ...",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "A recursive C T E can walk a hierarchy: / start at Ada, then repeatedly add each person's reports.",
+  "cap": "A recursive CTE can walk a hierarchy: start at Ada, then repeatedly add each person's reports.",
+  "hold": 2
+ },
+ {
+  "scene": 17,
+  "say": "C T Es make long queries readable, / one named step at a time.",
+  "cap": "CTEs make long queries readable, one named step at a time.",
+  "hold": 0
+ },
+ {
+  "scene": 18,
+  "say": "Window functions. / Compute across related rows, without collapsing them.",
+  "cap": "Window functions. Compute across related rows, without collapsing them.",
+  "hold": 0
+ },
+ {
+  "scene": 18,
+  "say": "Rank, over, partition by department, order by salary descending.",
+  "cap": "RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)",
+  "hold": 0
+ },
+ {
+  "scene": 18,
+  "say": "Every row stays, / and a new rank column appears inside each department.",
+  "cap": "Every row stays, and a new rank column appears inside each department.",
+  "hold": 2
+ },
+ {
+  "scene": 18,
+  "say": "Lag reads the previous row. / Sum over gives a running total.",
+  "cap": "LAG() reads the previous row. SUM() OVER (ORDER BY \u2026) gives a running total.",
+  "hold": 0
+ },
+ {
+  "scene": 19,
+  "say": "Case, and coalesce. / Logic inside a query.",
+  "cap": "CASE and COALESCE. Logic inside a query.",
+  "hold": 0
+ },
+ {
+  "scene": 19,
+  "say": "Case when salary is at least a hundred, then high, / when at least eighty, then mid, / else low.",
+  "cap": "CASE WHEN salary >= 100 THEN 'high' WHEN salary >= 80 THEN 'mid' ELSE 'low' END",
+  "hold": 1
+ },
+ {
+  "scene": 19,
+  "say": "Coalesce returns the first value that isn't null. / Ada's empty manager becomes, none.",
+  "cap": "COALESCE returns the first non-NULL value. Ada's empty manager becomes 'none'.",
+  "hold": 1
+ },
+ {
+  "scene": 19,
+  "say": "Null is not equal to anything, not even null. / Test it with is null.",
+  "cap": "NULL is not equal to anything, not even NULL. Test it with IS NULL.",
+  "hold": 0
+ },
+ {
+  "scene": 20,
+  "say": "Indexes, and transactions.",
+  "cap": "Indexes and transactions.",
+  "hold": 0
+ },
+ {
+  "scene": 20,
+  "say": "An index is a sorted lookup structure. / Instead of scanning every row, the database jumps straight to the match.",
+  "cap": "An index is a sorted lookup structure. Instead of scanning every row, the database jumps straight to the match.",
+  "hold": 1
+ },
+ {
+  "scene": 20,
+  "say": "A transaction groups changes. / Begin, make them, then commit, and they all stick.",
+  "cap": "A transaction groups changes. BEGIN, make them, then COMMIT, and they all stick.",
+  "hold": 1
+ },
+ {
+  "scene": 20,
+  "say": "Or roll back, and it's as if nothing happened. / All, or nothing.",
+  "cap": "Or ROLLBACK, and it's as if nothing happened. All or nothing.",
+  "hold": 0
+ },
+ {
+  "scene": 21,
+  "say": "Twenty commands. / And one order to remember: / from, where, group by, having, select, order by, limit.",
+  "cap": "20 commands. And one order to remember: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.",
+  "hold": 0
+ },
+ {
+  "scene": 21,
+  "say": "That is the order the database runs a query in. / Write every query thinking in that order.",
+  "cap": "That is the order the database runs a query in. Write every query thinking in that order.",
+  "hold": 0
+ }
+]

@@ -1,0 +1,1482 @@
+[
+  {
+    "id": "apis-01",
+    "title": "What an API is",
+    "summary": "An API (application programming interface) is a contract that lets one program use another's capabilities without knowing how they are implemented. For web APIs the contract is the set of URLs, methods, request and response shapes, status codes and error formats a server promises to honour. Good APIs hide internals, stay stable as the implementation changes, and validate input at the boundary so bad requests fail fast and clearly.",
+    "keyPoints": [
+      "An API is a contract between a client and a provider: what you may ask, how to ask it, and what you get back.",
+      "The implementation behind the contract can change freely as long as the contract holds; breaking it breaks every client.",
+      "Web APIs are usually HTTP + JSON, but libraries, OS syscalls and message queues are APIs too.",
+      "Validate requests at the boundary and report all violations at once, so clients fix them in one round trip.",
+      "Design from the consumer's use cases (outside-in), not from your database tables (inside-out)."
+    ],
+    "quiz": [
+      {
+        "q": "A team rewrites its order service from Python to Go and keeps every endpoint, field and status code identical. What happens to existing clients?",
+        "options": [
+          "Nothing: the contract did not change",
+          "They must upgrade their SDKs",
+          "They must switch to a new API version",
+          "They lose their cached data"
+        ],
+        "answer": 0,
+        "why": "Clients depend on the contract, not the implementation. Changing language, database or hosting is invisible if requests and responses are unchanged."
+      },
+      {
+        "q": "Which of these is NOT part of a web API's contract?",
+        "options": [
+          "The JSON field names in responses",
+          "The name of the database table that stores orders",
+          "The status code returned when a resource is missing",
+          "The required request headers"
+        ],
+        "answer": 1,
+        "why": "Storage details are implementation. Leaking table names into the contract couples clients to your internals and makes refactoring a breaking change."
+      },
+      {
+        "q": "Why should a server report every validation error at once rather than the first one?",
+        "options": [
+          "It is required by HTTP",
+          "It makes responses smaller",
+          "It lets the client fix all problems in one round trip",
+          "It avoids authentication"
+        ],
+        "answer": 2,
+        "why": "Returning only the first error forces a fix-resubmit loop per field. Aggregated errors are friendlier and cheaper for both sides."
+      },
+      {
+        "q": "A mobile app team asks for an endpoint that returns exactly what one screen needs. The backend team proposes exposing each table as a CRUD endpoint instead. What is the main risk of the backend proposal?",
+        "options": [
+          "CRUD endpoints cannot be secured",
+          "JSON cannot represent tables",
+          "It needs GraphQL",
+          "Clients make many round trips and become coupled to the schema"
+        ],
+        "answer": 3,
+        "why": "Inside-out, table-shaped APIs leak the schema and push joins to the client (chatty calls). Designing from use cases keeps the contract stable and efficient."
+      }
+    ],
+    "assignment": {
+      "title": "Write the contract for a library-loans API",
+      "brief": "A city library wants a public API so third-party apps can let members search books, place holds and see their loans. Write the contract before any code: resources, endpoints, request and response shapes, and the errors a client must handle. Keep internals (database, services) out of it. Assume JSON over HTTPS.",
+      "deliverables": [
+        "A list of 6-10 endpoints (method + path + one-line purpose)",
+        "Request and response JSON examples for 'place a hold' and 'list my loans'",
+        "A table of the error cases a client must handle, with the status code for each",
+        "Three things you deliberately left out of the contract and why"
+      ],
+      "rubric": [
+        "Endpoints are named after resources and use cases, not tables",
+        "Every endpoint has a success and at least one failure example",
+        "No internal details (table names, service names, stack traces) appear in responses",
+        "A newcomer could build a client from the document alone"
+      ]
+    },
+    "problem": "apis-01-contract-check"
+  },
+  {
+    "id": "apis-02",
+    "title": "Request lifecycle",
+    "summary": "A single API call travels a long path: DNS resolution, a TCP connection, a TLS handshake, then the HTTP request through load balancers, gateways and middleware to a handler, and the response all the way back. Each hop adds latency and a place to fail, which is why connection reuse, timeouts and observability (request ids, tracing) matter. Knowing the lifecycle lets you explain where time goes and where to look when something breaks.",
+    "keyPoints": [
+      "Client side: DNS lookup → TCP handshake (1 RTT) → TLS handshake (1 RTT with TLS 1.3) → send request.",
+      "Keep-alive and HTTP/2 connection reuse skip the handshakes for later requests; cold starts pay them all.",
+      "Server side: load balancer → API gateway (auth, rate limit) → middleware (logging, parsing) → handler → data stores.",
+      "An HTTP/1.1 message is a start line, headers, an empty line, then an optional body.",
+      "Propagate a request id (e.g. `X-Request-Id` or W3C `traceparent`) through every hop so one call can be traced end to end.",
+      "Set timeouts at every hop, each shorter than the caller's, or slow dependencies pile up requests."
+    ],
+    "quiz": [
+      {
+        "q": "With TLS 1.3 over TCP and no connection reuse, how many round trips pass before the client can send its first HTTP request byte (ignoring DNS)?",
+        "options": [
+          "0",
+          "1",
+          "4",
+          "2"
+        ],
+        "answer": 3,
+        "why": "One RTT for the TCP handshake and one for the TLS 1.3 handshake. TLS 1.2 needed two RTTs, making it three in total; HTTP/3 over QUIC merges them."
+      },
+      {
+        "q": "Users report that only the first request after opening the app is slow. What is the most likely cause?",
+        "options": [
+          "Connection setup (DNS, TCP, TLS) on a cold connection",
+          "The database is overloaded",
+          "The JSON is too large",
+          "The server uses the wrong status code"
+        ],
+        "answer": 0,
+        "why": "Later requests reuse the warm connection. Pre-connecting, keep-alive and session resumption hide that one-time cost."
+      },
+      {
+        "q": "Where is authentication and rate limiting usually enforced in a well-structured API stack?",
+        "options": [
+          "Inside each handler",
+          "At the API gateway / middleware, before the handler",
+          "In the database",
+          "In the client SDK"
+        ],
+        "answer": 1,
+        "why": "Cross-cutting concerns belong at the edge so every route gets them consistently and bad traffic is rejected before it costs anything."
+      },
+      {
+        "q": "Service A (timeout 2s) calls B, which calls C. B's call to C has a 5s timeout. What goes wrong when C is slow?",
+        "options": [
+          "Nothing",
+          "A retries faster",
+          "B keeps working on requests A has already abandoned, wasting resources",
+          "C speeds up"
+        ],
+        "answer": 2,
+        "why": "Inner timeouts should be shorter than outer ones (deadline propagation); otherwise work continues for callers who have already given up."
+      }
+    ],
+    "assignment": {
+      "title": "Trace one request end to end",
+      "brief": "Pick a real API call you use (for example, loading a profile in an app). Draw its full lifecycle from the client to the database and back, naming every hop: DNS, TCP, TLS, CDN or load balancer, gateway, middleware, handler, caches and stores. Estimate the latency of each hop, mark where a request id is created and forwarded, and choose a timeout per hop.",
+      "deliverables": [
+        "A sequence diagram of the request with every hop",
+        "A latency budget table (hop, estimated ms, cold vs warm)",
+        "Timeout values per hop with a one-line justification",
+        "The raw HTTP request and response as text"
+      ],
+      "rubric": [
+        "Handshake costs are separated from per-request costs",
+        "Inner timeouts are shorter than outer ones",
+        "A request id flows through every hop",
+        "The raw HTTP message has a valid start line, headers and blank line"
+      ]
+    },
+    "problem": "apis-02-parse-http"
+  },
+  {
+    "id": "apis-03",
+    "title": "HTTP methods",
+    "summary": "HTTP methods tell the server what to do with a resource: GET reads, POST creates or triggers, PUT replaces, PATCH partially updates, DELETE removes. Their semantics are a contract with every cache, proxy and retry library in between: safe methods have no side effects, and idempotent methods can be repeated without changing the result. Using the wrong method breaks caching, prefetching and safe retries.",
+    "keyPoints": [
+      "Safe (read-only): GET, HEAD, OPTIONS, TRACE. Crawlers and prefetchers may call them freely.",
+      "Idempotent (same effect once or many times): all safe methods plus PUT and DELETE.",
+      "POST and PATCH are neither by default; make them retry-safe with an Idempotency-Key.",
+      "PUT replaces the whole resource at a known URI; POST creates under a collection and the server picks the id.",
+      "GET responses are cacheable by default; never change state on GET (think of a link prefetcher deleting rows)."
+    ],
+    "quiz": [
+      {
+        "q": "Which method should a client use to replace a user's whole profile document at `/users/42`?",
+        "options": [
+          "POST",
+          "PATCH",
+          "PUT",
+          "GET"
+        ],
+        "answer": 2,
+        "why": "PUT sends the full new representation to a known URI and is idempotent. PATCH sends only changes; POST is for creating in a collection."
+      },
+      {
+        "q": "Is `DELETE /orders/7` idempotent if the second call returns 404?",
+        "options": [
+          "No, because the status code changed",
+          "Only if it returns 204 both times",
+          "Only over HTTP/2",
+          "Yes: idempotency is about server state, not identical responses"
+        ],
+        "answer": 3,
+        "why": "After one or many DELETEs, the order is gone. The response may differ; the effect on the server is the same."
+      },
+      {
+        "q": "A web app exposes `GET /emails/9/delete`. What can go wrong?",
+        "options": [
+          "Browsers, crawlers or link prefetchers may delete emails just by following links",
+          "Nothing",
+          "GET cannot have a path parameter",
+          "It will always return 405"
+        ],
+        "answer": 0,
+        "why": "GET is promised to be safe, so agents call it freely and caches may replay it. State changes belong in POST/DELETE."
+      },
+      {
+        "q": "A network timeout hits during `POST /payments`. Why is blind retrying dangerous, and what fixes it?",
+        "options": [
+          "POST is cacheable; disable caching",
+          "POST is not idempotent; send an Idempotency-Key so the server can dedupe",
+          "POST is safe; it is fine",
+          "Switch to GET"
+        ],
+        "answer": 1,
+        "why": "The first request may have succeeded. With an idempotency key, the server replays the original response instead of charging twice."
+      }
+    ],
+    "assignment": {
+      "title": "Map methods for a ride-sharing API",
+      "brief": "Design the method and path for every operation of a ride-sharing API: request a ride, cancel it, update the pickup point, rate the driver, list past rides, and replace saved payment preferences. For each, state whether it is safe and idempotent, and how a client should retry after a timeout.",
+      "deliverables": [
+        "A table: operation, method, path, safe?, idempotent?",
+        "Retry strategy for each non-idempotent call",
+        "One example request/response pair for PATCH vs PUT on the same resource"
+      ],
+      "rubric": [
+        "No state change happens on GET",
+        "PUT vs PATCH is used correctly",
+        "Every non-idempotent call has a dedupe plan"
+      ]
+    },
+    "problem": "apis-03-method-semantics"
+  },
+  {
+    "id": "apis-04",
+    "title": "Status codes",
+    "summary": "Status codes are the machine-readable verdict of a request: 2xx success, 3xx redirection, 4xx the client's fault, 5xx the server's fault. Clients, proxies, retry libraries and dashboards act on them before reading any body, so the precise code matters: 401 vs 403, 404 vs 405, 400 vs 422, 429 vs 503. A small, consistent set used precisely beats a creative one.",
+    "keyPoints": [
+      "2xx: 200 OK, 201 Created (+ Location), 202 Accepted (async), 204 No Content.",
+      "4xx are client errors and should not be retried unchanged; 5xx are server errors and often can be (with backoff).",
+      "401 = not authenticated (who are you?); 403 = authenticated but not allowed.",
+      "400 = malformed request; 422 = well-formed but semantically invalid; 409 = conflicts with current state.",
+      "429 Too Many Requests and 503 Service Unavailable should carry Retry-After.",
+      "Never return 200 with an error in the body: it hides failures from every tool in the chain."
+    ],
+    "quiz": [
+      {
+        "q": "A logged-in user requests another customer's invoice. Which status is most appropriate (assuming you do not need to hide its existence)?",
+        "options": [
+          "401",
+          "403",
+          "404",
+          "400"
+        ],
+        "answer": 1,
+        "why": "They are authenticated (so not 401) but not permitted. Returning 404 instead is a valid choice when you want to hide that the resource exists."
+      },
+      {
+        "q": "A client POSTs syntactically valid JSON, but `end_date` is before `start_date`. Which code fits best?",
+        "options": [
+          "400",
+          "409",
+          "422",
+          "500"
+        ],
+        "answer": 2,
+        "why": "The body parses, so it is not malformed (400); it fails semantic validation, which is what 422 means."
+      },
+      {
+        "q": "A report is queued for generation and will be ready in a few minutes. What should the POST return?",
+        "options": [
+          "200 with the report",
+          "201 Created",
+          "204 No Content",
+          "202 Accepted with a status URL"
+        ],
+        "answer": 3,
+        "why": "202 says the request was accepted for processing but is not done; return a link the client can poll or a webhook it will receive."
+      },
+      {
+        "q": "Which pair should a generic HTTP client typically retry automatically (with backoff)?",
+        "options": [
+          "503 and 429",
+          "400 and 404",
+          "401 and 403",
+          "201 and 204"
+        ],
+        "answer": 0,
+        "why": "Both signal a temporary condition and can carry Retry-After. Retrying 4xx validation or auth errors unchanged just fails again."
+      }
+    ],
+    "assignment": {
+      "title": "Build the status-code playbook for your team",
+      "brief": "Your team keeps arguing about status codes. Write a one-page playbook for a typical CRUD + payments API: list the codes you will use, when to use each, and which the client should retry. Cover at least: create, read missing item, update with stale version, invalid input, expired token, insufficient role, rate limit, dependency outage.",
+      "deliverables": [
+        "A table: scenario → status code → retryable? → body example",
+        "A decision flowchart (text or drawing) for choosing a 4xx",
+        "Three anti-patterns you will forbid, with reasons"
+      ],
+      "rubric": [
+        "401 and 403 are used correctly",
+        "400, 409 and 422 are distinguished",
+        "Every retryable code mentions Retry-After or backoff"
+      ]
+    },
+    "problem": "apis-04-pick-status"
+  },
+  {
+    "id": "apis-05",
+    "title": "Headers",
+    "summary": "Headers carry metadata about a request or response: content type, authentication, caching rules, content negotiation, tracing and more. Names are case-insensitive and may repeat, which matters when you parse them. Many API features (conditional requests, compression, CORS, rate-limit info) are implemented purely with headers, keeping the body for the resource itself.",
+    "keyPoints": [
+      "Header names are case-insensitive; HTTP/2 and HTTP/3 send them lowercase.",
+      "Content-Type describes the body you send; Accept says what you can receive (with q-values for preference).",
+      "Caching: Cache-Control, ETag + If-None-Match (304 Not Modified), Last-Modified + If-Modified-Since.",
+      "Optimistic concurrency: send If-Match with the ETag you read; the server answers 412 if it changed.",
+      "Use standard headers before inventing X- headers; the X- prefix is deprecated for new headers (RFC 6648)."
+    ],
+    "quiz": [
+      {
+        "q": "A client sends `Accept: application/json` but the endpoint can only produce CSV. What should the server return?",
+        "options": [
+          "406 Not Acceptable",
+          "200 with CSV",
+          "415 Unsupported Media Type",
+          "400 Bad Request"
+        ],
+        "answer": 0,
+        "why": "406 is for unacceptable response formats. 415 is the other direction: the request body's Content-Type is unsupported."
+      },
+      {
+        "q": "Two users edit the same document. How do you stop the second save from silently overwriting the first?",
+        "options": [
+          "Use POST instead of PUT",
+          "Send If-Match with the ETag read; the server returns 412 if it changed",
+          "Add Cache-Control: no-store",
+          "Use a longer timeout"
+        ],
+        "answer": 1,
+        "why": "Conditional requests implement optimistic locking without server-side locks."
+      },
+      {
+        "q": "A client re-fetches a large unchanged resource every minute. Which headers save bandwidth?",
+        "options": [
+          "Authorization",
+          "Content-Length",
+          "If-None-Match with the ETag, answered by 304",
+          "Accept-Language"
+        ],
+        "answer": 2,
+        "why": "A 304 response has no body, so only headers travel when nothing changed."
+      },
+      {
+        "q": "Your header parser does `headers['Content-Type']` and fails for some clients. Why?",
+        "options": [
+          "Clients send invalid JSON",
+          "Content-Type is optional in HTTP/1.1",
+          "The value has q-parameters",
+          "Header names are case-insensitive; HTTP/2 clients send `content-type`"
+        ],
+        "answer": 3,
+        "why": "Always normalise header names (usually to lowercase) before lookups."
+      }
+    ],
+    "assignment": {
+      "title": "Design the header set for a document API",
+      "brief": "You are building a collaborative documents API. Decide which headers clients and servers exchange for: authentication, content negotiation (JSON and Markdown), caching of reads, safe concurrent edits, tracing, and rate-limit feedback. Write two full example exchanges (a conditional GET and a conflicting PUT).",
+      "deliverables": [
+        "A table of headers: name, direction, purpose, example value",
+        "A full conditional GET exchange that returns 304",
+        "A full PUT exchange that returns 412 and how the client recovers"
+      ],
+      "rubric": [
+        "Uses standard headers (ETag, If-Match, Cache-Control) instead of custom ones",
+        "Shows the 304 and 412 flows correctly",
+        "Header names are treated as case-insensitive"
+      ]
+    },
+    "problem": "apis-05-content-negotiation"
+  },
+  {
+    "id": "apis-06",
+    "title": "REST principles",
+    "summary": "REST (Representational State Transfer) is an architectural style: model the domain as resources identified by URIs, manipulate them through a uniform interface (standard methods and status codes), keep interactions stateless, and make responses cacheable. In practice 'RESTful' means nouns in paths, methods for verbs, sensible status codes and predictable collections. It trades some flexibility for an API that every HTTP tool already understands.",
+    "keyPoints": [
+      "Resources are nouns: `/orders/42/items`, not `/getOrderItems?id=42`.",
+      "Use plural collections (`/orders`) and item URIs (`/orders/{id}`); nest only for real containment, at most 1-2 levels.",
+      "The uniform interface (GET/POST/PUT/PATCH/DELETE + status codes) is what lets caches and tools work without custom knowledge.",
+      "Return 404 for an unknown URI and 405 + Allow for a known URI with an unsupported method.",
+      "For actions that are not CRUD, model a sub-resource (`POST /orders/42/cancellation`) or accept a pragmatic verb endpoint."
+    ],
+    "quiz": [
+      {
+        "q": "Which URI is the most RESTful way to fetch the items of order 42?",
+        "options": [
+          "GET /getOrderItems?order=42",
+          "POST /orders/items/fetch",
+          "GET /order-items-42",
+          "GET /orders/42/items"
+        ],
+        "answer": 3,
+        "why": "A nested collection under the parent resource, read with GET."
+      },
+      {
+        "q": "`DELETE /users` is sent to an API where `/users` only supports GET and POST. What is the correct response?",
+        "options": [
+          "405 Method Not Allowed with an Allow header",
+          "404 Not Found",
+          "400 Bad Request",
+          "501 Not Implemented"
+        ],
+        "answer": 0,
+        "why": "The resource exists, the method does not apply to it. 405 must list what is allowed."
+      },
+      {
+        "q": "How should you model 'cancel an order' in a resource-oriented way?",
+        "options": [
+          "GET /orders/42/cancel",
+          "POST /orders/42/cancellation (or PATCH status)",
+          "DELETE /orders (with id in body)",
+          "PUT /cancel"
+        ],
+        "answer": 1,
+        "why": "Either create a cancellation sub-resource or update the order's status. A state change must never be a GET."
+      },
+      {
+        "q": "What does statelessness buy a REST API?",
+        "options": [
+          "Smaller JSON",
+          "No need for authentication",
+          "Any server instance can handle any request, so horizontal scaling and failover are simple",
+          "Automatic versioning"
+        ],
+        "answer": 2,
+        "why": "When every request carries its own context, load balancers can route freely and servers can be replaced at will."
+      }
+    ],
+    "assignment": {
+      "title": "Design the REST surface for a food-delivery product",
+      "brief": "Model restaurants, menus, carts, orders, deliveries and reviews as resources. Write every endpoint path and method, including at least two non-CRUD actions (for example, checkout and courier assignment). Explain where you nested resources and where you did not.",
+      "deliverables": [
+        "A resource tree diagram",
+        "An endpoint table with method, path, success code and main error codes",
+        "Your modelling of two non-CRUD actions with justification"
+      ],
+      "rubric": [
+        "Paths are nouns; verbs appear only via methods or explicit action sub-resources",
+        "Nesting is at most two levels deep",
+        "404 vs 405 behaviour is specified"
+      ]
+    },
+    "problem": "apis-06-route-matcher"
+  },
+  {
+    "id": "apis-07",
+    "title": "Idempotency",
+    "summary": "An operation is idempotent if doing it many times has the same effect as doing it once. Networks lose responses, so clients must retry, and only idempotent operations are safe to retry blindly. GET, PUT and DELETE are idempotent by definition; for POST and PATCH, APIs add an Idempotency-Key header and store the first response so retries replay it instead of repeating the side effect.",
+    "keyPoints": [
+      "Idempotency concerns server state, not identical responses (a second DELETE may return 404).",
+      "Timeouts are ambiguous: the request may or may not have been processed, so the client must be able to retry safely.",
+      "Idempotency-Key: client generates a UUID per logical operation; server stores (key → request fingerprint, response) for a TTL (often 24h).",
+      "Same key + different payload is a client bug: reject it (422 or 409) rather than guess.",
+      "Store the key and the side effect atomically (same transaction), or two concurrent retries can both execute."
+    ],
+    "quiz": [
+      {
+        "q": "A client retries `POST /charges` with the same Idempotency-Key after a timeout. The first attempt succeeded. What should the server return?",
+        "options": [
+          "A new charge",
+          "409 Conflict always",
+          "The stored response of the first attempt",
+          "500"
+        ],
+        "answer": 2,
+        "why": "Replaying the original response makes the retry invisible: one charge, and the client learns its id."
+      },
+      {
+        "q": "Which is the best source for an idempotency key?",
+        "options": [
+          "A timestamp in seconds",
+          "The server's request id",
+          "The user's id",
+          "A UUID generated by the client per logical operation and reused across its retries"
+        ],
+        "answer": 3,
+        "why": "It must be unique per operation but identical across retries of that operation. A timestamp collides; a server id changes per attempt."
+      },
+      {
+        "q": "Is `PATCH /counter {\"op\": \"increment\"}` idempotent?",
+        "options": [
+          "No: each call increments again",
+          "Yes, PATCH always is",
+          "Only over HTTPS",
+          "Only with ETags"
+        ],
+        "answer": 0,
+        "why": "Relative updates are not idempotent. `{\"value\": 5}` would be; or add an idempotency key."
+      },
+      {
+        "q": "Two retries with the same key arrive at the same moment on different servers. What prevents a double charge?",
+        "options": [
+          "Nothing is needed",
+          "A unique constraint / atomic insert of the key before doing the side effect",
+          "A longer TTL",
+          "Returning 202"
+        ],
+        "answer": 1,
+        "why": "Claim the key atomically (insert-if-absent with a lock or unique index); the loser waits for or replays the winner's result."
+      }
+    ],
+    "assignment": {
+      "title": "Make a payments endpoint retry-safe",
+      "brief": "Your `POST /payments` endpoint sometimes double-charges when mobile clients retry on flaky networks. Design the idempotency mechanism: header, storage schema, TTL, concurrency handling, and what each retry scenario returns. Include a failure-in-the-middle case (charge succeeded, storing the response failed).",
+      "deliverables": [
+        "Storage schema for idempotency records",
+        "A sequence diagram for: first call, retry after success, concurrent duplicate, key reuse with different body",
+        "Your answer for the failure-in-the-middle case",
+        "Client-side retry policy (when to retry, backoff, key reuse)"
+      ],
+      "rubric": [
+        "Key claim and side effect are atomic or recoverable",
+        "Different payload with the same key is rejected",
+        "Records expire after a stated TTL",
+        "The client reuses the key only for the same logical operation"
+      ]
+    },
+    "problem": "apis-07-idempotency-store"
+  },
+  {
+    "id": "apis-08",
+    "title": "Statelessness",
+    "summary": "In a stateless API the server keeps no client session between requests: each request carries everything needed to process it (credentials, ids, cursors). That lets any instance serve any request, so scaling out, rolling deploys and failover become trivial. State still exists, but it lives in the client (tokens, cursors) or in shared stores (database, cache), never in one server's memory.",
+    "keyPoints": [
+      "Every request is self-contained: auth token, resource ids, pagination cursor, idempotency key.",
+      "Stateless servers can be added, removed or restarted at will behind a load balancer: no sticky sessions.",
+      "Signed tokens (e.g. JWT) let a server verify identity without a session lookup: verify the signature, then trust the claims.",
+      "Trade-off: self-contained tokens are hard to revoke before expiry; keep them short-lived and use refresh tokens or a denylist.",
+      "Verify the signature before reading any claim, and compare signatures in constant time."
+    ],
+    "quiz": [
+      {
+        "q": "Why do sticky sessions hurt scalability?",
+        "options": [
+          "They use more bandwidth",
+          "A user is pinned to one instance, so load spreads unevenly and that instance's failure loses sessions",
+          "They require HTTPS",
+          "They disable caching"
+        ],
+        "answer": 1,
+        "why": "Server-held session state ties clients to instances. Stateless designs move that state to tokens or shared storage."
+      },
+      {
+        "q": "A server receives a signed token whose payload says `role=admin`. What must it do before trusting that claim?",
+        "options": [
+          "Nothing, the token is from the client",
+          "Look up the role in the token's header",
+          "Verify the signature with its key, then check expiry",
+          "Base64-decode it"
+        ],
+        "answer": 2,
+        "why": "Anyone can craft a payload. Only a valid signature proves the server (or its auth provider) issued it unchanged."
+      },
+      {
+        "q": "What is the main drawback of long-lived stateless access tokens?",
+        "options": [
+          "They are slow to verify",
+          "They need sticky sessions",
+          "They cannot carry claims",
+          "They cannot be revoked easily before they expire"
+        ],
+        "answer": 3,
+        "why": "There is no session to delete. Use short expiry plus refresh tokens, or a revocation list (which reintroduces some state)."
+      },
+      {
+        "q": "Which of these is still a stateless design?",
+        "options": [
+          "Storing the cart in Redis keyed by user id, sent with each request's token",
+          "Storing the user's shopping cart in the web server's memory",
+          "Using a load balancer with session affinity",
+          "Keeping a WebSocket per user on one host for all REST calls"
+        ],
+        "answer": 0,
+        "why": "State lives in a shared store, not in the serving instance, so any instance can handle the next request."
+      }
+    ],
+    "assignment": {
+      "title": "Remove sticky sessions from a legacy API",
+      "brief": "A legacy API keeps logged-in users, carts and multi-step checkout progress in server memory, so the load balancer uses sticky sessions and deploys log everyone out. Redesign it to be stateless. Decide what goes into a token, what goes into a shared store, and how revocation and logout work.",
+      "deliverables": [
+        "A table of each piece of state and where it moves (token, client, shared store)",
+        "Token format and lifetime, plus refresh flow",
+        "How logout and admin revocation work",
+        "A deploy scenario showing no user is affected"
+      ],
+      "rubric": [
+        "No request depends on hitting a particular instance",
+        "Tokens are verified before claims are used",
+        "Revocation is addressed explicitly",
+        "Token lifetime is justified"
+      ]
+    },
+    "problem": "apis-08-stateless-token"
+  },
+  {
+    "id": "apis-09",
+    "title": "JSON and serialisation",
+    "summary": "Serialisation turns in-memory objects into bytes on the wire and back. JSON dominates web APIs because it is human-readable and universal, but it has only six types (object, array, string, number, boolean, null), no dates, no integers beyond 2^53 in JavaScript, and no schema of its own. Good APIs pin down formats explicitly (ISO 8601 dates, string ids, consistent casing) and validate payloads against a schema.",
+    "keyPoints": [
+      "JSON types: object, array, string, number, boolean, null. Dates, decimals and binary need conventions.",
+      "JavaScript numbers are doubles: ids above 2^53 lose precision, so send large ids as strings.",
+      "Use ISO 8601 / RFC 3339 timestamps in UTC (`2026-12-21T10:00:00Z`) and integer minor units for money (`amount: 1999`, `currency: \"EUR\"`).",
+      "Pick one field casing (snake_case or camelCase) and keep it everywhere; distinguish null from absent on purpose.",
+      "JSON Schema / OpenAPI let you validate payloads and generate docs and clients; binary formats (Protobuf, Avro) trade readability for size and speed."
+    ],
+    "quiz": [
+      {
+        "q": "Your API returns `\"id\": 9007199254740993` and JavaScript clients see `9007199254740992`. What happened and what is the fix?",
+        "options": [
+          "Doubles cannot represent integers above 2^53 exactly; send ids as strings",
+          "A server bug; use floats",
+          "JSON forbids large numbers; use XML",
+          "The client must use BigInt in JSON.parse automatically"
+        ],
+        "answer": 0,
+        "why": "JSON.parse produces doubles, and integers beyond 2^53 round. Twitter famously added `id_str` for this reason."
+      },
+      {
+        "q": "Which is the most robust way to represent a price in JSON?",
+        "options": [
+          "`\"price\": 19.99`",
+          "`\"amount\": 1999, \"currency\": \"USD\"`",
+          "`\"price\": \"$19.99\"`",
+          "`\"price\": [19, 99]`"
+        ],
+        "answer": 1,
+        "why": "Integer minor units avoid floating-point rounding, and an explicit currency avoids ambiguity."
+      },
+      {
+        "q": "In a PATCH body, what is the practical difference between omitting `nickname` and sending `\"nickname\": null`?",
+        "options": [
+          "None",
+          "null is invalid JSON",
+          "Omitted means 'leave unchanged'; null means 'clear the value'",
+          "Omitted means delete the user"
+        ],
+        "answer": 2,
+        "why": "Absent and null carry different intent in partial updates (JSON Merge Patch, RFC 7396, uses exactly this rule)."
+      },
+      {
+        "q": "When would you choose Protobuf over JSON for an API?",
+        "options": [
+          "For a public browser API that third parties explore by hand",
+          "When you need human-readable logs",
+          "Never; JSON is always faster",
+          "For high-volume internal service-to-service calls where size, speed and a strict schema matter"
+        ],
+        "answer": 3,
+        "why": "Binary schema formats are smaller and faster to parse and enforce contracts, at the cost of readability and tooling for humans."
+      }
+    ],
+    "assignment": {
+      "title": "Design the payload format for an events API",
+      "brief": "Define the JSON representation of a ticketing platform's Event resource: ids, title, venue, start/end times across time zones, ticket prices in several currencies, optional fields and a nested list of ticket tiers. Write a JSON Schema for it and three example payloads, including one that must fail validation.",
+      "deliverables": [
+        "The JSON Schema",
+        "Two valid and one invalid example payload, with the expected validation errors",
+        "A conventions list: casing, ids, timestamps, money, null vs absent"
+      ],
+      "rubric": [
+        "Timestamps are ISO 8601 with offset or Z",
+        "Money uses integer minor units plus currency",
+        "Large ids are strings",
+        "The invalid example produces the errors you listed"
+      ]
+    },
+    "problem": "apis-09-schema-lite"
+  },
+  {
+    "id": "apis-10",
+    "title": "Authentication",
+    "summary": "Authentication proves who is calling. APIs use API keys (identify an application), HTTP Basic (username and password, only over TLS), bearer tokens (opaque or signed, usually from OAuth 2.0 / OpenID Connect), and mutual TLS for service-to-service calls. Credentials travel in the Authorization header, never in URLs, and the server answers 401 with a WWW-Authenticate header when they are missing or invalid.",
+    "keyPoints": [
+      "Authentication = who you are; authorisation = what you may do. 401 is for the first, 403 for the second.",
+      "Send credentials in `Authorization: <scheme> <credentials>`; never in query strings (they end up in logs, history and Referer).",
+      "Basic auth is only base64, not encryption: use it only over TLS, and prefer tokens.",
+      "API keys identify a client application; rotate them, scope them, and hash them at rest like passwords.",
+      "Bearer tokens: whoever holds them can use them, so keep them short-lived; refresh tokens get new ones.",
+      "mTLS authenticates both sides with certificates and suits internal service-to-service traffic."
+    ],
+    "quiz": [
+      {
+        "q": "Why is `GET /data?api_key=abc123` a bad idea?",
+        "options": [
+          "Query strings are limited to 100 chars",
+          "API keys must be numeric",
+          "GET cannot carry credentials",
+          "URLs are logged by servers, proxies and browsers, leaking the key"
+        ],
+        "answer": 3,
+        "why": "Headers are not routinely logged or put in Referer headers; URLs are."
+      },
+      {
+        "q": "`Authorization: Basic YWxpY2U6czNjcmV0` is captured on plain HTTP. What can the attacker do?",
+        "options": [
+          "Base64-decode it to `alice:s3cret` and log in",
+          "Nothing, it is encrypted",
+          "Only replay it once",
+          "Brute-force it in a few years"
+        ],
+        "answer": 0,
+        "why": "Base64 is an encoding, not encryption. Basic auth is only acceptable over TLS."
+      },
+      {
+        "q": "A request has no token at all. What should the API return?",
+        "options": [
+          "403 Forbidden",
+          "401 Unauthorized with WWW-Authenticate",
+          "404 Not Found",
+          "400 Bad Request"
+        ],
+        "answer": 1,
+        "why": "Missing or invalid credentials mean the caller is unauthenticated: 401, and say which scheme to use."
+      },
+      {
+        "q": "How should a server store API keys it issues?",
+        "options": [
+          "Plain text for fast lookup",
+          "Base64-encoded",
+          "Hashed, showing the full key to the user only once at creation",
+          "In the client's cookie"
+        ],
+        "answer": 2,
+        "why": "A leaked database then does not leak usable keys. Keep a short prefix in clear text to identify keys in the UI."
+      }
+    ],
+    "assignment": {
+      "title": "Choose authentication for three kinds of client",
+      "brief": "A fitness platform has three kinds of API client: its own mobile app, third-party apps that read users' workouts, and internal microservices. Choose an authentication method for each, describe the credential lifecycle (issue, store, rotate, revoke), and write example requests with the right headers.",
+      "deliverables": [
+        "A comparison table: client type, method, where the credential lives, lifetime, revocation",
+        "Example requests for each client, including a 401 response with WWW-Authenticate",
+        "A key-rotation procedure with no downtime"
+      ],
+      "rubric": [
+        "No credentials in URLs",
+        "Third-party apps never see user passwords",
+        "Every credential type has a revocation path"
+      ]
+    },
+    "problem": "apis-10-authorization-header"
+  },
+  {
+    "id": "apis-11",
+    "title": "Authorisation and OAuth 2.0",
+    "summary": "Authorisation decides what an authenticated caller may do. OAuth 2.0 is the standard for delegated authorisation: a user lets an app act on their behalf with limited scopes, without giving it their password. The app gets an access token from an authorization server (Authorization Code flow with PKCE for user-facing apps, Client Credentials for machine-to-machine) and resource servers check the token's scopes on every request.",
+    "keyPoints": [
+      "OAuth 2.0 delegates access; OpenID Connect adds an ID token on top for login (identity).",
+      "Authorization Code + PKCE is the flow for web, mobile and SPA apps; the Implicit and Password grants are deprecated.",
+      "Client Credentials: a service gets a token for itself, with no user involved.",
+      "Scopes limit what a token may do (least privilege); the API returns 403 `insufficient_scope` when one is missing.",
+      "Check object-level permissions too: a valid `orders:read` scope does not mean this user may read order 42 (BOLA, OWASP API #1)."
+    ],
+    "quiz": [
+      {
+        "q": "Which OAuth flow should a single-page or mobile app use to act on behalf of a user?",
+        "options": [
+          "Implicit grant",
+          "Resource Owner Password Credentials",
+          "Authorization Code with PKCE",
+          "Client Credentials"
+        ],
+        "answer": 2,
+        "why": "PKCE protects public clients that cannot keep a secret. Implicit and Password grants are deprecated in OAuth 2.1."
+      },
+      {
+        "q": "A token has scope `orders:read`. The user calls `GET /orders/99`, an order belonging to someone else. What should happen?",
+        "options": [
+          "200, the scope matches",
+          "401",
+          "500",
+          "403 or 404: scope allows the operation type, but object-level checks deny this order"
+        ],
+        "answer": 3,
+        "why": "Scopes are coarse. Broken object-level authorisation (BOLA) is the top API vulnerability; always check ownership."
+      },
+      {
+        "q": "A nightly billing job calls the invoices API. No user is involved. Which grant fits?",
+        "options": [
+          "Client Credentials",
+          "Authorization Code",
+          "Device Code",
+          "Refresh token only"
+        ],
+        "answer": 0,
+        "why": "Client Credentials issues a token to the service itself."
+      },
+      {
+        "q": "What does PKCE protect against?",
+        "options": [
+          "Token expiry",
+          "An attacker who intercepts the authorization code exchanging it for a token",
+          "CORS errors",
+          "Weak passwords"
+        ],
+        "answer": 1,
+        "why": "The client proves it started the flow by presenting the code_verifier matching the code_challenge it sent."
+      }
+    ],
+    "assignment": {
+      "title": "Design OAuth scopes and checks for a photo-sharing API",
+      "brief": "Third-party apps want to read users' albums, upload photos and manage followers. Define the scopes, which flow each kind of client uses, and the authorisation checks each endpoint performs (scope check plus object-level rules such as private albums and shared albums).",
+      "deliverables": [
+        "A scope list with descriptions shown on the consent screen",
+        "An endpoint table: method, path, required scopes, object-level rule",
+        "A sequence diagram of the Authorization Code + PKCE flow",
+        "Two attack scenarios and how your checks stop them"
+      ],
+      "rubric": [
+        "Scopes follow least privilege (read separate from write)",
+        "Every endpoint has an object-level rule, not just a scope",
+        "No deprecated grant is used for user-facing clients"
+      ]
+    },
+    "problem": "apis-11-scope-check"
+  },
+  {
+    "id": "apis-12",
+    "title": "HTTPS / TLS",
+    "summary": "HTTPS is HTTP over TLS, which gives three guarantees: confidentiality (encryption), integrity (tamper detection) and authentication (the server proves its identity with a certificate chained to a trusted CA). The handshake negotiates keys with forward secrecy; the client must verify the certificate chain, validity dates and that the certificate's names cover the hostname. Every API should be HTTPS-only, with HSTS and modern TLS versions.",
+    "keyPoints": [
+      "TLS gives confidentiality, integrity and server authentication; mTLS adds client authentication.",
+      "TLS 1.3 handshake: 1 RTT (0-RTT resumption is possible but replayable, so only for idempotent requests).",
+      "Certificate checks: chain to a trusted root, not expired/revoked, and Subject Alternative Name matches the host.",
+      "Wildcards cover exactly one label: `*.example.com` matches `api.example.com`, not `example.com` or `a.b.example.com`.",
+      "Never disable certificate verification in clients, not even 'temporarily'; it removes the authentication guarantee.",
+      "Redirect HTTP to HTTPS for browsers, send HSTS, and for APIs simply refuse plain HTTP."
+    ],
+    "quiz": [
+      {
+        "q": "A developer sets `verify=False` in their HTTP client to fix a certificate error. What do they lose?",
+        "options": [
+          "Nothing important; traffic is still encrypted",
+          "Server authentication: an attacker in the middle can present any certificate",
+          "Compression",
+          "HTTP/2"
+        ],
+        "answer": 1,
+        "why": "Encryption to an unverified party is encryption to the attacker. Fix the trust store or hostname instead."
+      },
+      {
+        "q": "Does a certificate for `*.example.com` cover `example.com`?",
+        "options": [
+          "Yes",
+          "Only with TLS 1.3",
+          "No, the wildcard needs exactly one label",
+          "Only on port 443"
+        ],
+        "answer": 2,
+        "why": "The apex must be listed separately as its own SAN entry."
+      },
+      {
+        "q": "Why is TLS 1.3 0-RTT data only safe for idempotent requests?",
+        "options": [
+          "It is unencrypted",
+          "It has no headers",
+          "It is slower",
+          "It can be replayed by an attacker"
+        ],
+        "answer": 3,
+        "why": "Early data is not protected against replay, so a replayed POST could execute twice."
+      },
+      {
+        "q": "What does forward secrecy (ephemeral key exchange) protect?",
+        "options": [
+          "Past recorded sessions if the server's private key leaks later",
+          "Future sessions after a key leak",
+          "Against expired certificates",
+          "Against DNS spoofing"
+        ],
+        "answer": 0,
+        "why": "Session keys are ephemeral, so a stolen long-term key cannot decrypt previously captured traffic."
+      }
+    ],
+    "assignment": {
+      "title": "Harden the TLS setup of a public API",
+      "brief": "Your public API is served at `api.example.com` and `eu.api.example.com`, with an internal admin API. Specify the certificate names you need, TLS versions and settings, HTTP-to-HTTPS policy, HSTS, certificate rotation and monitoring, and whether internal calls use mTLS.",
+      "deliverables": [
+        "A certificate plan (names, wildcard or not, issuer, renewal)",
+        "A TLS configuration checklist with justifications",
+        "An incident runbook for an expired certificate"
+      ],
+      "rubric": [
+        "Every hostname is covered correctly by a SAN",
+        "TLS 1.0/1.1 are disabled",
+        "Renewal is automated and monitored"
+      ]
+    },
+    "problem": "apis-12-cert-hostname"
+  },
+  {
+    "id": "apis-13",
+    "title": "CORS",
+    "summary": "Browsers block a page from reading responses from another origin unless the server opts in with CORS headers. For 'non-simple' requests (methods other than GET/HEAD/POST, custom headers, JSON content type) the browser first sends a preflight OPTIONS request, and the server's Access-Control-Allow-* headers decide whether the real request goes out. CORS protects users' browsers, not your server: curl and backends ignore it.",
+    "keyPoints": [
+      "An origin is scheme + host + port: `https://app.example.com` ≠ `http://app.example.com` ≠ `https://app.example.com:8443`.",
+      "Preflight: OPTIONS with Origin, Access-Control-Request-Method and -Headers; answer with Allow-Origin, -Methods, -Headers, -Max-Age.",
+      "`Access-Control-Allow-Origin: *` cannot be combined with credentials (cookies); echo the specific allowed origin and add `Vary: Origin`.",
+      "CORS is not authentication: non-browser clients ignore it, so still authenticate every request.",
+      "Max-Age caches the preflight and removes a round trip for repeated calls."
+    ],
+    "quiz": [
+      {
+        "q": "A SPA at `https://app.example.com` calls `https://api.example.com` with cookies. The API responds `Access-Control-Allow-Origin: *` and `Allow-Credentials: true`. What happens?",
+        "options": [
+          "The browser blocks the response: `*` is not allowed with credentials",
+          "It works",
+          "The browser drops the cookies but shows the data",
+          "The server returns 401"
+        ],
+        "answer": 0,
+        "why": "With credentials, the server must echo the exact origin (and add Vary: Origin)."
+      },
+      {
+        "q": "Which request triggers a preflight?",
+        "options": [
+          "GET with no custom headers",
+          "POST with Content-Type: application/json",
+          "HEAD",
+          "POST with a form-urlencoded body"
+        ],
+        "answer": 1,
+        "why": "application/json is not a CORS-safelisted content type, so the browser asks first."
+      },
+      {
+        "q": "Why add `Vary: Origin` when echoing the origin?",
+        "options": [
+          "It is required by TLS",
+          "It speeds up preflights",
+          "So shared caches do not serve one origin's CORS response to another origin",
+          "It enables cookies"
+        ],
+        "answer": 2,
+        "why": "The response differs per Origin; Vary tells caches to key on it."
+      },
+      {
+        "q": "A teammate says 'CORS protects our API from attackers'. What is wrong?",
+        "options": [
+          "Nothing",
+          "CORS only applies to GraphQL",
+          "CORS replaces CSRF tokens",
+          "CORS is enforced by browsers only; attackers using curl or a server ignore it"
+        ],
+        "answer": 3,
+        "why": "CORS relaxes the browser's same-origin policy for chosen origins; server-side auth is still essential."
+      }
+    ],
+    "assignment": {
+      "title": "Write the CORS policy for a multi-frontend API",
+      "brief": "Your API serves a production SPA, a staging SPA, partner widgets embedded on unknown sites (read-only, no cookies), and local development. Write the CORS policy: which origins, methods, headers and credentials per route group, and preflight caching. Show the preflight exchanges for two cases.",
+      "deliverables": [
+        "A policy table per route group",
+        "Two complete preflight request/response exchanges (one allowed, one rejected)",
+        "An explanation of why the public widget routes may use `*` and the account routes may not"
+      ],
+      "rubric": [
+        "No `*` with credentials",
+        "Vary: Origin is set when echoing origins",
+        "Local development does not weaken production rules"
+      ]
+    },
+    "problem": "apis-13-cors-preflight"
+  },
+  {
+    "id": "apis-14",
+    "title": "Pagination",
+    "summary": "Collections must be returned in pages to bound response size and latency. Offset/limit pagination is simple and allows jumping to page N, but deep offsets are slow (the database still walks skipped rows) and concurrent inserts cause duplicates or gaps. Cursor (keyset) pagination encodes the position of the last item seen, uses an index seek, and stays consistent under writes, which is why large APIs prefer it.",
+    "keyPoints": [
+      "Offset: `?limit=20&offset=40`; cost grows with offset, and inserts shift pages (duplicates or skipped items).",
+      "Keyset/cursor: `WHERE (created_at, id) < (:c, :id) ORDER BY created_at DESC, id DESC LIMIT 20`, an index seek at any depth.",
+      "The sort key must be unique: add the id as a tie-breaker.",
+      "Return an opaque `next_cursor` (often base64-encoded) and `null` when done; clients should not build cursors.",
+      "Always cap `limit` server-side; total counts are expensive on large tables, so make them optional."
+    ],
+    "quiz": [
+      {
+        "q": "Why does `OFFSET 1000000 LIMIT 20` get slow?",
+        "options": [
+          "Network latency",
+          "JSON encoding",
+          "TLS overhead",
+          "The database must still read and discard a million rows"
+        ],
+        "answer": 3,
+        "why": "Offsets are not seeks. Keyset pagination jumps straight to the position via the index."
+      },
+      {
+        "q": "While a user pages through a feed with offset pagination, 5 new items are inserted at the top. What do they see on the next page?",
+        "options": [
+          "5 items they already saw, repeated",
+          "Exactly the next items",
+          "An error",
+          "5 items skipped"
+        ],
+        "answer": 0,
+        "why": "Everything shifts down by 5, so the next offset window overlaps the previous page."
+      },
+      {
+        "q": "Why add `id` to a cursor sorted by `created_at`?",
+        "options": [
+          "To make cursors longer",
+          "created_at is not unique; without a tie-breaker, items with equal timestamps can be skipped or repeated",
+          "IDs are required by HTTP",
+          "For security"
+        ],
+        "answer": 1,
+        "why": "The ordering must be total for 'strictly after the cursor' to be well-defined."
+      },
+      {
+        "q": "What is a real downside of cursor pagination?",
+        "options": [
+          "It is slower for deep pages",
+          "It needs offsets",
+          "You cannot jump directly to page 50",
+          "It breaks under concurrent writes"
+        ],
+        "answer": 2,
+        "why": "Cursors give next/previous navigation, not random access. That is usually fine for feeds and APIs."
+      }
+    ],
+    "assignment": {
+      "title": "Paginate an activity feed",
+      "brief": "An activity feed has 500 million rows and new events every second. Design the pagination API: parameters, response envelope, cursor format and encoding, default and maximum page size, and the SQL query with the index it needs. Explain how clients detect the end and how you would support 'newer than' polling.",
+      "deliverables": [
+        "Request/response examples for the first, middle and last page",
+        "Cursor format and why it is opaque",
+        "The SQL query and the index",
+        "How 'load newer items' works"
+      ],
+      "rubric": [
+        "Sort key is total (has a tie-breaker)",
+        "limit is capped server-side",
+        "Deep pages use an index seek, not OFFSET"
+      ]
+    },
+    "problem": "apis-14-cursor-pagination"
+  },
+  {
+    "id": "apis-15",
+    "title": "Filtering, sorting, searching",
+    "summary": "Collection endpoints let clients narrow and order results with query parameters: equality filters (`?status=active`), ranges (`?min_price=10`), sorting (`?sort=-created_at,name`) and free-text search (`?q=laptop`). Conventions should be consistent across every endpoint, validated against an allow-list of fields, and backed by indexes, because every new filter is a new query plan you must support.",
+    "keyPoints": [
+      "Common conventions: `field=value`, `min_`/`max_` or `field[gte]=`, `sort=-a,b` (minus = descending), `q=` for search.",
+      "Allow-list filterable and sortable fields; reject unknown ones with 400 instead of silently ignoring them.",
+      "Apply filters before sorting and pagination; make the sort stable and total (add id as the last key).",
+      "Each filter/sort combination needs index support; full-text search usually belongs in a search engine (Elasticsearch, Postgres tsvector).",
+      "Never build SQL by concatenating query parameters: map them to parameterised queries."
+    ],
+    "quiz": [
+      {
+        "q": "A client sends `?sort=password_hash`. What should the API do?",
+        "options": [
+          "Sort by it",
+          "Ignore it silently",
+          "Reject with 400: only allow-listed fields are sortable",
+          "Return 500"
+        ],
+        "answer": 2,
+        "why": "Allow-lists prevent leaking data through ordering and stop unindexed, expensive sorts."
+      },
+      {
+        "q": "`?sort=-price,name` means:",
+        "options": [
+          "price ascending, then name descending",
+          "only name",
+          "price descending only",
+          "price descending, then name ascending for ties"
+        ],
+        "answer": 3,
+        "why": "The minus applies to its own field; later fields break ties."
+      },
+      {
+        "q": "Search with `WHERE name LIKE '%lap%'` is slow on a large table. Why, and what helps?",
+        "options": [
+          "A leading wildcard cannot use a B-tree index; use full-text or trigram indexes or a search engine",
+          "LIKE is deprecated",
+          "Too many columns",
+          "It needs HTTPS"
+        ],
+        "answer": 0,
+        "why": "Prefix matches can use indexes; substring matches need specialised ones."
+      },
+      {
+        "q": "Why should filters be applied before pagination?",
+        "options": [
+          "They should not",
+          "Otherwise pages would contain fewer items than limit and cursors would point into the unfiltered set",
+          "For caching",
+          "For CORS"
+        ],
+        "answer": 1,
+        "why": "Pagination must walk the filtered, sorted result, or pages become inconsistent."
+      }
+    ],
+    "assignment": {
+      "title": "Design the query language for a product catalogue",
+      "brief": "A marketplace catalogue needs filtering by category, brand, price range, rating and availability, sorting by price, rating and newest, and text search on titles. Define the query parameters, validation rules and error responses, and the indexes or search infrastructure needed.",
+      "deliverables": [
+        "The query-parameter specification with examples",
+        "Validation rules and the 400 error body for a bad parameter",
+        "Indexes or search engine fields needed for the top 3 queries"
+      ],
+      "rubric": [
+        "Unknown fields are rejected, not ignored",
+        "Sorting is stable with a tie-breaker",
+        "Text search is not a leading-wildcard LIKE"
+      ]
+    },
+    "problem": "apis-15-query-filters"
+  },
+  {
+    "id": "apis-16",
+    "title": "Versioning",
+    "summary": "APIs change, but clients upgrade slowly, so breaking changes need a new version while old ones keep working for a deprecation period. Versions are carried in the URL path (`/v2/...`, simplest and most common), a header (`Api-Version: 2`), a media type (`application/vnd.acme.v2+json`) or a date-based header (Stripe). Most changes should be additive and non-breaking so new versions are rare.",
+    "keyPoints": [
+      "Non-breaking: add an optional field, a new endpoint, a new optional parameter. Breaking: remove/rename fields, change types or semantics, add a required field.",
+      "Clients must ignore unknown fields (the tolerant reader), or every addition becomes breaking.",
+      "URL versioning is visible and cache-friendly; header/media-type versioning keeps URLs stable but is easier to forget.",
+      "Announce deprecation with `Deprecation` and `Sunset` headers, docs and emails, and track usage per version before removal.",
+      "Stripe-style date versions pin each account to the API as of its signup and translate responses through version 'gates'."
+    ],
+    "quiz": [
+      {
+        "q": "Which change is NOT breaking for well-behaved clients?",
+        "options": [
+          "Renaming `user_name` to `username`",
+          "Adding an optional `nickname` field to responses",
+          "Changing `price` from number to string",
+          "Making `phone` required on create"
+        ],
+        "answer": 1,
+        "why": "Additions are safe as long as clients ignore unknown fields."
+      },
+      {
+        "q": "What is the main argument for URL path versioning?",
+        "options": [
+          "It is the only one HTTP allows",
+          "It avoids all breaking changes",
+          "It is explicit, easy to route, test in a browser and cache",
+          "It needs no documentation"
+        ],
+        "answer": 2,
+        "why": "Visibility and simple routing are why most public APIs use `/v1/`."
+      },
+      {
+        "q": "How do you know when it is safe to remove v1?",
+        "options": [
+          "After one week",
+          "When v3 ships",
+          "Never remove versions",
+          "When metrics show traffic has dropped to an agreed threshold after the announced Sunset date"
+        ],
+        "answer": 3,
+        "why": "Measure per-version usage, contact remaining clients, and honour the published sunset date."
+      },
+      {
+        "q": "Why version the API instead of just changing it and telling everyone?",
+        "options": [
+          "Clients deploy on their own schedule (mobile apps live for years); a silent change breaks them in production",
+          "Versions are faster",
+          "HTTP requires it",
+          "To avoid HTTPS"
+        ],
+        "answer": 0,
+        "why": "You do not control when clients upgrade, especially installed mobile apps."
+      }
+    ],
+    "assignment": {
+      "title": "Plan a breaking change",
+      "brief": "Your v1 Orders API returns `total` as a float in dollars and `customer` as a name string. You need integer cents and a nested customer object. Plan v2: what changes, how both versions are served from one codebase, how clients are told, and when v1 is removed.",
+      "deliverables": [
+        "A v1 vs v2 response diff",
+        "How requests are routed and translated between versions",
+        "A deprecation timeline with Deprecation/Sunset headers and communication steps",
+        "The metric that gates v1 removal"
+      ],
+      "rubric": [
+        "Only truly breaking changes go into v2; additive ones also go to v1",
+        "Old clients keep working until the sunset date",
+        "Removal is gated by measured usage"
+      ]
+    },
+    "problem": "apis-16-version-resolution"
+  },
+  {
+    "id": "apis-17",
+    "title": "Rate limiting and throttling",
+    "summary": "Rate limiting caps how many requests a client may make in a period, protecting the service from abuse, runaway scripts and noisy neighbours, and enforcing plan quotas. Common algorithms are fixed window, sliding window (log or counter), token bucket and leaky bucket, each trading accuracy, burst tolerance and memory. Limited requests get 429 Too Many Requests with Retry-After, and well-behaved clients back off with jitter.",
+    "keyPoints": [
+      "Fixed window is cheap but allows 2x bursts at window edges; sliding windows fix that.",
+      "Token bucket: tokens refill at rate r up to capacity b, which allows bursts of b and an average rate of r. The most common choice.",
+      "Limit per API key / user / IP, and per endpoint for expensive operations; distributed limits need a shared store (Redis + atomic scripts).",
+      "Respond 429 with `Retry-After`; expose `RateLimit-Limit` / `-Remaining` / `-Reset` so clients can pace themselves.",
+      "Clients: exponential backoff with jitter, honour Retry-After, and never retry in a tight loop."
+    ],
+    "quiz": [
+      {
+        "q": "A fixed-window limiter allows 100 requests per minute. How many can a client send in 2 seconds around a window boundary?",
+        "options": [
+          "200",
+          "100",
+          "50",
+          "Unlimited"
+        ],
+        "answer": 0,
+        "why": "100 at 0:59 and 100 at 1:00. Sliding windows or token buckets avoid this edge burst."
+      },
+      {
+        "q": "Which algorithm explicitly allows short bursts while enforcing an average rate?",
+        "options": [
+          "Fixed window",
+          "Token bucket",
+          "Round robin",
+          "Sliding log with limit 1"
+        ],
+        "answer": 1,
+        "why": "The bucket capacity is the burst; the refill rate is the sustained rate."
+      },
+      {
+        "q": "Your API runs on 20 instances, each with an in-memory limit of 100/min. What is the effective limit per client?",
+        "options": [
+          "100/min",
+          "5/min",
+          "Up to 2000/min, depending on load balancing",
+          "Exactly 20/min"
+        ],
+        "answer": 2,
+        "why": "Per-instance limits multiply. Use a shared counter store or divide the budget per instance."
+      },
+      {
+        "q": "Why add random jitter to client retry backoff?",
+        "options": [
+          "To make retries faster",
+          "It is required by HTTP",
+          "To bypass the limiter",
+          "So many clients that failed together do not retry in synchronised waves (thundering herd)"
+        ],
+        "answer": 3,
+        "why": "Synchronised retries recreate the overload that caused the failures."
+      }
+    ],
+    "assignment": {
+      "title": "Design rate limits for a public API with paid plans",
+      "brief": "A public API has free, pro and enterprise plans, an expensive search endpoint, and occasional abusive scrapers. Choose algorithms, limits and keys (per key, per IP, per endpoint), where the limiter runs, how state is shared across instances, and what clients see when limited.",
+      "deliverables": [
+        "A limits table per plan and endpoint",
+        "Algorithm choice with burst behaviour explained",
+        "Architecture of the distributed limiter (store, atomicity, failure mode if the store is down)",
+        "Example 429 response with headers"
+      ],
+      "rubric": [
+        "429 includes Retry-After",
+        "Limits are shared correctly across instances",
+        "The fail-open vs fail-closed decision is justified"
+      ]
+    },
+    "problem": "apis-17-sliding-window"
+  },
+  {
+    "id": "apis-18",
+    "title": "REST vs GraphQL vs gRPC",
+    "summary": "REST, GraphQL and gRPC are three API styles with different trade-offs. REST exposes resources over plain HTTP and gets caching and tooling for free; GraphQL exposes one endpoint and a typed schema where clients select exactly the fields they need; gRPC uses Protobuf over HTTP/2 for fast, strongly typed, streaming service-to-service calls. The right choice depends on who the clients are and what they need.",
+    "keyPoints": [
+      "REST: resource URLs, HTTP caching, simplest for public APIs; risk of over/under-fetching.",
+      "GraphQL: client-chosen fields, one round trip for nested data, strong schema; harder HTTP caching, needs query cost limits and DataLoader to avoid N+1.",
+      "gRPC: Protobuf + HTTP/2, small and fast, bidirectional streaming, generated clients; poor native browser support (needs gRPC-Web).",
+      "Common combination: gRPC between internal services, REST or GraphQL at the edge (BFF).",
+      "Pick by client: third parties → REST; many varied UIs → GraphQL; internal low-latency → gRPC."
+    ],
+    "quiz": [
+      {
+        "q": "A mobile screen needs a user, their last 5 orders and each order's items; the REST API needs 7 calls. Which style helps most?",
+        "options": [
+          "gRPC",
+          "SOAP",
+          "Webhooks",
+          "GraphQL"
+        ],
+        "answer": 3,
+        "why": "GraphQL fetches the nested selection in one round trip with exactly the needed fields."
+      },
+      {
+        "q": "What is a classic GraphQL server performance trap?",
+        "options": [
+          "N+1 queries when resolvers fetch children one by one; fixed with batching (DataLoader)",
+          "Too few endpoints",
+          "No schema",
+          "It cannot use JSON"
+        ],
+        "answer": 0,
+        "why": "Each resolver runs per parent; batching collapses them into one query per level."
+      },
+      {
+        "q": "Why is gRPC popular between internal microservices?",
+        "options": [
+          "It is human-readable",
+          "Compact binary encoding, HTTP/2 multiplexing, streaming and generated typed clients",
+          "Browsers support it natively",
+          "It needs no schema"
+        ],
+        "answer": 1,
+        "why": "Performance and contract-first code generation matter most inside the data centre."
+      },
+      {
+        "q": "Which is hardest with GraphQL compared with REST?",
+        "options": [
+          "Strong typing",
+          "Fetching nested data",
+          "Standard HTTP/CDN caching of responses",
+          "Introspection"
+        ],
+        "answer": 2,
+        "why": "Most queries are POSTs to one URL with varying bodies; caching needs persisted queries or client-side caches."
+      }
+    ],
+    "assignment": {
+      "title": "Choose API styles for a streaming platform",
+      "brief": "A video platform has a public partner API, a web and TV app with many screens, and 40 internal services (recommendations, billing, playback). Choose an API style for each boundary and justify it. Sketch one REST endpoint, one GraphQL query, and one gRPC service definition for the same 'video details' data.",
+      "deliverables": [
+        "An architecture diagram labelling each boundary's style",
+        "The three sketches for 'video details'",
+        "A trade-off table (caching, typing, performance, tooling, browser support)"
+      ],
+      "rubric": [
+        "Each choice is justified by its clients' needs",
+        "GraphQL's N+1 and caching costs are addressed",
+        "Browser constraints for gRPC are noted"
+      ]
+    },
+    "problem": "apis-18-field-projection"
+  },
+  {
+    "id": "apis-19",
+    "title": "Webhooks and real-time",
+    "summary": "APIs push events to clients in several ways: webhooks (the server POSTs events to a URL the client registered), Server-Sent Events (a one-way stream over HTTP), WebSockets (bidirectional), and long polling. Webhooks are the standard for server-to-server notifications, and they need signatures, retries with backoff, idempotent receivers and ordering-tolerant handling because delivery is at-least-once.",
+    "keyPoints": [
+      "Polling wastes requests; webhooks push events as they happen.",
+      "Sign every webhook (HMAC of timestamp + body with a shared secret); receivers verify with constant-time comparison and reject old timestamps.",
+      "Delivery is at-least-once: retry on timeouts/5xx with exponential backoff; receivers dedupe by event id.",
+      "Receivers should return 2xx fast and process asynchronously; 410 Gone means unsubscribe.",
+      "For browsers: SSE for server→client streams (auto-reconnect over plain HTTP), WebSockets for bidirectional chat or collaboration."
+    ],
+    "quiz": [
+      {
+        "q": "Why include a timestamp in the signed part of a webhook?",
+        "options": [
+          "For sorting",
+          "HTTP requires it",
+          "To prevent replay of an old, validly signed request",
+          "To compress the body"
+        ],
+        "answer": 2,
+        "why": "Receivers reject signatures older than a few minutes, so captured requests cannot be replayed later."
+      },
+      {
+        "q": "A receiver gets the same `payment.succeeded` event twice. What is the right behaviour?",
+        "options": [
+          "Process it twice",
+          "Return 500 so it stops",
+          "Return 410",
+          "Dedupe by event id and acknowledge the duplicate with 2xx"
+        ],
+        "answer": 3,
+        "why": "At-least-once delivery means duplicates are normal; idempotent handling makes them harmless."
+      },
+      {
+        "q": "A receiver does 30 seconds of work before responding, and the sender times out at 10s. What happens?",
+        "options": [
+          "The sender retries, causing duplicate processing and wasted load",
+          "Nothing",
+          "The event is lost forever",
+          "The sender switches to SSE"
+        ],
+        "answer": 0,
+        "why": "Acknowledge quickly, enqueue the work, and process asynchronously."
+      },
+      {
+        "q": "A live sports score page only needs updates from server to browser. Which is the simplest fit?",
+        "options": [
+          "Webhooks",
+          "Server-Sent Events",
+          "gRPC",
+          "Polling every 100 ms"
+        ],
+        "answer": 1,
+        "why": "SSE is one-way, works over normal HTTP and reconnects automatically. Webhooks target servers, not browsers."
+      }
+    ],
+    "assignment": {
+      "title": "Design a webhook system for an e-commerce platform",
+      "brief": "Merchants want notifications for order created, paid, shipped and refunded. Design registration, event payloads, signing, the retry schedule, dead-lettering, ordering guarantees (or the lack of them), and a receiver checklist for merchants.",
+      "deliverables": [
+        "Event payload schema with id, type, created time and data",
+        "Signature scheme and verification pseudo-code",
+        "Retry schedule table and when an endpoint is disabled",
+        "A merchant-facing receiver checklist"
+      ],
+      "rubric": [
+        "Signatures cover a timestamp and use constant-time compare",
+        "Retries use capped exponential backoff",
+        "Receivers are told to dedupe by event id and ack fast",
+        "Out-of-order delivery is addressed"
+      ]
+    },
+    "problem": "apis-19-webhook-retries"
+  },
+  {
+    "id": "apis-20",
+    "title": "Documentation and error design",
+    "summary": "An API is only as good as its documentation and its errors. Describe the contract in a machine-readable spec (OpenAPI for REST) so docs, mocks, SDKs and contract tests are generated from one source, and add guides, quick starts and runnable examples. Errors should share one predictable shape (RFC 9457 Problem Details) with a stable code, a helpful message, field-level details and a request id, and never leak internals.",
+    "keyPoints": [
+      "Spec-first with OpenAPI: generate reference docs, client SDKs, mock servers and contract tests from one file.",
+      "Great docs have a 5-minute quick start, copy-paste examples in several languages, and every error documented.",
+      "One error envelope everywhere: `type`, `title`, `status`, `detail`, stable machine `code`, `request_id`, field `errors`.",
+      "Clients branch on the stable `code`, never on the human message text.",
+      "500s must not leak stack traces, SQL or hostnames; log them server-side under the request id."
+    ],
+    "quiz": [
+      {
+        "q": "Why should errors include a stable machine-readable `code` in addition to a message?",
+        "options": [
+          "Messages are too long",
+          "Clients can branch on the code while messages are reworded or translated freely",
+          "HTTP requires it",
+          "It replaces the status code"
+        ],
+        "answer": 1,
+        "why": "Human text is for humans. Parsing it couples clients to wording that will change."
+      },
+      {
+        "q": "A 500 response body contains `NullPointerException at OrderRepo.java:88`. What is wrong?",
+        "options": [
+          "Nothing; it helps debugging",
+          "It should be 400",
+          "It leaks internals useful to attackers; return a generic message plus a request id and log the details",
+          "It should be XML"
+        ],
+        "answer": 2,
+        "why": "Details belong in server logs, found via the request id the client quotes to support."
+      },
+      {
+        "q": "What is the main benefit of spec-first API design with OpenAPI?",
+        "options": [
+          "Faster servers",
+          "No need for tests",
+          "Automatic authentication",
+          "One source of truth that generates docs, SDKs, mocks and contract tests, and can be reviewed before code exists"
+        ],
+        "answer": 3,
+        "why": "Teams agree on the contract early and tooling keeps docs and code in sync."
+      },
+      {
+        "q": "A form submission has three invalid fields. What is the best response?",
+        "options": [
+          "One 422 with an `errors` array listing each field and message",
+          "Three separate requests",
+          "200 with `success: false`",
+          "500"
+        ],
+        "answer": 0,
+        "why": "Field-level errors in one response let the UI highlight every problem at once."
+      }
+    ],
+    "assignment": {
+      "title": "Write the error catalogue and docs page for one endpoint",
+      "brief": "Take `POST /v1/transfers` from a banking API. Write its OpenAPI-style reference (request, responses, examples) and an error catalogue: every error code, status, when it happens, and what the client should do. Then write a short quick start that gets a developer from zero to a successful sandbox transfer.",
+      "deliverables": [
+        "The endpoint reference with request and response schemas and examples",
+        "An error catalogue table (code, status, cause, client action)",
+        "A quick start of no more than 10 steps"
+      ],
+      "rubric": [
+        "All errors share one envelope with a stable code and request id",
+        "No error exposes internals",
+        "Every error has a documented client action",
+        "The quick start can be followed without other pages"
+      ]
+    },
+    "problem": "apis-20-error-envelope"
+  }
+]

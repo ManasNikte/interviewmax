@@ -1,0 +1,512 @@
+[
+ {
+  "scene": 0,
+  "say": "Most coding interview questions / are one of about twenty patterns in disguise.",
+  "cap": "Most coding interview questions are one of about twenty patterns in disguise.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "Learn to spot the cue in the question, / and you already know the plan.",
+  "cap": "Learn to spot the cue in the question, and you already know the plan.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "For each pattern: the cue, the idea, / and what it costs.",
+  "cap": "For each pattern: the cue, the idea, and what it costs.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Two pointers. / The cue: a sorted array, and you need a pair.",
+  "cap": "Two pointers. The cue: a sorted array, and you need a pair.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Find two numbers that add up to thirteen. / Put one pointer at each end.",
+  "cap": "Find two numbers that add up to 13. Put one pointer at each end.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Sum too big? Move the right pointer in. / Too small? Move the left pointer up.",
+  "cap": "Sum too big? Move the right pointer in. Too small? Move the left pointer up.",
+  "hold": 2.5
+ },
+ {
+  "scene": 1,
+  "say": "Every move rules out a number for good, / so it takes one pass: O of n.",
+  "cap": "Every move rules out a number for good, so it takes one pass: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Sliding window. / The cue: the longest or shortest stretch that obeys a rule.",
+  "cap": "Sliding window. The cue: the longest or shortest stretch that obeys a rule.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Longest run of letters with no repeats. / Grow the window on the right.",
+  "cap": "Longest run of letters with no repeats. Grow the window on the right.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "When a repeat gets in, / shrink from the left until the window is valid again.",
+  "cap": "When a repeat gets in, shrink from the left until the window is valid again.",
+  "hold": 3
+ },
+ {
+  "scene": 2,
+  "say": "Each letter enters once and leaves once: / O of n.",
+  "cap": "Each letter enters once and leaves once: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Fast and slow pointers. / The cue: a loop in a linked list, or its middle.",
+  "cap": "Fast and slow pointers. The cue: a loop in a linked list, or its middle.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "One runner takes one step at a time. / The other takes two.",
+  "cap": "One runner takes one step at a time. The other takes two.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "If there's a loop, / the fast one laps the slow one, and they meet.",
+  "cap": "If there's a loop, the fast one laps the slow one, and they meet.",
+  "hold": 2.5
+ },
+ {
+  "scene": 3,
+  "say": "O of n time, / and no extra memory.",
+  "cap": "O(n) time, and no extra memory.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Prefix sums. / The cue: many questions about the sum of a range.",
+  "cap": "Prefix sums. The cue: many questions about the sum of a range.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Build a running total once. / Each tower holds the sum of everything before it.",
+  "cap": "Build a running total once. Each tower holds the sum of everything before it.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Now any range is one subtraction. / Index two to five: twenty three minus four, nineteen.",
+  "cap": "Now any range is one subtraction. Index 2 to 5: 23 \u2212 4 = 19.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "O of n to build, / then constant time per question.",
+  "cap": "O(n) to build, then O(1) per question.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Hashing. / The cue: have I seen this before? Duplicates, anagrams, counts.",
+  "cap": "Hashing. The cue: have I seen this before? Duplicates, anagrams, counts.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "A hash map answers that in constant time, on average.",
+  "cap": "A hash map answers that in constant time, on average.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Two sum, target nine. / At each number, look up nine minus it.",
+  "cap": "Two Sum, target 9. At each number, look up 9 \u2212 it.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "At seven, two is already in the map. / Found in one pass: O of n.",
+  "cap": "At 7, 2 is already in the map. Found in one pass: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Binary search. / The cue: sorted data, or the smallest value that works.",
+  "cap": "Binary search. The cue: sorted data, or the smallest value that works.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Look at the middle, / and throw away the half that can't hold the answer.",
+  "cap": "Look at the middle, and throw away the half that can't hold the answer.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Sixteen items, four looks.",
+  "cap": "16 items, 4 looks.",
+  "hold": 3
+ },
+ {
+  "scene": 6,
+  "say": "A million items, twenty looks: / O of log n.",
+  "cap": "A million items, 20 looks: O(log n).",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "Merge intervals. / The cue: overlapping ranges, like meetings.",
+  "cap": "Merge intervals. The cue: overlapping ranges, like meetings.",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "First, sort by start time.",
+  "cap": "First, sort by start time.",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "If the next one starts before the current one ends, / merge them.",
+  "cap": "If the next one starts before the current one ends, merge them.",
+  "hold": 2
+ },
+ {
+  "scene": 7,
+  "say": "The sort dominates: / O of n log n.",
+  "cap": "The sort dominates: O(n log n).",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "Cyclic sort. / The cue: an array holding the numbers one to n.",
+  "cap": "Cyclic sort. The cue: an array holding the numbers 1 to n.",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "Every number has a home: / the index equal to its value, minus one.",
+  "cap": "Every number has a home: the index equal to its value, minus one.",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "Swap each number into its home / until everything is in place.",
+  "cap": "Swap each number into its home until everything is in place.",
+  "hold": 2
+ },
+ {
+  "scene": 8,
+  "say": "Any seat without its own number / reveals what's missing or duplicated. / O of n.",
+  "cap": "Any seat without its own number reveals what's missing or duplicated. O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "Reversing a linked list in place. / The cue: reverse all, or part, of a list.",
+  "cap": "Reversing a linked list in place. The cue: reverse all, or part, of a list.",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "Keep three pointers: / previous, current, and next.",
+  "cap": "Keep three pointers: previous, current, and next.",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "Save next. / Point current back at previous. / Step forward.",
+  "cap": "Save next. Point current back at previous. Step forward.",
+  "hold": 3.5
+ },
+ {
+  "scene": 9,
+  "say": "O of n time, / constant space.",
+  "cap": "O(n) time, O(1) space.",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "Monotonic stack. / The cue: the next greater, or next smaller, element.",
+  "cap": "Monotonic stack. The cue: the next greater, or next smaller, element.",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "Daily temperatures: / how many days until it gets warmer?",
+  "cap": "Daily temperatures: how many days until it gets warmer?",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "Keep a stack of days still waiting. / When a warmer day arrives, pop everything colder: / each popped day just found its answer.",
+  "cap": "Keep a stack of days still waiting. When a warmer day arrives, pop everything colder: each popped day just found its answer.",
+  "hold": 2.5
+ },
+ {
+  "scene": 10,
+  "say": "Every day is pushed once and popped once: / O of n.",
+  "cap": "Every day is pushed once and popped once: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "Breadth first search on a tree. / The cue: level by level, or the shortest path.",
+  "cap": "Breadth first search on a tree. The cue: level by level, or the shortest path.",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "Use a queue. / Take from the front, add the children to the back.",
+  "cap": "Use a queue. Take from the front, add the children to the back.",
+  "hold": 2
+ },
+ {
+  "scene": 11,
+  "say": "The nodes come out one level at a time.",
+  "cap": "The nodes come out one level at a time.",
+  "hold": 2
+ },
+ {
+  "scene": 11,
+  "say": "Every node is visited once: / O of n.",
+  "cap": "Every node is visited once: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 12,
+  "say": "Depth first search on a tree. / The cue: paths, depths, or checking a property everywhere.",
+  "cap": "Depth first search on a tree. The cue: paths, depths, or checking a property everywhere.",
+  "hold": 0
+ },
+ {
+  "scene": 12,
+  "say": "Go as deep as you can, / then back up and try the next branch.",
+  "cap": "Go as deep as you can, then back up and try the next branch.",
+  "hold": 3
+ },
+ {
+  "scene": 12,
+  "say": "Pre-order, in-order, or post-order / is just when you do the work.",
+  "cap": "Pre-order, in-order or post-order is just when you do the work.",
+  "hold": 0
+ },
+ {
+  "scene": 12,
+  "say": "O of n time. / The recursion stack is as deep as the tree.",
+  "cap": "O(n) time. The recursion stack is as deep as the tree.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "Graph traversal. / The cue: grids, islands, connected pieces.",
+  "cap": "Graph traversal. The cue: grids, islands, connected pieces.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "Scan the grid. / Each unvisited piece of land starts a new search.",
+  "cap": "Scan the grid. Each unvisited piece of land starts a new search.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "The search floods the whole island / and marks it visited, so nothing is counted twice.",
+  "cap": "The search floods the whole island and marks it visited, so nothing is counted twice.",
+  "hold": 2.5
+ },
+ {
+  "scene": 13,
+  "say": "Three islands. / Every cell and edge once: O of V plus E.",
+  "cap": "3 islands. Every cell and edge once: O(V + E).",
+  "hold": 0
+ },
+ {
+  "scene": 14,
+  "say": "Topological sort. / The cue: dependencies, prerequisites, build order.",
+  "cap": "Topological sort. The cue: dependencies, prerequisites, build order.",
+  "hold": 0
+ },
+ {
+  "scene": 14,
+  "say": "Count each node's incoming arrows. / A node with none can go first.",
+  "cap": "Count each node's incoming arrows. A node with none can go first.",
+  "hold": 0
+ },
+ {
+  "scene": 14,
+  "say": "Take it, remove its arrows, / and repeat with whatever drops to zero.",
+  "cap": "Take it, remove its arrows, and repeat with whatever drops to zero.",
+  "hold": 3
+ },
+ {
+  "scene": 14,
+  "say": "If nodes are left over, there's a cycle. / O of V plus E.",
+  "cap": "If nodes are left over, there's a cycle. O(V + E).",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Union find. / The cue: are these two connected, as groups keep merging?",
+  "cap": "Union find. The cue: are these two connected, as groups keep merging?",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Each node points to a parent. / The root names the group.",
+  "cap": "Each node points to a parent. The root names the group.",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Union joins two roots. / Find flattens the path as it climbs.",
+  "cap": "Union joins two roots. Find flattens the path as it climbs.",
+  "hold": 2.5
+ },
+ {
+  "scene": 15,
+  "say": "Together, nearly constant time per operation.",
+  "cap": "Together, nearly constant time per operation.",
+  "hold": 0
+ },
+ {
+  "scene": 16,
+  "say": "Heaps, for the top k. / The cue: the k largest, the k closest, a running median.",
+  "cap": "Heaps, for the top K. The cue: the K largest, the K closest, a running median.",
+  "hold": 0
+ },
+ {
+  "scene": 16,
+  "say": "Keep a min heap of size three. / Its root is the smallest of the best three.",
+  "cap": "Keep a min-heap of size 3. Its root is the smallest of the best 3.",
+  "hold": 0
+ },
+ {
+  "scene": 16,
+  "say": "Anything bigger than the root / kicks it out.",
+  "cap": "Anything bigger than the root kicks it out.",
+  "hold": 3.5
+ },
+ {
+  "scene": 16,
+  "say": "O of n log k.",
+  "cap": "O(n log k).",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "K way merge. / The cue: merge k sorted lists.",
+  "cap": "K-way merge. The cue: merge K sorted lists.",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "Put the head of each list / into a min heap.",
+  "cap": "Put the head of each list into a min-heap.",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "Pop the smallest into the output, / and push the next one from its list.",
+  "cap": "Pop the smallest into the output, and push the next one from its list.",
+  "hold": 4
+ },
+ {
+  "scene": 17,
+  "say": "O of n log k.",
+  "cap": "O(n log k).",
+  "hold": 0
+ },
+ {
+  "scene": 18,
+  "say": "Backtracking. / The cue: all combinations, all orders, all boards.",
+  "cap": "Backtracking. The cue: all combinations, all orders, all boards.",
+  "hold": 0
+ },
+ {
+  "scene": 18,
+  "say": "Choose. / Explore. / Un-choose, and try the next option.",
+  "cap": "Choose. Explore. Un-choose, and try the next option.",
+  "hold": 3
+ },
+ {
+  "scene": 18,
+  "say": "Prune: / stop a branch as soon as it can't work.",
+  "cap": "Prune: stop a branch as soon as it can't work.",
+  "hold": 1
+ },
+ {
+  "scene": 18,
+  "say": "It's exponential, / so pruning is everything.",
+  "cap": "It's exponential, so pruning is everything.",
+  "hold": 0
+ },
+ {
+  "scene": 19,
+  "say": "Dynamic programming. / The cue: count the ways, or find the best cost, / with the same subproblems repeating.",
+  "cap": "Dynamic programming. The cue: count the ways, or find the best cost, with the same subproblems repeating.",
+  "hold": 0
+ },
+ {
+  "scene": 19,
+  "say": "How many ways to climb six stairs, / one or two steps at a time?",
+  "cap": "How many ways to climb 6 stairs, 1 or 2 steps at a time?",
+  "hold": 0
+ },
+ {
+  "scene": 19,
+  "say": "Ways to reach a step / are the ways to reach the two steps below it, added.",
+  "cap": "Ways to reach a step are the ways to reach the two steps below it, added.",
+  "hold": 3
+ },
+ {
+  "scene": 19,
+  "say": "Each answer is stored once, not recomputed. / Exponential becomes O of n.",
+  "cap": "Each answer is stored once, not recomputed. Exponential becomes O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 20,
+  "say": "Greedy. / The cue: the best choice right now is provably the best overall.",
+  "cap": "Greedy. The cue: the best choice right now is provably the best overall.",
+  "hold": 0
+ },
+ {
+  "scene": 20,
+  "say": "Most meetings in one room: / sort by end time.",
+  "cap": "Most meetings in one room: sort by end time.",
+  "hold": 0
+ },
+ {
+  "scene": 20,
+  "say": "Always take the meeting that ends first. / It leaves the most room for the rest.",
+  "cap": "Always take the meeting that ends first. It leaves the most room for the rest.",
+  "hold": 3
+ },
+ {
+  "scene": 20,
+  "say": "Prove it, or find a counterexample. / O of n log n.",
+  "cap": "Prove it, or find a counterexample. O(n log n).",
+  "hold": 0
+ },
+ {
+  "scene": 21,
+  "say": "Twenty patterns. / Read the question, find the cue, / name the pattern, then write the template.",
+  "cap": "20 patterns. Read the question, find the cue, name the pattern, then write the template.",
+  "hold": 0
+ },
+ {
+  "scene": 21,
+  "say": "Do three to five problems for each, / and say the pattern out loud before you code.",
+  "cap": "Do 3 to 5 problems for each, and say the pattern out loud before you code.",
+  "hold": 0
+ }
+]

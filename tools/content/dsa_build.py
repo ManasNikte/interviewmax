@@ -1,0 +1,1942 @@
+"""python3 tools/content/dsa_build.py
+
+Builds the DSA course ("DSA: 20 patterns"):
+  content/lessons/dsa.json   - 20 lessons (summary, key points, quiz, assignment)
+  content/problems/dsa.json  - one coding problem per lesson (JS + Python starter and reference solution)
+
+Expected test outputs are NOT typed by hand: each test lists only its arguments, and the expected value is computed by
+running the Python reference solution through the browser's own harness (assets/js/runner/harness.py). Where a
+simple brute force exists it is run too, and the build stops if the two disagree. The build also checks that the
+Python starter fails at least one test. Run node tools/validate.mjs dsa afterwards to check the JS solutions agree.
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "assets/js/runner"))
+import harness  # noqa: E402
+
+LESSONS = []
+PROBLEMS = []
+
+
+def lesson(num, title, summary, key_points, quiz, assignment, problem_id):
+    LESSONS.append({
+        "id": f"dsa-{num:02d}", "title": title, "summary": summary, "keyPoints": key_points,
+        "quiz": [spread(k + num, q, o, a, w) for k, (q, o, a, w) in enumerate(quiz)],
+        "assignment": assignment, "problem": problem_id,
+    })
+
+
+def spread(seed, q, options, answer, why):
+    """Move the correct option to a position that varies across questions, so answers are not always 'B'."""
+    others = [o for i, o in enumerate(options) if i != answer]
+    pos = (seed * 3 + 1) % len(options)
+    opts = others[:pos] + [options[answer]] + others[pos:]
+    return {"q": q, "options": opts, "answer": pos, "why": why}
+
+
+def assignment(title, brief, deliverables, rubric):
+    return {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric}
+
+
+def problem(num, slug, title, difficulty, *, fn=None, cls=None, params=None, statement, constraints, hints,
+            starter, solution, tests, samples=2, compare="exact", brute=None, explain=None):
+    """tests: list of arg-lists (function) or op-lists (class). The first `samples` tests are shown as samples."""
+    p = {"id": f"dsa-{num:02d}-{slug}", "lesson": f"dsa-{num:02d}", "title": title, "difficulty": difficulty}
+    if cls:
+        p.update({"kind": "class", "class": {"javascript": cls, "python": cls}})
+    else:
+        p.update({"kind": "function", "function": {"javascript": fn[0], "python": fn[1]}, "params": params})
+    p.update({"statement": statement.strip(), "examples": [], "constraints": constraints, "hints": hints,
+              "starter": starter, "solution": solution, "compare": compare})
+    key = "ops" if cls else "args"
+    raw = [{key: t, "expected": None} for t in tests]
+    res = json.loads(harness.run(json.dumps(p), solution["python"], json.dumps(raw)))
+    out = []
+    for i, (t, r) in enumerate(zip(tests, res)):
+        if "error" in r:
+            sys.exit(f"{p['id']}: reference solution crashed on test {i + 1}: {r['error']}")
+        exp = r["got"]
+        if brute is not None:
+            want = brute(*json.loads(json.dumps(t)))
+            if not harness.equal(exp, want, compare):
+                sys.exit(f"{p['id']}: solution {exp} != brute force {want} on test {i + 1} {t}")
+        tt = {key: t, "expected": exp}
+        if i < samples:
+            tt["sample"] = True
+        out.append(tt)
+    p["tests"] = out
+    # examples come from the sample tests so they can never drift from the real expected values
+    for i, t in enumerate(out[:samples]):
+        if cls:
+            inp = " -> ".join(f"{o[0]}({', '.join(json.dumps(a) for a in o[1:])})" for o in t["ops"])
+        else:
+            inp = ", ".join(f"{n} = {json.dumps(a)}" for n, a in zip(params, t["args"]))
+        ex = {"input": inp, "output": json.dumps(t["expected"])}
+        if explain and i < len(explain) and explain[i]:
+            ex["explain"] = explain[i]
+        p["examples"].append(ex)
+    # the starter must not pass by accident
+    sres = json.loads(harness.run(json.dumps(p), starter["python"], json.dumps(out)))
+    if all(r["ok"] for r in sres):
+        sys.exit(f"{p['id']}: Python starter passes every test")
+    assert 6 <= len(out) <= 12, (p["id"], len(out))
+    PROBLEMS.append(p)
+    return p["id"]
+
+
+def py_stub(name, params):
+    return f"def {name}({', '.join(params)}):\n    # your code here\n    pass\n"
+
+
+def js_stub(name, params):
+    return f"function {name}({', '.join(params)}) {{\n  // your code here\n}}\n"
+
+
+def stubs(js, py, params):
+    return {"javascript": js_stub(js, params), "python": py_stub(py, params)}
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Shared helpers given to the learner in starters (linked lists and trees arrive as JSON arrays)
+# ----------------------------------------------------------------------------------------------------------------
+PY_LIST = r"""class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+
+def build_list(values):
+    dummy = ListNode(0)
+    tail = dummy
+    for v in values:
+        tail.next = ListNode(v)
+        tail = tail.next
+    return dummy.next
+
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+"""
+JS_LIST = r"""class ListNode {
+  constructor(val, next = null) { this.val = val; this.next = next; }
+}
+
+function buildList(values) {
+  const dummy = new ListNode(0);
+  let tail = dummy;
+  for (const v of values) { tail.next = new ListNode(v); tail = tail.next; }
+  return dummy.next;
+}
+
+function toArray(head) {
+  const out = [];
+  for (; head; head = head.next) out.push(head.val);
+  return out;
+}
+"""
+PY_TREE = r"""class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def build_tree(values):
+    # level-order array with None for missing children, e.g. [3, 9, 20, None, None, 15, 7]
+    if not values or values[0] is None:
+        return None
+    root = TreeNode(values[0])
+    queue, i = [root], 1
+    for node in queue:
+        if i < len(values) and values[i] is not None:
+            node.left = TreeNode(values[i])
+            queue.append(node.left)
+        i += 1
+        if i < len(values) and values[i] is not None:
+            node.right = TreeNode(values[i])
+            queue.append(node.right)
+        i += 1
+        if i >= len(values):
+            break
+    return root
+"""
+JS_TREE = r"""class TreeNode {
+  constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+
+// level-order array with null for missing children, e.g. [3, 9, 20, null, null, 15, 7]
+function buildTree(values) {
+  if (!values.length || values[0] === null) return null;
+  const root = new TreeNode(values[0]);
+  const queue = [root];
+  let i = 1;
+  for (let q = 0; q < queue.length && i < values.length; q++) {
+    const node = queue[q];
+    if (i < values.length && values[i] !== null) { node.left = new TreeNode(values[i]); queue.push(node.left); }
+    i++;
+    if (i < values.length && values[i] !== null) { node.right = new TreeNode(values[i]); queue.push(node.right); }
+    i++;
+  }
+  return root;
+}
+"""
+JS_HEAP = r"""class MinHeap {
+  // less(a, b) is true when a should come out before b
+  constructor(less) { this.a = []; this.less = less; }
+  get size() { return this.a.length; }
+  peek() { return this.a[0]; }
+  push(x) {
+    const a = this.a; a.push(x);
+    for (let i = a.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (!this.less(a[i], a[p])) break;
+      [a[i], a[p]] = [a[p], a[i]]; i = p;
+    }
+  }
+  pop() {
+    const a = this.a, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      for (let i = 0; ; ) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l < a.length && this.less(a[l], a[m])) m = l;
+        if (r < a.length && this.less(a[r], a[m])) m = r;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]]; i = m;
+      }
+    }
+    return top;
+  }
+}
+"""
+
+
+def py_tree_brute_levels(values):
+    """reference tree builder for brute-force checks: returns dict index->(left_idx,right_idx) style nodes"""
+    if not values or values[0] is None:
+        return None
+    nodes = [{"val": values[0], "l": None, "r": None}]
+    queue, i, q = [nodes[0]], 1, 0
+    while q < len(queue) and i < len(values):
+        n = queue[q]; q += 1
+        for side in ("l", "r"):
+            if i < len(values) and values[i] is not None:
+                c = {"val": values[i], "l": None, "r": None}
+                n[side] = c; queue.append(c)
+            i += 1
+    return nodes[0]
+
+
+# =================================================================================================================
+# 01 Two pointers
+# =================================================================================================================
+def brute_pair(nums, target):
+    pairs = [[i, j] for i in range(len(nums)) for j in range(i + 1, len(nums)) if nums[i] + nums[j] == target]
+    assert len(pairs) <= 1, ("test must have at most one pair", nums, target)
+    return pairs[0] if pairs else []
+
+
+p01 = problem(1, "pair-sum", "Pair with target sum", "Easy", fn=("pairSum", "pair_sum"), params=["numbers", "target"],
+    statement="""
+You are given an array `numbers` sorted in ascending order and an integer `target`. Return the indices `[i, j]` (0-based, `i < j`) of the two numbers that add up to `target`, or `[]` if no such pair exists.
+
+Every input has at most one valid pair. Use O(1) extra space: no hash map. Start one pointer at each end and move them toward each other.
+""",
+    constraints=["0 <= numbers.length <= 10^4", "numbers is sorted ascending (duplicates allowed)", "-10^9 <= numbers[i], target <= 10^9", "At most one pair sums to target"],
+    hints=["If the sum of the two ends is too small, which end can never be part of the answer?",
+           "Sum too small: move the left pointer right. Sum too big: move the right pointer left. Stop when they meet."],
+    starter=stubs("pairSum", "pair_sum", ["numbers", "target"]),
+    solution={"python": r"""def pair_sum(numbers, target):
+    lo, hi = 0, len(numbers) - 1
+    while lo < hi:
+        s = numbers[lo] + numbers[hi]
+        if s == target:
+            return [lo, hi]
+        if s < target:
+            lo += 1   # numbers[lo] is too small even with the largest partner
+        else:
+            hi -= 1   # numbers[hi] is too big even with the smallest partner
+    return []
+""", "javascript": r"""function pairSum(numbers, target) {
+  let lo = 0, hi = numbers.length - 1;
+  while (lo < hi) {
+    const s = numbers[lo] + numbers[hi];
+    if (s === target) return [lo, hi];
+    if (s < target) lo++;   // numbers[lo] is too small even with the largest partner
+    else hi--;              // numbers[hi] is too big even with the smallest partner
+  }
+  return [];
+}
+"""},
+    tests=[[[1, 2, 4, 7, 11], 15], [[1, 2, 3], 10], [[2, 3], 5], [[], 5], [[5], 10], [[-8, -3, 0, 4, 9], -4],
+           [[2, 2, 5], 4], [[1, 3, 5, 7, 9, 20], 29], [[-1000000000, 1, 999999999], 1000000000], [[0, 0], 0]],
+    brute=brute_pair, explain=["4 + 11 = 15, at indices 2 and 4.", "No two numbers add up to 10."])
+
+lesson(1, "Two pointers",
+    "Two pointers walks two indices through a sequence, usually from both ends inward or both forward at different speeds, so one linear pass replaces a nested loop. Reach for it when the input is sorted (or can be sorted) and you are looking for a pair, a partition, or an in-place rewrite. Each step discards at least one candidate for good, which is what makes it O(n) time with O(1) extra space.",
+    ["Sorted input plus 'find a pair or triple' is the classic cue: pair sum, 3-sum, container with most water.",
+     "Opposite-ends pointers move inward: sum too small means the left value can never work, so advance left.",
+     "Same-direction pointers (read/write) rewrite arrays in place: remove duplicates, move zeroes, partition.",
+     "Correctness rests on an invariant: every pair you skip has been proven impossible, not merely unlikely.",
+     "Cost is O(n) after an O(n log n) sort if the input is not already sorted; 3-sum becomes O(n^2), not O(n^3)."],
+    [("In a sorted array, numbers[lo] + numbers[hi] is less than the target. Why is it safe to increment lo?",
+      ["Because numbers[lo] paired with any index below hi gives an even smaller sum, so numbers[lo] is in no valid pair",
+       "Because the array has no duplicates", "Because hi has already been checked against every element",
+       "Because incrementing lo always increases the sum by exactly one"], 0,
+      "numbers[hi] is the largest partner still available. If even that is too small, numbers[lo] cannot be in any answer, so dropping it loses nothing."),
+     ("What is the time and extra space of two-pointer pair sum on an already sorted array of n numbers?",
+      ["O(n log n) time, O(1) space", "O(n^2) time, O(1) space", "O(n) time, O(1) space", "O(n) time, O(n) space"], 2,
+      "Each step moves one pointer inward, so there are at most n steps and only two indices are stored. The hash-map version is also O(n) time but needs O(n) space."),
+     ("You must remove duplicates from a sorted array in place and return the new length. Which shape of two pointers fits?",
+      ["Opposite ends moving inward", "A slow write pointer and a fast read pointer moving the same way",
+       "Two pointers in two different arrays", "A pointer that doubles its step each time"], 1,
+      "The read pointer scans every element; the write pointer only advances when it sees a new value, so the prefix up to it is the deduplicated array."),
+     ("For 3-sum (all unique triples summing to zero) the standard approach sorts, then for each i runs two pointers on the rest. Complexity?",
+      ["O(n)", "O(n log n)", "O(n^3)", "O(n^2)"], 3,
+      "Sorting is O(n log n), then n outer iterations each run an O(n) two-pointer scan, giving O(n^2) overall, down from the O(n^3) brute force.")],
+    assignment("Trace and prove pair sum by hand",
+        "Take numbers = [-4, -1, 1, 2, 5, 8, 11] and target = 3. Trace the two-pointer algorithm step by step on paper, then argue why it can never skip the answer. Finally compare it to the brute-force double loop.",
+        ["A table with columns lo, hi, numbers[lo], numbers[hi], sum, action, one row per step",
+         "A one-sentence loop invariant that stays true before every iteration",
+         "A list of at least four edge cases (empty array, one element, duplicates, negatives) and the expected output for each",
+         "The number of comparisons the brute force makes on this input versus the two-pointer version"],
+        ["My trace ends at indices 2 and 3 (values 1 and 2) after 6 comparisons",
+         "My invariant mentions that any pair outside [lo, hi] has been ruled out",
+         "I explained why sorted order is essential and what breaks on unsorted input"]),
+    p01)
+
+# =================================================================================================================
+# 02 Sliding window
+# =================================================================================================================
+def brute_unique(s):
+    best = 0
+    for i in range(len(s)):
+        seen = set()
+        for j in range(i, len(s)):
+            if s[j] in seen:
+                break
+            seen.add(s[j])
+            best = max(best, j - i + 1)
+    return best
+
+
+p02 = problem(2, "longest-unique-substring", "Longest substring without repeats", "Medium",
+    fn=("longestUnique", "longest_unique"), params=["s"],
+    statement="""
+Given a string `s`, return the length of the longest contiguous substring in which no character appears twice.
+
+Aim for one pass over the string: keep a window `[lo, i]` with no repeats, and when the new character is already inside the window, jump `lo` past its previous position.
+""",
+    constraints=["0 <= s.length <= 5 * 10^4", "s may contain letters, digits, spaces and symbols"],
+    hints=["Track the last index where each character was seen.",
+           "When s[i] was last seen at index k >= lo, the window must start at k + 1. Never move lo backwards (think of \"abba\")."],
+    starter=stubs("longestUnique", "longest_unique", ["s"]),
+    solution={"python": r"""def longest_unique(s):
+    last = {}          # char -> last index seen
+    lo = best = 0
+    for i, ch in enumerate(s):
+        if ch in last and last[ch] >= lo:
+            lo = last[ch] + 1          # shrink: jump past the previous copy
+        last[ch] = i
+        best = max(best, i - lo + 1)
+    return best
+""", "javascript": r"""function longestUnique(s) {
+  const last = new Map(); // char -> last index seen
+  let lo = 0, best = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (last.has(ch) && last.get(ch) >= lo) lo = last.get(ch) + 1; // jump past the previous copy
+    last.set(ch, i);
+    best = Math.max(best, i - lo + 1);
+  }
+  return best;
+}
+"""},
+    tests=[["abcabcbb"], ["bbbbb"], ["pwwkew"], [""], ["a"], ["abba"], ["dvdf"], [" "], ["abcdefghij"], ["tmmzuxt"],
+           ["au b!au"], ["aab"]],
+    samples=3, brute=brute_unique,
+    explain=["\"abc\" has length 3.", "Every window with two characters repeats 'b'.", "\"wke\"; note \"pwke\" is not contiguous."])
+
+lesson(2, "Sliding window",
+    "A sliding window keeps a contiguous range [lo, hi] over an array or string and updates an aggregate (sum, counts, distinct set) as the right edge grows and the left edge shrinks. The cue is 'longest / shortest / count of contiguous subarrays or substrings that satisfy a condition'. Each index enters and leaves the window at most once, so the cost is O(n) time plus O(k) space for the window's bookkeeping.",
+    ["Fixed-size window: add a[hi], remove a[hi-k], read the answer; no inner loop needed.",
+     "Variable-size window: grow hi every step, then shrink lo while the window is invalid (or while it is still valid, for 'shortest').",
+     "It only works when validity is monotonic: shrinking a valid window keeps it valid (or growing an invalid one keeps it invalid).",
+     "With negative numbers, 'sum <= k' is not monotonic, so switch to prefix sums plus a hash map or deque.",
+     "Amortised O(n): lo and hi each move at most n times, even though there is a while loop inside the for loop."],
+    [("Why is the variable-size sliding window O(n) even though it has a while loop nested inside a for loop?",
+      ["The while loop runs at most once per iteration", "lo only moves forward, so across the whole run it moves at most n times",
+       "The window size is bounded by a constant", "Hash map operations are O(1)"], 1,
+      "Amortised analysis: hi advances n times and lo advances at most n times in total, so total work is O(2n)."),
+     ("Which problem is NOT a good fit for a plain sliding window?",
+      ["Longest substring with at most k distinct characters", "Maximum sum of any subarray of length exactly k",
+       "Shortest subarray with sum >= S when all numbers are positive", "Count subarrays whose sum equals k when numbers can be negative"], 3,
+      "With negatives, growing the window can lower the sum, so you cannot decide which edge to move. Use prefix sums and a hash map of counts instead."),
+     ("In the longest-substring-without-repeats problem on \"abba\", what goes wrong if you always set lo = last[ch] + 1 without checking last[ch] >= lo?",
+      ["Nothing, the answer is still 2", "lo moves backwards to 1 when the final 'a' arrives, giving the wrong answer 3",
+       "It throws an index error", "The window becomes empty and returns 0"], 1,
+      "At i = 3, 'a' was last seen at 0, so lo would jump back from 2 to 1, and the window 'bba' (length 3) would be counted even though it repeats 'b'."),
+     ("A fixed window of size k slides over n numbers to report every window's sum. What is the total cost?",
+      ["O(n * k)", "O(k)", "O(n log k)", "O(n)"], 3,
+      "Each slide adds one element and subtracts one, O(1) per step, so n - k + 1 windows cost O(n) overall.")],
+    assignment("Design a window for 'at most K distinct'",
+        "Solve 'longest substring with at most K distinct characters' on paper for s = \"eceba\", K = 2. Decide what the window stores, when it becomes invalid and how it shrinks. Then explain why the same idea does not work for 'subarray sum equals K' with negative numbers.",
+        ["A step-by-step table of lo, hi, the window's character counts and the best length so far",
+         "The rule that marks the window invalid, written as a condition on your counts map",
+         "A short paragraph on monotonicity and why negatives break it"],
+        ["My final answer is 3 (\"ece\")", "Each index enters and leaves the window at most once in my trace",
+         "I named the alternative technique (prefix sums + hash map) for the negative-number case"]),
+    p02)
+
+# =================================================================================================================
+# 03 Fast and slow pointers
+# =================================================================================================================
+def brute_cycle(nxt):
+    seen = set()
+    cur = 0 if nxt else -1
+    while cur != -1:
+        if cur in seen:
+            return cur
+        seen.add(cur)
+        cur = nxt[cur]
+    return -1
+
+
+p03 = problem(3, "cycle-start", "Where does the cycle begin?", "Medium", fn=("cycleStart", "cycle_start"), params=["next"],
+    statement="""
+A linked list is stored as an array: node `i` points to node `next[i]`, and `-1` means \"no next node\". The head is node `0` (an empty array is an empty list).
+
+Return the index of the node where the list's cycle begins, or `-1` if following `next` from the head reaches the end.
+
+Solve it with O(1) extra space using Floyd's tortoise and hare: no visited set.
+""",
+    constraints=["0 <= next.length <= 10^4", "next[i] is -1 or a valid node index", "Nodes not reachable from the head may exist; ignore them"],
+    hints=["Move slow one step and fast two steps. If fast hits -1 there is no cycle.",
+           "After they meet, put one pointer back at the head and move both one step at a time. They meet again at the cycle's entrance."],
+    starter=stubs("cycleStart", "cycle_start", ["next"]),
+    solution={"python": r"""def cycle_start(next):
+    if not next:
+        return -1
+    slow = fast = 0
+    while True:
+        if next[fast] == -1 or next[next[fast]] == -1:
+            return -1                     # fast fell off the end: no cycle
+        slow = next[slow]
+        fast = next[next[fast]]
+        if slow == fast:
+            break
+    slow = 0                              # distance head->entry == distance meet->entry (mod cycle length)
+    while slow != fast:
+        slow = next[slow]
+        fast = next[fast]
+    return slow
+""", "javascript": r"""function cycleStart(next) {
+  if (next.length === 0) return -1;
+  let slow = 0, fast = 0;
+  while (true) {
+    if (next[fast] === -1 || next[next[fast]] === -1) return -1; // fast fell off the end
+    slow = next[slow];
+    fast = next[next[fast]];
+    if (slow === fast) break;
+  }
+  slow = 0; // distance head->entry == distance meet->entry (mod cycle length)
+  while (slow !== fast) { slow = next[slow]; fast = next[fast]; }
+  return slow;
+}
+"""},
+    tests=[[[1, 2, 3, 1]], [[1, 2, 3, -1]], [[0]], [[-1]], [[]], [[1, 0]], [[1, 2, 3, 4, 5, 6, 7, 3]],
+           [[1, 2, 3, 4, 5, 5]], [[3, -1, 1, 2]], [[2, 0, 4, 1, 3]], [[1, 2, -1, 0]]],
+    brute=brute_cycle,
+    explain=["0 -> 1 -> 2 -> 3 -> 1: the cycle starts at node 1.", "0 -> 1 -> 2 -> 3 -> end."])
+
+lesson(3, "Fast and slow pointers",
+    "Fast and slow pointers (Floyd's tortoise and hare) move two references through a linked structure at different speeds, typically one and two steps. If there is a cycle the fast one laps the slow one; if not, the fast one hits the end. The same trick finds the middle of a list, the start of a cycle, and duplicates in an array of indices, all in O(n) time and O(1) space.",
+    ["Cycle detection: fast moves 2, slow moves 1; they meet inside the cycle if and only if one exists.",
+     "Cycle entrance: after they meet, restart one pointer at the head; stepping both by one, they meet at the entrance.",
+     "Middle of a list: when fast reaches the end, slow is at the middle (decide which middle for even lengths).",
+     "Works on any 'next' function, not just nodes: happy numbers and find-the-duplicate (values as pointers).",
+     "The win over a visited set is space: O(1) instead of O(n)."],
+    [("Why must the fast pointer eventually meet the slow one when a cycle exists?",
+      ["Fast skips over slow forever in some cycles", "Once both are in the cycle, the gap between them shrinks by one each step, so it hits zero",
+       "Because the cycle length is always even", "Because slow stops moving once it enters the cycle"], 1,
+      "Relative speed is one node per step. Inside the cycle the distance from fast to slow decreases by exactly one each iteration, so it cannot jump past zero."),
+     ("After slow and fast meet, why does resetting one pointer to the head and moving both one step at a time find the cycle entrance?",
+      ["The head-to-entrance distance equals the meeting-point-to-entrance distance, modulo the cycle length",
+       "Because the meeting point is always the entrance", "Because slow has travelled exactly half the list",
+       "It only works when the cycle length is a power of two"], 0,
+      "If the tail is a and they meet b steps into the cycle of length c, then 2(a + b) = a + b + kc, so a = kc - b: walking a steps from the meeting point lands on the entrance."),
+     ("What is the extra space of Floyd's cycle detection versus storing visited nodes in a hash set?",
+      ["O(n) vs O(1)", "O(log n) vs O(n)", "O(1) vs O(n)", "Both O(1)"], 2,
+      "Floyd only keeps two references. The hash-set approach must remember every node it has seen."),
+     ("You have an array of n + 1 integers each in 1..n with exactly one repeated value, and you may not modify it or use extra memory. What works?",
+      ["Sort it and scan neighbours", "Treat nums[i] as a next pointer and run Floyd's cycle-entrance algorithm",
+       "Sum the array and subtract n(n+1)/2", "Binary search on the index of the duplicate"], 1,
+      "Sorting modifies the array, and the sum trick fails when the duplicate appears more than twice. Following i -> nums[i] forms a list whose cycle entrance is the duplicate.")],
+    assignment("Prove the meeting-point formula",
+        "Draw the list next = [1, 2, 3, 4, 5, 6, 7, 3] (head 0). Run Floyd's algorithm by hand, recording both pointers every step until they meet, then run phase two to find the entrance. Use your numbers to check the equation a = kc - b.",
+        ["A step table of slow and fast positions until they meet", "Values of a (tail length), c (cycle length) and b (meeting offset) for this list",
+         "A short derivation of why phase two lands on the entrance", "Two edge cases: a self-loop at the head, and a list with no cycle"],
+        ["My entrance is node 3", "My derivation uses 2(a + b) = a + b + kc", "I handled the -1 checks so fast never indexes past the end"]),
+    p03)
+
+# =================================================================================================================
+# 04 Prefix sums (class problem)
+# =================================================================================================================
+p04 = problem(4, "range-sum-queries", "Range sum queries", "Easy", cls="RangeSum",
+    statement="""
+Design a class `RangeSum` that is built once from an integer array and then answers many queries.
+
+- `RangeSum(nums)` stores the array.
+- `sum(left, right)` returns `nums[left] + nums[left + 1] + ... + nums[right]` (inclusive, `0 <= left <= right < nums.length`).
+
+There can be many more queries than elements, so each `sum` call must run in O(1). Do the O(n) work once in the constructor.
+""",
+    constraints=["1 <= nums.length <= 10^4", "-10^5 <= nums[i] <= 10^5", "Up to 10^4 calls to sum"],
+    hints=["Store prefix[i] = sum of the first i numbers, with prefix[0] = 0.",
+           "sum(left, right) = prefix[right + 1] - prefix[left]. The extra leading 0 removes the left == 0 special case."],
+    starter={"python": "class RangeSum:\n    def __init__(self, nums):\n        # precompute here\n        pass\n\n    def sum(self, left, right):\n        # answer in O(1)\n        pass\n",
+             "javascript": "class RangeSum {\n  constructor(nums) {\n    // precompute here\n  }\n\n  sum(left, right) {\n    // answer in O(1)\n  }\n}\n"},
+    solution={"python": r"""class RangeSum:
+    def __init__(self, nums):
+        self.prefix = [0]                 # prefix[i] = nums[0] + ... + nums[i - 1]
+        for x in nums:
+            self.prefix.append(self.prefix[-1] + x)
+
+    def sum(self, left, right):
+        return self.prefix[right + 1] - self.prefix[left]
+""", "javascript": r"""class RangeSum {
+  constructor(nums) {
+    this.prefix = [0]; // prefix[i] = nums[0] + ... + nums[i - 1]
+    for (const x of nums) this.prefix.push(this.prefix[this.prefix.length - 1] + x);
+  }
+
+  sum(left, right) {
+    return this.prefix[right + 1] - this.prefix[left];
+  }
+}
+"""},
+    tests=[[["RangeSum", [-2, 0, 3, -5, 2, -1]], ["sum", 0, 2], ["sum", 2, 5], ["sum", 0, 5]],
+           [["RangeSum", [7]], ["sum", 0, 0]],
+           [["RangeSum", [1, 2, 3, 4, 5]], ["sum", 1, 3], ["sum", 4, 4], ["sum", 0, 4], ["sum", 0, 0]],
+           [["RangeSum", [0, 0, 0]], ["sum", 0, 2], ["sum", 1, 1]],
+           [["RangeSum", [-5, -5, -5, -5]], ["sum", 1, 2], ["sum", 0, 3]],
+           [["RangeSum", [100000, -100000, 100000, -100000, 100000]], ["sum", 0, 4], ["sum", 1, 4], ["sum", 2, 2]],
+           [["RangeSum", [3, 1, 4, 1, 5, 9, 2, 6]], ["sum", 2, 6], ["sum", 3, 3], ["sum", 5, 7], ["sum", 0, 7]]],
+    samples=2, explain=["(-2) + 0 + 3 = 1; 3 + (-5) + 2 + (-1) = -1; the whole array sums to -3."])
+
+lesson(4, "Prefix sums",
+    "A prefix sum array stores the running total prefix[i] = a[0] + ... + a[i-1], so any range sum becomes one subtraction: prefix[r+1] - prefix[l]. Use it whenever you answer many range queries on a static array, or when you need 'subarray sums to k' with negative numbers (pair it with a hash map of prefix counts). Building costs O(n); each query is O(1).",
+    ["Pad with a leading 0 so prefix has n + 1 entries and the l = 0 case needs no special branch.",
+     "Subarray sum equals k: count earlier prefixes equal to current - k with a hash map, O(n) even with negatives.",
+     "2D prefix sums answer rectangle sums with inclusion-exclusion: four lookups per query.",
+     "Difference arrays are the inverse: add v to a range in O(1) by marking d[l] += v, d[r+1] -= v, then prefix-sum once.",
+     "Prefix sums suit static data; if values change between queries, use a Fenwick or segment tree (O(log n) both ways)."],
+    [("With prefix[i] defined as the sum of the first i elements (prefix[0] = 0), which expression gives a[l] + ... + a[r]?",
+      ["prefix[r] - prefix[l]", "prefix[r + 1] - prefix[l]", "prefix[r] - prefix[l - 1]", "prefix[r + 1] - prefix[l + 1]"], 1,
+      "prefix[r + 1] covers a[0..r] and prefix[l] covers a[0..l-1]; their difference is exactly a[l..r]. The other forms are off by one."),
+     ("You must count subarrays whose sum is exactly k, and the array contains negative numbers. What is the standard O(n) approach?",
+      ["Sliding window that shrinks when the sum exceeds k", "Sort, then two pointers",
+       "Running prefix sum with a hash map counting how often each prefix value has been seen", "Binary search on the prefix array"], 2,
+      "A subarray (i, j] sums to k when prefix[j] - prefix[i] = k. For each j, add the count of earlier prefixes equal to prefix[j] - k. Sliding window fails with negatives."),
+     ("An array of n numbers receives q range-sum queries and also q point updates, interleaved. Why is a plain prefix array a poor choice?",
+      ["Each update can force O(n) prefix entries to change", "Prefix arrays cannot store negative numbers",
+       "Queries become O(log n)", "It needs O(n^2) memory"], 0,
+      "Changing a[i] changes every prefix after i. A Fenwick tree handles both updates and queries in O(log n)."),
+     ("You need to add +5 to every element in ranges [2, 7], [4, 9] and [0, 3] of a zero array, then read the final array. What is the cheapest approach?",
+      ["Loop over every range and add element by element", "Use a difference array: d[l] += 5, d[r + 1] -= 5 per range, then one prefix-sum pass",
+       "Sort the ranges by start and merge them", "Use a heap of range ends"], 1,
+      "Each range update is O(1) in the difference array and the final prefix pass is O(n), so the total is O(n + number of ranges).")],
+    assignment("Build prefix tables by hand",
+        "For a = [3, -1, 4, 1, -5, 9, 2], build the prefix array on paper. Answer three range queries from it, then use a prefix-count hash map to count the subarrays that sum to 4. Finally sketch how a 2D prefix table answers a rectangle sum.",
+        ["The prefix array with its leading 0", "Answers to sum(0,3), sum(2,5) and sum(4,6) with the subtraction shown",
+         "A trace of the hash-map method for k = 4 listing the map after each element",
+         "A diagram of the 2D inclusion-exclusion formula"],
+        ["My prefix array has n + 1 entries", "My subarray count matches a brute-force double loop on the same array",
+         "I can say when to switch to a Fenwick tree"]),
+    p04)
+
+# =================================================================================================================
+# 05 Hashing
+# =================================================================================================================
+def brute_two_sum(nums, target):
+    pairs = [[i, j] for i in range(len(nums)) for j in range(i + 1, len(nums)) if nums[i] + nums[j] == target]
+    assert len(pairs) == 1, (nums, target, pairs)
+    return pairs[0]
+
+
+p05 = problem(5, "two-sum", "Two sum (unsorted)", "Easy", fn=("twoSum", "two_sum"), params=["nums", "target"],
+    statement="""
+Given an unsorted integer array `nums` and an integer `target`, return the indices `[i, j]` with `i < j` such that `nums[i] + nums[j] == target`.
+
+Every input has exactly one answer, and you may not use the same element twice. Do it in one pass with a hash map from value to index: O(n) time.
+""",
+    constraints=["2 <= nums.length <= 10^4", "-10^9 <= nums[i], target <= 10^9", "Exactly one valid pair exists"],
+    hints=["For each number x, the partner you need is target - x.",
+           "Check the map for the partner before inserting x, so an element is never paired with itself."],
+    starter=stubs("twoSum", "two_sum", ["nums", "target"]),
+    solution={"python": r"""def two_sum(nums, target):
+    seen = {}                      # value -> index
+    for j, x in enumerate(nums):
+        if target - x in seen:
+            return [seen[target - x], j]
+        seen[x] = j
+    return []
+""", "javascript": r"""function twoSum(nums, target) {
+  const seen = new Map(); // value -> index
+  for (let j = 0; j < nums.length; j++) {
+    const need = target - nums[j];
+    if (seen.has(need)) return [seen.get(need), j];
+    seen.set(nums[j], j);
+  }
+  return [];
+}
+"""},
+    tests=[[[2, 7, 11, 15], 9], [[3, 2, 4], 6], [[3, 3], 6], [[-3, 4, 3, 90], 0], [[0, 4, 3, 0], 0],
+           [[1, 5, 9, 2, 8], 17], [[1000000000, -999999999, 5], 1], [[5, 1, 7, -2, 11], 9], [[-1, -2, -3, -4, -5], -8]],
+    brute=brute_two_sum, explain=["nums[0] + nums[1] = 2 + 7 = 9.", "3 + 3 would reuse index 0; the pair is 2 + 4."])
+
+lesson(5, "Hashing",
+    "Hashing trades memory for time: a hash map or set gives average O(1) insert and lookup, so 'have I seen X?' or 'how many times?' stops costing a scan. The cue is any nested loop whose inner loop searches for a complement, a duplicate or a group key. Watch the costs: O(n) extra space, O(n) worst case under collisions, and keys must be immutable and hashable.",
+    ["Complement lookup: store what you have seen, ask for target - x. Turns O(n^2) pair search into O(n).",
+     "Frequency counting: a counts map answers anagram, majority and 'first unique' questions in one pass.",
+     "Grouping: pick a canonical key (sorted letters, count tuple) and bucket items under it.",
+     "Check before insert when an element must not pair with itself.",
+     "Average O(1) is not guaranteed: adversarial keys or a bad hash can degrade to O(n) per operation."],
+    [("Why does two-sum check the map for target - x before inserting x?",
+      ["To keep the map sorted", "So an element is never paired with itself, e.g. x = 3, target = 6",
+       "Because inserting first is slower", "Because Python dictionaries reject duplicate keys"], 1,
+      "If you insert first, a lone 3 with target 6 finds itself. Checking first means only earlier indices can be partners."),
+     ("You need to group words that are anagrams of each other. Which key is both correct and O(k) per word of length k (lowercase letters only)?",
+      ["The word's length", "The sum of character codes", "A 26-slot letter-count tuple", "The first and last letters"], 2,
+      "A count tuple is identical exactly for anagrams and builds in O(k). Sorting the letters also works but costs O(k log k); length and code sums collide for non-anagrams."),
+     ("What is the worst-case time of a single hash map lookup, and when does it happen?",
+      ["O(1) always", "O(log n), when the table resizes", "O(n), when many keys collide into the same bucket", "O(n^2), when the load factor exceeds 1"], 2,
+      "With many collisions a bucket becomes a long chain (or probe sequence). Good hash functions and randomised seeds make this unlikely, not impossible."),
+     ("In JavaScript, why is a plain object a risky hash map for arbitrary string keys compared with Map?",
+      ["Objects are slower to create", "Keys like '__proto__' or 'constructor' collide with inherited properties",
+       "Objects cannot hold more than 1,000 keys", "Objects sort numeric keys alphabetically"], 1,
+      "Plain objects inherit from Object.prototype, so some keys misbehave. Map has no inherited keys, accepts any key type and keeps insertion order.")],
+    assignment("Replace a nested loop with a hash map",
+        "Write down the O(n^2) brute force for 'does any pair in nums sum to target' and then the O(n) hash-map version. Trace the hash version on nums = [4, 7, 1, -3, 2], target = 5, then describe one input where hashing is the wrong tool.",
+        ["Both versions in pseudocode with their time and space complexity",
+         "A trace table: index, value, needed complement, map contents after the step",
+         "A case where two pointers beats hashing (hint: sorted input, O(1) space required)"],
+        ["My trace finds a pair that sums to 5 (4 + 1 or 7 + (-3)) and stops", "I stated the space cost of the hash map",
+         "I explained why the map is checked before insertion"]),
+    p05)
+
+# =================================================================================================================
+# 06 Binary search
+# =================================================================================================================
+def brute_index(nums, target):
+    return nums.index(target) if target in nums else -1
+
+
+p06 = problem(6, "search-rotated", "Search a rotated sorted array", "Medium", fn=("searchRotated", "search_rotated"),
+    params=["nums", "target"],
+    statement="""
+An array of distinct integers was sorted ascending and then rotated at an unknown pivot, so `[0, 1, 2, 4, 5, 6, 7]` might become `[4, 5, 6, 7, 0, 1, 2]`.
+
+Given the rotated array `nums` and a `target`, return the index of `target`, or `-1` if it is not present. Your solution must run in O(log n).
+""",
+    constraints=["0 <= nums.length <= 5000", "All values are distinct", "nums is an ascending array rotated by 0..n-1 positions"],
+    hints=["At any mid, at least one half ([lo, mid] or [mid, hi]) is sorted. Compare nums[lo] with nums[mid] to see which.",
+           "If the target lies inside the sorted half's value range, search there; otherwise search the other half."],
+    starter=stubs("searchRotated", "search_rotated", ["nums", "target"]),
+    solution={"python": r"""def search_rotated(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] <= nums[mid]:                  # left half is sorted
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:                                      # right half is sorted
+            if nums[mid] < target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+""", "javascript": r"""function searchRotated(nums, target) {
+  let lo = 0, hi = nums.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (nums[mid] === target) return mid;
+    if (nums[lo] <= nums[mid]) {               // left half is sorted
+      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    } else {                                   // right half is sorted
+      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+  return -1;
+}
+"""},
+    tests=[[[4, 5, 6, 7, 0, 1, 2], 0], [[4, 5, 6, 7, 0, 1, 2], 3], [[1], 0], [[1], 1], [[], 5], [[3, 1], 1],
+           [[1, 3], 3], [[5, 1, 3], 5], [[6, 7, 8, 9, 10, 1, 2, 3, 4, 5], 9], [[6, 7, 8, 9, 10, 1, 2, 3, 4, 5], 2],
+           [[1, 2, 3, 4, 5, 6], 4], [[-10, -5, 0, 5, -20, -15], -15]],
+    brute=brute_index, explain=["0 sits at index 4.", "3 is not in the array."])
+
+lesson(6, "Binary search",
+    "Binary search halves a search space each step by testing a predicate that is false then true (monotonic). It applies to sorted arrays, but also to answers: 'smallest capacity that ships in D days' is a binary search over capacities. The cost is O(log n) predicate checks; the hard part is choosing boundaries and the loop condition so it never loops forever or skips the answer.",
+    ["Frame every variant as 'find the first index where predicate(i) is true'; lower_bound and upper_bound follow.",
+     "Pick one convention and stick to it: closed [lo, hi] with while lo <= hi, or half-open [lo, hi) with while lo < hi.",
+     "Binary search on the answer: if feasible(x) is monotonic in x, search x instead of an index.",
+     "Rotated arrays: one half around mid is always sorted; decide by comparing nums[lo] and nums[mid].",
+     "Use mid = lo + (hi - lo) // 2 in fixed-width integer languages to avoid overflow."],
+    [("What property must a predicate have for binary search over a range to be correct?",
+      ["It must be O(1) to evaluate", "It must be monotonic: once true, it stays true for every larger value",
+       "It must be true for exactly one value", "The range must contain distinct values"], 1,
+      "Binary search discards half the range based on one check. That is only safe if the answer is on a predictable side, which monotonicity guarantees."),
+     ("Packages with weights w must ship within D days in order; find the minimum ship capacity. What do you binary search over?",
+      ["Indices of the weights array", "The number of days D", "Capacities from max(w) to sum(w), checking feasibility greedily", "The sorted weights"], 2,
+      "Feasibility is monotonic in capacity: if C works, C + 1 works. Each check is a greedy O(n) pass, so the total is O(n log(sum w))."),
+     ("With while lo < hi and mid = (lo + hi) // 2, which update can cause an infinite loop?",
+      ["hi = mid", "lo = mid + 1", "lo = mid", "hi = mid - 1"], 2,
+      "When hi = lo + 1, mid equals lo, so lo = mid makes no progress. Use lo = mid + 1, or round mid up when you need lo = mid."),
+     ("In a rotated sorted array, nums[lo] <= nums[mid]. What does that tell you?",
+      ["The right half [mid, hi] is sorted", "The left half [lo, mid] is sorted", "The array is not rotated", "The target is in the left half"], 1,
+      "No rotation point lies between lo and mid, so that half is in order and you can range-check the target against its ends.")],
+    assignment("Binary search on the answer",
+        "Koko eats bananas: piles = [3, 6, 7, 11], she has h = 8 hours and eats at most k bananas per hour from one pile. Find the minimum k by binary searching over k. Write the feasibility function, show each probe, and state the loop invariant.",
+        ["The search range for k and why its ends are correct", "A probe table: lo, hi, mid, hours needed at mid, decision",
+         "The invariant (what is known about lo and hi at every step)", "The complexity in terms of n piles and max pile size"],
+        ["My answer is k = 4", "My loop terminates because the range shrinks every step",
+         "I explained why 'hours needed' is monotonic in k"]),
+    p06)
+
+# =================================================================================================================
+# 07 Merge intervals
+# =================================================================================================================
+def brute_merge(intervals):
+    pts = set()
+    for s, e in intervals:
+        pts.update(range(2 * s, 2 * e + 1))
+    out, run = [], None
+    for x in sorted(pts):
+        if run and x == run[1] + 1:
+            run[1] = x
+        else:
+            if run: out.append(run)
+            run = [x, x]
+    if run: out.append(run)
+    return [[a // 2, b // 2] for a, b in out]
+
+
+p07 = problem(7, "merge-intervals", "Merge overlapping intervals", "Medium", fn=("mergeIntervals", "merge_intervals"),
+    params=["intervals"],
+    statement="""
+Given a list of closed intervals `[start, end]` in any order, merge every group of overlapping intervals and return the result sorted by start.
+
+Intervals that only touch, like `[1, 3]` and `[3, 5]`, overlap and merge into `[1, 5]`.
+""",
+    constraints=["0 <= intervals.length <= 10^4", "start <= end", "-10^6 <= start, end <= 10^6"],
+    hints=["Sort by start. Then an interval can only overlap the last merged one.",
+           "If start <= last end, extend: last end = max(last end, end). Otherwise start a new merged interval."],
+    starter=stubs("mergeIntervals", "merge_intervals", ["intervals"]),
+    solution={"python": r"""def merge_intervals(intervals):
+    merged = []
+    for start, end in sorted(intervals):
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)   # overlaps: extend the last one
+        else:
+            merged.append([start, end])
+    return merged
+""", "javascript": r"""function mergeIntervals(intervals) {
+  const sorted = intervals.map((iv) => [iv[0], iv[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const merged = [];
+  for (const [start, end] of sorted) {
+    const last = merged[merged.length - 1];
+    if (last && start <= last[1]) last[1] = Math.max(last[1], end); // overlaps: extend
+    else merged.push([start, end]);
+  }
+  return merged;
+}
+"""},
+    tests=[[[[1, 3], [2, 6], [8, 10], [15, 18]]], [[[1, 4], [4, 5]]], [[]], [[[5, 7]]], [[[8, 10], [1, 3], [2, 6]]],
+           [[[1, 10], [2, 3], [4, 5]]], [[[1, 2], [3, 4], [5, 6]]], [[[-5, -1], [-3, 2], [3, 3]]], [[[2, 2], [2, 2]]],
+           [[[6, 8], [1, 9], [2, 4], [4, 7]]]],
+    brute=brute_merge, explain=["[1,3] and [2,6] overlap; the rest stand alone.", "Touching intervals merge."])
+
+lesson(7, "Merge intervals",
+    "Interval problems become easy once you sort by start: then any overlap can only involve the most recent interval, and one linear sweep merges, inserts or counts. The cues are meetings, bookings, ranges and 'do these overlap'. Sorting dominates the cost at O(n log n); the sweep is O(n). For 'how many overlap at once' use a sweep line over start and end events or a min-heap of end times.",
+    ["Sort by start, then compare each interval only with the last merged one.",
+     "Overlap test for closed intervals: a.start <= b.end and b.start <= a.end. Decide up front whether touching counts.",
+     "When extending, take max(last end, new end); a long interval can swallow shorter ones that follow.",
+     "Meeting rooms (max concurrent): min-heap of end times, or sort starts and ends separately and sweep.",
+     "Insert interval into a sorted list: copy the ones before, merge the overlapping run, copy the rest, O(n)."],
+    [("After sorting by start, why do you only need to compare the current interval with the last merged interval?",
+      ["Because intervals never overlap more than two at a time", "Every earlier merged interval ends before the last one starts, so it cannot reach the current one",
+       "Because sorting also sorts the ends", "Because the last interval is always the longest"], 1,
+      "Merged intervals are disjoint and in order of start, so if the current one does not reach the last merged interval it cannot reach any earlier one."),
+     ("Merging [1, 10], [2, 3], [4, 5]: what goes wrong if you set last.end = new.end instead of max(last.end, new.end)?",
+      ["Nothing", "The result becomes [1, 5], shrinking the interval", "It produces three separate intervals", "It throws because of the sort"], 1,
+      "[2, 3] lies inside [1, 10]; overwriting the end with 3 then 5 loses the true end of 10."),
+     ("What is the minimum number of meeting rooms for [[0, 30], [5, 10], [15, 20]]?",
+      ["1", "3", "2", "0"], 2,
+      "[0, 30] overlaps both others, but [5, 10] and [15, 20] do not overlap each other, so two rooms suffice. A heap of end times reaches size 2 at most."),
+     ("What dominates the time of merging n unsorted intervals?",
+      ["The linear sweep, O(n)", "Sorting, O(n log n)", "Checking all pairs, O(n^2)", "The output size"], 1,
+      "The merge sweep is linear; the up-front sort is O(n log n). If the input is already sorted, the whole thing is O(n).")],
+    assignment("Plan a meeting-room scheduler",
+        "Given meetings [[9, 10], [9, 12], [11, 13], [12, 14], [13, 15]] (in hours), merge the busy blocks, then compute the minimum number of rooms. Decide whether a meeting ending at 12 conflicts with one starting at 12 and justify the choice.",
+        ["The merged busy blocks with a short trace", "The rooms count using a min-heap of end times, showing the heap after each meeting",
+         "Your rule for touching intervals and how it changes the code (< versus <=)"],
+        ["My busy block is [9, 15] when touching counts as overlap", "My heap trace pops ended meetings before pushing the new one",
+         "I stated both time complexities"]),
+    p07)
+
+# =================================================================================================================
+# 08 Cyclic sort
+# =================================================================================================================
+p08 = problem(8, "missing-numbers", "All the missing numbers", "Easy", fn=("findMissing", "find_missing"), params=["nums"],
+    statement="""
+An array `nums` of length `n` holds numbers from `1` to `n`. Some numbers appear twice, so others are missing. Return every number in `1..n` that does not appear, in ascending order.
+
+Use cyclic sort: place each value `v` at index `v - 1` by swapping, then any index `i` that does not hold `i + 1` reveals a missing number. O(n) time; aside from the output, do not allocate another array of size n (work on a copy of the input if your language passes it by reference and you do not want to mutate it).
+""",
+    constraints=["1 <= n <= 10^5", "1 <= nums[i] <= n"],
+    hints=["While nums[i] is not at its home index nums[i] - 1, and the home does not already hold the same value, swap it home.",
+           "Each swap puts one value home permanently, so there are at most n swaps in total."],
+    starter=stubs("findMissing", "find_missing", ["nums"]),
+    solution={"python": r"""def find_missing(nums):
+    nums = nums[:]
+    i = 0
+    while i < len(nums):
+        home = nums[i] - 1
+        if nums[i] != nums[home]:
+            nums[i], nums[home] = nums[home], nums[i]   # send nums[i] to its home
+        else:
+            i += 1                                      # home already holds this value (or i is home)
+    return [i + 1 for i, v in enumerate(nums) if v != i + 1]
+""", "javascript": r"""function findMissing(nums) {
+  nums = nums.slice();
+  let i = 0;
+  while (i < nums.length) {
+    const home = nums[i] - 1;
+    if (nums[i] !== nums[home]) [nums[i], nums[home]] = [nums[home], nums[i]]; // send nums[i] home
+    else i++;                                                                  // already home or duplicate
+  }
+  const out = [];
+  for (let k = 0; k < nums.length; k++) if (nums[k] !== k + 1) out.push(k + 1);
+  return out;
+}
+"""},
+    tests=[[[4, 3, 2, 7, 8, 2, 3, 1]], [[1, 1]], [[1]], [[2, 2]], [[1, 2, 3, 4, 5]], [[5, 5, 5, 5, 5]],
+           [[3, 1, 3, 1]], [[2, 3, 4, 5, 6, 1]], [[6, 6, 6, 1, 1, 1]]],
+    brute=lambda nums: [v for v in range(1, len(nums) + 1) if v not in nums],
+    explain=["5 and 6 never appear.", "2 is missing."])
+
+lesson(8, "Cyclic sort",
+    "Cyclic sort applies when values live in a known range like 1..n: each value has a home index (v - 1), so you can swap values home in place. After one pass, any index not holding its own value exposes a missing number, a duplicate or the first missing positive. It runs in O(n) time with O(1) extra space, beating both sorting (O(n log n)) and a hash set (O(n) space).",
+    ["Cue: 'numbers in the range 1..n' (or 0..n) plus 'find missing / duplicate' with O(1) space.",
+     "Swap nums[i] to index nums[i] - 1 until index i holds its own value or a duplicate; only then advance i.",
+     "Each swap fixes one value permanently, so total swaps are at most n despite the inner loop.",
+     "Guard the swap with nums[i] != nums[home] or a duplicate will swap with itself forever.",
+     "First missing positive: ignore values outside 1..n while placing, then scan for the first index i without i + 1."],
+    [("Why is cyclic sort O(n) when it can swap several times before advancing i?",
+      ["Because the array is short", "Each swap puts at least one value in its final home, and that can happen at most n times",
+       "Because swaps are O(1)", "It is actually O(n log n)"], 1,
+      "Amortised counting: a value placed at home is never moved again, so across the whole run there are at most n useful swaps plus n increments of i."),
+     ("What happens if you drop the nums[i] != nums[home] check when the input has duplicates?",
+      ["The output is unsorted", "Infinite loop: a duplicate keeps swapping with the identical value already at home",
+       "Index out of range", "Nothing, the check is only an optimisation"], 1,
+      "If home already holds the same value, the swap changes nothing and i never advances."),
+     ("Which problem is a good fit for cyclic sort?",
+      ["Find the k-th largest number in an arbitrary array", "Find the first missing positive integer in O(n) time and O(1) space",
+       "Sort an array of strings", "Merge two sorted arrays"], 1,
+      "The answer is in 1..n+1, so values in range can be placed home and out-of-range values ignored. The others lack a fixed value range."),
+     ("Compared with a boolean 'seen' array of size n, cyclic sort's main trade-off is:",
+      ["It is slower asymptotically", "It uses O(1) extra space but mutates the input (or needs a copy)",
+       "It cannot handle duplicates", "It needs the input to be sorted first"], 1,
+      "Both are O(n) time. Cyclic sort saves the extra array by reusing the input, which is a problem if the caller needs the input unchanged.")],
+    assignment("Trace cyclic sort with duplicates",
+        "Run cyclic sort on nums = [3, 4, -1, 1] to find the first missing positive, then on [2, 3, 3, 1, 5, 5] to find every missing number and every duplicate. Record each swap. Explain how you handle values outside 1..n.",
+        ["A swap log for both inputs: i, nums[i], home, the array after the swap",
+         "The final arrays and the answers read off them", "Your rule for out-of-range values and duplicates"],
+        ["First missing positive of [3, 4, -1, 1] is 2", "For the second input I found missing [4, 6] and duplicates [3, 5]",
+         "My total swap count is at most n for each input"]),
+    p08)
+
+# =================================================================================================================
+# 09 Linked list reversal
+# =================================================================================================================
+p09 = problem(9, "reverse-sublist", "Reverse part of a linked list", "Medium", fn=("reverseBetween", "reverse_between"),
+    params=["values", "left", "right"],
+    statement="""
+A singly linked list is given as an array of its values, front to back. Reverse the nodes from position `left` to position `right` (1-based, inclusive) and return the list's values in the new order.
+
+The starter code includes a `ListNode` class plus `build_list` / `buildList` and `to_array` / `toArray` helpers. Practise the real pattern: build the list, rewire `next` pointers in one pass with O(1) extra space, then convert back. (Slicing the array would pass the tests but skips the skill this lesson is about.)
+""",
+    constraints=["1 <= values.length <= 500", "1 <= left <= right <= values.length", "-500 <= values[i] <= 500"],
+    hints=["Use a dummy node before the head so reversing from position 1 needs no special case.",
+           "Walk prev to the node just before position left. Then right - left times, take the node after cur and move it to the front of the reversed section (right after prev)."],
+    starter={"python": PY_LIST + "\n\n" + py_stub("reverse_between", ["values", "left", "right"]).replace(
+        "    # your code here\n", "    head = build_list(values)\n    # reverse positions left..right, then return to_array(head)\n"),
+        "javascript": JS_LIST + "\n" + js_stub("reverseBetween", ["values", "left", "right"]).replace(
+        "  // your code here\n", "  const head = buildList(values);\n  // reverse positions left..right, then return toArray(head)\n")},
+    solution={"python": PY_LIST + r"""
+
+def reverse_between(values, left, right):
+    dummy = ListNode(0, build_list(values))
+    prev = dummy
+    for _ in range(left - 1):          # prev = node just before the section
+        prev = prev.next
+    cur = prev.next                    # becomes the section's tail
+    for _ in range(right - left):
+        moved = cur.next               # pull the next node out...
+        cur.next = moved.next
+        moved.next = prev.next         # ...and insert it at the front of the section
+        prev.next = moved
+    return to_array(dummy.next)
+""", "javascript": JS_LIST + r"""
+function reverseBetween(values, left, right) {
+  const dummy = new ListNode(0, buildList(values));
+  let prev = dummy;
+  for (let k = 1; k < left; k++) prev = prev.next; // node just before the section
+  const cur = prev.next;                           // becomes the section's tail
+  for (let k = 0; k < right - left; k++) {
+    const moved = cur.next;                        // pull the next node out...
+    cur.next = moved.next;
+    moved.next = prev.next;                        // ...and insert it at the front
+    prev.next = moved;
+  }
+  return toArray(dummy.next);
+}
+"""},
+    tests=[[[1, 2, 3, 4, 5], 2, 4], [[5], 1, 1], [[1, 2, 3, 4, 5], 1, 5], [[1, 2], 1, 2], [[3, 5], 2, 2],
+           [[1, 2, 3, 4, 5, 6], 1, 3], [[1, 2, 3, 4, 5, 6], 4, 6], [[7, 7, -1, 0, 7], 2, 5], [[10, 20, 30], 2, 3]],
+    brute=lambda v, l, r: v[:l - 1] + v[l - 1:r][::-1] + v[r:],
+    explain=["Positions 2..4 hold 2, 3, 4; reversed they read 4, 3, 2.", "One node: nothing changes."])
+
+lesson(9, "Linked list reversal",
+    "In-place reversal rewires next pointers while walking the list, using three references (prev, cur, next) so no node is lost. Whole-list reversal, reversing a sublist, reversing in groups of k and checking palindromes all reduce to it. It costs O(n) time and O(1) space; the risk is pointer bugs, which a dummy head and a drawn diagram prevent.",
+    ["Iterative reversal: save next = cur.next, set cur.next = prev, then advance prev = cur, cur = next.",
+     "A dummy node before the head removes the special case when the head itself changes.",
+     "Sublist reversal: stop at the node before position left, then repeatedly move the next node to the front of the section.",
+     "Reverse in k-groups: check that k nodes remain, reverse them, reconnect the group's tail to the next group.",
+     "Recursive reversal is elegant but uses O(n) stack, which can overflow on long lists."],
+    [("In iterative reversal, what goes wrong if you set cur.next = prev before saving cur.next?",
+      ["Nothing, the order does not matter", "You lose the reference to the rest of the list", "The list becomes circular", "prev becomes null"], 1,
+      "Overwriting cur.next destroys the only pointer to the remaining nodes. Always store next first."),
+     ("Why use a dummy head when reversing positions 1..k?",
+      ["It makes the code faster", "It gives a real 'node before the section' even when the section starts at the head",
+       "It avoids allocating new nodes", "It is required by the language"], 1,
+      "Many list operations need the predecessor of a node. The head has none, so a dummy node supplies one and the head case disappears."),
+     ("What are the time and extra space of recursive whole-list reversal on n nodes?",
+      ["O(n) time, O(1) space", "O(n) time, O(n) space", "O(n log n) time, O(1) space", "O(n^2) time, O(n) space"], 1,
+      "Each node is visited once, but each recursive call adds a stack frame, so space is O(n). The iterative version is O(1) space."),
+     ("To check whether a linked list is a palindrome in O(1) space, which combination is standard?",
+      ["Copy to an array and compare ends", "Find the middle with fast/slow pointers, reverse the second half, compare, then restore",
+       "Use a hash set of values", "Sort the list and compare"], 1,
+      "Fast/slow finds the middle in one pass; reversing the second half in place lets you walk both halves together without extra memory.")],
+    assignment("Draw every pointer move",
+        "Reverse the list 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 in groups of k = 3 (the last partial group stays as is). Draw boxes and arrows for each pointer change, then write pseudocode and list the bugs your diagram helped you avoid.",
+        ["Diagrams after each group is reversed", "Pseudocode for reverse-in-k-groups using a dummy head",
+         "A list of at least three edge cases (k = 1, k = length, fewer than k nodes left)"],
+        ["My final list is 3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 7", "Every diagram keeps a pointer to the not-yet-processed part",
+         "My pseudocode is O(n) time and O(1) extra space"]),
+    p09)
+
+# =================================================================================================================
+# 10 Monotonic stack
+# =================================================================================================================
+def brute_temps(t):
+    out = []
+    for i in range(len(t)):
+        d = 0
+        for j in range(i + 1, len(t)):
+            if t[j] > t[i]:
+                d = j - i
+                break
+        out.append(d)
+    return out
+
+
+p10 = problem(10, "daily-temperatures", "Days until warmer", "Medium", fn=("dailyTemperatures", "daily_temperatures"),
+    params=["temps"],
+    statement="""
+`temps[i]` is the temperature on day `i`. For each day, return how many days you must wait for a strictly warmer temperature, or `0` if no warmer day follows.
+
+Use a monotonic stack of day indices whose temperatures are decreasing, so the whole answer takes O(n).
+""",
+    constraints=["0 <= temps.length <= 10^5", "-50 <= temps[i] <= 60"],
+    hints=["Keep a stack of days still waiting for a warmer day.",
+           "When today is warmer than the day on top of the stack, that day's wait is today - that day; pop it and repeat."],
+    starter=stubs("dailyTemperatures", "daily_temperatures", ["temps"]),
+    solution={"python": r"""def daily_temperatures(temps):
+    answer = [0] * len(temps)
+    stack = []                                    # indices; temps on the stack are decreasing
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            j = stack.pop()
+            answer[j] = i - j                     # day j finally found a warmer day
+        stack.append(i)
+    return answer
+""", "javascript": r"""function dailyTemperatures(temps) {
+  const answer = new Array(temps.length).fill(0);
+  const stack = []; // indices; temps on the stack are decreasing
+  for (let i = 0; i < temps.length; i++) {
+    while (stack.length && temps[stack[stack.length - 1]] < temps[i]) {
+      const j = stack.pop();
+      answer[j] = i - j; // day j finally found a warmer day
+    }
+    stack.push(i);
+  }
+  return answer;
+}
+"""},
+    tests=[[[73, 74, 75, 71, 69, 72, 76, 73]], [[30, 40, 50, 60]], [[60, 50, 40]], [[]], [[42]], [[50, 50, 50, 51]],
+           [[-5, -10, -3, -20, 0]], [[1, 3, 2, 4, 1, 5]], [[89, 62, 70, 58, 47, 47, 46, 76, 100, 70]]],
+    brute=brute_temps, explain=["Day 2 (75) waits 4 days for 76 on day 6.", "Each day is warmer than the last."])
+
+lesson(10, "Monotonic stack",
+    "A monotonic stack keeps elements in increasing or decreasing order; when a new element breaks the order you pop, and each pop answers a question such as 'what is the next greater element of the popped item?'. Use it for next/previous greater or smaller, stock spans, largest rectangle in a histogram and trapping rain water. Every element is pushed and popped once, so it is O(n) time and O(n) space.",
+    ["Next greater element: keep a decreasing stack; the element that pops you is your answer.",
+     "Store indices, not values, so you can compute distances and read values from the array.",
+     "Decreasing stack finds next greater; increasing stack finds next smaller.",
+     "Largest rectangle in a histogram: when a bar pops, its width spans from the new stack top to the current index.",
+     "Circular arrays: iterate 2n times with index i % n, pushing only during the first pass."],
+    [("To find each element's next strictly greater element to the right, what order does the stack keep (bottom to top)?",
+      ["Increasing", "Decreasing (non-increasing)", "Sorted by index only", "Random"], 1,
+      "Items wait on the stack until something bigger arrives. Anything bigger pops them, so what remains is non-increasing from bottom to top."),
+     ("Why is the monotonic stack O(n) despite the while loop that pops?",
+      ["The while loop runs at most once", "Each index is pushed once and popped at most once", "The stack has constant size", "It is actually O(n log n)"], 1,
+      "Total pops cannot exceed total pushes, which is n, so the combined work is O(n)."),
+     ("In largest-rectangle-in-histogram, a bar of height h is popped at index i and the new stack top is index s. What is the rectangle's width?",
+      ["i - s", "i - s - 1", "h", "i"], 1,
+      "Bars between s and i (exclusive) are all at least h tall, so the rectangle spans indices s+1..i-1, which is i - s - 1 bars."),
+     ("Why store indices instead of values on the stack in 'days until warmer'?",
+      ["Indices use less memory", "The answer is a distance, so you need positions, and values are still available as temps[i]",
+       "Values cannot be compared", "Stacks cannot store numbers"], 1,
+      "The output is i - j, which needs positions. Storing the index keeps both pieces of information.")],
+    assignment("Trace a stack through a histogram",
+        "Compute the largest rectangle in the histogram heights = [2, 1, 5, 6, 2, 3] with an increasing monotonic stack. Record each push and pop, and the rectangle area computed at each pop. Then explain how a sentinel height of 0 at the end simplifies the code.",
+        ["A trace table: i, height, stack contents, popped index, width, area", "The final answer and which bars form it",
+         "A paragraph on the sentinel trick"],
+        ["My answer is 10 (heights 5 and 6, width 2)", "Every width in my table uses i - s - 1 (or i when the stack is empty)",
+         "I counted pushes and pops and both are at most n + 1"]),
+    p10)
+
+# =================================================================================================================
+# 11 Tree BFS
+# =================================================================================================================
+def brute_zigzag(values):
+    root = py_tree_brute_levels(values)
+    levels, frontier = [], [root] if root else []
+    while frontier:
+        levels.append([n["val"] for n in frontier])
+        frontier = [c for n in frontier for c in (n["l"], n["r"]) if c]
+    return [lv if d % 2 == 0 else lv[::-1] for d, lv in enumerate(levels)]
+
+
+p11 = problem(11, "zigzag-levels", "Zigzag level order", "Medium", fn=("zigzagLevels", "zigzag_levels"), params=["tree"],
+    statement="""
+A binary tree is given as a level-order array where `null` (`None` in Python) marks a missing child, the same format LeetCode uses: `[3, 9, 20, null, null, 15, 7]` is a root 3 with children 9 and 20, and 20 has children 15 and 7.
+
+Return the node values level by level, alternating direction: the first level left to right, the next right to left, and so on. An empty tree returns `[]`.
+
+The starter includes a `TreeNode` class and a `build_tree` / `buildTree` helper. Use breadth-first search with a queue, processing one whole level per round.
+""",
+    constraints=["0 <= number of nodes <= 2000", "-100 <= node value <= 100"],
+    hints=["Record the queue's length at the start of a round: that many nodes form the current level.",
+           "Collect the level left to right, then reverse it on odd-numbered levels."],
+    starter={"python": PY_TREE + "\n\n" + py_stub("zigzag_levels", ["tree"]).replace(
+        "    # your code here\n", "    root = build_tree(tree)\n    # breadth-first search, one level at a time\n"),
+        "javascript": JS_TREE + "\n" + js_stub("zigzagLevels", ["tree"]).replace(
+        "  // your code here\n", "  const root = buildTree(tree);\n  // breadth-first search, one level at a time\n")},
+    solution={"python": PY_TREE + r"""
+
+from collections import deque
+
+
+def zigzag_levels(tree):
+    root = build_tree(tree)
+    if root is None:
+        return []
+    out, queue = [], deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):        # exactly the nodes of this level
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        out.append(level if len(out) % 2 == 0 else level[::-1])
+    return out
+""", "javascript": JS_TREE + r"""
+function zigzagLevels(tree) {
+  const root = buildTree(tree);
+  if (!root) return [];
+  const out = [];
+  let level = [root];
+  while (level.length) {
+    const vals = level.map((n) => n.val);
+    out.push(out.length % 2 === 0 ? vals : vals.reverse());
+    const next = [];
+    for (const n of level) { if (n.left) next.push(n.left); if (n.right) next.push(n.right); }
+    level = next; // whole next level at once (an index-based queue works too)
+  }
+  return out;
+}
+"""},
+    tests=[[[3, 9, 20, None, None, 15, 7]], [[1]], [[]], [[1, 2, 3, 4, 5, 6, 7]], [[1, 2, None, 3, None, 4]],
+           [[1, None, 2, None, 3]], [[1, 2, 3, 4, None, None, 5, 6, None, None, 7]], [[0, -1, 1, -2, None, None, 2]],
+           [[5, 4, 8, 11, None, 13, 4, 7, 2, None, None, 5, 1]]],
+    brute=brute_zigzag, explain=["Level 2 is read right to left: 20 then 9.", "A single node is one level."])
+
+lesson(11, "Tree BFS",
+    "Breadth-first search visits a tree level by level using a FIFO queue. Snapshot the queue's size at the start of each round and you get clean per-level processing: level order, zigzag, right-side view, level averages and minimum depth. It costs O(n) time and O(w) space, where w is the widest level (up to about n/2 in a complete tree).",
+    ["Queue, not stack: FIFO order is what makes it level by level.",
+     "Per-level loop: size = len(queue); process exactly size nodes; their children form the next level.",
+     "Minimum depth: BFS can stop at the first leaf it meets; DFS would have to explore everything.",
+     "Right-side view = last node of each level; level averages = sum / size per round.",
+     "In Python use collections.deque; list.pop(0) is O(n) per call."],
+    [("Why does BFS find the minimum depth of a tree faster than DFS in many trees?",
+      ["BFS uses less memory", "BFS reaches the shallowest leaf first and can stop there", "DFS cannot detect leaves", "BFS sorts the nodes"], 1,
+      "BFS explores in order of depth, so the first leaf it dequeues is the shallowest. DFS may dive deep into a long branch first."),
+     ("What is the peak memory of BFS on a perfect binary tree with n nodes?",
+      ["O(1)", "O(log n)", "O(n)", "O(n log n)"], 2,
+      "The last level holds about n/2 nodes, and they all sit in the queue at once. DFS on the same tree needs only O(log n)."),
+     ("How do you know where one level ends and the next begins in a single queue?",
+      ["Check whether a node is a left child", "Record the queue length before processing a round and pop exactly that many",
+       "Push a sentinel after every node", "Compare node values"], 1,
+      "At the start of a round the queue contains exactly the current level. Its length tells you how many pops belong to that level."),
+     ("In Python, why use collections.deque for the queue instead of a list with pop(0)?",
+      ["deque is sorted", "list.pop(0) shifts every element, O(n) per pop, making BFS O(n^2)", "Lists cannot hold objects", "deque uses less memory per item"], 1,
+      "deque.popleft() is O(1). Popping the front of a list moves all remaining elements.")],
+    assignment("Run BFS by hand on a skewed and a full tree",
+        "Draw the trees [1, 2, 3, 4, 5, 6, 7] and [1, 2, None, 3, None, 4]. For each, trace BFS showing the queue at the start of every round, then give the level order, zigzag order and right-side view. Compare the maximum queue size of the two trees.",
+        ["Two tree drawings", "Queue snapshots per round for both trees", "The three outputs for each tree",
+         "A sentence comparing BFS and DFS memory on each shape"],
+        ["Zigzag of the full tree is [[1], [3, 2], [4, 5, 6, 7]]", "My queue never mixes nodes from three different levels",
+         "I explained why the skewed tree has queue size 1 throughout"]),
+    p11)
+
+# =================================================================================================================
+# 12 Tree DFS
+# =================================================================================================================
+def brute_diameter(values):
+    root = py_tree_brute_levels(values)
+    nodes, adj, stack = [], {}, [root] if root else []
+    while stack:
+        n = stack.pop(); nodes.append(id(n)); adj.setdefault(id(n), [])
+        for c in (n["l"], n["r"]):
+            if c:
+                adj.setdefault(id(c), []); adj[id(n)].append(id(c)); adj[id(c)].append(id(n)); stack.append(c)
+    best = 0
+    for s in nodes:  # BFS from every node: O(n^2) but simple
+        dist, q = {s: 0}, [s]
+        for u in q:
+            for v in adj[u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1; q.append(v)
+        best = max(best, max(dist.values()))
+    return best
+
+
+p12 = problem(12, "tree-diameter", "Diameter of a binary tree", "Easy", fn=("diameter", "diameter"), params=["tree"],
+    statement="""
+A binary tree is given as a level-order array with `null` (`None` in Python) for missing children, e.g. `[1, 2, 3, 4, 5]`.
+
+Return the tree's diameter: the number of edges on the longest path between any two nodes. The path does not have to pass through the root. An empty tree or a single node has diameter `0`.
+
+The starter includes a `TreeNode` class and a `build_tree` / `buildTree` helper. Solve it with one post-order depth-first search.
+""",
+    constraints=["0 <= number of nodes <= 2000", "-100 <= node value <= 100"],
+    hints=["Let height(node) be the number of nodes on the longest downward path from node. The longest path that bends at node has height(left) + height(right) edges.",
+           "Compute heights bottom-up and update a running best at every node."],
+    starter={"python": PY_TREE + "\n\n" + py_stub("diameter", ["tree"]).replace(
+        "    # your code here\n", "    root = build_tree(tree)\n    # post-order DFS: compute heights, track the best path\n"),
+        "javascript": JS_TREE + "\n" + js_stub("diameter", ["tree"]).replace(
+        "  // your code here\n", "  const root = buildTree(tree);\n  // post-order DFS: compute heights, track the best path\n")},
+    solution={"python": PY_TREE + r"""
+
+def diameter(tree):
+    root = build_tree(tree)
+    best = 0
+
+    def height(node):                   # nodes on the longest downward path
+        nonlocal best
+        if node is None:
+            return 0
+        left, right = height(node.left), height(node.right)
+        best = max(best, left + right)  # edges on the longest path bending here
+        return 1 + max(left, right)
+
+    height(root)
+    return best
+""", "javascript": JS_TREE + r"""
+function diameter(tree) {
+  const root = buildTree(tree);
+  let best = 0;
+  const height = (node) => {            // nodes on the longest downward path
+    if (!node) return 0;
+    const l = height(node.left), r = height(node.right);
+    best = Math.max(best, l + r);       // edges on the longest path bending here
+    return 1 + Math.max(l, r);
+  };
+  height(root);
+  return best;
+}
+"""},
+    tests=[[[1, 2, 3, 4, 5]], [[1, 2]], [[]], [[1]], [[1, 2, 3]], [[1, 2, None, 3, None, 4, None, 5]],
+           [[1, 2, 3, None, None, 4, 5, 6, None, None, 7, 8, None, None, 9]], [[4, -7, -3, None, None, -9, -3, 9, -7, -4, None, 6, None, -6, -6]],
+           [[1, 2, 3, 4, 5, 6, 7, 8, None, None, None, None, None, None, 9]]],
+    brute=brute_diameter, explain=["The path 4 -> 2 -> 1 -> 3 has 3 edges.", "One edge."])
+
+lesson(12, "Tree DFS",
+    "Depth-first search explores a tree branch by branch, recursively or with an explicit stack. Choose the visit order by what each node needs: pre-order to pass information down (path sums, bounds), in-order for sorted BST output, post-order when a node's answer depends on its children (height, diameter, balanced check). It is O(n) time and O(h) stack space, where h is the height: O(log n) if balanced, O(n) if skewed.",
+    ["Pre-order passes state down (running sum, allowed BST range); post-order combines results coming up.",
+     "Return one thing to the parent (e.g. height) and track the global answer separately (e.g. best diameter).",
+     "In-order traversal of a BST visits keys in sorted order: validate a BST or find the k-th smallest.",
+     "Deep or skewed trees can overflow the recursion stack; convert to an explicit stack when depth may reach thousands.",
+     "Root-to-leaf problems must check for a leaf (no children), not just a null node."],
+    [("Computing the diameter needs each node's left and right heights. Which traversal order fits?",
+      ["Pre-order", "In-order", "Post-order", "Level order"], 2,
+      "A node can only combine its children's heights after both subtrees have been processed, which is exactly post-order."),
+     ("What is the worst-case extra space of recursive DFS on a tree with n nodes?",
+      ["O(1)", "O(log n)", "O(n), for a skewed tree", "O(n^2)"], 2,
+      "Stack depth equals the tree height. A degenerate tree (a linked list) has height n."),
+     ("Validating a BST by only checking node.left.val < node.val < node.right.val at every node fails on which tree?",
+      ["[2, 1, 3]", "[5, 1, 6, null, null, 3, 7]", "[1]", "[]"], 1,
+      "3 is less than 5 but sits in 5's right subtree. Pass a (low, high) range down with pre-order, or check in-order output is increasing."),
+     ("For 'has a root-to-leaf path summing to target', why is checking 'node is None and remaining == 0' a bug?",
+      ["It is slower", "A node with one child would count its empty side as a leaf, accepting a path that stops early",
+       "It never returns true", "None nodes cannot be compared"], 1,
+      "For tree [1, 2] and target 1, the missing right child of 1 looks like a leaf. Check node.left is None and node.right is None instead.")],
+    assignment("Design the return value",
+        "For three problems (maximum depth, is-balanced, maximum path sum with negative values) decide what each DFS call returns to its parent and what global state, if any, you track. Then trace maximum path sum on [-10, 9, 20, null, null, 15, 7].",
+        ["A table: problem, visit order, value returned upward, global state", "A trace of maximum path sum with each node's returned gain",
+         "An explanation of why negative gains are clamped to 0"],
+        ["My maximum path sum answer is 42 (15 + 20 + 7)", "Each design returns one value upward and keeps the answer separate",
+         "I noted the recursion depth for a skewed tree"]),
+    p12)
+
+# =================================================================================================================
+# 13 Graph traversal
+# =================================================================================================================
+def brute_fill(image, sr, sc, color):
+    img = [row[:] for row in image]
+    old = img[sr][sc]
+    changed = True
+    img[sr][sc] = -999
+    while changed:  # repeat relaxation until nothing changes
+        changed = False
+        for r in range(len(img)):
+            for c in range(len(img[0])):
+                if img[r][c] == old:
+                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        rr, cc = r + dr, c + dc
+                        if 0 <= rr < len(img) and 0 <= cc < len(img[0]) and img[rr][cc] == -999:
+                            img[r][c] = -999; changed = True; break
+    return [[color if v == -999 else v for v in row] for row in img]
+
+
+p13 = problem(13, "flood-fill", "Flood fill", "Easy", fn=("floodFill", "flood_fill"), params=["image", "sr", "sc", "color"],
+    statement="""
+An image is a grid of integers, one per pixel. Starting at pixel `(sr, sc)`, repaint it and every pixel connected to it with `color`. Two pixels are connected when they share an edge (up, down, left, right) and have the same original colour as the starting pixel.
+
+Return the repainted image. A grid is a graph: each pixel is a node and its four neighbours are its edges, so use BFS or DFS with a visited check.
+""",
+    constraints=["1 <= rows, cols <= 50", "0 <= image[r][c], color < 2^16", "(sr, sc) is inside the grid"],
+    hints=["If the start pixel already has the new colour, return the image unchanged, otherwise your visited check (same old colour) never stops.",
+           "Use an explicit stack or queue of cells; repaint a cell when you push it so it is never pushed twice."],
+    starter=stubs("floodFill", "flood_fill", ["image", "sr", "sc", "color"]),
+    solution={"python": r"""def flood_fill(image, sr, sc, color):
+    old = image[sr][sc]
+    if old == color:
+        return image
+    rows, cols = len(image), len(image[0])
+    image[sr][sc] = color
+    stack = [(sr, sc)]
+    while stack:                                   # iterative DFS: no recursion limit worries
+        r, c = stack.pop()
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and image[nr][nc] == old:
+                image[nr][nc] = color              # repaint on push = mark visited
+                stack.append((nr, nc))
+    return image
+""", "javascript": r"""function floodFill(image, sr, sc, color) {
+  const old = image[sr][sc];
+  if (old === color) return image;
+  const rows = image.length, cols = image[0].length;
+  image[sr][sc] = color;
+  const stack = [[sr, sc]];
+  while (stack.length) {                         // iterative DFS
+    const [r, c] = stack.pop();
+    for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && image[nr][nc] === old) {
+        image[nr][nc] = color;                   // repaint on push = mark visited
+        stack.push([nr, nc]);
+      }
+    }
+  }
+  return image;
+}
+"""},
+    tests=[[[[1, 1, 1], [1, 1, 0], [1, 0, 1]], 1, 1, 2], [[[0, 0, 0], [0, 0, 0]], 0, 0, 0], [[[5]], 0, 0, 7],
+           [[[1, 0, 1], [0, 1, 0], [1, 0, 1]], 1, 1, 3], [[[2, 2, 2, 2], [2, 3, 3, 2], [2, 3, 3, 2], [2, 2, 2, 2]], 0, 0, 9],
+           [[[2, 2, 2, 2], [2, 3, 3, 2], [2, 3, 3, 2], [2, 2, 2, 2]], 2, 2, 9], [[[1, 2, 1, 2, 1]], 0, 2, 4],
+           [[[0, 1], [1, 0]], 0, 1, 0], [[[4, 4, 0], [0, 4, 0], [0, 4, 4], [4, 0, 4]], 0, 0, 1]],
+    brute=brute_fill, explain=["The bottom-right 1 is not edge-connected to the start, so it stays.", "Already the target colour: no change."])
+
+lesson(13, "Graph traversal",
+    "Graph traversal visits every node reachable from a start using BFS (queue, explores by distance) or DFS (stack or recursion, explores by depth), with a visited set so cycles do not loop forever. Grids, friend networks, dependency maps and state spaces are all graphs. Both run in O(V + E) time and O(V) space; BFS additionally gives shortest paths when every edge has the same weight.",
+    ["Always mark visited when you push, not when you pop, or a node can be queued many times.",
+     "BFS gives shortest path lengths in unweighted graphs; DFS does not.",
+     "Connected components / number of islands: start a traversal from every unvisited node and count the starts.",
+     "Grids are implicit graphs: neighbours are (r +/- 1, c) and (r, c +/- 1) inside the bounds.",
+     "Multi-source BFS (all rotten oranges, all gates) starts with every source in the queue at distance 0."],
+    [("You need the fewest moves for a knight to go between two squares on a chessboard. Which traversal and why?",
+      ["DFS, because it explores deeper first", "BFS, because every move costs the same, so the first time you reach the target is the shortest",
+       "Dijkstra with a heap is required", "Topological sort"], 1,
+      "With unit edge weights BFS visits nodes in order of distance. Dijkstra also works but is unnecessary overhead."),
+     ("What is the time complexity of BFS or DFS on a graph stored as adjacency lists?",
+      ["O(V^2)", "O(V + E)", "O(E log V)", "O(V log V)"], 1,
+      "Each vertex is enqueued once and each adjacency list is scanned once. An adjacency matrix would make it O(V^2)."),
+     ("A BFS marks nodes visited when popped instead of when pushed. What is the consequence?",
+      ["Wrong distances", "The same node can be pushed many times, blowing up time and memory on dense graphs",
+       "Infinite loop on any tree", "No consequence"], 1,
+      "Two neighbours can both push the same unvisited node before it is popped. Marking on push guarantees one entry per node."),
+     ("How do you count the number of islands (groups of connected 1s) in a grid?",
+      ["Count all 1 cells", "Run a traversal from each unvisited 1, marking its whole island, and count how many traversals you start",
+       "Sort the cells by row", "Use binary search on each row"], 1,
+      "Each traversal consumes exactly one connected component, so the number of starts equals the number of islands. Cost is O(rows * cols).")],
+    assignment("Rotting oranges, by hand",
+        "Grid: [[2, 1, 1], [1, 1, 0], [0, 1, 1]] where 2 is rotten, 1 fresh and 0 empty. Each minute, rot spreads to edge-adjacent fresh oranges. Use multi-source BFS to find the minutes until no fresh orange remains (or -1). Then contrast BFS and DFS for this question.",
+        ["The queue contents at the start of each minute", "The final grid and the minute count",
+         "One input where the answer is -1 and why", "A paragraph on why DFS would give wrong times"],
+        ["My answer is 4 minutes", "I marked oranges rotten when enqueued, not when dequeued", "I stated the O(rows * cols) cost"]),
+    p13)
+
+# =================================================================================================================
+# 14 Topological sort
+# =================================================================================================================
+def brute_course(n, prereqs):
+    done, order = set(), []
+    while len(order) < n:
+        ready = [c for c in range(n) if c not in done and all(b in done for a, b in prereqs if a == c)]
+        if not ready:
+            return []
+        done.add(ready[0]); order.append(ready[0])
+    return order
+
+
+p14 = problem(14, "course-order", "Course order", "Medium", fn=("courseOrder", "course_order"), params=["n", "prereqs"],
+    statement="""
+There are `n` courses labelled `0` to `n - 1`. Each pair `[a, b]` in `prereqs` means course `b` must be taken before course `a`.
+
+Return an order in which to take all the courses. Many orders can be valid, so to make the answer unique: whenever several courses are available (all their prerequisites taken), always take the smallest label first. If the prerequisites contain a cycle and no complete order exists, return `[]`.
+
+Use Kahn's algorithm (in-degrees plus a queue of ready courses); a min-heap as the queue gives the smallest-first rule.
+""",
+    constraints=["1 <= n <= 2000", "0 <= prereqs.length <= 5000", "0 <= a, b < n, a != b", "No duplicate pairs"],
+    hints=["Build adjacency lists b -> a and count each course's in-degree (number of prerequisites).",
+           "Start with every in-degree-0 course in a min-heap. Pop the smallest, append it, decrement its dependants and push any that reach 0. If you output fewer than n courses, there is a cycle."],
+    starter=stubs("courseOrder", "course_order", ["n", "prereqs"]),
+    solution={"python": r"""import heapq
+
+
+def course_order(n, prereqs):
+    after = [[] for _ in range(n)]          # b -> courses that need b
+    indeg = [0] * n
+    for a, b in prereqs:
+        after[b].append(a)
+        indeg[a] += 1
+    ready = [c for c in range(n) if indeg[c] == 0]
+    heapq.heapify(ready)                    # smallest available label first
+    order = []
+    while ready:
+        c = heapq.heappop(ready)
+        order.append(c)
+        for nxt in after[c]:
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                heapq.heappush(ready, nxt)
+    return order if len(order) == n else []   # leftovers sit on a cycle
+""", "javascript": JS_HEAP + r"""
+function courseOrder(n, prereqs) {
+  const after = Array.from({ length: n }, () => []); // b -> courses that need b
+  const indeg = new Array(n).fill(0);
+  for (const [a, b] of prereqs) { after[b].push(a); indeg[a]++; }
+  const ready = new MinHeap((x, y) => x < y);        // smallest available label first
+  for (let c = 0; c < n; c++) if (indeg[c] === 0) ready.push(c);
+  const order = [];
+  while (ready.size) {
+    const c = ready.pop();
+    order.push(c);
+    for (const nxt of after[c]) if (--indeg[nxt] === 0) ready.push(nxt);
+  }
+  return order.length === n ? order : []; // leftovers sit on a cycle
+}
+"""},
+    tests=[[4, [[1, 0], [2, 0], [3, 1], [3, 2]]], [2, [[1, 0], [0, 1]]], [1, []], [3, []], [3, [[0, 2], [1, 2]]],
+           [5, [[0, 4], [4, 3], [3, 2], [2, 1]]], [4, [[1, 0], [2, 1], [3, 2], [1, 3]]], [6, [[5, 0], [4, 0], [5, 2], [2, 3], [3, 1], [4, 1]]],
+           [3, [[1, 0], [2, 0], [2, 1]]], [5, [[1, 0], [2, 1], [0, 2], [4, 3]]]],
+    brute=brute_course, explain=["0 first, then 1 and 2 (smallest first), then 3.", "0 and 1 need each other: a cycle."])
+
+lesson(14, "Topological sort",
+    "A topological order lists the nodes of a directed acyclic graph so every edge points forward: prerequisites before courses, build steps before the steps that use them. Kahn's algorithm repeatedly removes nodes with in-degree 0; DFS emits nodes in reverse post-order. Both take O(V + E), and both detect cycles: Kahn's outputs fewer than V nodes, DFS finds a back edge to a node still on the stack.",
+    ["Only DAGs have a topological order; a cycle means 'impossible' (course schedule, circular imports).",
+     "Kahn's: compute in-degrees, queue all zeros, pop, decrement neighbours, enqueue new zeros.",
+     "Cycle check with Kahn's: if the output has fewer than V nodes, the rest lie on or behind a cycle.",
+     "DFS version: three colours (unvisited, in progress, done); an edge to an in-progress node is a cycle.",
+     "Orders are not unique; a min-heap instead of a queue gives the lexicographically smallest one at O((V + E) log V)."],
+    [("Kahn's algorithm finished and output 7 of 10 nodes. What does that mean?",
+      ["The graph is disconnected", "There is a cycle; the 3 remaining nodes never reached in-degree 0",
+       "The graph has 3 sources", "The algorithm has a bug: it always outputs every node"], 1,
+      "Nodes on a cycle always keep at least one incoming edge from another cycle node, so they never become ready. Disconnected DAGs still output every node."),
+     ("In DFS-based topological sort, when is a node added to the output list?",
+      ["When it is first discovered", "After all of its descendants have finished (post-order), then the list is reversed",
+       "When its in-degree reaches 0", "In order of label"], 1,
+      "A node finishes only after everything it points to has finished. Reversing finish order therefore puts every node before its dependants."),
+     ("For prerequisites given as [course, prereq], which direction should edges point for Kahn's algorithm?",
+      ["course -> prereq", "prereq -> course", "Both directions", "Direction does not matter"], 1,
+      "Edges must point from what comes first to what depends on it, so in-degree counts unmet prerequisites."),
+     ("What is the time complexity of Kahn's algorithm with a plain FIFO queue?",
+      ["O(V^2)", "O(V + E)", "O(E log V)", "O(V log V + E^2)"], 1,
+      "Each node is enqueued and dequeued once and each edge decrements one in-degree once. A min-heap adds a log V factor.")],
+    assignment("Order a build pipeline",
+        "A build has tasks lint, compile, test, package, docs, deploy with edges lint -> compile, compile -> test, compile -> docs, test -> package, docs -> package, package -> deploy. Produce a topological order with Kahn's algorithm, then add the edge deploy -> lint and show how both Kahn's and the DFS method detect the cycle.",
+        ["The in-degree table before you start", "A trace of the ready queue and output", "The cycle detection trace with the extra edge",
+         "Which tasks could run in parallel, and how you read that off the levels of Kahn's algorithm"],
+        ["My order starts with lint and ends with deploy", "With the cycle, my Kahn's output is empty because no task starts at in-degree 0",
+         "I identified test and docs as parallelisable"]),
+    p14)
+
+# =================================================================================================================
+# 15 Union-Find
+# =================================================================================================================
+def brute_redundant(edges):
+    n = len(edges)
+    for k in range(n - 1, -1, -1):
+        rest = edges[:k] + edges[k + 1:]
+        adj = {i: [] for i in range(1, n + 1)}
+        for a, b in rest:
+            adj[a].append(b); adj[b].append(a)
+        seen, st = {1}, [1]
+        while st:
+            u = st.pop()
+            for v in adj[u]:
+                if v not in seen:
+                    seen.add(v); st.append(v)
+        if len(seen) == n:
+            return edges[k]
+    return []
+
+
+p15 = problem(15, "redundant-connection", "Redundant connection", "Medium", fn=("redundantConnection", "redundant_connection"),
+    params=["edges"],
+    statement="""
+A network started as a tree of `n` nodes labelled `1` to `n`, then one extra undirected edge was added, creating exactly one cycle. `edges` lists all `n` edges.
+
+Return the edge that can be removed so the remaining edges form a tree again. If several edges qualify, return the one that appears last in `edges`.
+
+Use Union-Find (disjoint set union): process edges in order, and the first edge whose two ends are already connected is the answer.
+""",
+    constraints=["3 <= n == edges.length <= 1000", "1 <= a, b <= n, a != b", "No repeated edges", "The graph is connected"],
+    hints=["find(x) follows parents to the root; union(a, b) links one root under the other.",
+           "If find(a) == find(b) before you union them, edge [a, b] closes the cycle. Add path compression and union by size for near-O(1) operations."],
+    starter=stubs("redundantConnection", "redundant_connection", ["edges"]),
+    solution={"python": r"""def redundant_connection(edges):
+    parent = list(range(len(edges) + 1))
+    size = [1] * (len(edges) + 1)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]      # path halving
+            x = parent[x]
+        return x
+
+    for a, b in edges:
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            return [a, b]                      # already connected: this edge closes the cycle
+        if size[ra] < size[rb]:
+            ra, rb = rb, ra
+        parent[rb] = ra                        # union by size
+        size[ra] += size[rb]
+    return []
+""", "javascript": r"""function redundantConnection(edges) {
+  const parent = Array.from({ length: edges.length + 1 }, (_, i) => i);
+  const size = new Array(edges.length + 1).fill(1);
+  const find = (x) => {
+    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } // path halving
+    return x;
+  };
+  for (const [a, b] of edges) {
+    let ra = find(a), rb = find(b);
+    if (ra === rb) return [a, b]; // already connected: this edge closes the cycle
+    if (size[ra] < size[rb]) [ra, rb] = [rb, ra];
+    parent[rb] = ra;              // union by size
+    size[ra] += size[rb];
+  }
+  return [];
+}
+"""},
+    tests=[[[[1, 2], [1, 3], [2, 3]]], [[[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]], [[[3, 1], [1, 2], [2, 3]]],
+           [[[1, 2], [2, 3], [3, 4], [4, 5], [5, 1]]], [[[2, 3], [5, 2], [1, 5], [4, 2], [4, 1]]],
+           [[[1, 4], [3, 4], [1, 3], [1, 2], [4, 5]]], [[[1, 2], [1, 3], [1, 4], [1, 5], [4, 6], [5, 6]]],
+           [[[9, 10], [5, 8], [2, 6], [1, 5], [3, 8], [4, 9], [8, 10], [4, 10], [6, 8], [7, 9]]]],
+    brute=brute_redundant, explain=["Removing [2, 3] leaves a tree.", "The cycle is 1-2-3-4-1; [1, 4] comes last among its edges."])
+
+lesson(15, "Union-Find",
+    "Union-Find (disjoint set union) tracks which items belong to the same group under merges. find(x) returns a group's representative; union(a, b) merges two groups. With path compression and union by rank or size, each operation costs amortised O(alpha(n)), effectively constant. Use it for dynamic connectivity, counting components, detecting cycles in undirected graphs and Kruskal's minimum spanning tree.",
+    ["Two operations: find (with path compression) and union (attach the smaller tree under the larger).",
+     "Cycle in an undirected graph: an edge whose endpoints already share a root closes a cycle.",
+     "Count components: start at n, subtract one for every successful union.",
+     "Kruskal's MST: sort edges by weight, keep each edge that joins two different components.",
+     "It handles merges only; it cannot split groups or detect cycles in directed graphs."],
+    [("What do path compression and union by size together give you?",
+      ["O(log n) worst case per operation", "Amortised O(alpha(n)) per operation, effectively constant", "O(1) worst case per operation", "O(n) per operation"], 1,
+      "Each alone gives O(log n) amortised. Together the amortised bound is the inverse Ackermann function, which is at most 4 for any realistic n."),
+     ("Processing edges of an undirected graph, find(a) == find(b) for edge (a, b). What does it mean?",
+      ["a and b are the same node", "a and b are already connected, so this edge would form a cycle", "The graph is directed", "The union failed"], 1,
+      "Same root means a path between them already exists; adding the edge creates a second path, which is a cycle."),
+     ("Why is Union-Find the wrong tool for detecting a cycle in a directed graph?",
+      ["It is too slow", "It ignores edge direction, so a -> b, a -> c, b -> c looks like a cycle even though it is a DAG",
+       "It needs edge weights", "It only works on trees"], 1,
+      "Union-Find tracks undirected connectivity. Use DFS colouring or Kahn's algorithm for directed cycles."),
+     ("You start with n separate nodes and perform k unions, of which s were successful (joined different groups). How many components remain?",
+      ["n - k", "n - s", "k - s", "n"], 1,
+      "Only successful unions reduce the count. Unions within an existing group change nothing.")],
+    assignment("Kruskal's algorithm by hand",
+        "Graph edges (u, v, weight): (A,B,4), (A,C,1), (B,C,2), (B,D,5), (C,D,8), (D,E,3), (C,E,9). Run Kruskal's algorithm with Union-Find, drawing the parent array after each union. Mark which edges are rejected and why.",
+        ["Edges in sorted order with keep / reject decisions", "The parent (and size) arrays after every successful union",
+         "The final MST edges and total weight", "A note on what path compression changed in your arrays"],
+        ["My MST weight is 11 (A-C, B-C, D-E, B-D)", "Each rejected edge had both endpoints with the same root",
+         "My tree has exactly V - 1 = 4 edges"]),
+    p15)
+
+# =================================================================================================================
+# 16 Heap / top K
+# =================================================================================================================
+def brute_topk(nums, k):
+    from collections import Counter
+    c = Counter(nums)
+    return sorted(c, key=lambda v: (-c[v], v))[:k]
+
+
+p16 = problem(16, "top-k-frequent", "Top K frequent numbers", "Medium", fn=("topKFrequent", "top_k_frequent"), params=["nums", "k"],
+    statement="""
+Given an integer array `nums` and an integer `k`, return the `k` most frequent values.
+
+Order the result by frequency, highest first; break ties by the smaller value first. `k` is at most the number of distinct values.
+
+Aim for O(n log k): count with a hash map, then keep only the best `k` candidates in a min-heap of size `k` whose top is the weakest of them.
+""",
+    constraints=["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4", "1 <= k <= number of distinct values"],
+    hints=["Define 'worse': lower count, or the same count and a larger value. The heap's top should be the worst candidate.",
+           "Push each (count, value); when the heap grows past k, pop the worst. At the end pop everything and reverse."],
+    starter=stubs("topKFrequent", "top_k_frequent", ["nums", "k"]),
+    solution={"python": r"""import heapq
+from collections import Counter
+
+
+def top_k_frequent(nums, k):
+    counts = Counter(nums)
+    heap = []                                  # (count, -value): the top is the worst candidate
+    for value, cnt in counts.items():
+        heapq.heappush(heap, (cnt, -value))
+        if len(heap) > k:
+            heapq.heappop(heap)                # drop the weakest, keep size k
+    out = []
+    while heap:
+        cnt, neg = heapq.heappop(heap)
+        out.append(-neg)
+    return out[::-1]                           # best first
+""", "javascript": JS_HEAP + r"""
+function topKFrequent(nums, k) {
+  const counts = new Map();
+  for (const x of nums) counts.set(x, (counts.get(x) || 0) + 1);
+  // the top is the worst candidate: lower count, or same count and larger value
+  const worse = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] > b[1]);
+  const heap = new MinHeap(worse);
+  for (const [value, cnt] of counts) {
+    heap.push([cnt, value]);
+    if (heap.size > k) heap.pop(); // drop the weakest, keep size k
+  }
+  const out = [];
+  while (heap.size) out.push(heap.pop()[1]);
+  return out.reverse(); // best first
+}
+"""},
+    tests=[[[1, 1, 1, 2, 2, 3], 2], [[7], 1], [[4, 4, 5, 5, 6, 6], 2], [[-1, -1, 2, 2, 2, 3], 3], [[5, 3, 1, 3, 5, 3], 1],
+           [[1, 2, 3, 4, 5], 5], [[9, 9, 8, 8, 8, 7, 7, 7, 7, 6], 3], [[0, 0, -3, -3, 10, 10, 10], 2], [[2, 1, 2, 1, 2, 1, 3, 3, 3], 2]],
+    brute=brute_topk, explain=["1 appears 3 times, 2 twice.", "A single value."])
+
+lesson(16, "Heap / top K",
+    "A heap (priority queue) keeps the minimum (or maximum) at the top with O(log n) push and pop and O(1) peek. For 'top K' questions keep a heap of size k whose top is the weakest of your current best, so each new item either replaces it or is discarded: O(n log k) time, O(k) space. Heaps also power running medians (two heaps), task schedulers and Dijkstra.",
+    ["Top K largest: use a MIN-heap of size k; the top is the cut-off, evict it when something bigger arrives.",
+     "Python's heapq is a min-heap; for a max-heap push negated keys or tuples like (-priority, item).",
+     "heapify builds a heap from n items in O(n), cheaper than n pushes.",
+     "Running median: max-heap for the lower half, min-heap for the upper half, rebalance so sizes differ by at most one.",
+     "When k is close to n, sorting (O(n log n)) or quickselect (O(n) average) may be simpler or faster."],
+    [("To keep the k largest numbers from a stream, which heap do you use?",
+      ["A max-heap of all numbers", "A min-heap of size k", "A max-heap of size k", "Two heaps of size k/2"], 1,
+      "The min-heap's top is the smallest of the k best. A new number only enters if it beats that cut-off, which is one O(log k) operation."),
+     ("What is the time to find the top k of n items with a size-k heap?",
+      ["O(n)", "O(k log n)", "O(n log k)", "O(n^2)"], 2,
+      "n pushes, each into a heap of at most k + 1 items, costs O(log k) apiece."),
+     ("How do you maintain a running median as numbers arrive?",
+      ["One sorted array with binary insertion", "A max-heap for the lower half and a min-heap for the upper half, kept balanced",
+       "A single min-heap", "A hash map of counts"], 1,
+      "The two tops are the middle elements. Insertion and rebalancing are O(log n); reading the median is O(1). A sorted array insert is O(n)."),
+     ("What does heapify cost on an unsorted array of n elements?",
+      ["O(n log n)", "O(n)", "O(log n)", "O(n^2)"], 1,
+      "Bottom-up sift-down does little work for the many nodes near the leaves; the sum is bounded by O(n).")],
+    assignment("Simulate a size-k heap",
+        "Stream: 5, 1, 9, 3, 7, 8, 2, 6 and k = 3. Maintain a min-heap of size 3 holding the three largest so far, drawing the heap as an array and a tree after every step. Then compare the cost with sorting for n = 10^7 and k = 10.",
+        ["Heap array and tree after each insertion and eviction", "The final three values and the order they pop out",
+         "A cost comparison: n log k versus n log n with numbers for the given n and k"],
+        ["My final heap holds 7, 8 and 9 with 7 on top", "Every eviction removed the current smallest of the kept set",
+         "I explained when quickselect beats the heap"]),
+    p16)
+
+# =================================================================================================================
+# 17 K-way merge
+# =================================================================================================================
+p17 = problem(17, "merge-k-sorted", "Merge K sorted lists", "Hard", fn=("mergeKSorted", "merge_k_sorted"), params=["lists"],
+    statement="""
+You are given `k` lists, each sorted in ascending order (a sorted linked list in the classic version; here each is a JSON array). Merge them into one ascending list and return it.
+
+Let `N` be the total number of values. Concatenating and sorting is O(N log N); do better with a min-heap holding the current head of every list: O(N log k).
+""",
+    constraints=["0 <= k <= 10^4", "0 <= each list's length <= 500", "-10^4 <= value <= 10^4", "Each list is sorted ascending"],
+    hints=["Push (value, list index, position) for the first element of every non-empty list.",
+           "Pop the smallest, append its value, and push the next element from the same list if there is one."],
+    starter=stubs("mergeKSorted", "merge_k_sorted", ["lists"]),
+    solution={"python": r"""import heapq
+
+
+def merge_k_sorted(lists):
+    heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]   # (value, list, position)
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        value, i, j = heapq.heappop(heap)
+        out.append(value)
+        if j + 1 < len(lists[i]):
+            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))       # that list's next head
+    return out
+""", "javascript": JS_HEAP + r"""
+function mergeKSorted(lists) {
+  // entries are [value, list, position]; ties broken by list index for determinism
+  const heap = new MinHeap((a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]));
+  lists.forEach((lst, i) => { if (lst.length) heap.push([lst[0], i, 0]); });
+  const out = [];
+  while (heap.size) {
+    const [value, i, j] = heap.pop();
+    out.push(value);
+    if (j + 1 < lists[i].length) heap.push([lists[i][j + 1], i, j + 1]); // that list's next head
+  }
+  return out;
+}
+"""},
+    tests=[[[[1, 4, 5], [1, 3, 4], [2, 6]]], [[]], [[[]]], [[[1, 2, 3]]], [[[], [-1, 5, 11], [], [6, 10]]],
+           [[[5], [4], [3], [2], [1]]], [[[1, 1, 1], [1, 1], [1]]], [[[-10, -5, 0], [-7, -6, 100], [-10000, 10000]]],
+           [[[2, 4, 6, 8, 10], [1, 3, 5, 7, 9], [0, 11]]], [[list(range(0, 60, 3)), list(range(1, 60, 4)), list(range(2, 60, 5))]]],
+    brute=lambda lists: sorted(x for l in lists for x in l), explain=["All values in ascending order.", "No lists at all."])
+
+lesson(17, "K-way merge",
+    "K-way merge combines k sorted sequences into one by keeping a min-heap of the current head of each sequence: pop the smallest, then push the next element from the same sequence. It merges k sorted lists, finds the k-th smallest in a sorted matrix, and drives external sorting of files too large for memory. The cost is O(N log k) for N total elements with only O(k) extra space.",
+    ["The heap holds at most one entry per list, so its size is k, not N.",
+     "Store (value, list id, position) so you know where to fetch the next element; the id also breaks ties.",
+     "Divide and conquer (merge pairs, then pairs of pairs) is also O(N log k) and needs no heap.",
+     "Merging lists one by one into a growing result is O(N k), much worse for large k.",
+     "External sort: sort chunks that fit in RAM, write them out, then k-way merge the chunk files with streaming reads."],
+    [("Why does the heap store (value, list index, position) rather than just the value?",
+      ["To use less memory", "So that after popping you know which list to take the next element from, and ties compare cleanly",
+       "Because heaps cannot store integers", "To keep the output stable by value"], 1,
+      "The value alone does not say where it came from. The index pair tells you which list to advance; in Python it also avoids comparing incomparable objects on ties."),
+     ("What is the time complexity of merging k sorted lists with N total elements using a heap?",
+      ["O(N k)", "O(N log N)", "O(N log k)", "O(k log N)"], 2,
+      "Every element is pushed and popped once, and the heap never holds more than k items."),
+     ("Sequentially merging list 1 with list 2, then the result with list 3, and so on costs:",
+      ["O(N log k)", "O(N k) in the worst case, because early elements are re-copied in every merge", "O(N)", "O(k^2)"], 1,
+      "Elements from the first lists are copied again in each later merge, up to k times. Pairwise divide and conquer fixes this."),
+     ("You must sort a 200 GB log file on a machine with 16 GB of RAM. Where does k-way merge fit?",
+      ["It does not apply", "Sort 16 GB chunks in memory, write them to disk, then merge all chunk files with a heap reading each sequentially",
+       "Load the file into a heap", "Use binary search on the file"], 1,
+      "This is external merge sort. The final pass holds only the current line of each chunk in the heap.")],
+    assignment("Smallest range covering K lists",
+        "Lists: [4, 10, 15, 24, 26], [0, 9, 12, 20], [5, 18, 22, 30]. Find the smallest range [a, b] containing at least one number from each list, using a min-heap of current heads plus a running maximum. Trace each step.",
+        ["A table per step: heap contents, current min, current max, best range so far", "The stop condition and why it is correct",
+         "The complexity in terms of N and k"],
+        ["My answer is [20, 24]", "I stopped when one list ran out of elements", "I explained why advancing the minimum is the only useful move"]),
+    p17)
+
+# =================================================================================================================
+# 18 Backtracking
+# =================================================================================================================
+QUEENS = {1: 1, 2: 0, 3: 0, 4: 2, 5: 10, 6: 4, 7: 40, 8: 92, 9: 352}
+p18 = problem(18, "n-queens-count", "Count N-Queens placements", "Hard", fn=("nQueens", "n_queens"), params=["n"],
+    statement="""
+Place `n` queens on an `n x n` chessboard so that no two attack each other: no two share a row, a column or a diagonal. Return the number of distinct valid placements.
+
+Backtracking: place one queen per row, try each column, skip columns and diagonals already under attack, recurse to the next row, then undo the choice and try the next column.
+""",
+    constraints=["1 <= n <= 9"],
+    hints=["Track used columns, used 'row - col' diagonals and used 'row + col' anti-diagonals in three sets (or bitmasks).",
+           "When row == n you have placed all queens: count one solution. Remove the queen from all three sets after the recursive call returns."],
+    starter=stubs("nQueens", "n_queens", ["n"]),
+    solution={"python": r"""def n_queens(n):
+    cols, diag, anti = set(), set(), set()
+
+    def place(row):
+        if row == n:
+            return 1                                   # every row has a queen
+        count = 0
+        for c in range(n):
+            if c in cols or row - c in diag or row + c in anti:
+                continue                               # prune: square is attacked
+            cols.add(c); diag.add(row - c); anti.add(row + c)       # choose
+            count += place(row + 1)                                 # explore
+            cols.remove(c); diag.remove(row - c); anti.remove(row + c)  # un-choose
+        return count
+
+    return place(0)
+""", "javascript": r"""function nQueens(n) {
+  const cols = new Set(), diag = new Set(), anti = new Set();
+  const place = (row) => {
+    if (row === n) return 1;                        // every row has a queen
+    let count = 0;
+    for (let c = 0; c < n; c++) {
+      if (cols.has(c) || diag.has(row - c) || anti.has(row + c)) continue; // prune
+      cols.add(c); diag.add(row - c); anti.add(row + c);          // choose
+      count += place(row + 1);                                    // explore
+      cols.delete(c); diag.delete(row - c); anti.delete(row + c); // un-choose
+    }
+    return count;
+  };
+  return place(0);
+}
+"""},
+    tests=[[4], [1], [2], [3], [5], [6], [7], [8], [9]],
+    brute=lambda n: QUEENS[n], explain=["Two mirror-image placements.", "One queen on one square."])
+
+lesson(18, "Backtracking",
+    "Backtracking builds candidates one choice at a time and abandons a partial candidate as soon as it cannot lead to a valid answer: choose, explore, un-choose. It enumerates subsets, permutations, combinations, N-Queens, Sudoku and word search. The search is exponential in the worst case (2^n subsets, n! permutations), so pruning early is what makes it practical.",
+    ["Template: if complete, record; for each option: if valid, choose, recurse, undo.",
+     "Undo exactly what you did, or state leaks between branches (the most common backtracking bug).",
+     "Copy the current path when recording it; appending the live list records a reference that later changes.",
+     "Prune with constraints (attacked squares, remaining sum < 0, sorted input to skip duplicates) as early as possible.",
+     "Count of results bounds the time: subsets O(n * 2^n), permutations O(n * n!)."],
+    [("In Python, result.append(path) inside a backtracking function produces a list of empty lists at the end. Why?",
+      ["append is slow", "path is the same list object every time; after all the undos it is empty", "Recursion depth was exceeded", "Lists cannot be nested"], 1,
+      "You stored references to one mutable list. Store a copy: result.append(path[:]) or list(path)."),
+     ("How many subsets does a set of n distinct elements have, and what is the cost of generating them all?",
+      ["n^2 subsets, O(n^2)", "2^n subsets, O(n * 2^n) including copying each one", "n! subsets, O(n!)", "n subsets, O(n)"], 1,
+      "Each element is in or out, giving 2^n subsets, and copying each one into the result costs up to n."),
+     ("For combination sum with input [2, 2, 3] you get duplicate combinations. What is the standard fix?",
+      ["Use a set of tuples at the end only", "Sort the input and, at the same recursion level, skip a candidate equal to the previous one",
+       "Shuffle the input", "Limit the recursion depth"], 1,
+      "Sorting puts duplicates side by side; skipping equal siblings stops identical branches at the source instead of filtering afterwards."),
+     ("In N-Queens, why is 'row - col' a good key for a diagonal?",
+      ["It is always positive", "Every square on the same top-left to bottom-right diagonal has the same row - col", "It identifies the column", "It counts the queens"], 1,
+      "Moving one step down-right adds 1 to both row and col, so their difference stays constant. row + col plays the same role for anti-diagonals.")],
+    assignment("Draw the decision tree",
+        "Draw the backtracking tree for all permutations of [1, 2, 3], marking where you choose and un-choose. Then draw the partial tree for 4-Queens and mark every pruned branch. Count nodes visited with and without pruning.",
+        ["The full permutation tree with 6 leaves", "The 4-Queens tree with pruned branches crossed out and the two solutions highlighted",
+         "Node counts with and without pruning", "The un-choose step for each data structure you used"],
+        ["My permutation tree has 1 + 3 + 6 + 6 = 16 nodes", "My 4-Queens solutions are columns [1, 3, 0, 2] and [2, 0, 3, 1]",
+         "I explained what breaks if the undo step is skipped"]),
+    p18)
+
+# =================================================================================================================
+# 19 Dynamic programming
+# =================================================================================================================
+def brute_edit(a, b):
+    from functools import lru_cache
+
+    @lru_cache(maxsize=None)
+    def go(i, j):
+        if i == len(a): return len(b) - j
+        if j == len(b): return len(a) - i
+        if a[i] == b[j]: return go(i + 1, j + 1)
+        return 1 + min(go(i + 1, j), go(i, j + 1), go(i + 1, j + 1))
+    return go(0, 0)
+
+
+p19 = problem(19, "edit-distance", "Edit distance", "Hard", fn=("editDistance", "edit_distance"), params=["a", "b"],
+    statement="""
+Return the minimum number of single-character edits that turn string `a` into string `b`. An edit is one of:
+
+- insert a character
+- delete a character
+- replace a character with another
+
+This is the Levenshtein distance. Define `dp[i][j]` as the distance between the first `i` characters of `a` and the first `j` characters of `b`, fill the table bottom-up, and you get O(len(a) * len(b)) time. Keeping only two rows brings space down to O(len(b)).
+""",
+    constraints=["0 <= a.length, b.length <= 500", "a and b consist of lowercase English letters"],
+    hints=["Base cases: dp[i][0] = i (delete everything) and dp[0][j] = j (insert everything).",
+           "If a[i-1] == b[j-1], dp[i][j] = dp[i-1][j-1]. Otherwise 1 + min(dp[i-1][j] (delete), dp[i][j-1] (insert), dp[i-1][j-1] (replace))."],
+    starter=stubs("editDistance", "edit_distance", ["a", "b"]),
+    solution={"python": r"""def edit_distance(a, b):
+    prev = list(range(len(b) + 1))            # dp row for i = 0: insert j characters
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)              # dp[i][0] = i deletions
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                cur[j] = prev[j - 1]          # match: no cost
+            else:
+                cur[j] = 1 + min(prev[j],     # delete a[i-1]
+                                 cur[j - 1],  # insert b[j-1]
+                                 prev[j - 1]) # replace
+        prev = cur
+    return prev[len(b)]
+""", "javascript": r"""function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j); // dp row for i = 0
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];                                            // dp[i][0] = i deletions
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = a[i - 1] === b[j - 1]
+        ? prev[j - 1]                                           // match: no cost
+        : 1 + Math.min(prev[j], cur[j - 1], prev[j - 1]);       // delete, insert, replace
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+"""},
+    tests=[["horse", "ros"], ["intention", "execution"], ["", ""], ["", "abc"], ["abc", ""], ["same", "same"],
+           ["kitten", "sitting"], ["a", "b"], ["abcdef", "azced"], ["sunday", "saturday"], ["aaaaaaaaaa", "a"]],
+    brute=brute_edit, explain=["horse -> rorse (replace) -> rose (delete) -> ros (delete).", "Five edits, e.g. delete t, replace i with e, and so on."])
+
+lesson(19, "Dynamic programming",
+    "Dynamic programming solves problems whose answer is built from answers to overlapping subproblems with optimal substructure. Define the state (what dp[i] or dp[i][j] means), the transition (how it follows from smaller states), base cases and the evaluation order; then memoise top-down or fill a table bottom-up. Cost is (number of states) x (work per state), and you can often keep only the last row or two to cut space.",
+    ["Start from a brute-force recursion; if the same arguments repeat, cache them. That is memoisation.",
+     "Write the state in words first: 'dp[i][j] = edit distance between a[:i] and b[:j]'.",
+     "Common families: 1D (climbing stairs, house robber), knapsack (take or skip), two strings (LCS, edit distance), intervals, grids.",
+     "Bottom-up order must compute every dependency before it is read; rolling arrays keep only the rows you need.",
+     "Greedy is a special case where one local choice is provably safe; DP tries every choice and keeps the best."],
+    [("Which two properties make a problem a good fit for dynamic programming?",
+      ["Sorted input and distinct values", "Overlapping subproblems and optimal substructure", "A greedy choice property and a heap", "Small input and recursion"], 1,
+      "Overlapping subproblems means caching saves work; optimal substructure means the best answer is built from best sub-answers."),
+     ("Edit distance between strings of length m and n uses an (m + 1) x (n + 1) table. What are its time and the best space?",
+      ["O(mn) time, O(mn) space only", "O(mn) time, O(min(m, n)) space with two rolling rows", "O(m + n) time, O(1) space", "O(2^(m+n)) time"], 1,
+      "Each cell depends only on the previous row and the current row, so two rows of the shorter string suffice."),
+     ("Coin change (fewest coins to make an amount) with coins [1, 3, 4] and amount 6: greedy takes 4 + 1 + 1. What does DP find?",
+      ["The same, 3 coins", "2 coins (3 + 3)", "1 coin", "6 coins"], 1,
+      "Greedy is not optimal for arbitrary coin systems. dp[6] = 1 + min(dp[5], dp[3], dp[2]) = 1 + dp[3] = 2."),
+     ("In 0/1 knapsack with a 1D array dp[w], why iterate w from capacity down to the item's weight?",
+      ["It is faster", "Going downward ensures each item is used at most once, because dp[w - weight] still holds the previous item's row",
+       "To handle negative weights", "Because the answer is at dp[0]"], 1,
+      "Iterating upward would reuse the updated dp[w - weight] from the same item, which is the unbounded knapsack.")],
+    assignment("From recursion to table",
+        "For the longest common subsequence of 'ABCBDAB' and 'BDCABA': write the recursive definition, draw the recursion tree two levels deep to spot repeated calls, then fill the DP table by hand and recover one LCS by walking back through it.",
+        ["The state definition and transition in one sentence each", "A partial recursion tree with a repeated subproblem circled",
+         "The filled (8 x 7) table", "One recovered LCS string and its length"],
+        ["My LCS length is 4 (e.g. BCBA)", "My table's first row and column are all zeros",
+         "I can explain how to cut the space to two rows"]),
+    p19)
+
+# =================================================================================================================
+# 20 Greedy
+# =================================================================================================================
+def brute_cookies(greed, sizes):
+    # maximum bipartite matching by augmenting paths (cookie j fits child i if sizes[j] >= greed[i])
+    match = {}
+
+    def try_child(i, seen):
+        for j in range(len(sizes)):
+            if sizes[j] >= greed[i] and j not in seen:
+                seen.add(j)
+                if j not in match or try_child(match[j], seen):
+                    match[j] = i
+                    return True
+        return False
+    return sum(1 for i in range(len(greed)) if try_child(i, set()))
+
+
+p20 = problem(20, "assign-cookies", "Assign cookies", "Easy", fn=("assignCookies", "assign_cookies"), params=["greed", "sizes"],
+    statement="""
+Each child `i` is content only with a cookie of size at least `greed[i]`. Each cookie `j` has size `sizes[j]`. Every child gets at most one cookie and every cookie goes to at most one child.
+
+Return the maximum number of content children.
+
+Greedy: sort both arrays and give each child, from the least greedy up, the smallest cookie that satisfies them. Think about why using a bigger cookie than necessary can never help.
+""",
+    constraints=["0 <= greed.length, sizes.length <= 3 * 10^4", "1 <= greed[i], sizes[j] <= 2^31 - 1"],
+    hints=["Sort both. Walk the cookies from smallest to largest with a pointer on the least greedy unsatisfied child.",
+           "If the current cookie satisfies the child, both advance; otherwise the cookie is too small for everyone left, so skip it."],
+    starter=stubs("assignCookies", "assign_cookies", ["greed", "sizes"]),
+    solution={"python": r"""def assign_cookies(greed, sizes):
+    greed, sizes = sorted(greed), sorted(sizes)
+    child = 0
+    for cookie in sizes:
+        if child < len(greed) and cookie >= greed[child]:
+            child += 1                 # smallest cookie that works goes to the least greedy child
+    return child
+""", "javascript": r"""function assignCookies(greed, sizes) {
+  const g = greed.slice().sort((a, b) => a - b);
+  const s = sizes.slice().sort((a, b) => a - b); // numeric sort: the default sort compares strings
+  let child = 0;
+  for (const cookie of s) {
+    if (child < g.length && cookie >= g[child]) child++; // smallest working cookie to least greedy child
+  }
+  return child;
+}
+"""},
+    tests=[[[1, 2, 3], [1, 1]], [[1, 2], [1, 2, 3]], [[], [1, 2]], [[1, 2], []], [[10, 9, 8, 7], [5, 6, 7, 8]],
+           [[2, 2, 2], [1, 1, 1]], [[1, 1, 1], [3]], [[7, 8, 9, 10], [5, 6, 7, 8]], [[3, 1, 2], [10, 9, 1]],
+           [[2147483647, 1], [2147483647, 2147483646]], [[5, 10, 2, 9, 15, 9], [6, 1, 20, 3, 8]]],
+    brute=brute_cookies, explain=["Two cookies of size 1 can only satisfy the child with greed 1.", "Both children can be satisfied."])
+
+lesson(20, "Greedy",
+    "A greedy algorithm makes the locally best choice at each step and never revisits it. It is correct only when you can prove the choice is safe, usually with an exchange argument: any optimal solution can be changed to include the greedy choice without getting worse. Classic wins are interval scheduling by earliest end, jump game, gas station and Huffman coding; costs are usually a sort, O(n log n), plus a linear pass.",
+    ["Greedy must be proven: exchange argument (swap into the greedy choice) or 'stays ahead' (greedy is never behind).",
+     "Interval scheduling: sort by END time and take every interval that starts after the last one taken.",
+     "Counter-examples kill greedy fast: coin change with [1, 3, 4] for 6 breaks 'largest coin first'.",
+     "Sorting is the usual first step; choose the sort key carefully (end time, ratio, deadline).",
+     "If no safe local choice exists, fall back to dynamic programming."],
+    [("To pick the maximum number of non-overlapping meetings, what should you sort by?",
+      ["Start time", "Duration", "End time", "Number of conflicts"], 2,
+      "Taking the meeting that ends first leaves the most room for the rest; an exchange argument proves it. Earliest start and shortest duration both have counter-examples."),
+     ("What is an exchange argument?",
+      ["Trying every exchange of two elements", "Showing any optimal solution can be transformed to include the greedy choice without becoming worse",
+       "Comparing greedy with dynamic programming on random inputs", "Swapping the loop order"], 1,
+      "If an optimal solution can always be rewritten to agree with the greedy choice, then the greedy choice is part of some optimal solution."),
+     ("Why does the default JavaScript sort break the cookie solution on [10, 9, 1]?",
+      ["It sorts descending", "Without a comparator it compares numbers as strings, giving [1, 10, 9]", "It is not stable", "It mutates the input"], 1,
+      "Array.prototype.sort converts values to strings by default. Always pass (a, b) => a - b for numbers."),
+     ("In the jump game (can you reach the last index?), what does the greedy track?",
+      ["The number of jumps taken", "The farthest index reachable so far; fail if the current index exceeds it", "The smallest jump length", "A DP table of reachable indices"], 1,
+      "Scan left to right keeping farthest = max(farthest, i + nums[i]). If you ever stand beyond farthest, you are stuck. O(n) time, O(1) space.")],
+    assignment("Prove or break a greedy",
+        "For three strategies decide whether the greedy is optimal, then prove it with an exchange argument or break it with a counter-example: (1) interval scheduling by earliest start, (2) by earliest end, (3) fractional knapsack by value per weight. Finish by explaining why 0/1 knapsack needs DP.",
+        ["A verdict for each strategy", "A counter-example for each broken one with the greedy and optimal answers",
+         "An exchange-argument proof for each correct one", "One paragraph on 0/1 versus fractional knapsack"],
+        ["I proved earliest-end and value-per-weight (fractional) correct", "My earliest-start counter-example uses one long interval that blocks two short ones",
+         "My knapsack paragraph includes a concrete counter-example"]),
+    p20)
+
+
+# ----------------------------------------------------------------------------------------------------------------
+TITLES = ["Two pointers", "Sliding window", "Fast and slow pointers", "Prefix sums", "Hashing", "Binary search",
+          "Merge intervals", "Cyclic sort", "Linked list reversal", "Monotonic stack", "Tree BFS", "Tree DFS",
+          "Graph traversal", "Topological sort", "Union-Find", "Heap / top K", "K-way merge", "Backtracking",
+          "Dynamic programming", "Greedy"]
+assert [l["title"] for l in LESSONS] == TITLES
+assert len(PROBLEMS) == 20
+(ROOT / "content/lessons").mkdir(parents=True, exist_ok=True)
+(ROOT / "content/problems").mkdir(parents=True, exist_ok=True)
+(ROOT / "content/lessons/dsa.json").write_text(json.dumps(LESSONS, indent=2, ensure_ascii=False) + "\n")
+(ROOT / "content/problems/dsa.json").write_text(json.dumps(PROBLEMS, indent=2, ensure_ascii=False) + "\n")
+diff = {d: sum(p["difficulty"] == d for p in PROBLEMS) for d in ("Easy", "Medium", "Hard")}
+print(f"wrote {len(LESSONS)} lessons and {len(PROBLEMS)} problems {diff}")

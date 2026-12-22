@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+studio/node_modules/
+studio/kvenv/
+studio/kmodel/
+studio/films/*/clips/
+studio/films/*/stills/
+studio/films/*/parts/
+studio/films/*/*.wav
+studio/films/*/film.mp4
+studio/films/*/video_only.mp4
+studio/films/*/check.log
+studio/films/*/build.log
+__pycache__/

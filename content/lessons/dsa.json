@@ -1,0 +1,1473 @@
+[
+  {
+    "id": "dsa-01",
+    "title": "Two pointers",
+    "summary": "Two pointers walks two indices through a sequence, usually from both ends inward or both forward at different speeds, so one linear pass replaces a nested loop. Reach for it when the input is sorted (or can be sorted) and you are looking for a pair, a partition, or an in-place rewrite. Each step discards at least one candidate for good, which is what makes it O(n) time with O(1) extra space.",
+    "keyPoints": [
+      "Sorted input plus 'find a pair or triple' is the classic cue: pair sum, 3-sum, container with most water.",
+      "Opposite-ends pointers move inward: sum too small means the left value can never work, so advance left.",
+      "Same-direction pointers (read/write) rewrite arrays in place: remove duplicates, move zeroes, partition.",
+      "Correctness rests on an invariant: every pair you skip has been proven impossible, not merely unlikely.",
+      "Cost is O(n) after an O(n log n) sort if the input is not already sorted; 3-sum becomes O(n^2), not O(n^3)."
+    ],
+    "quiz": [
+      {
+        "q": "In a sorted array, numbers[lo] + numbers[hi] is less than the target. Why is it safe to increment lo?",
+        "options": [
+          "Because numbers[lo] paired with any index below hi gives an even smaller sum, so numbers[lo] is in no valid pair",
+          "Because the array has no duplicates",
+          "Because hi has already been checked against every element",
+          "Because incrementing lo always increases the sum by exactly one"
+        ],
+        "answer": 0,
+        "why": "numbers[hi] is the largest partner still available. If even that is too small, numbers[lo] cannot be in any answer, so dropping it loses nothing."
+      },
+      {
+        "q": "What is the time and extra space of two-pointer pair sum on an already sorted array of n numbers?",
+        "options": [
+          "O(n log n) time, O(1) space",
+          "O(n^2) time, O(1) space",
+          "O(n) time, O(n) space",
+          "O(n) time, O(1) space"
+        ],
+        "answer": 3,
+        "why": "Each step moves one pointer inward, so there are at most n steps and only two indices are stored. The hash-map version is also O(n) time but needs O(n) space."
+      },
+      {
+        "q": "You must remove duplicates from a sorted array in place and return the new length. Which shape of two pointers fits?",
+        "options": [
+          "Opposite ends moving inward",
+          "Two pointers in two different arrays",
+          "A slow write pointer and a fast read pointer moving the same way",
+          "A pointer that doubles its step each time"
+        ],
+        "answer": 2,
+        "why": "The read pointer scans every element; the write pointer only advances when it sees a new value, so the prefix up to it is the deduplicated array."
+      },
+      {
+        "q": "For 3-sum (all unique triples summing to zero) the standard approach sorts, then for each i runs two pointers on the rest. Complexity?",
+        "options": [
+          "O(n)",
+          "O(n^2)",
+          "O(n log n)",
+          "O(n^3)"
+        ],
+        "answer": 1,
+        "why": "Sorting is O(n log n), then n outer iterations each run an O(n) two-pointer scan, giving O(n^2) overall, down from the O(n^3) brute force."
+      }
+    ],
+    "assignment": {
+      "title": "Trace and prove pair sum by hand",
+      "brief": "Take numbers = [-4, -1, 1, 2, 5, 8, 11] and target = 3. Trace the two-pointer algorithm step by step on paper, then argue why it can never skip the answer. Finally compare it to the brute-force double loop.",
+      "deliverables": [
+        "A table with columns lo, hi, numbers[lo], numbers[hi], sum, action, one row per step",
+        "A one-sentence loop invariant that stays true before every iteration",
+        "A list of at least four edge cases (empty array, one element, duplicates, negatives) and the expected output for each",
+        "The number of comparisons the brute force makes on this input versus the two-pointer version"
+      ],
+      "rubric": [
+        "My trace ends at indices 2 and 3 (values 1 and 2) after 6 comparisons",
+        "My invariant mentions that any pair outside [lo, hi] has been ruled out",
+        "I explained why sorted order is essential and what breaks on unsorted input"
+      ]
+    },
+    "problem": "dsa-01-pair-sum"
+  },
+  {
+    "id": "dsa-02",
+    "title": "Sliding window",
+    "summary": "A sliding window keeps a contiguous range [lo, hi] over an array or string and updates an aggregate (sum, counts, distinct set) as the right edge grows and the left edge shrinks. The cue is 'longest / shortest / count of contiguous subarrays or substrings that satisfy a condition'. Each index enters and leaves the window at most once, so the cost is O(n) time plus O(k) space for the window's bookkeeping.",
+    "keyPoints": [
+      "Fixed-size window: add a[hi], remove a[hi-k], read the answer; no inner loop needed.",
+      "Variable-size window: grow hi every step, then shrink lo while the window is invalid (or while it is still valid, for 'shortest').",
+      "It only works when validity is monotonic: shrinking a valid window keeps it valid (or growing an invalid one keeps it invalid).",
+      "With negative numbers, 'sum <= k' is not monotonic, so switch to prefix sums plus a hash map or deque.",
+      "Amortised O(n): lo and hi each move at most n times, even though there is a while loop inside the for loop."
+    ],
+    "quiz": [
+      {
+        "q": "Why is the variable-size sliding window O(n) even though it has a while loop nested inside a for loop?",
+        "options": [
+          "The while loop runs at most once per iteration",
+          "The window size is bounded by a constant",
+          "Hash map operations are O(1)",
+          "lo only moves forward, so across the whole run it moves at most n times"
+        ],
+        "answer": 3,
+        "why": "Amortised analysis: hi advances n times and lo advances at most n times in total, so total work is O(2n)."
+      },
+      {
+        "q": "Which problem is NOT a good fit for a plain sliding window?",
+        "options": [
+          "Longest substring with at most k distinct characters",
+          "Maximum sum of any subarray of length exactly k",
+          "Count subarrays whose sum equals k when numbers can be negative",
+          "Shortest subarray with sum >= S when all numbers are positive"
+        ],
+        "answer": 2,
+        "why": "With negatives, growing the window can lower the sum, so you cannot decide which edge to move. Use prefix sums and a hash map of counts instead."
+      },
+      {
+        "q": "In the longest-substring-without-repeats problem on \"abba\", what goes wrong if you always set lo = last[ch] + 1 without checking last[ch] >= lo?",
+        "options": [
+          "Nothing, the answer is still 2",
+          "lo moves backwards to 1 when the final 'a' arrives, giving the wrong answer 3",
+          "It throws an index error",
+          "The window becomes empty and returns 0"
+        ],
+        "answer": 1,
+        "why": "At i = 3, 'a' was last seen at 0, so lo would jump back from 2 to 1, and the window 'bba' (length 3) would be counted even though it repeats 'b'."
+      },
+      {
+        "q": "A fixed window of size k slides over n numbers to report every window's sum. What is the total cost?",
+        "options": [
+          "O(n)",
+          "O(n * k)",
+          "O(k)",
+          "O(n log k)"
+        ],
+        "answer": 0,
+        "why": "Each slide adds one element and subtracts one, O(1) per step, so n - k + 1 windows cost O(n) overall."
+      }
+    ],
+    "assignment": {
+      "title": "Design a window for 'at most K distinct'",
+      "brief": "Solve 'longest substring with at most K distinct characters' on paper for s = \"eceba\", K = 2. Decide what the window stores, when it becomes invalid and how it shrinks. Then explain why the same idea does not work for 'subarray sum equals K' with negative numbers.",
+      "deliverables": [
+        "A step-by-step table of lo, hi, the window's character counts and the best length so far",
+        "The rule that marks the window invalid, written as a condition on your counts map",
+        "A short paragraph on monotonicity and why negatives break it"
+      ],
+      "rubric": [
+        "My final answer is 3 (\"ece\")",
+        "Each index enters and leaves the window at most once in my trace",
+        "I named the alternative technique (prefix sums + hash map) for the negative-number case"
+      ]
+    },
+    "problem": "dsa-02-longest-unique-substring"
+  },
+  {
+    "id": "dsa-03",
+    "title": "Fast and slow pointers",
+    "summary": "Fast and slow pointers (Floyd's tortoise and hare) move two references through a linked structure at different speeds, typically one and two steps. If there is a cycle the fast one laps the slow one; if not, the fast one hits the end. The same trick finds the middle of a list, the start of a cycle, and duplicates in an array of indices, all in O(n) time and O(1) space.",
+    "keyPoints": [
+      "Cycle detection: fast moves 2, slow moves 1; they meet inside the cycle if and only if one exists.",
+      "Cycle entrance: after they meet, restart one pointer at the head; stepping both by one, they meet at the entrance.",
+      "Middle of a list: when fast reaches the end, slow is at the middle (decide which middle for even lengths).",
+      "Works on any 'next' function, not just nodes: happy numbers and find-the-duplicate (values as pointers).",
+      "The win over a visited set is space: O(1) instead of O(n)."
+    ],
+    "quiz": [
+      {
+        "q": "Why must the fast pointer eventually meet the slow one when a cycle exists?",
+        "options": [
+          "Fast skips over slow forever in some cycles",
+          "Because the cycle length is always even",
+          "Once both are in the cycle, the gap between them shrinks by one each step, so it hits zero",
+          "Because slow stops moving once it enters the cycle"
+        ],
+        "answer": 2,
+        "why": "Relative speed is one node per step. Inside the cycle the distance from fast to slow decreases by exactly one each iteration, so it cannot jump past zero."
+      },
+      {
+        "q": "After slow and fast meet, why does resetting one pointer to the head and moving both one step at a time find the cycle entrance?",
+        "options": [
+          "Because the meeting point is always the entrance",
+          "The head-to-entrance distance equals the meeting-point-to-entrance distance, modulo the cycle length",
+          "Because slow has travelled exactly half the list",
+          "It only works when the cycle length is a power of two"
+        ],
+        "answer": 1,
+        "why": "If the tail is a and they meet b steps into the cycle of length c, then 2(a + b) = a + b + kc, so a = kc - b: walking a steps from the meeting point lands on the entrance."
+      },
+      {
+        "q": "What is the extra space of Floyd's cycle detection versus storing visited nodes in a hash set?",
+        "options": [
+          "O(1) vs O(n)",
+          "O(n) vs O(1)",
+          "O(log n) vs O(n)",
+          "Both O(1)"
+        ],
+        "answer": 0,
+        "why": "Floyd only keeps two references. The hash-set approach must remember every node it has seen."
+      },
+      {
+        "q": "You have an array of n + 1 integers each in 1..n with exactly one repeated value, and you may not modify it or use extra memory. What works?",
+        "options": [
+          "Sort it and scan neighbours",
+          "Sum the array and subtract n(n+1)/2",
+          "Binary search on the index of the duplicate",
+          "Treat nums[i] as a next pointer and run Floyd's cycle-entrance algorithm"
+        ],
+        "answer": 3,
+        "why": "Sorting modifies the array, and the sum trick fails when the duplicate appears more than twice. Following i -> nums[i] forms a list whose cycle entrance is the duplicate."
+      }
+    ],
+    "assignment": {
+      "title": "Prove the meeting-point formula",
+      "brief": "Draw the list next = [1, 2, 3, 4, 5, 6, 7, 3] (head 0). Run Floyd's algorithm by hand, recording both pointers every step until they meet, then run phase two to find the entrance. Use your numbers to check the equation a = kc - b.",
+      "deliverables": [
+        "A step table of slow and fast positions until they meet",
+        "Values of a (tail length), c (cycle length) and b (meeting offset) for this list",
+        "A short derivation of why phase two lands on the entrance",
+        "Two edge cases: a self-loop at the head, and a list with no cycle"
+      ],
+      "rubric": [
+        "My entrance is node 3",
+        "My derivation uses 2(a + b) = a + b + kc",
+        "I handled the -1 checks so fast never indexes past the end"
+      ]
+    },
+    "problem": "dsa-03-cycle-start"
+  },
+  {
+    "id": "dsa-04",
+    "title": "Prefix sums",
+    "summary": "A prefix sum array stores the running total prefix[i] = a[0] + ... + a[i-1], so any range sum becomes one subtraction: prefix[r+1] - prefix[l]. Use it whenever you answer many range queries on a static array, or when you need 'subarray sums to k' with negative numbers (pair it with a hash map of prefix counts). Building costs O(n); each query is O(1).",
+    "keyPoints": [
+      "Pad with a leading 0 so prefix has n + 1 entries and the l = 0 case needs no special branch.",
+      "Subarray sum equals k: count earlier prefixes equal to current - k with a hash map, O(n) even with negatives.",
+      "2D prefix sums answer rectangle sums with inclusion-exclusion: four lookups per query.",
+      "Difference arrays are the inverse: add v to a range in O(1) by marking d[l] += v, d[r+1] -= v, then prefix-sum once.",
+      "Prefix sums suit static data; if values change between queries, use a Fenwick or segment tree (O(log n) both ways)."
+    ],
+    "quiz": [
+      {
+        "q": "With prefix[i] defined as the sum of the first i elements (prefix[0] = 0), which expression gives a[l] + ... + a[r]?",
+        "options": [
+          "prefix[r] - prefix[l]",
+          "prefix[r + 1] - prefix[l]",
+          "prefix[r] - prefix[l - 1]",
+          "prefix[r + 1] - prefix[l + 1]"
+        ],
+        "answer": 1,
+        "why": "prefix[r + 1] covers a[0..r] and prefix[l] covers a[0..l-1]; their difference is exactly a[l..r]. The other forms are off by one."
+      },
+      {
+        "q": "You must count subarrays whose sum is exactly k, and the array contains negative numbers. What is the standard O(n) approach?",
+        "options": [
+          "Running prefix sum with a hash map counting how often each prefix value has been seen",
+          "Sliding window that shrinks when the sum exceeds k",
+          "Sort, then two pointers",
+          "Binary search on the prefix array"
+        ],
+        "answer": 0,
+        "why": "A subarray (i, j] sums to k when prefix[j] - prefix[i] = k. For each j, add the count of earlier prefixes equal to prefix[j] - k. Sliding window fails with negatives."
+      },
+      {
+        "q": "An array of n numbers receives q range-sum queries and also q point updates, interleaved. Why is a plain prefix array a poor choice?",
+        "options": [
+          "Prefix arrays cannot store negative numbers",
+          "Queries become O(log n)",
+          "It needs O(n^2) memory",
+          "Each update can force O(n) prefix entries to change"
+        ],
+        "answer": 3,
+        "why": "Changing a[i] changes every prefix after i. A Fenwick tree handles both updates and queries in O(log n)."
+      },
+      {
+        "q": "You need to add +5 to every element in ranges [2, 7], [4, 9] and [0, 3] of a zero array, then read the final array. What is the cheapest approach?",
+        "options": [
+          "Loop over every range and add element by element",
+          "Sort the ranges by start and merge them",
+          "Use a difference array: d[l] += 5, d[r + 1] -= 5 per range, then one prefix-sum pass",
+          "Use a heap of range ends"
+        ],
+        "answer": 2,
+        "why": "Each range update is O(1) in the difference array and the final prefix pass is O(n), so the total is O(n + number of ranges)."
+      }
+    ],
+    "assignment": {
+      "title": "Build prefix tables by hand",
+      "brief": "For a = [3, -1, 4, 1, -5, 9, 2], build the prefix array on paper. Answer three range queries from it, then use a prefix-count hash map to count the subarrays that sum to 4. Finally sketch how a 2D prefix table answers a rectangle sum.",
+      "deliverables": [
+        "The prefix array with its leading 0",
+        "Answers to sum(0,3), sum(2,5) and sum(4,6) with the subtraction shown",
+        "A trace of the hash-map method for k = 4 listing the map after each element",
+        "A diagram of the 2D inclusion-exclusion formula"
+      ],
+      "rubric": [
+        "My prefix array has n + 1 entries",
+        "My subarray count matches a brute-force double loop on the same array",
+        "I can say when to switch to a Fenwick tree"
+      ]
+    },
+    "problem": "dsa-04-range-sum-queries"
+  },
+  {
+    "id": "dsa-05",
+    "title": "Hashing",
+    "summary": "Hashing trades memory for time: a hash map or set gives average O(1) insert and lookup, so 'have I seen X?' or 'how many times?' stops costing a scan. The cue is any nested loop whose inner loop searches for a complement, a duplicate or a group key. Watch the costs: O(n) extra space, O(n) worst case under collisions, and keys must be immutable and hashable.",
+    "keyPoints": [
+      "Complement lookup: store what you have seen, ask for target - x. Turns O(n^2) pair search into O(n).",
+      "Frequency counting: a counts map answers anagram, majority and 'first unique' questions in one pass.",
+      "Grouping: pick a canonical key (sorted letters, count tuple) and bucket items under it.",
+      "Check before insert when an element must not pair with itself.",
+      "Average O(1) is not guaranteed: adversarial keys or a bad hash can degrade to O(n) per operation."
+    ],
+    "quiz": [
+      {
+        "q": "Why does two-sum check the map for target - x before inserting x?",
+        "options": [
+          "So an element is never paired with itself, e.g. x = 3, target = 6",
+          "To keep the map sorted",
+          "Because inserting first is slower",
+          "Because Python dictionaries reject duplicate keys"
+        ],
+        "answer": 0,
+        "why": "If you insert first, a lone 3 with target 6 finds itself. Checking first means only earlier indices can be partners."
+      },
+      {
+        "q": "You need to group words that are anagrams of each other. Which key is both correct and O(k) per word of length k (lowercase letters only)?",
+        "options": [
+          "The word's length",
+          "The sum of character codes",
+          "The first and last letters",
+          "A 26-slot letter-count tuple"
+        ],
+        "answer": 3,
+        "why": "A count tuple is identical exactly for anagrams and builds in O(k). Sorting the letters also works but costs O(k log k); length and code sums collide for non-anagrams."
+      },
+      {
+        "q": "What is the worst-case time of a single hash map lookup, and when does it happen?",
+        "options": [
+          "O(1) always",
+          "O(log n), when the table resizes",
+          "O(n), when many keys collide into the same bucket",
+          "O(n^2), when the load factor exceeds 1"
+        ],
+        "answer": 2,
+        "why": "With many collisions a bucket becomes a long chain (or probe sequence). Good hash functions and randomised seeds make this unlikely, not impossible."
+      },
+      {
+        "q": "In JavaScript, why is a plain object a risky hash map for arbitrary string keys compared with Map?",
+        "options": [
+          "Objects are slower to create",
+          "Keys like '__proto__' or 'constructor' collide with inherited properties",
+          "Objects cannot hold more than 1,000 keys",
+          "Objects sort numeric keys alphabetically"
+        ],
+        "answer": 1,
+        "why": "Plain objects inherit from Object.prototype, so some keys misbehave. Map has no inherited keys, accepts any key type and keeps insertion order."
+      }
+    ],
+    "assignment": {
+      "title": "Replace a nested loop with a hash map",
+      "brief": "Write down the O(n^2) brute force for 'does any pair in nums sum to target' and then the O(n) hash-map version. Trace the hash version on nums = [4, 7, 1, -3, 2], target = 5, then describe one input where hashing is the wrong tool.",
+      "deliverables": [
+        "Both versions in pseudocode with their time and space complexity",
+        "A trace table: index, value, needed complement, map contents after the step",
+        "A case where two pointers beats hashing (hint: sorted input, O(1) space required)"
+      ],
+      "rubric": [
+        "My trace finds a pair that sums to 5 (4 + 1 or 7 + (-3)) and stops",
+        "I stated the space cost of the hash map",
+        "I explained why the map is checked before insertion"
+      ]
+    },
+    "problem": "dsa-05-two-sum"
+  },
+  {
+    "id": "dsa-06",
+    "title": "Binary search",
+    "summary": "Binary search halves a search space each step by testing a predicate that is false then true (monotonic). It applies to sorted arrays, but also to answers: 'smallest capacity that ships in D days' is a binary search over capacities. The cost is O(log n) predicate checks; the hard part is choosing boundaries and the loop condition so it never loops forever or skips the answer.",
+    "keyPoints": [
+      "Frame every variant as 'find the first index where predicate(i) is true'; lower_bound and upper_bound follow.",
+      "Pick one convention and stick to it: closed [lo, hi] with while lo <= hi, or half-open [lo, hi) with while lo < hi.",
+      "Binary search on the answer: if feasible(x) is monotonic in x, search x instead of an index.",
+      "Rotated arrays: one half around mid is always sorted; decide by comparing nums[lo] and nums[mid].",
+      "Use mid = lo + (hi - lo) // 2 in fixed-width integer languages to avoid overflow."
+    ],
+    "quiz": [
+      {
+        "q": "What property must a predicate have for binary search over a range to be correct?",
+        "options": [
+          "It must be O(1) to evaluate",
+          "It must be true for exactly one value",
+          "The range must contain distinct values",
+          "It must be monotonic: once true, it stays true for every larger value"
+        ],
+        "answer": 3,
+        "why": "Binary search discards half the range based on one check. That is only safe if the answer is on a predictable side, which monotonicity guarantees."
+      },
+      {
+        "q": "Packages with weights w must ship within D days in order; find the minimum ship capacity. What do you binary search over?",
+        "options": [
+          "Indices of the weights array",
+          "The number of days D",
+          "Capacities from max(w) to sum(w), checking feasibility greedily",
+          "The sorted weights"
+        ],
+        "answer": 2,
+        "why": "Feasibility is monotonic in capacity: if C works, C + 1 works. Each check is a greedy O(n) pass, so the total is O(n log(sum w))."
+      },
+      {
+        "q": "With while lo < hi and mid = (lo + hi) // 2, which update can cause an infinite loop?",
+        "options": [
+          "hi = mid",
+          "lo = mid",
+          "lo = mid + 1",
+          "hi = mid - 1"
+        ],
+        "answer": 1,
+        "why": "When hi = lo + 1, mid equals lo, so lo = mid makes no progress. Use lo = mid + 1, or round mid up when you need lo = mid."
+      },
+      {
+        "q": "In a rotated sorted array, nums[lo] <= nums[mid]. What does that tell you?",
+        "options": [
+          "The left half [lo, mid] is sorted",
+          "The right half [mid, hi] is sorted",
+          "The array is not rotated",
+          "The target is in the left half"
+        ],
+        "answer": 0,
+        "why": "No rotation point lies between lo and mid, so that half is in order and you can range-check the target against its ends."
+      }
+    ],
+    "assignment": {
+      "title": "Binary search on the answer",
+      "brief": "Koko eats bananas: piles = [3, 6, 7, 11], she has h = 8 hours and eats at most k bananas per hour from one pile. Find the minimum k by binary searching over k. Write the feasibility function, show each probe, and state the loop invariant.",
+      "deliverables": [
+        "The search range for k and why its ends are correct",
+        "A probe table: lo, hi, mid, hours needed at mid, decision",
+        "The invariant (what is known about lo and hi at every step)",
+        "The complexity in terms of n piles and max pile size"
+      ],
+      "rubric": [
+        "My answer is k = 4",
+        "My loop terminates because the range shrinks every step",
+        "I explained why 'hours needed' is monotonic in k"
+      ]
+    },
+    "problem": "dsa-06-search-rotated"
+  },
+  {
+    "id": "dsa-07",
+    "title": "Merge intervals",
+    "summary": "Interval problems become easy once you sort by start: then any overlap can only involve the most recent interval, and one linear sweep merges, inserts or counts. The cues are meetings, bookings, ranges and 'do these overlap'. Sorting dominates the cost at O(n log n); the sweep is O(n). For 'how many overlap at once' use a sweep line over start and end events or a min-heap of end times.",
+    "keyPoints": [
+      "Sort by start, then compare each interval only with the last merged one.",
+      "Overlap test for closed intervals: a.start <= b.end and b.start <= a.end. Decide up front whether touching counts.",
+      "When extending, take max(last end, new end); a long interval can swallow shorter ones that follow.",
+      "Meeting rooms (max concurrent): min-heap of end times, or sort starts and ends separately and sweep.",
+      "Insert interval into a sorted list: copy the ones before, merge the overlapping run, copy the rest, O(n)."
+    ],
+    "quiz": [
+      {
+        "q": "After sorting by start, why do you only need to compare the current interval with the last merged interval?",
+        "options": [
+          "Because intervals never overlap more than two at a time",
+          "Because sorting also sorts the ends",
+          "Every earlier merged interval ends before the last one starts, so it cannot reach the current one",
+          "Because the last interval is always the longest"
+        ],
+        "answer": 2,
+        "why": "Merged intervals are disjoint and in order of start, so if the current one does not reach the last merged interval it cannot reach any earlier one."
+      },
+      {
+        "q": "Merging [1, 10], [2, 3], [4, 5]: what goes wrong if you set last.end = new.end instead of max(last.end, new.end)?",
+        "options": [
+          "Nothing",
+          "The result becomes [1, 5], shrinking the interval",
+          "It produces three separate intervals",
+          "It throws because of the sort"
+        ],
+        "answer": 1,
+        "why": "[2, 3] lies inside [1, 10]; overwriting the end with 3 then 5 loses the true end of 10."
+      },
+      {
+        "q": "What is the minimum number of meeting rooms for [[0, 30], [5, 10], [15, 20]]?",
+        "options": [
+          "2",
+          "1",
+          "3",
+          "0"
+        ],
+        "answer": 0,
+        "why": "[0, 30] overlaps both others, but [5, 10] and [15, 20] do not overlap each other, so two rooms suffice. A heap of end times reaches size 2 at most."
+      },
+      {
+        "q": "What dominates the time of merging n unsorted intervals?",
+        "options": [
+          "The linear sweep, O(n)",
+          "Checking all pairs, O(n^2)",
+          "The output size",
+          "Sorting, O(n log n)"
+        ],
+        "answer": 3,
+        "why": "The merge sweep is linear; the up-front sort is O(n log n). If the input is already sorted, the whole thing is O(n)."
+      }
+    ],
+    "assignment": {
+      "title": "Plan a meeting-room scheduler",
+      "brief": "Given meetings [[9, 10], [9, 12], [11, 13], [12, 14], [13, 15]] (in hours), merge the busy blocks, then compute the minimum number of rooms. Decide whether a meeting ending at 12 conflicts with one starting at 12 and justify the choice.",
+      "deliverables": [
+        "The merged busy blocks with a short trace",
+        "The rooms count using a min-heap of end times, showing the heap after each meeting",
+        "Your rule for touching intervals and how it changes the code (< versus <=)"
+      ],
+      "rubric": [
+        "My busy block is [9, 15] when touching counts as overlap",
+        "My heap trace pops ended meetings before pushing the new one",
+        "I stated both time complexities"
+      ]
+    },
+    "problem": "dsa-07-merge-intervals"
+  },
+  {
+    "id": "dsa-08",
+    "title": "Cyclic sort",
+    "summary": "Cyclic sort applies when values live in a known range like 1..n: each value has a home index (v - 1), so you can swap values home in place. After one pass, any index not holding its own value exposes a missing number, a duplicate or the first missing positive. It runs in O(n) time with O(1) extra space, beating both sorting (O(n log n)) and a hash set (O(n) space).",
+    "keyPoints": [
+      "Cue: 'numbers in the range 1..n' (or 0..n) plus 'find missing / duplicate' with O(1) space.",
+      "Swap nums[i] to index nums[i] - 1 until index i holds its own value or a duplicate; only then advance i.",
+      "Each swap fixes one value permanently, so total swaps are at most n despite the inner loop.",
+      "Guard the swap with nums[i] != nums[home] or a duplicate will swap with itself forever.",
+      "First missing positive: ignore values outside 1..n while placing, then scan for the first index i without i + 1."
+    ],
+    "quiz": [
+      {
+        "q": "Why is cyclic sort O(n) when it can swap several times before advancing i?",
+        "options": [
+          "Because the array is short",
+          "Each swap puts at least one value in its final home, and that can happen at most n times",
+          "Because swaps are O(1)",
+          "It is actually O(n log n)"
+        ],
+        "answer": 1,
+        "why": "Amortised counting: a value placed at home is never moved again, so across the whole run there are at most n useful swaps plus n increments of i."
+      },
+      {
+        "q": "What happens if you drop the nums[i] != nums[home] check when the input has duplicates?",
+        "options": [
+          "Infinite loop: a duplicate keeps swapping with the identical value already at home",
+          "The output is unsorted",
+          "Index out of range",
+          "Nothing, the check is only an optimisation"
+        ],
+        "answer": 0,
+        "why": "If home already holds the same value, the swap changes nothing and i never advances."
+      },
+      {
+        "q": "Which problem is a good fit for cyclic sort?",
+        "options": [
+          "Find the k-th largest number in an arbitrary array",
+          "Sort an array of strings",
+          "Merge two sorted arrays",
+          "Find the first missing positive integer in O(n) time and O(1) space"
+        ],
+        "answer": 3,
+        "why": "The answer is in 1..n+1, so values in range can be placed home and out-of-range values ignored. The others lack a fixed value range."
+      },
+      {
+        "q": "Compared with a boolean 'seen' array of size n, cyclic sort's main trade-off is:",
+        "options": [
+          "It is slower asymptotically",
+          "It cannot handle duplicates",
+          "It uses O(1) extra space but mutates the input (or needs a copy)",
+          "It needs the input to be sorted first"
+        ],
+        "answer": 2,
+        "why": "Both are O(n) time. Cyclic sort saves the extra array by reusing the input, which is a problem if the caller needs the input unchanged."
+      }
+    ],
+    "assignment": {
+      "title": "Trace cyclic sort with duplicates",
+      "brief": "Run cyclic sort on nums = [3, 4, -1, 1] to find the first missing positive, then on [2, 3, 3, 1, 5, 5] to find every missing number and every duplicate. Record each swap. Explain how you handle values outside 1..n.",
+      "deliverables": [
+        "A swap log for both inputs: i, nums[i], home, the array after the swap",
+        "The final arrays and the answers read off them",
+        "Your rule for out-of-range values and duplicates"
+      ],
+      "rubric": [
+        "First missing positive of [3, 4, -1, 1] is 2",
+        "For the second input I found missing [4, 6] and duplicates [3, 5]",
+        "My total swap count is at most n for each input"
+      ]
+    },
+    "problem": "dsa-08-missing-numbers"
+  },
+  {
+    "id": "dsa-09",
+    "title": "Linked list reversal",
+    "summary": "In-place reversal rewires next pointers while walking the list, using three references (prev, cur, next) so no node is lost. Whole-list reversal, reversing a sublist, reversing in groups of k and checking palindromes all reduce to it. It costs O(n) time and O(1) space; the risk is pointer bugs, which a dummy head and a drawn diagram prevent.",
+    "keyPoints": [
+      "Iterative reversal: save next = cur.next, set cur.next = prev, then advance prev = cur, cur = next.",
+      "A dummy node before the head removes the special case when the head itself changes.",
+      "Sublist reversal: stop at the node before position left, then repeatedly move the next node to the front of the section.",
+      "Reverse in k-groups: check that k nodes remain, reverse them, reconnect the group's tail to the next group.",
+      "Recursive reversal is elegant but uses O(n) stack, which can overflow on long lists."
+    ],
+    "quiz": [
+      {
+        "q": "In iterative reversal, what goes wrong if you set cur.next = prev before saving cur.next?",
+        "options": [
+          "You lose the reference to the rest of the list",
+          "Nothing, the order does not matter",
+          "The list becomes circular",
+          "prev becomes null"
+        ],
+        "answer": 0,
+        "why": "Overwriting cur.next destroys the only pointer to the remaining nodes. Always store next first."
+      },
+      {
+        "q": "Why use a dummy head when reversing positions 1..k?",
+        "options": [
+          "It makes the code faster",
+          "It avoids allocating new nodes",
+          "It is required by the language",
+          "It gives a real 'node before the section' even when the section starts at the head"
+        ],
+        "answer": 3,
+        "why": "Many list operations need the predecessor of a node. The head has none, so a dummy node supplies one and the head case disappears."
+      },
+      {
+        "q": "What are the time and extra space of recursive whole-list reversal on n nodes?",
+        "options": [
+          "O(n) time, O(1) space",
+          "O(n log n) time, O(1) space",
+          "O(n) time, O(n) space",
+          "O(n^2) time, O(n) space"
+        ],
+        "answer": 2,
+        "why": "Each node is visited once, but each recursive call adds a stack frame, so space is O(n). The iterative version is O(1) space."
+      },
+      {
+        "q": "To check whether a linked list is a palindrome in O(1) space, which combination is standard?",
+        "options": [
+          "Copy to an array and compare ends",
+          "Find the middle with fast/slow pointers, reverse the second half, compare, then restore",
+          "Use a hash set of values",
+          "Sort the list and compare"
+        ],
+        "answer": 1,
+        "why": "Fast/slow finds the middle in one pass; reversing the second half in place lets you walk both halves together without extra memory."
+      }
+    ],
+    "assignment": {
+      "title": "Draw every pointer move",
+      "brief": "Reverse the list 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 in groups of k = 3 (the last partial group stays as is). Draw boxes and arrows for each pointer change, then write pseudocode and list the bugs your diagram helped you avoid.",
+      "deliverables": [
+        "Diagrams after each group is reversed",
+        "Pseudocode for reverse-in-k-groups using a dummy head",
+        "A list of at least three edge cases (k = 1, k = length, fewer than k nodes left)"
+      ],
+      "rubric": [
+        "My final list is 3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 7",
+        "Every diagram keeps a pointer to the not-yet-processed part",
+        "My pseudocode is O(n) time and O(1) extra space"
+      ]
+    },
+    "problem": "dsa-09-reverse-sublist"
+  },
+  {
+    "id": "dsa-10",
+    "title": "Monotonic stack",
+    "summary": "A monotonic stack keeps elements in increasing or decreasing order; when a new element breaks the order you pop, and each pop answers a question such as 'what is the next greater element of the popped item?'. Use it for next/previous greater or smaller, stock spans, largest rectangle in a histogram and trapping rain water. Every element is pushed and popped once, so it is O(n) time and O(n) space.",
+    "keyPoints": [
+      "Next greater element: keep a decreasing stack; the element that pops you is your answer.",
+      "Store indices, not values, so you can compute distances and read values from the array.",
+      "Decreasing stack finds next greater; increasing stack finds next smaller.",
+      "Largest rectangle in a histogram: when a bar pops, its width spans from the new stack top to the current index.",
+      "Circular arrays: iterate 2n times with index i % n, pushing only during the first pass."
+    ],
+    "quiz": [
+      {
+        "q": "To find each element's next strictly greater element to the right, what order does the stack keep (bottom to top)?",
+        "options": [
+          "Increasing",
+          "Sorted by index only",
+          "Random",
+          "Decreasing (non-increasing)"
+        ],
+        "answer": 3,
+        "why": "Items wait on the stack until something bigger arrives. Anything bigger pops them, so what remains is non-increasing from bottom to top."
+      },
+      {
+        "q": "Why is the monotonic stack O(n) despite the while loop that pops?",
+        "options": [
+          "The while loop runs at most once",
+          "The stack has constant size",
+          "Each index is pushed once and popped at most once",
+          "It is actually O(n log n)"
+        ],
+        "answer": 2,
+        "why": "Total pops cannot exceed total pushes, which is n, so the combined work is O(n)."
+      },
+      {
+        "q": "In largest-rectangle-in-histogram, a bar of height h is popped at index i and the new stack top is index s. What is the rectangle's width?",
+        "options": [
+          "i - s",
+          "i - s - 1",
+          "h",
+          "i"
+        ],
+        "answer": 1,
+        "why": "Bars between s and i (exclusive) are all at least h tall, so the rectangle spans indices s+1..i-1, which is i - s - 1 bars."
+      },
+      {
+        "q": "Why store indices instead of values on the stack in 'days until warmer'?",
+        "options": [
+          "The answer is a distance, so you need positions, and values are still available as temps[i]",
+          "Indices use less memory",
+          "Values cannot be compared",
+          "Stacks cannot store numbers"
+        ],
+        "answer": 0,
+        "why": "The output is i - j, which needs positions. Storing the index keeps both pieces of information."
+      }
+    ],
+    "assignment": {
+      "title": "Trace a stack through a histogram",
+      "brief": "Compute the largest rectangle in the histogram heights = [2, 1, 5, 6, 2, 3] with an increasing monotonic stack. Record each push and pop, and the rectangle area computed at each pop. Then explain how a sentinel height of 0 at the end simplifies the code.",
+      "deliverables": [
+        "A trace table: i, height, stack contents, popped index, width, area",
+        "The final answer and which bars form it",
+        "A paragraph on the sentinel trick"
+      ],
+      "rubric": [
+        "My answer is 10 (heights 5 and 6, width 2)",
+        "Every width in my table uses i - s - 1 (or i when the stack is empty)",
+        "I counted pushes and pops and both are at most n + 1"
+      ]
+    },
+    "problem": "dsa-10-daily-temperatures"
+  },
+  {
+    "id": "dsa-11",
+    "title": "Tree BFS",
+    "summary": "Breadth-first search visits a tree level by level using a FIFO queue. Snapshot the queue's size at the start of each round and you get clean per-level processing: level order, zigzag, right-side view, level averages and minimum depth. It costs O(n) time and O(w) space, where w is the widest level (up to about n/2 in a complete tree).",
+    "keyPoints": [
+      "Queue, not stack: FIFO order is what makes it level by level.",
+      "Per-level loop: size = len(queue); process exactly size nodes; their children form the next level.",
+      "Minimum depth: BFS can stop at the first leaf it meets; DFS would have to explore everything.",
+      "Right-side view = last node of each level; level averages = sum / size per round.",
+      "In Python use collections.deque; list.pop(0) is O(n) per call."
+    ],
+    "quiz": [
+      {
+        "q": "Why does BFS find the minimum depth of a tree faster than DFS in many trees?",
+        "options": [
+          "BFS uses less memory",
+          "DFS cannot detect leaves",
+          "BFS reaches the shallowest leaf first and can stop there",
+          "BFS sorts the nodes"
+        ],
+        "answer": 2,
+        "why": "BFS explores in order of depth, so the first leaf it dequeues is the shallowest. DFS may dive deep into a long branch first."
+      },
+      {
+        "q": "What is the peak memory of BFS on a perfect binary tree with n nodes?",
+        "options": [
+          "O(1)",
+          "O(n)",
+          "O(log n)",
+          "O(n log n)"
+        ],
+        "answer": 1,
+        "why": "The last level holds about n/2 nodes, and they all sit in the queue at once. DFS on the same tree needs only O(log n)."
+      },
+      {
+        "q": "How do you know where one level ends and the next begins in a single queue?",
+        "options": [
+          "Record the queue length before processing a round and pop exactly that many",
+          "Check whether a node is a left child",
+          "Push a sentinel after every node",
+          "Compare node values"
+        ],
+        "answer": 0,
+        "why": "At the start of a round the queue contains exactly the current level. Its length tells you how many pops belong to that level."
+      },
+      {
+        "q": "In Python, why use collections.deque for the queue instead of a list with pop(0)?",
+        "options": [
+          "deque is sorted",
+          "Lists cannot hold objects",
+          "deque uses less memory per item",
+          "list.pop(0) shifts every element, O(n) per pop, making BFS O(n^2)"
+        ],
+        "answer": 3,
+        "why": "deque.popleft() is O(1). Popping the front of a list moves all remaining elements."
+      }
+    ],
+    "assignment": {
+      "title": "Run BFS by hand on a skewed and a full tree",
+      "brief": "Draw the trees [1, 2, 3, 4, 5, 6, 7] and [1, 2, None, 3, None, 4]. For each, trace BFS showing the queue at the start of every round, then give the level order, zigzag order and right-side view. Compare the maximum queue size of the two trees.",
+      "deliverables": [
+        "Two tree drawings",
+        "Queue snapshots per round for both trees",
+        "The three outputs for each tree",
+        "A sentence comparing BFS and DFS memory on each shape"
+      ],
+      "rubric": [
+        "Zigzag of the full tree is [[1], [3, 2], [4, 5, 6, 7]]",
+        "My queue never mixes nodes from three different levels",
+        "I explained why the skewed tree has queue size 1 throughout"
+      ]
+    },
+    "problem": "dsa-11-zigzag-levels"
+  },
+  {
+    "id": "dsa-12",
+    "title": "Tree DFS",
+    "summary": "Depth-first search explores a tree branch by branch, recursively or with an explicit stack. Choose the visit order by what each node needs: pre-order to pass information down (path sums, bounds), in-order for sorted BST output, post-order when a node's answer depends on its children (height, diameter, balanced check). It is O(n) time and O(h) stack space, where h is the height: O(log n) if balanced, O(n) if skewed.",
+    "keyPoints": [
+      "Pre-order passes state down (running sum, allowed BST range); post-order combines results coming up.",
+      "Return one thing to the parent (e.g. height) and track the global answer separately (e.g. best diameter).",
+      "In-order traversal of a BST visits keys in sorted order: validate a BST or find the k-th smallest.",
+      "Deep or skewed trees can overflow the recursion stack; convert to an explicit stack when depth may reach thousands.",
+      "Root-to-leaf problems must check for a leaf (no children), not just a null node."
+    ],
+    "quiz": [
+      {
+        "q": "Computing the diameter needs each node's left and right heights. Which traversal order fits?",
+        "options": [
+          "Pre-order",
+          "Post-order",
+          "In-order",
+          "Level order"
+        ],
+        "answer": 1,
+        "why": "A node can only combine its children's heights after both subtrees have been processed, which is exactly post-order."
+      },
+      {
+        "q": "What is the worst-case extra space of recursive DFS on a tree with n nodes?",
+        "options": [
+          "O(n), for a skewed tree",
+          "O(1)",
+          "O(log n)",
+          "O(n^2)"
+        ],
+        "answer": 0,
+        "why": "Stack depth equals the tree height. A degenerate tree (a linked list) has height n."
+      },
+      {
+        "q": "Validating a BST by only checking node.left.val < node.val < node.right.val at every node fails on which tree?",
+        "options": [
+          "[2, 1, 3]",
+          "[1]",
+          "[]",
+          "[5, 1, 6, null, null, 3, 7]"
+        ],
+        "answer": 3,
+        "why": "3 is less than 5 but sits in 5's right subtree. Pass a (low, high) range down with pre-order, or check in-order output is increasing."
+      },
+      {
+        "q": "For 'has a root-to-leaf path summing to target', why is checking 'node is None and remaining == 0' a bug?",
+        "options": [
+          "It is slower",
+          "It never returns true",
+          "A node with one child would count its empty side as a leaf, accepting a path that stops early",
+          "None nodes cannot be compared"
+        ],
+        "answer": 2,
+        "why": "For tree [1, 2] and target 1, the missing right child of 1 looks like a leaf. Check node.left is None and node.right is None instead."
+      }
+    ],
+    "assignment": {
+      "title": "Design the return value",
+      "brief": "For three problems (maximum depth, is-balanced, maximum path sum with negative values) decide what each DFS call returns to its parent and what global state, if any, you track. Then trace maximum path sum on [-10, 9, 20, null, null, 15, 7].",
+      "deliverables": [
+        "A table: problem, visit order, value returned upward, global state",
+        "A trace of maximum path sum with each node's returned gain",
+        "An explanation of why negative gains are clamped to 0"
+      ],
+      "rubric": [
+        "My maximum path sum answer is 42 (15 + 20 + 7)",
+        "Each design returns one value upward and keeps the answer separate",
+        "I noted the recursion depth for a skewed tree"
+      ]
+    },
+    "problem": "dsa-12-tree-diameter"
+  },
+  {
+    "id": "dsa-13",
+    "title": "Graph traversal",
+    "summary": "Graph traversal visits every node reachable from a start using BFS (queue, explores by distance) or DFS (stack or recursion, explores by depth), with a visited set so cycles do not loop forever. Grids, friend networks, dependency maps and state spaces are all graphs. Both run in O(V + E) time and O(V) space; BFS additionally gives shortest paths when every edge has the same weight.",
+    "keyPoints": [
+      "Always mark visited when you push, not when you pop, or a node can be queued many times.",
+      "BFS gives shortest path lengths in unweighted graphs; DFS does not.",
+      "Connected components / number of islands: start a traversal from every unvisited node and count the starts.",
+      "Grids are implicit graphs: neighbours are (r +/- 1, c) and (r, c +/- 1) inside the bounds.",
+      "Multi-source BFS (all rotten oranges, all gates) starts with every source in the queue at distance 0."
+    ],
+    "quiz": [
+      {
+        "q": "You need the fewest moves for a knight to go between two squares on a chessboard. Which traversal and why?",
+        "options": [
+          "BFS, because every move costs the same, so the first time you reach the target is the shortest",
+          "DFS, because it explores deeper first",
+          "Dijkstra with a heap is required",
+          "Topological sort"
+        ],
+        "answer": 0,
+        "why": "With unit edge weights BFS visits nodes in order of distance. Dijkstra also works but is unnecessary overhead."
+      },
+      {
+        "q": "What is the time complexity of BFS or DFS on a graph stored as adjacency lists?",
+        "options": [
+          "O(V^2)",
+          "O(E log V)",
+          "O(V log V)",
+          "O(V + E)"
+        ],
+        "answer": 3,
+        "why": "Each vertex is enqueued once and each adjacency list is scanned once. An adjacency matrix would make it O(V^2)."
+      },
+      {
+        "q": "A BFS marks nodes visited when popped instead of when pushed. What is the consequence?",
+        "options": [
+          "Wrong distances",
+          "Infinite loop on any tree",
+          "The same node can be pushed many times, blowing up time and memory on dense graphs",
+          "No consequence"
+        ],
+        "answer": 2,
+        "why": "Two neighbours can both push the same unvisited node before it is popped. Marking on push guarantees one entry per node."
+      },
+      {
+        "q": "How do you count the number of islands (groups of connected 1s) in a grid?",
+        "options": [
+          "Count all 1 cells",
+          "Run a traversal from each unvisited 1, marking its whole island, and count how many traversals you start",
+          "Sort the cells by row",
+          "Use binary search on each row"
+        ],
+        "answer": 1,
+        "why": "Each traversal consumes exactly one connected component, so the number of starts equals the number of islands. Cost is O(rows * cols)."
+      }
+    ],
+    "assignment": {
+      "title": "Rotting oranges, by hand",
+      "brief": "Grid: [[2, 1, 1], [1, 1, 0], [0, 1, 1]] where 2 is rotten, 1 fresh and 0 empty. Each minute, rot spreads to edge-adjacent fresh oranges. Use multi-source BFS to find the minutes until no fresh orange remains (or -1). Then contrast BFS and DFS for this question.",
+      "deliverables": [
+        "The queue contents at the start of each minute",
+        "The final grid and the minute count",
+        "One input where the answer is -1 and why",
+        "A paragraph on why DFS would give wrong times"
+      ],
+      "rubric": [
+        "My answer is 4 minutes",
+        "I marked oranges rotten when enqueued, not when dequeued",
+        "I stated the O(rows * cols) cost"
+      ]
+    },
+    "problem": "dsa-13-flood-fill"
+  },
+  {
+    "id": "dsa-14",
+    "title": "Topological sort",
+    "summary": "A topological order lists the nodes of a directed acyclic graph so every edge points forward: prerequisites before courses, build steps before the steps that use them. Kahn's algorithm repeatedly removes nodes with in-degree 0; DFS emits nodes in reverse post-order. Both take O(V + E), and both detect cycles: Kahn's outputs fewer than V nodes, DFS finds a back edge to a node still on the stack.",
+    "keyPoints": [
+      "Only DAGs have a topological order; a cycle means 'impossible' (course schedule, circular imports).",
+      "Kahn's: compute in-degrees, queue all zeros, pop, decrement neighbours, enqueue new zeros.",
+      "Cycle check with Kahn's: if the output has fewer than V nodes, the rest lie on or behind a cycle.",
+      "DFS version: three colours (unvisited, in progress, done); an edge to an in-progress node is a cycle.",
+      "Orders are not unique; a min-heap instead of a queue gives the lexicographically smallest one at O((V + E) log V)."
+    ],
+    "quiz": [
+      {
+        "q": "Kahn's algorithm finished and output 7 of 10 nodes. What does that mean?",
+        "options": [
+          "The graph is disconnected",
+          "The graph has 3 sources",
+          "The algorithm has a bug: it always outputs every node",
+          "There is a cycle; the 3 remaining nodes never reached in-degree 0"
+        ],
+        "answer": 3,
+        "why": "Nodes on a cycle always keep at least one incoming edge from another cycle node, so they never become ready. Disconnected DAGs still output every node."
+      },
+      {
+        "q": "In DFS-based topological sort, when is a node added to the output list?",
+        "options": [
+          "When it is first discovered",
+          "When its in-degree reaches 0",
+          "After all of its descendants have finished (post-order), then the list is reversed",
+          "In order of label"
+        ],
+        "answer": 2,
+        "why": "A node finishes only after everything it points to has finished. Reversing finish order therefore puts every node before its dependants."
+      },
+      {
+        "q": "For prerequisites given as [course, prereq], which direction should edges point for Kahn's algorithm?",
+        "options": [
+          "course -> prereq",
+          "prereq -> course",
+          "Both directions",
+          "Direction does not matter"
+        ],
+        "answer": 1,
+        "why": "Edges must point from what comes first to what depends on it, so in-degree counts unmet prerequisites."
+      },
+      {
+        "q": "What is the time complexity of Kahn's algorithm with a plain FIFO queue?",
+        "options": [
+          "O(V + E)",
+          "O(V^2)",
+          "O(E log V)",
+          "O(V log V + E^2)"
+        ],
+        "answer": 0,
+        "why": "Each node is enqueued and dequeued once and each edge decrements one in-degree once. A min-heap adds a log V factor."
+      }
+    ],
+    "assignment": {
+      "title": "Order a build pipeline",
+      "brief": "A build has tasks lint, compile, test, package, docs, deploy with edges lint -> compile, compile -> test, compile -> docs, test -> package, docs -> package, package -> deploy. Produce a topological order with Kahn's algorithm, then add the edge deploy -> lint and show how both Kahn's and the DFS method detect the cycle.",
+      "deliverables": [
+        "The in-degree table before you start",
+        "A trace of the ready queue and output",
+        "The cycle detection trace with the extra edge",
+        "Which tasks could run in parallel, and how you read that off the levels of Kahn's algorithm"
+      ],
+      "rubric": [
+        "My order starts with lint and ends with deploy",
+        "With the cycle, my Kahn's output is empty because no task starts at in-degree 0",
+        "I identified test and docs as parallelisable"
+      ]
+    },
+    "problem": "dsa-14-course-order"
+  },
+  {
+    "id": "dsa-15",
+    "title": "Union-Find",
+    "summary": "Union-Find (disjoint set union) tracks which items belong to the same group under merges. find(x) returns a group's representative; union(a, b) merges two groups. With path compression and union by rank or size, each operation costs amortised O(alpha(n)), effectively constant. Use it for dynamic connectivity, counting components, detecting cycles in undirected graphs and Kruskal's minimum spanning tree.",
+    "keyPoints": [
+      "Two operations: find (with path compression) and union (attach the smaller tree under the larger).",
+      "Cycle in an undirected graph: an edge whose endpoints already share a root closes a cycle.",
+      "Count components: start at n, subtract one for every successful union.",
+      "Kruskal's MST: sort edges by weight, keep each edge that joins two different components.",
+      "It handles merges only; it cannot split groups or detect cycles in directed graphs."
+    ],
+    "quiz": [
+      {
+        "q": "What do path compression and union by size together give you?",
+        "options": [
+          "O(log n) worst case per operation",
+          "O(1) worst case per operation",
+          "Amortised O(alpha(n)) per operation, effectively constant",
+          "O(n) per operation"
+        ],
+        "answer": 2,
+        "why": "Each alone gives O(log n) amortised. Together the amortised bound is the inverse Ackermann function, which is at most 4 for any realistic n."
+      },
+      {
+        "q": "Processing edges of an undirected graph, find(a) == find(b) for edge (a, b). What does it mean?",
+        "options": [
+          "a and b are the same node",
+          "a and b are already connected, so this edge would form a cycle",
+          "The graph is directed",
+          "The union failed"
+        ],
+        "answer": 1,
+        "why": "Same root means a path between them already exists; adding the edge creates a second path, which is a cycle."
+      },
+      {
+        "q": "Why is Union-Find the wrong tool for detecting a cycle in a directed graph?",
+        "options": [
+          "It ignores edge direction, so a -> b, a -> c, b -> c looks like a cycle even though it is a DAG",
+          "It is too slow",
+          "It needs edge weights",
+          "It only works on trees"
+        ],
+        "answer": 0,
+        "why": "Union-Find tracks undirected connectivity. Use DFS colouring or Kahn's algorithm for directed cycles."
+      },
+      {
+        "q": "You start with n separate nodes and perform k unions, of which s were successful (joined different groups). How many components remain?",
+        "options": [
+          "n - k",
+          "k - s",
+          "n",
+          "n - s"
+        ],
+        "answer": 3,
+        "why": "Only successful unions reduce the count. Unions within an existing group change nothing."
+      }
+    ],
+    "assignment": {
+      "title": "Kruskal's algorithm by hand",
+      "brief": "Graph edges (u, v, weight): (A,B,4), (A,C,1), (B,C,2), (B,D,5), (C,D,8), (D,E,3), (C,E,9). Run Kruskal's algorithm with Union-Find, drawing the parent array after each union. Mark which edges are rejected and why.",
+      "deliverables": [
+        "Edges in sorted order with keep / reject decisions",
+        "The parent (and size) arrays after every successful union",
+        "The final MST edges and total weight",
+        "A note on what path compression changed in your arrays"
+      ],
+      "rubric": [
+        "My MST weight is 11 (A-C, B-C, D-E, B-D)",
+        "Each rejected edge had both endpoints with the same root",
+        "My tree has exactly V - 1 = 4 edges"
+      ]
+    },
+    "problem": "dsa-15-redundant-connection"
+  },
+  {
+    "id": "dsa-16",
+    "title": "Heap / top K",
+    "summary": "A heap (priority queue) keeps the minimum (or maximum) at the top with O(log n) push and pop and O(1) peek. For 'top K' questions keep a heap of size k whose top is the weakest of your current best, so each new item either replaces it or is discarded: O(n log k) time, O(k) space. Heaps also power running medians (two heaps), task schedulers and Dijkstra.",
+    "keyPoints": [
+      "Top K largest: use a MIN-heap of size k; the top is the cut-off, evict it when something bigger arrives.",
+      "Python's heapq is a min-heap; for a max-heap push negated keys or tuples like (-priority, item).",
+      "heapify builds a heap from n items in O(n), cheaper than n pushes.",
+      "Running median: max-heap for the lower half, min-heap for the upper half, rebalance so sizes differ by at most one.",
+      "When k is close to n, sorting (O(n log n)) or quickselect (O(n) average) may be simpler or faster."
+    ],
+    "quiz": [
+      {
+        "q": "To keep the k largest numbers from a stream, which heap do you use?",
+        "options": [
+          "A max-heap of all numbers",
+          "A min-heap of size k",
+          "A max-heap of size k",
+          "Two heaps of size k/2"
+        ],
+        "answer": 1,
+        "why": "The min-heap's top is the smallest of the k best. A new number only enters if it beats that cut-off, which is one O(log k) operation."
+      },
+      {
+        "q": "What is the time to find the top k of n items with a size-k heap?",
+        "options": [
+          "O(n log k)",
+          "O(n)",
+          "O(k log n)",
+          "O(n^2)"
+        ],
+        "answer": 0,
+        "why": "n pushes, each into a heap of at most k + 1 items, costs O(log k) apiece."
+      },
+      {
+        "q": "How do you maintain a running median as numbers arrive?",
+        "options": [
+          "One sorted array with binary insertion",
+          "A single min-heap",
+          "A hash map of counts",
+          "A max-heap for the lower half and a min-heap for the upper half, kept balanced"
+        ],
+        "answer": 3,
+        "why": "The two tops are the middle elements. Insertion and rebalancing are O(log n); reading the median is O(1). A sorted array insert is O(n)."
+      },
+      {
+        "q": "What does heapify cost on an unsorted array of n elements?",
+        "options": [
+          "O(n log n)",
+          "O(log n)",
+          "O(n)",
+          "O(n^2)"
+        ],
+        "answer": 2,
+        "why": "Bottom-up sift-down does little work for the many nodes near the leaves; the sum is bounded by O(n)."
+      }
+    ],
+    "assignment": {
+      "title": "Simulate a size-k heap",
+      "brief": "Stream: 5, 1, 9, 3, 7, 8, 2, 6 and k = 3. Maintain a min-heap of size 3 holding the three largest so far, drawing the heap as an array and a tree after every step. Then compare the cost with sorting for n = 10^7 and k = 10.",
+      "deliverables": [
+        "Heap array and tree after each insertion and eviction",
+        "The final three values and the order they pop out",
+        "A cost comparison: n log k versus n log n with numbers for the given n and k"
+      ],
+      "rubric": [
+        "My final heap holds 7, 8 and 9 with 7 on top",
+        "Every eviction removed the current smallest of the kept set",
+        "I explained when quickselect beats the heap"
+      ]
+    },
+    "problem": "dsa-16-top-k-frequent"
+  },
+  {
+    "id": "dsa-17",
+    "title": "K-way merge",
+    "summary": "K-way merge combines k sorted sequences into one by keeping a min-heap of the current head of each sequence: pop the smallest, then push the next element from the same sequence. It merges k sorted lists, finds the k-th smallest in a sorted matrix, and drives external sorting of files too large for memory. The cost is O(N log k) for N total elements with only O(k) extra space.",
+    "keyPoints": [
+      "The heap holds at most one entry per list, so its size is k, not N.",
+      "Store (value, list id, position) so you know where to fetch the next element; the id also breaks ties.",
+      "Divide and conquer (merge pairs, then pairs of pairs) is also O(N log k) and needs no heap.",
+      "Merging lists one by one into a growing result is O(N k), much worse for large k.",
+      "External sort: sort chunks that fit in RAM, write them out, then k-way merge the chunk files with streaming reads."
+    ],
+    "quiz": [
+      {
+        "q": "Why does the heap store (value, list index, position) rather than just the value?",
+        "options": [
+          "So that after popping you know which list to take the next element from, and ties compare cleanly",
+          "To use less memory",
+          "Because heaps cannot store integers",
+          "To keep the output stable by value"
+        ],
+        "answer": 0,
+        "why": "The value alone does not say where it came from. The index pair tells you which list to advance; in Python it also avoids comparing incomparable objects on ties."
+      },
+      {
+        "q": "What is the time complexity of merging k sorted lists with N total elements using a heap?",
+        "options": [
+          "O(N k)",
+          "O(N log N)",
+          "O(k log N)",
+          "O(N log k)"
+        ],
+        "answer": 3,
+        "why": "Every element is pushed and popped once, and the heap never holds more than k items."
+      },
+      {
+        "q": "Sequentially merging list 1 with list 2, then the result with list 3, and so on costs:",
+        "options": [
+          "O(N log k)",
+          "O(N)",
+          "O(N k) in the worst case, because early elements are re-copied in every merge",
+          "O(k^2)"
+        ],
+        "answer": 2,
+        "why": "Elements from the first lists are copied again in each later merge, up to k times. Pairwise divide and conquer fixes this."
+      },
+      {
+        "q": "You must sort a 200 GB log file on a machine with 16 GB of RAM. Where does k-way merge fit?",
+        "options": [
+          "It does not apply",
+          "Sort 16 GB chunks in memory, write them to disk, then merge all chunk files with a heap reading each sequentially",
+          "Load the file into a heap",
+          "Use binary search on the file"
+        ],
+        "answer": 1,
+        "why": "This is external merge sort. The final pass holds only the current line of each chunk in the heap."
+      }
+    ],
+    "assignment": {
+      "title": "Smallest range covering K lists",
+      "brief": "Lists: [4, 10, 15, 24, 26], [0, 9, 12, 20], [5, 18, 22, 30]. Find the smallest range [a, b] containing at least one number from each list, using a min-heap of current heads plus a running maximum. Trace each step.",
+      "deliverables": [
+        "A table per step: heap contents, current min, current max, best range so far",
+        "The stop condition and why it is correct",
+        "The complexity in terms of N and k"
+      ],
+      "rubric": [
+        "My answer is [20, 24]",
+        "I stopped when one list ran out of elements",
+        "I explained why advancing the minimum is the only useful move"
+      ]
+    },
+    "problem": "dsa-17-merge-k-sorted"
+  },
+  {
+    "id": "dsa-18",
+    "title": "Backtracking",
+    "summary": "Backtracking builds candidates one choice at a time and abandons a partial candidate as soon as it cannot lead to a valid answer: choose, explore, un-choose. It enumerates subsets, permutations, combinations, N-Queens, Sudoku and word search. The search is exponential in the worst case (2^n subsets, n! permutations), so pruning early is what makes it practical.",
+    "keyPoints": [
+      "Template: if complete, record; for each option: if valid, choose, recurse, undo.",
+      "Undo exactly what you did, or state leaks between branches (the most common backtracking bug).",
+      "Copy the current path when recording it; appending the live list records a reference that later changes.",
+      "Prune with constraints (attacked squares, remaining sum < 0, sorted input to skip duplicates) as early as possible.",
+      "Count of results bounds the time: subsets O(n * 2^n), permutations O(n * n!)."
+    ],
+    "quiz": [
+      {
+        "q": "In Python, result.append(path) inside a backtracking function produces a list of empty lists at the end. Why?",
+        "options": [
+          "append is slow",
+          "Recursion depth was exceeded",
+          "Lists cannot be nested",
+          "path is the same list object every time; after all the undos it is empty"
+        ],
+        "answer": 3,
+        "why": "You stored references to one mutable list. Store a copy: result.append(path[:]) or list(path)."
+      },
+      {
+        "q": "How many subsets does a set of n distinct elements have, and what is the cost of generating them all?",
+        "options": [
+          "n^2 subsets, O(n^2)",
+          "n! subsets, O(n!)",
+          "2^n subsets, O(n * 2^n) including copying each one",
+          "n subsets, O(n)"
+        ],
+        "answer": 2,
+        "why": "Each element is in or out, giving 2^n subsets, and copying each one into the result costs up to n."
+      },
+      {
+        "q": "For combination sum with input [2, 2, 3] you get duplicate combinations. What is the standard fix?",
+        "options": [
+          "Use a set of tuples at the end only",
+          "Sort the input and, at the same recursion level, skip a candidate equal to the previous one",
+          "Shuffle the input",
+          "Limit the recursion depth"
+        ],
+        "answer": 1,
+        "why": "Sorting puts duplicates side by side; skipping equal siblings stops identical branches at the source instead of filtering afterwards."
+      },
+      {
+        "q": "In N-Queens, why is 'row - col' a good key for a diagonal?",
+        "options": [
+          "Every square on the same top-left to bottom-right diagonal has the same row - col",
+          "It is always positive",
+          "It identifies the column",
+          "It counts the queens"
+        ],
+        "answer": 0,
+        "why": "Moving one step down-right adds 1 to both row and col, so their difference stays constant. row + col plays the same role for anti-diagonals."
+      }
+    ],
+    "assignment": {
+      "title": "Draw the decision tree",
+      "brief": "Draw the backtracking tree for all permutations of [1, 2, 3], marking where you choose and un-choose. Then draw the partial tree for 4-Queens and mark every pruned branch. Count nodes visited with and without pruning.",
+      "deliverables": [
+        "The full permutation tree with 6 leaves",
+        "The 4-Queens tree with pruned branches crossed out and the two solutions highlighted",
+        "Node counts with and without pruning",
+        "The un-choose step for each data structure you used"
+      ],
+      "rubric": [
+        "My permutation tree has 1 + 3 + 6 + 6 = 16 nodes",
+        "My 4-Queens solutions are columns [1, 3, 0, 2] and [2, 0, 3, 1]",
+        "I explained what breaks if the undo step is skipped"
+      ]
+    },
+    "problem": "dsa-18-n-queens-count"
+  },
+  {
+    "id": "dsa-19",
+    "title": "Dynamic programming",
+    "summary": "Dynamic programming solves problems whose answer is built from answers to overlapping subproblems with optimal substructure. Define the state (what dp[i] or dp[i][j] means), the transition (how it follows from smaller states), base cases and the evaluation order; then memoise top-down or fill a table bottom-up. Cost is (number of states) x (work per state), and you can often keep only the last row or two to cut space.",
+    "keyPoints": [
+      "Start from a brute-force recursion; if the same arguments repeat, cache them. That is memoisation.",
+      "Write the state in words first: 'dp[i][j] = edit distance between a[:i] and b[:j]'.",
+      "Common families: 1D (climbing stairs, house robber), knapsack (take or skip), two strings (LCS, edit distance), intervals, grids.",
+      "Bottom-up order must compute every dependency before it is read; rolling arrays keep only the rows you need.",
+      "Greedy is a special case where one local choice is provably safe; DP tries every choice and keeps the best."
+    ],
+    "quiz": [
+      {
+        "q": "Which two properties make a problem a good fit for dynamic programming?",
+        "options": [
+          "Sorted input and distinct values",
+          "A greedy choice property and a heap",
+          "Overlapping subproblems and optimal substructure",
+          "Small input and recursion"
+        ],
+        "answer": 2,
+        "why": "Overlapping subproblems means caching saves work; optimal substructure means the best answer is built from best sub-answers."
+      },
+      {
+        "q": "Edit distance between strings of length m and n uses an (m + 1) x (n + 1) table. What are its time and the best space?",
+        "options": [
+          "O(mn) time, O(mn) space only",
+          "O(mn) time, O(min(m, n)) space with two rolling rows",
+          "O(m + n) time, O(1) space",
+          "O(2^(m+n)) time"
+        ],
+        "answer": 1,
+        "why": "Each cell depends only on the previous row and the current row, so two rows of the shorter string suffice."
+      },
+      {
+        "q": "Coin change (fewest coins to make an amount) with coins [1, 3, 4] and amount 6: greedy takes 4 + 1 + 1. What does DP find?",
+        "options": [
+          "2 coins (3 + 3)",
+          "The same, 3 coins",
+          "1 coin",
+          "6 coins"
+        ],
+        "answer": 0,
+        "why": "Greedy is not optimal for arbitrary coin systems. dp[6] = 1 + min(dp[5], dp[3], dp[2]) = 1 + dp[3] = 2."
+      },
+      {
+        "q": "In 0/1 knapsack with a 1D array dp[w], why iterate w from capacity down to the item's weight?",
+        "options": [
+          "It is faster",
+          "To handle negative weights",
+          "Because the answer is at dp[0]",
+          "Going downward ensures each item is used at most once, because dp[w - weight] still holds the previous item's row"
+        ],
+        "answer": 3,
+        "why": "Iterating upward would reuse the updated dp[w - weight] from the same item, which is the unbounded knapsack."
+      }
+    ],
+    "assignment": {
+      "title": "From recursion to table",
+      "brief": "For the longest common subsequence of 'ABCBDAB' and 'BDCABA': write the recursive definition, draw the recursion tree two levels deep to spot repeated calls, then fill the DP table by hand and recover one LCS by walking back through it.",
+      "deliverables": [
+        "The state definition and transition in one sentence each",
+        "A partial recursion tree with a repeated subproblem circled",
+        "The filled (8 x 7) table",
+        "One recovered LCS string and its length"
+      ],
+      "rubric": [
+        "My LCS length is 4 (e.g. BCBA)",
+        "My table's first row and column are all zeros",
+        "I can explain how to cut the space to two rows"
+      ]
+    },
+    "problem": "dsa-19-edit-distance"
+  },
+  {
+    "id": "dsa-20",
+    "title": "Greedy",
+    "summary": "A greedy algorithm makes the locally best choice at each step and never revisits it. It is correct only when you can prove the choice is safe, usually with an exchange argument: any optimal solution can be changed to include the greedy choice without getting worse. Classic wins are interval scheduling by earliest end, jump game, gas station and Huffman coding; costs are usually a sort, O(n log n), plus a linear pass.",
+    "keyPoints": [
+      "Greedy must be proven: exchange argument (swap into the greedy choice) or 'stays ahead' (greedy is never behind).",
+      "Interval scheduling: sort by END time and take every interval that starts after the last one taken.",
+      "Counter-examples kill greedy fast: coin change with [1, 3, 4] for 6 breaks 'largest coin first'.",
+      "Sorting is the usual first step; choose the sort key carefully (end time, ratio, deadline).",
+      "If no safe local choice exists, fall back to dynamic programming."
+    ],
+    "quiz": [
+      {
+        "q": "To pick the maximum number of non-overlapping meetings, what should you sort by?",
+        "options": [
+          "Start time",
+          "End time",
+          "Duration",
+          "Number of conflicts"
+        ],
+        "answer": 1,
+        "why": "Taking the meeting that ends first leaves the most room for the rest; an exchange argument proves it. Earliest start and shortest duration both have counter-examples."
+      },
+      {
+        "q": "What is an exchange argument?",
+        "options": [
+          "Showing any optimal solution can be transformed to include the greedy choice without becoming worse",
+          "Trying every exchange of two elements",
+          "Comparing greedy with dynamic programming on random inputs",
+          "Swapping the loop order"
+        ],
+        "answer": 0,
+        "why": "If an optimal solution can always be rewritten to agree with the greedy choice, then the greedy choice is part of some optimal solution."
+      },
+      {
+        "q": "Why does the default JavaScript sort break the cookie solution on [10, 9, 1]?",
+        "options": [
+          "It sorts descending",
+          "It is not stable",
+          "It mutates the input",
+          "Without a comparator it compares numbers as strings, giving [1, 10, 9]"
+        ],
+        "answer": 3,
+        "why": "Array.prototype.sort converts values to strings by default. Always pass (a, b) => a - b for numbers."
+      },
+      {
+        "q": "In the jump game (can you reach the last index?), what does the greedy track?",
+        "options": [
+          "The number of jumps taken",
+          "The smallest jump length",
+          "The farthest index reachable so far; fail if the current index exceeds it",
+          "A DP table of reachable indices"
+        ],
+        "answer": 2,
+        "why": "Scan left to right keeping farthest = max(farthest, i + nums[i]). If you ever stand beyond farthest, you are stuck. O(n) time, O(1) space."
+      }
+    ],
+    "assignment": {
+      "title": "Prove or break a greedy",
+      "brief": "For three strategies decide whether the greedy is optimal, then prove it with an exchange argument or break it with a counter-example: (1) interval scheduling by earliest start, (2) by earliest end, (3) fractional knapsack by value per weight. Finish by explaining why 0/1 knapsack needs DP.",
+      "deliverables": [
+        "A verdict for each strategy",
+        "A counter-example for each broken one with the greedy and optimal answers",
+        "An exchange-argument proof for each correct one",
+        "One paragraph on 0/1 versus fractional knapsack"
+      ],
+      "rubric": [
+        "I proved earliest-end and value-per-weight (fractional) correct",
+        "My earliest-start counter-example uses one long interval that blocks two short ones",
+        "My knapsack paragraph includes a concrete counter-example"
+      ]
+    },
+    "problem": "dsa-20-assign-cookies"
+  }
+]

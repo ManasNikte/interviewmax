@@ -1,0 +1,4425 @@
+[
+  {
+    "id": "dsa-01-pair-sum",
+    "lesson": "dsa-01",
+    "title": "Pair with target sum",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "pairSum",
+      "python": "pair_sum"
+    },
+    "params": [
+      "numbers",
+      "target"
+    ],
+    "statement": "You are given an array `numbers` sorted in ascending order and an integer `target`. Return the indices `[i, j]` (0-based, `i < j`) of the two numbers that add up to `target`, or `[]` if no such pair exists.\n\nEvery input has at most one valid pair. Use O(1) extra space: no hash map. Start one pointer at each end and move them toward each other.",
+    "examples": [
+      {
+        "input": "numbers = [1, 2, 4, 7, 11], target = 15",
+        "output": "[2, 4]",
+        "explain": "4 + 11 = 15, at indices 2 and 4."
+      },
+      {
+        "input": "numbers = [1, 2, 3], target = 10",
+        "output": "[]",
+        "explain": "No two numbers add up to 10."
+      }
+    ],
+    "constraints": [
+      "0 <= numbers.length <= 10^4",
+      "numbers is sorted ascending (duplicates allowed)",
+      "-10^9 <= numbers[i], target <= 10^9",
+      "At most one pair sums to target"
+    ],
+    "hints": [
+      "If the sum of the two ends is too small, which end can never be part of the answer?",
+      "Sum too small: move the left pointer right. Sum too big: move the right pointer left. Stop when they meet."
+    ],
+    "starter": {
+      "javascript": "function pairSum(numbers, target) {\n  // your code here\n}\n",
+      "python": "def pair_sum(numbers, target):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def pair_sum(numbers, target):\n    lo, hi = 0, len(numbers) - 1\n    while lo < hi:\n        s = numbers[lo] + numbers[hi]\n        if s == target:\n            return [lo, hi]\n        if s < target:\n            lo += 1   # numbers[lo] is too small even with the largest partner\n        else:\n            hi -= 1   # numbers[hi] is too big even with the smallest partner\n    return []\n",
+      "javascript": "function pairSum(numbers, target) {\n  let lo = 0, hi = numbers.length - 1;\n  while (lo < hi) {\n    const s = numbers[lo] + numbers[hi];\n    if (s === target) return [lo, hi];\n    if (s < target) lo++;   // numbers[lo] is too small even with the largest partner\n    else hi--;              // numbers[hi] is too big even with the smallest partner\n  }\n  return [];\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            4,
+            7,
+            11
+          ],
+          15
+        ],
+        "expected": [
+          2,
+          4
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          10
+        ],
+        "expected": [],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            2,
+            3
+          ],
+          5
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          [],
+          5
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            5
+          ],
+          10
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            -8,
+            -3,
+            0,
+            4,
+            9
+          ],
+          -4
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            2,
+            2,
+            5
+          ],
+          4
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9,
+            20
+          ],
+          29
+        ],
+        "expected": [
+          4,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            -1000000000,
+            1,
+            999999999
+          ],
+          1000000000
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-02-longest-unique-substring",
+    "lesson": "dsa-02",
+    "title": "Longest substring without repeats",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "longestUnique",
+      "python": "longest_unique"
+    },
+    "params": [
+      "s"
+    ],
+    "statement": "Given a string `s`, return the length of the longest contiguous substring in which no character appears twice.\n\nAim for one pass over the string: keep a window `[lo, i]` with no repeats, and when the new character is already inside the window, jump `lo` past its previous position.",
+    "examples": [
+      {
+        "input": "s = \"abcabcbb\"",
+        "output": "3",
+        "explain": "\"abc\" has length 3."
+      },
+      {
+        "input": "s = \"bbbbb\"",
+        "output": "1",
+        "explain": "Every window with two characters repeats 'b'."
+      },
+      {
+        "input": "s = \"pwwkew\"",
+        "output": "3",
+        "explain": "\"wke\"; note \"pwke\" is not contiguous."
+      }
+    ],
+    "constraints": [
+      "0 <= s.length <= 5 * 10^4",
+      "s may contain letters, digits, spaces and symbols"
+    ],
+    "hints": [
+      "Track the last index where each character was seen.",
+      "When s[i] was last seen at index k >= lo, the window must start at k + 1. Never move lo backwards (think of \"abba\")."
+    ],
+    "starter": {
+      "javascript": "function longestUnique(s) {\n  // your code here\n}\n",
+      "python": "def longest_unique(s):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def longest_unique(s):\n    last = {}          # char -> last index seen\n    lo = best = 0\n    for i, ch in enumerate(s):\n        if ch in last and last[ch] >= lo:\n            lo = last[ch] + 1          # shrink: jump past the previous copy\n        last[ch] = i\n        best = max(best, i - lo + 1)\n    return best\n",
+      "javascript": "function longestUnique(s) {\n  const last = new Map(); // char -> last index seen\n  let lo = 0, best = 0;\n  for (let i = 0; i < s.length; i++) {\n    const ch = s[i];\n    if (last.has(ch) && last.get(ch) >= lo) lo = last.get(ch) + 1; // jump past the previous copy\n    last.set(ch, i);\n    best = Math.max(best, i - lo + 1);\n  }\n  return best;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          "abcabcbb"
+        ],
+        "expected": 3,
+        "sample": true
+      },
+      {
+        "args": [
+          "bbbbb"
+        ],
+        "expected": 1,
+        "sample": true
+      },
+      {
+        "args": [
+          "pwwkew"
+        ],
+        "expected": 3,
+        "sample": true
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          "a"
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          "abba"
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          "dvdf"
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          " "
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          "abcdefghij"
+        ],
+        "expected": 10
+      },
+      {
+        "args": [
+          "tmmzuxt"
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          "au b!au"
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          "aab"
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  {
+    "id": "dsa-03-cycle-start",
+    "lesson": "dsa-03",
+    "title": "Where does the cycle begin?",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "cycleStart",
+      "python": "cycle_start"
+    },
+    "params": [
+      "next"
+    ],
+    "statement": "A linked list is stored as an array: node `i` points to node `next[i]`, and `-1` means \"no next node\". The head is node `0` (an empty array is an empty list).\n\nReturn the index of the node where the list's cycle begins, or `-1` if following `next` from the head reaches the end.\n\nSolve it with O(1) extra space using Floyd's tortoise and hare: no visited set.",
+    "examples": [
+      {
+        "input": "next = [1, 2, 3, 1]",
+        "output": "1",
+        "explain": "0 -> 1 -> 2 -> 3 -> 1: the cycle starts at node 1."
+      },
+      {
+        "input": "next = [1, 2, 3, -1]",
+        "output": "-1",
+        "explain": "0 -> 1 -> 2 -> 3 -> end."
+      }
+    ],
+    "constraints": [
+      "0 <= next.length <= 10^4",
+      "next[i] is -1 or a valid node index",
+      "Nodes not reachable from the head may exist; ignore them"
+    ],
+    "hints": [
+      "Move slow one step and fast two steps. If fast hits -1 there is no cycle.",
+      "After they meet, put one pointer back at the head and move both one step at a time. They meet again at the cycle's entrance."
+    ],
+    "starter": {
+      "javascript": "function cycleStart(next) {\n  // your code here\n}\n",
+      "python": "def cycle_start(next):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def cycle_start(next):\n    if not next:\n        return -1\n    slow = fast = 0\n    while True:\n        if next[fast] == -1 or next[next[fast]] == -1:\n            return -1                     # fast fell off the end: no cycle\n        slow = next[slow]\n        fast = next[next[fast]]\n        if slow == fast:\n            break\n    slow = 0                              # distance head->entry == distance meet->entry (mod cycle length)\n    while slow != fast:\n        slow = next[slow]\n        fast = next[fast]\n    return slow\n",
+      "javascript": "function cycleStart(next) {\n  if (next.length === 0) return -1;\n  let slow = 0, fast = 0;\n  while (true) {\n    if (next[fast] === -1 || next[next[fast]] === -1) return -1; // fast fell off the end\n    slow = next[slow];\n    fast = next[next[fast]];\n    if (slow === fast) break;\n  }\n  slow = 0; // distance head->entry == distance meet->entry (mod cycle length)\n  while (slow !== fast) { slow = next[slow]; fast = next[fast]; }\n  return slow;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": 1,
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            -1
+          ]
+        ],
+        "expected": -1,
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            -1
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [
+            1,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          [
+            3,
+            -1,
+            1,
+            2
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [
+            2,
+            0,
+            4,
+            1,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            -1,
+            0
+          ]
+        ],
+        "expected": -1
+      }
+    ]
+  },
+  {
+    "id": "dsa-04-range-sum-queries",
+    "lesson": "dsa-04",
+    "title": "Range sum queries",
+    "difficulty": "Easy",
+    "kind": "class",
+    "class": {
+      "javascript": "RangeSum",
+      "python": "RangeSum"
+    },
+    "statement": "Design a class `RangeSum` that is built once from an integer array and then answers many queries.\n\n- `RangeSum(nums)` stores the array.\n- `sum(left, right)` returns `nums[left] + nums[left + 1] + ... + nums[right]` (inclusive, `0 <= left <= right < nums.length`).\n\nThere can be many more queries than elements, so each `sum` call must run in O(1). Do the O(n) work once in the constructor.",
+    "examples": [
+      {
+        "input": "RangeSum([-2, 0, 3, -5, 2, -1]) -> sum(0, 2) -> sum(2, 5) -> sum(0, 5)",
+        "output": "[null, 1, -1, -3]",
+        "explain": "(-2) + 0 + 3 = 1; 3 + (-5) + 2 + (-1) = -1; the whole array sums to -3."
+      },
+      {
+        "input": "RangeSum([7]) -> sum(0, 0)",
+        "output": "[null, 7]"
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "-10^5 <= nums[i] <= 10^5",
+      "Up to 10^4 calls to sum"
+    ],
+    "hints": [
+      "Store prefix[i] = sum of the first i numbers, with prefix[0] = 0.",
+      "sum(left, right) = prefix[right + 1] - prefix[left]. The extra leading 0 removes the left == 0 special case."
+    ],
+    "starter": {
+      "python": "class RangeSum:\n    def __init__(self, nums):\n        # precompute here\n        pass\n\n    def sum(self, left, right):\n        # answer in O(1)\n        pass\n",
+      "javascript": "class RangeSum {\n  constructor(nums) {\n    // precompute here\n  }\n\n  sum(left, right) {\n    // answer in O(1)\n  }\n}\n"
+    },
+    "solution": {
+      "python": "class RangeSum:\n    def __init__(self, nums):\n        self.prefix = [0]                 # prefix[i] = nums[0] + ... + nums[i - 1]\n        for x in nums:\n            self.prefix.append(self.prefix[-1] + x)\n\n    def sum(self, left, right):\n        return self.prefix[right + 1] - self.prefix[left]\n",
+      "javascript": "class RangeSum {\n  constructor(nums) {\n    this.prefix = [0]; // prefix[i] = nums[0] + ... + nums[i - 1]\n    for (const x of nums) this.prefix.push(this.prefix[this.prefix.length - 1] + x);\n  }\n\n  sum(left, right) {\n    return this.prefix[right + 1] - this.prefix[left];\n  }\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "ops": [
+          [
+            "RangeSum",
+            [
+              -2,
+              0,
+              3,
+              -5,
+              2,
+              -1
+            ]
+          ],
+          [
+            "sum",
+            0,
+            2
+          ],
+          [
+            "sum",
+            2,
+            5
+          ],
+          [
+            "sum",
+            0,
+            5
+          ]
+        ],
+        "expected": [
+          null,
+          1,
+          -1,
+          -3
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "RangeSum",
+            [
+              7
+            ]
+          ],
+          [
+            "sum",
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          null,
+          7
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "RangeSum",
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "sum",
+            1,
+            3
+          ],
+          [
+            "sum",
+            4,
+            4
+          ],
+          [
+            "sum",
+            0,
+            4
+          ],
+          [
+            "sum",
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          null,
+          9,
+          5,
+          15,
+          1
+        ]
+      },
+      {
+        "ops": [
+          [
+            "RangeSum",
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "sum",
+            0,
+            2
+          ],
+          [
+            "sum",
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          0,
+          0
+        ]
+      },
+      {
+        "ops": [
+          [
+            "RangeSum",
+            [
+              -5,
+              -5,
+              -5,
+              -5
+            ]
+          ],
+          [
+            "sum",
+            1,
+            2
+          ],
+          [
+            "sum",
+            0,
+            3
+          ]
+        ],
+        "expected": [
+          null,
+          -10,
+          -20
+        ]
+      },
+      {
+        "ops": [
+          [
+            "RangeSum",
+            [
+              100000,
+              -100000,
+              100000,
+              -100000,
+              100000
+            ]
+          ],
+          [
+            "sum",
+            0,
+            4
+          ],
+          [
+            "sum",
+            1,
+            4
+          ],
+          [
+            "sum",
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          null,
+          100000,
+          0,
+          100000
+        ]
+      },
+      {
+        "ops": [
+          [
+            "RangeSum",
+            [
+              3,
+              1,
+              4,
+              1,
+              5,
+              9,
+              2,
+              6
+            ]
+          ],
+          [
+            "sum",
+            2,
+            6
+          ],
+          [
+            "sum",
+            3,
+            3
+          ],
+          [
+            "sum",
+            5,
+            7
+          ],
+          [
+            "sum",
+            0,
+            7
+          ]
+        ],
+        "expected": [
+          null,
+          21,
+          1,
+          17,
+          31
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-05-two-sum",
+    "lesson": "dsa-05",
+    "title": "Two sum (unsorted)",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "twoSum",
+      "python": "two_sum"
+    },
+    "params": [
+      "nums",
+      "target"
+    ],
+    "statement": "Given an unsorted integer array `nums` and an integer `target`, return the indices `[i, j]` with `i < j` such that `nums[i] + nums[j] == target`.\n\nEvery input has exactly one answer, and you may not use the same element twice. Do it in one pass with a hash map from value to index: O(n) time.",
+    "examples": [
+      {
+        "input": "nums = [2, 7, 11, 15], target = 9",
+        "output": "[0, 1]",
+        "explain": "nums[0] + nums[1] = 2 + 7 = 9."
+      },
+      {
+        "input": "nums = [3, 2, 4], target = 6",
+        "output": "[1, 2]",
+        "explain": "3 + 3 would reuse index 0; the pair is 2 + 4."
+      }
+    ],
+    "constraints": [
+      "2 <= nums.length <= 10^4",
+      "-10^9 <= nums[i], target <= 10^9",
+      "Exactly one valid pair exists"
+    ],
+    "hints": [
+      "For each number x, the partner you need is target - x.",
+      "Check the map for the partner before inserting x, so an element is never paired with itself."
+    ],
+    "starter": {
+      "javascript": "function twoSum(nums, target) {\n  // your code here\n}\n",
+      "python": "def two_sum(nums, target):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def two_sum(nums, target):\n    seen = {}                      # value -> index\n    for j, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], j]\n        seen[x] = j\n    return []\n",
+      "javascript": "function twoSum(nums, target) {\n  const seen = new Map(); // value -> index\n  for (let j = 0; j < nums.length; j++) {\n    const need = target - nums[j];\n    if (seen.has(need)) return [seen.get(need), j];\n    seen.set(nums[j], j);\n  }\n  return [];\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            7,
+            11,
+            15
+          ],
+          9
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            4
+          ],
+          6
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            3,
+            3
+          ],
+          6
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            -3,
+            4,
+            3,
+            90
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            4,
+            3,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            5,
+            9,
+            2,
+            8
+          ],
+          17
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            1000000000,
+            -999999999,
+            5
+          ],
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            1,
+            7,
+            -2,
+            11
+          ],
+          9
+        ],
+        "expected": [
+          3,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            -1,
+            -2,
+            -3,
+            -4,
+            -5
+          ],
+          -8
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-06-search-rotated",
+    "lesson": "dsa-06",
+    "title": "Search a rotated sorted array",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "searchRotated",
+      "python": "search_rotated"
+    },
+    "params": [
+      "nums",
+      "target"
+    ],
+    "statement": "An array of distinct integers was sorted ascending and then rotated at an unknown pivot, so `[0, 1, 2, 4, 5, 6, 7]` might become `[4, 5, 6, 7, 0, 1, 2]`.\n\nGiven the rotated array `nums` and a `target`, return the index of `target`, or `-1` if it is not present. Your solution must run in O(log n).",
+    "examples": [
+      {
+        "input": "nums = [4, 5, 6, 7, 0, 1, 2], target = 0",
+        "output": "4",
+        "explain": "0 sits at index 4."
+      },
+      {
+        "input": "nums = [4, 5, 6, 7, 0, 1, 2], target = 3",
+        "output": "-1",
+        "explain": "3 is not in the array."
+      }
+    ],
+    "constraints": [
+      "0 <= nums.length <= 5000",
+      "All values are distinct",
+      "nums is an ascending array rotated by 0..n-1 positions"
+    ],
+    "hints": [
+      "At any mid, at least one half ([lo, mid] or [mid, hi]) is sorted. Compare nums[lo] with nums[mid] to see which.",
+      "If the target lies inside the sorted half's value range, search there; otherwise search the other half."
+    ],
+    "starter": {
+      "javascript": "function searchRotated(nums, target) {\n  // your code here\n}\n",
+      "python": "def search_rotated(nums, target):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def search_rotated(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[lo] <= nums[mid]:                  # left half is sorted\n            if nums[lo] <= target < nums[mid]:\n                hi = mid - 1\n            else:\n                lo = mid + 1\n        else:                                      # right half is sorted\n            if nums[mid] < target <= nums[hi]:\n                lo = mid + 1\n            else:\n                hi = mid - 1\n    return -1\n",
+      "javascript": "function searchRotated(nums, target) {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] === target) return mid;\n    if (nums[lo] <= nums[mid]) {               // left half is sorted\n      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;\n      else lo = mid + 1;\n    } else {                                   // right half is sorted\n      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;\n      else hi = mid - 1;\n    }\n  }\n  return -1;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          0
+        ],
+        "expected": 4,
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": -1,
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [
+            3,
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            1,
+            3
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            5,
+            1,
+            3
+          ],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            6,
+            7,
+            8,
+            9,
+            10,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          9
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            6,
+            7,
+            8,
+            9,
+            10,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            -10,
+            -5,
+            0,
+            5,
+            -20,
+            -15
+          ],
+          -15
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "id": "dsa-07-merge-intervals",
+    "lesson": "dsa-07",
+    "title": "Merge overlapping intervals",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "mergeIntervals",
+      "python": "merge_intervals"
+    },
+    "params": [
+      "intervals"
+    ],
+    "statement": "Given a list of closed intervals `[start, end]` in any order, merge every group of overlapping intervals and return the result sorted by start.\n\nIntervals that only touch, like `[1, 3]` and `[3, 5]`, overlap and merge into `[1, 5]`.",
+    "examples": [
+      {
+        "input": "intervals = [[1, 3], [2, 6], [8, 10], [15, 18]]",
+        "output": "[[1, 6], [8, 10], [15, 18]]",
+        "explain": "[1,3] and [2,6] overlap; the rest stand alone."
+      },
+      {
+        "input": "intervals = [[1, 4], [4, 5]]",
+        "output": "[[1, 5]]",
+        "explain": "Touching intervals merge."
+      }
+    ],
+    "constraints": [
+      "0 <= intervals.length <= 10^4",
+      "start <= end",
+      "-10^6 <= start, end <= 10^6"
+    ],
+    "hints": [
+      "Sort by start. Then an interval can only overlap the last merged one.",
+      "If start <= last end, extend: last end = max(last end, end). Otherwise start a new merged interval."
+    ],
+    "starter": {
+      "javascript": "function mergeIntervals(intervals) {\n  // your code here\n}\n",
+      "python": "def merge_intervals(intervals):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def merge_intervals(intervals):\n    merged = []\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)   # overlaps: extend the last one\n        else:\n            merged.append([start, end])\n    return merged\n",
+      "javascript": "function mergeIntervals(intervals) {\n  const sorted = intervals.map((iv) => [iv[0], iv[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n  const merged = [];\n  for (const [start, end] of sorted) {\n    const last = merged[merged.length - 1];\n    if (last && start <= last[1]) last[1] = Math.max(last[1], end); // overlaps: extend\n    else merged.push([start, end]);\n  }\n  return merged;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            6
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            15,
+            18
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            5
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              5,
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              8,
+              10
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            6
+          ],
+          [
+            8,
+            10
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            10
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              -5,
+              -1
+            ],
+            [
+              -3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            -5,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              6,
+              8
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            9
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-08-missing-numbers",
+    "lesson": "dsa-08",
+    "title": "All the missing numbers",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "findMissing",
+      "python": "find_missing"
+    },
+    "params": [
+      "nums"
+    ],
+    "statement": "An array `nums` of length `n` holds numbers from `1` to `n`. Some numbers appear twice, so others are missing. Return every number in `1..n` that does not appear, in ascending order.\n\nUse cyclic sort: place each value `v` at index `v - 1` by swapping, then any index `i` that does not hold `i + 1` reveals a missing number. O(n) time; aside from the output, do not allocate another array of size n (work on a copy of the input if your language passes it by reference and you do not want to mutate it).",
+    "examples": [
+      {
+        "input": "nums = [4, 3, 2, 7, 8, 2, 3, 1]",
+        "output": "[5, 6]",
+        "explain": "5 and 6 never appear."
+      },
+      {
+        "input": "nums = [1, 1]",
+        "output": "[2]",
+        "explain": "2 is missing."
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 10^5",
+      "1 <= nums[i] <= n"
+    ],
+    "hints": [
+      "While nums[i] is not at its home index nums[i] - 1, and the home does not already hold the same value, swap it home.",
+      "Each swap puts one value home permanently, so there are at most n swaps in total."
+    ],
+    "starter": {
+      "javascript": "function findMissing(nums) {\n  // your code here\n}\n",
+      "python": "def find_missing(nums):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def find_missing(nums):\n    nums = nums[:]\n    i = 0\n    while i < len(nums):\n        home = nums[i] - 1\n        if nums[i] != nums[home]:\n            nums[i], nums[home] = nums[home], nums[i]   # send nums[i] to its home\n        else:\n            i += 1                                      # home already holds this value (or i is home)\n    return [i + 1 for i, v in enumerate(nums) if v != i + 1]\n",
+      "javascript": "function findMissing(nums) {\n  nums = nums.slice();\n  let i = 0;\n  while (i < nums.length) {\n    const home = nums[i] - 1;\n    if (nums[i] !== nums[home]) [nums[i], nums[home]] = [nums[home], nums[i]]; // send nums[i] home\n    else i++;                                                                  // already home or duplicate\n  }\n  const out = [];\n  for (let k = 0; k < nums.length; k++) if (nums[k] !== k + 1) out.push(k + 1);\n  return out;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            7,
+            8,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          5,
+          6
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          2
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            1,
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            2,
+            3,
+            4,
+            5,
+            6,
+            1
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            6,
+            6,
+            6,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-09-reverse-sublist",
+    "lesson": "dsa-09",
+    "title": "Reverse part of a linked list",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "reverseBetween",
+      "python": "reverse_between"
+    },
+    "params": [
+      "values",
+      "left",
+      "right"
+    ],
+    "statement": "A singly linked list is given as an array of its values, front to back. Reverse the nodes from position `left` to position `right` (1-based, inclusive) and return the list's values in the new order.\n\nThe starter code includes a `ListNode` class plus `build_list` / `buildList` and `to_array` / `toArray` helpers. Practise the real pattern: build the list, rewire `next` pointers in one pass with O(1) extra space, then convert back. (Slicing the array would pass the tests but skips the skill this lesson is about.)",
+    "examples": [
+      {
+        "input": "values = [1, 2, 3, 4, 5], left = 2, right = 4",
+        "output": "[1, 4, 3, 2, 5]",
+        "explain": "Positions 2..4 hold 2, 3, 4; reversed they read 4, 3, 2."
+      },
+      {
+        "input": "values = [5], left = 1, right = 1",
+        "output": "[5]",
+        "explain": "One node: nothing changes."
+      }
+    ],
+    "constraints": [
+      "1 <= values.length <= 500",
+      "1 <= left <= right <= values.length",
+      "-500 <= values[i] <= 500"
+    ],
+    "hints": [
+      "Use a dummy node before the head so reversing from position 1 needs no special case.",
+      "Walk prev to the node just before position left. Then right - left times, take the node after cur and move it to the front of the reversed section (right after prev)."
+    ],
+    "starter": {
+      "python": "class ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build_list(values):\n    dummy = ListNode(0)\n    tail = dummy\n    for v in values:\n        tail.next = ListNode(v)\n        tail = tail.next\n    return dummy.next\n\n\ndef to_array(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_between(values, left, right):\n    head = build_list(values)\n    # reverse positions left..right, then return to_array(head)\n    pass\n",
+      "javascript": "class ListNode {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction buildList(values) {\n  const dummy = new ListNode(0);\n  let tail = dummy;\n  for (const v of values) { tail.next = new ListNode(v); tail = tail.next; }\n  return dummy.next;\n}\n\nfunction toArray(head) {\n  const out = [];\n  for (; head; head = head.next) out.push(head.val);\n  return out;\n}\n\nfunction reverseBetween(values, left, right) {\n  const head = buildList(values);\n  // reverse positions left..right, then return toArray(head)\n}\n"
+    },
+    "solution": {
+      "python": "class ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef build_list(values):\n    dummy = ListNode(0)\n    tail = dummy\n    for v in values:\n        tail.next = ListNode(v)\n        tail = tail.next\n    return dummy.next\n\n\ndef to_array(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\n\ndef reverse_between(values, left, right):\n    dummy = ListNode(0, build_list(values))\n    prev = dummy\n    for _ in range(left - 1):          # prev = node just before the section\n        prev = prev.next\n    cur = prev.next                    # becomes the section's tail\n    for _ in range(right - left):\n        moved = cur.next               # pull the next node out...\n        cur.next = moved.next\n        moved.next = prev.next         # ...and insert it at the front of the section\n        prev.next = moved\n    return to_array(dummy.next)\n",
+      "javascript": "class ListNode {\n  constructor(val, next = null) { this.val = val; this.next = next; }\n}\n\nfunction buildList(values) {\n  const dummy = new ListNode(0);\n  let tail = dummy;\n  for (const v of values) { tail.next = new ListNode(v); tail = tail.next; }\n  return dummy.next;\n}\n\nfunction toArray(head) {\n  const out = [];\n  for (; head; head = head.next) out.push(head.val);\n  return out;\n}\n\nfunction reverseBetween(values, left, right) {\n  const dummy = new ListNode(0, buildList(values));\n  let prev = dummy;\n  for (let k = 1; k < left; k++) prev = prev.next; // node just before the section\n  const cur = prev.next;                           // becomes the section's tail\n  for (let k = 0; k < right - left; k++) {\n    const moved = cur.next;                        // pull the next node out...\n    cur.next = moved.next;\n    moved.next = prev.next;                        // ...and insert it at the front\n    prev.next = moved;\n  }\n  return toArray(dummy.next);\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2,
+          4
+        ],
+        "expected": [
+          1,
+          4,
+          3,
+          2,
+          5
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            5
+          ],
+          1,
+          1
+        ],
+        "expected": [
+          5
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          1,
+          5
+        ],
+        "expected": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          1,
+          2
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            5
+          ],
+          2,
+          2
+        ],
+        "expected": [
+          3,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          1,
+          3
+        ],
+        "expected": [
+          3,
+          2,
+          1,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          4,
+          6
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          6,
+          5,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            7,
+            7,
+            -1,
+            0,
+            7
+          ],
+          2,
+          5
+        ],
+        "expected": [
+          7,
+          7,
+          0,
+          -1,
+          7
+        ]
+      },
+      {
+        "args": [
+          [
+            10,
+            20,
+            30
+          ],
+          2,
+          3
+        ],
+        "expected": [
+          10,
+          30,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-10-daily-temperatures",
+    "lesson": "dsa-10",
+    "title": "Days until warmer",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "dailyTemperatures",
+      "python": "daily_temperatures"
+    },
+    "params": [
+      "temps"
+    ],
+    "statement": "`temps[i]` is the temperature on day `i`. For each day, return how many days you must wait for a strictly warmer temperature, or `0` if no warmer day follows.\n\nUse a monotonic stack of day indices whose temperatures are decreasing, so the whole answer takes O(n).",
+    "examples": [
+      {
+        "input": "temps = [73, 74, 75, 71, 69, 72, 76, 73]",
+        "output": "[1, 1, 4, 2, 1, 1, 0, 0]",
+        "explain": "Day 2 (75) waits 4 days for 76 on day 6."
+      },
+      {
+        "input": "temps = [30, 40, 50, 60]",
+        "output": "[1, 1, 1, 0]",
+        "explain": "Each day is warmer than the last."
+      }
+    ],
+    "constraints": [
+      "0 <= temps.length <= 10^5",
+      "-50 <= temps[i] <= 60"
+    ],
+    "hints": [
+      "Keep a stack of days still waiting for a warmer day.",
+      "When today is warmer than the day on top of the stack, that day's wait is today - that day; pop it and repeat."
+    ],
+    "starter": {
+      "javascript": "function dailyTemperatures(temps) {\n  // your code here\n}\n",
+      "python": "def daily_temperatures(temps):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def daily_temperatures(temps):\n    answer = [0] * len(temps)\n    stack = []                                    # indices; temps on the stack are decreasing\n    for i, t in enumerate(temps):\n        while stack and temps[stack[-1]] < t:\n            j = stack.pop()\n            answer[j] = i - j                     # day j finally found a warmer day\n        stack.append(i)\n    return answer\n",
+      "javascript": "function dailyTemperatures(temps) {\n  const answer = new Array(temps.length).fill(0);\n  const stack = []; // indices; temps on the stack are decreasing\n  for (let i = 0; i < temps.length; i++) {\n    while (stack.length && temps[stack[stack.length - 1]] < temps[i]) {\n      const j = stack.pop();\n      answer[j] = i - j; // day j finally found a warmer day\n    }\n    stack.push(i);\n  }\n  return answer;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            73,
+            74,
+            75,
+            71,
+            69,
+            72,
+            76,
+            73
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          4,
+          2,
+          1,
+          1,
+          0,
+          0
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            30,
+            40,
+            50,
+            60
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            60,
+            50,
+            40
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            42
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            50,
+            50,
+            50,
+            51
+          ]
+        ],
+        "expected": [
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            -5,
+            -10,
+            -3,
+            -20,
+            0
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            2,
+            4,
+            1,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            89,
+            62,
+            70,
+            58,
+            47,
+            47,
+            46,
+            76,
+            100,
+            70
+          ]
+        ],
+        "expected": [
+          8,
+          1,
+          5,
+          4,
+          3,
+          2,
+          1,
+          1,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-11-zigzag-levels",
+    "lesson": "dsa-11",
+    "title": "Zigzag level order",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "zigzagLevels",
+      "python": "zigzag_levels"
+    },
+    "params": [
+      "tree"
+    ],
+    "statement": "A binary tree is given as a level-order array where `null` (`None` in Python) marks a missing child, the same format LeetCode uses: `[3, 9, 20, null, null, 15, 7]` is a root 3 with children 9 and 20, and 20 has children 15 and 7.\n\nReturn the node values level by level, alternating direction: the first level left to right, the next right to left, and so on. An empty tree returns `[]`.\n\nThe starter includes a `TreeNode` class and a `build_tree` / `buildTree` helper. Use breadth-first search with a queue, processing one whole level per round.",
+    "examples": [
+      {
+        "input": "tree = [3, 9, 20, null, null, 15, 7]",
+        "output": "[[3], [20, 9], [15, 7]]",
+        "explain": "Level 2 is read right to left: 20 then 9."
+      },
+      {
+        "input": "tree = [1]",
+        "output": "[[1]]",
+        "explain": "A single node is one level."
+      }
+    ],
+    "constraints": [
+      "0 <= number of nodes <= 2000",
+      "-100 <= node value <= 100"
+    ],
+    "hints": [
+      "Record the queue's length at the start of a round: that many nodes form the current level.",
+      "Collect the level left to right, then reverse it on odd-numbered levels."
+    ],
+    "starter": {
+      "python": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef build_tree(values):\n    # level-order array with None for missing children, e.g. [3, 9, 20, None, None, 15, 7]\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = [root], 1\n    for node in queue:\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n        if i >= len(values):\n            break\n    return root\n\n\ndef zigzag_levels(tree):\n    root = build_tree(tree)\n    # breadth-first search, one level at a time\n    pass\n",
+      "javascript": "class TreeNode {\n  constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }\n}\n\n// level-order array with null for missing children, e.g. [3, 9, 20, null, null, 15, 7]\nfunction buildTree(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new TreeNode(values[0]);\n  const queue = [root];\n  let i = 1;\n  for (let q = 0; q < queue.length && i < values.length; q++) {\n    const node = queue[q];\n    if (i < values.length && values[i] !== null) { node.left = new TreeNode(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new TreeNode(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction zigzagLevels(tree) {\n  const root = buildTree(tree);\n  // breadth-first search, one level at a time\n}\n"
+    },
+    "solution": {
+      "python": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef build_tree(values):\n    # level-order array with None for missing children, e.g. [3, 9, 20, None, None, 15, 7]\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = [root], 1\n    for node in queue:\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n        if i >= len(values):\n            break\n    return root\n\n\nfrom collections import deque\n\n\ndef zigzag_levels(tree):\n    root = build_tree(tree)\n    if root is None:\n        return []\n    out, queue = [], deque([root])\n    while queue:\n        level = []\n        for _ in range(len(queue)):        # exactly the nodes of this level\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        out.append(level if len(out) % 2 == 0 else level[::-1])\n    return out\n",
+      "javascript": "class TreeNode {\n  constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }\n}\n\n// level-order array with null for missing children, e.g. [3, 9, 20, null, null, 15, 7]\nfunction buildTree(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new TreeNode(values[0]);\n  const queue = [root];\n  let i = 1;\n  for (let q = 0; q < queue.length && i < values.length; q++) {\n    const node = queue[q];\n    if (i < values.length && values[i] !== null) { node.left = new TreeNode(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new TreeNode(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction zigzagLevels(tree) {\n  const root = buildTree(tree);\n  if (!root) return [];\n  const out = [];\n  let level = [root];\n  while (level.length) {\n    const vals = level.map((n) => n.val);\n    out.push(out.length % 2 === 0 ? vals : vals.reverse());\n    const next = [];\n    for (const n of level) { if (n.left) next.push(n.left); if (n.right) next.push(n.right); }\n    level = next; // whole next level at once (an index-based queue works too)\n  }\n  return out;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        ],
+        "expected": [
+          [
+            3
+          ],
+          [
+            20,
+            9
+          ],
+          [
+            15,
+            7
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            5,
+            6,
+            7
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            null,
+            3,
+            null,
+            4
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            null,
+            2,
+            null,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            null,
+            null,
+            5,
+            6,
+            null,
+            null,
+            7
+          ]
+        ],
+        "expected": [
+          [
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            7,
+            6
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            -1,
+            1,
+            -2,
+            null,
+            null,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            -2,
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            4,
+            8,
+            11,
+            null,
+            13,
+            4,
+            7,
+            2,
+            null,
+            null,
+            5,
+            1
+          ]
+        ],
+        "expected": [
+          [
+            5
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            11,
+            13,
+            4
+          ],
+          [
+            1,
+            5,
+            2,
+            7
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-12-tree-diameter",
+    "lesson": "dsa-12",
+    "title": "Diameter of a binary tree",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "diameter",
+      "python": "diameter"
+    },
+    "params": [
+      "tree"
+    ],
+    "statement": "A binary tree is given as a level-order array with `null` (`None` in Python) for missing children, e.g. `[1, 2, 3, 4, 5]`.\n\nReturn the tree's diameter: the number of edges on the longest path between any two nodes. The path does not have to pass through the root. An empty tree or a single node has diameter `0`.\n\nThe starter includes a `TreeNode` class and a `build_tree` / `buildTree` helper. Solve it with one post-order depth-first search.",
+    "examples": [
+      {
+        "input": "tree = [1, 2, 3, 4, 5]",
+        "output": "3",
+        "explain": "The path 4 -> 2 -> 1 -> 3 has 3 edges."
+      },
+      {
+        "input": "tree = [1, 2]",
+        "output": "1",
+        "explain": "One edge."
+      }
+    ],
+    "constraints": [
+      "0 <= number of nodes <= 2000",
+      "-100 <= node value <= 100"
+    ],
+    "hints": [
+      "Let height(node) be the number of nodes on the longest downward path from node. The longest path that bends at node has height(left) + height(right) edges.",
+      "Compute heights bottom-up and update a running best at every node."
+    ],
+    "starter": {
+      "python": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef build_tree(values):\n    # level-order array with None for missing children, e.g. [3, 9, 20, None, None, 15, 7]\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = [root], 1\n    for node in queue:\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n        if i >= len(values):\n            break\n    return root\n\n\ndef diameter(tree):\n    root = build_tree(tree)\n    # post-order DFS: compute heights, track the best path\n    pass\n",
+      "javascript": "class TreeNode {\n  constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }\n}\n\n// level-order array with null for missing children, e.g. [3, 9, 20, null, null, 15, 7]\nfunction buildTree(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new TreeNode(values[0]);\n  const queue = [root];\n  let i = 1;\n  for (let q = 0; q < queue.length && i < values.length; q++) {\n    const node = queue[q];\n    if (i < values.length && values[i] !== null) { node.left = new TreeNode(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new TreeNode(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction diameter(tree) {\n  const root = buildTree(tree);\n  // post-order DFS: compute heights, track the best path\n}\n"
+    },
+    "solution": {
+      "python": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef build_tree(values):\n    # level-order array with None for missing children, e.g. [3, 9, 20, None, None, 15, 7]\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = [root], 1\n    for node in queue:\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n        if i >= len(values):\n            break\n    return root\n\n\ndef diameter(tree):\n    root = build_tree(tree)\n    best = 0\n\n    def height(node):                   # nodes on the longest downward path\n        nonlocal best\n        if node is None:\n            return 0\n        left, right = height(node.left), height(node.right)\n        best = max(best, left + right)  # edges on the longest path bending here\n        return 1 + max(left, right)\n\n    height(root)\n    return best\n",
+      "javascript": "class TreeNode {\n  constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }\n}\n\n// level-order array with null for missing children, e.g. [3, 9, 20, null, null, 15, 7]\nfunction buildTree(values) {\n  if (!values.length || values[0] === null) return null;\n  const root = new TreeNode(values[0]);\n  const queue = [root];\n  let i = 1;\n  for (let q = 0; q < queue.length && i < values.length; q++) {\n    const node = queue[q];\n    if (i < values.length && values[i] !== null) { node.left = new TreeNode(values[i]); queue.push(node.left); }\n    i++;\n    if (i < values.length && values[i] !== null) { node.right = new TreeNode(values[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n}\n\nfunction diameter(tree) {\n  const root = buildTree(tree);\n  let best = 0;\n  const height = (node) => {            // nodes on the longest downward path\n    if (!node) return 0;\n    const l = height(node.left), r = height(node.right);\n    best = Math.max(best, l + r);       // edges on the longest path bending here\n    return 1 + Math.max(l, r);\n  };\n  height(root);\n  return best;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 3,
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 1,
+        "sample": true
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            null,
+            3,
+            null,
+            4,
+            null,
+            5
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            null,
+            null,
+            4,
+            5,
+            6,
+            null,
+            null,
+            7,
+            8,
+            null,
+            null,
+            9
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "args": [
+          [
+            4,
+            -7,
+            -3,
+            null,
+            null,
+            -9,
+            -3,
+            9,
+            -7,
+            -4,
+            null,
+            6,
+            null,
+            -6,
+            -6
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            9
+          ]
+        ],
+        "expected": 6
+      }
+    ]
+  },
+  {
+    "id": "dsa-13-flood-fill",
+    "lesson": "dsa-13",
+    "title": "Flood fill",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "floodFill",
+      "python": "flood_fill"
+    },
+    "params": [
+      "image",
+      "sr",
+      "sc",
+      "color"
+    ],
+    "statement": "An image is a grid of integers, one per pixel. Starting at pixel `(sr, sc)`, repaint it and every pixel connected to it with `color`. Two pixels are connected when they share an edge (up, down, left, right) and have the same original colour as the starting pixel.\n\nReturn the repainted image. A grid is a graph: each pixel is a node and its four neighbours are its edges, so use BFS or DFS with a visited check.",
+    "examples": [
+      {
+        "input": "image = [[1, 1, 1], [1, 1, 0], [1, 0, 1]], sr = 1, sc = 1, color = 2",
+        "output": "[[2, 2, 2], [2, 2, 0], [2, 0, 1]]",
+        "explain": "The bottom-right 1 is not edge-connected to the start, so it stays."
+      },
+      {
+        "input": "image = [[0, 0, 0], [0, 0, 0]], sr = 0, sc = 0, color = 0",
+        "output": "[[0, 0, 0], [0, 0, 0]]",
+        "explain": "Already the target colour: no change."
+      }
+    ],
+    "constraints": [
+      "1 <= rows, cols <= 50",
+      "0 <= image[r][c], color < 2^16",
+      "(sr, sc) is inside the grid"
+    ],
+    "hints": [
+      "If the start pixel already has the new colour, return the image unchanged, otherwise your visited check (same old colour) never stops.",
+      "Use an explicit stack or queue of cells; repaint a cell when you push it so it is never pushed twice."
+    ],
+    "starter": {
+      "javascript": "function floodFill(image, sr, sc, color) {\n  // your code here\n}\n",
+      "python": "def flood_fill(image, sr, sc, color):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def flood_fill(image, sr, sc, color):\n    old = image[sr][sc]\n    if old == color:\n        return image\n    rows, cols = len(image), len(image[0])\n    image[sr][sc] = color\n    stack = [(sr, sc)]\n    while stack:                                   # iterative DFS: no recursion limit worries\n        r, c = stack.pop()\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < cols and image[nr][nc] == old:\n                image[nr][nc] = color              # repaint on push = mark visited\n                stack.append((nr, nc))\n    return image\n",
+      "javascript": "function floodFill(image, sr, sc, color) {\n  const old = image[sr][sc];\n  if (old === color) return image;\n  const rows = image.length, cols = image[0].length;\n  image[sr][sc] = color;\n  const stack = [[sr, sc]];\n  while (stack.length) {                         // iterative DFS\n    const [r, c] = stack.pop();\n    for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && image[nr][nc] === old) {\n        image[nr][nc] = color;                   // repaint on push = mark visited\n        stack.push([nr, nc]);\n      }\n    }\n  }\n  return image;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
+          1,
+          1,
+          2
+        ],
+        "expected": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          0,
+          0,
+          0
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              5
+            ]
+          ],
+          0,
+          0,
+          7
+        ],
+        "expected": [
+          [
+            7
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
+          1,
+          1,
+          3
+        ],
+        "expected": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            3,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              3,
+              3,
+              2
+            ],
+            [
+              2,
+              3,
+              3,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          0,
+          0,
+          9
+        ],
+        "expected": [
+          [
+            9,
+            9,
+            9,
+            9
+          ],
+          [
+            9,
+            3,
+            3,
+            9
+          ],
+          [
+            9,
+            3,
+            3,
+            9
+          ],
+          [
+            9,
+            9,
+            9,
+            9
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              3,
+              3,
+              2
+            ],
+            [
+              2,
+              3,
+              3,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          2,
+          2,
+          9
+        ],
+        "expected": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            9,
+            9,
+            2
+          ],
+          [
+            2,
+            9,
+            9,
+            2
+          ],
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              1,
+              2,
+              1
+            ]
+          ],
+          0,
+          2,
+          4
+        ],
+        "expected": [
+          [
+            1,
+            2,
+            4,
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          0,
+          1,
+          0
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              4,
+              0
+            ],
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              0,
+              4,
+              4
+            ],
+            [
+              4,
+              0,
+              4
+            ]
+          ],
+          0,
+          0,
+          1
+        ],
+        "expected": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            4,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-14-course-order",
+    "lesson": "dsa-14",
+    "title": "Course order",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "courseOrder",
+      "python": "course_order"
+    },
+    "params": [
+      "n",
+      "prereqs"
+    ],
+    "statement": "There are `n` courses labelled `0` to `n - 1`. Each pair `[a, b]` in `prereqs` means course `b` must be taken before course `a`.\n\nReturn an order in which to take all the courses. Many orders can be valid, so to make the answer unique: whenever several courses are available (all their prerequisites taken), always take the smallest label first. If the prerequisites contain a cycle and no complete order exists, return `[]`.\n\nUse Kahn's algorithm (in-degrees plus a queue of ready courses); a min-heap as the queue gives the smallest-first rule.",
+    "examples": [
+      {
+        "input": "n = 4, prereqs = [[1, 0], [2, 0], [3, 1], [3, 2]]",
+        "output": "[0, 1, 2, 3]",
+        "explain": "0 first, then 1 and 2 (smallest first), then 3."
+      },
+      {
+        "input": "n = 2, prereqs = [[1, 0], [0, 1]]",
+        "output": "[]",
+        "explain": "0 and 1 need each other: a cycle."
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 2000",
+      "0 <= prereqs.length <= 5000",
+      "0 <= a, b < n, a != b",
+      "No duplicate pairs"
+    ],
+    "hints": [
+      "Build adjacency lists b -> a and count each course's in-degree (number of prerequisites).",
+      "Start with every in-degree-0 course in a min-heap. Pop the smallest, append it, decrement its dependants and push any that reach 0. If you output fewer than n courses, there is a cycle."
+    ],
+    "starter": {
+      "javascript": "function courseOrder(n, prereqs) {\n  // your code here\n}\n",
+      "python": "def course_order(n, prereqs):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "import heapq\n\n\ndef course_order(n, prereqs):\n    after = [[] for _ in range(n)]          # b -> courses that need b\n    indeg = [0] * n\n    for a, b in prereqs:\n        after[b].append(a)\n        indeg[a] += 1\n    ready = [c for c in range(n) if indeg[c] == 0]\n    heapq.heapify(ready)                    # smallest available label first\n    order = []\n    while ready:\n        c = heapq.heappop(ready)\n        order.append(c)\n        for nxt in after[c]:\n            indeg[nxt] -= 1\n            if indeg[nxt] == 0:\n                heapq.heappush(ready, nxt)\n    return order if len(order) == n else []   # leftovers sit on a cycle\n",
+      "javascript": "class MinHeap {\n  // less(a, b) is true when a should come out before b\n  constructor(less) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a; a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]]; i = p;\n    }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]]; i = m;\n      }\n    }\n    return top;\n  }\n}\n\nfunction courseOrder(n, prereqs) {\n  const after = Array.from({ length: n }, () => []); // b -> courses that need b\n  const indeg = new Array(n).fill(0);\n  for (const [a, b] of prereqs) { after[b].push(a); indeg[a]++; }\n  const ready = new MinHeap((x, y) => x < y);        // smallest available label first\n  for (let c = 0; c < n; c++) if (indeg[c] === 0) ready.push(c);\n  const order = [];\n  while (ready.size) {\n    const c = ready.pop();\n    order.push(c);\n    for (const nxt of after[c]) if (--indeg[nxt] === 0) ready.push(nxt);\n  }\n  return order.length === n ? order : []; // leftovers sit on a cycle\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          4,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          2,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [],
+        "sample": true
+      },
+      {
+        "args": [
+          1,
+          []
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "args": [
+          3,
+          []
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          3,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "args": [
+          5,
+          [
+            [
+              0,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          0
+        ]
+      },
+      {
+        "args": [
+          4,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          6,
+          [
+            [
+              5,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          3,
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "args": [
+          3,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "args": [
+          5,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "dsa-15-redundant-connection",
+    "lesson": "dsa-15",
+    "title": "Redundant connection",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "redundantConnection",
+      "python": "redundant_connection"
+    },
+    "params": [
+      "edges"
+    ],
+    "statement": "A network started as a tree of `n` nodes labelled `1` to `n`, then one extra undirected edge was added, creating exactly one cycle. `edges` lists all `n` edges.\n\nReturn the edge that can be removed so the remaining edges form a tree again. If several edges qualify, return the one that appears last in `edges`.\n\nUse Union-Find (disjoint set union): process edges in order, and the first edge whose two ends are already connected is the answer.",
+    "examples": [
+      {
+        "input": "edges = [[1, 2], [1, 3], [2, 3]]",
+        "output": "[2, 3]",
+        "explain": "Removing [2, 3] leaves a tree."
+      },
+      {
+        "input": "edges = [[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]",
+        "output": "[1, 4]",
+        "explain": "The cycle is 1-2-3-4-1; [1, 4] comes last among its edges."
+      }
+    ],
+    "constraints": [
+      "3 <= n == edges.length <= 1000",
+      "1 <= a, b <= n, a != b",
+      "No repeated edges",
+      "The graph is connected"
+    ],
+    "hints": [
+      "find(x) follows parents to the root; union(a, b) links one root under the other.",
+      "If find(a) == find(b) before you union them, edge [a, b] closes the cycle. Add path compression and union by size for near-O(1) operations."
+    ],
+    "starter": {
+      "javascript": "function redundantConnection(edges) {\n  // your code here\n}\n",
+      "python": "def redundant_connection(edges):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def redundant_connection(edges):\n    parent = list(range(len(edges) + 1))\n    size = [1] * (len(edges) + 1)\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]      # path halving\n            x = parent[x]\n        return x\n\n    for a, b in edges:\n        ra, rb = find(a), find(b)\n        if ra == rb:\n            return [a, b]                      # already connected: this edge closes the cycle\n        if size[ra] < size[rb]:\n            ra, rb = rb, ra\n        parent[rb] = ra                        # union by size\n        size[ra] += size[rb]\n    return []\n",
+      "javascript": "function redundantConnection(edges) {\n  const parent = Array.from({ length: edges.length + 1 }, (_, i) => i);\n  const size = new Array(edges.length + 1).fill(1);\n  const find = (x) => {\n    while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } // path halving\n    return x;\n  };\n  for (const [a, b] of edges) {\n    let ra = find(a), rb = find(b);\n    if (ra === rb) return [a, b]; // already connected: this edge closes the cycle\n    if (size[ra] < size[rb]) [ra, rb] = [rb, ra];\n    parent[rb] = ra;              // union by size\n    size[ra] += size[rb];\n  }\n  return [];\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          4
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          5,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          5,
+          6
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              9,
+              10
+            ],
+            [
+              5,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              4,
+              9
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              4,
+              10
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              7,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-16-top-k-frequent",
+    "lesson": "dsa-16",
+    "title": "Top K frequent numbers",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "topKFrequent",
+      "python": "top_k_frequent"
+    },
+    "params": [
+      "nums",
+      "k"
+    ],
+    "statement": "Given an integer array `nums` and an integer `k`, return the `k` most frequent values.\n\nOrder the result by frequency, highest first; break ties by the smaller value first. `k` is at most the number of distinct values.\n\nAim for O(n log k): count with a hash map, then keep only the best `k` candidates in a min-heap of size `k` whose top is the weakest of them.",
+    "examples": [
+      {
+        "input": "nums = [1, 1, 1, 2, 2, 3], k = 2",
+        "output": "[1, 2]",
+        "explain": "1 appears 3 times, 2 twice."
+      },
+      {
+        "input": "nums = [7], k = 1",
+        "output": "[7]",
+        "explain": "A single value."
+      }
+    ],
+    "constraints": [
+      "1 <= nums.length <= 10^5",
+      "-10^4 <= nums[i] <= 10^4",
+      "1 <= k <= number of distinct values"
+    ],
+    "hints": [
+      "Define 'worse': lower count, or the same count and a larger value. The heap's top should be the worst candidate.",
+      "Push each (count, value); when the heap grows past k, pop the worst. At the end pop everything and reverse."
+    ],
+    "starter": {
+      "javascript": "function topKFrequent(nums, k) {\n  // your code here\n}\n",
+      "python": "def top_k_frequent(nums, k):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "import heapq\nfrom collections import Counter\n\n\ndef top_k_frequent(nums, k):\n    counts = Counter(nums)\n    heap = []                                  # (count, -value): the top is the worst candidate\n    for value, cnt in counts.items():\n        heapq.heappush(heap, (cnt, -value))\n        if len(heap) > k:\n            heapq.heappop(heap)                # drop the weakest, keep size k\n    out = []\n    while heap:\n        cnt, neg = heapq.heappop(heap)\n        out.append(-neg)\n    return out[::-1]                           # best first\n",
+      "javascript": "class MinHeap {\n  // less(a, b) is true when a should come out before b\n  constructor(less) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a; a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]]; i = p;\n    }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]]; i = m;\n      }\n    }\n    return top;\n  }\n}\n\nfunction topKFrequent(nums, k) {\n  const counts = new Map();\n  for (const x of nums) counts.set(x, (counts.get(x) || 0) + 1);\n  // the top is the worst candidate: lower count, or same count and larger value\n  const worse = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] > b[1]);\n  const heap = new MinHeap(worse);\n  for (const [value, cnt] of counts) {\n    heap.push([cnt, value]);\n    if (heap.size > k) heap.pop(); // drop the weakest, keep size k\n  }\n  const out = [];\n  while (heap.size) out.push(heap.pop()[1]);\n  return out.reverse(); // best first\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            2,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            7
+          ],
+          1
+        ],
+        "expected": [
+          7
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            4,
+            4,
+            5,
+            5,
+            6,
+            6
+          ],
+          2
+        ],
+        "expected": [
+          4,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            -1,
+            -1,
+            2,
+            2,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          2,
+          -1,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            5,
+            3,
+            1,
+            3,
+            5,
+            3
+          ],
+          1
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          5
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            9,
+            9,
+            8,
+            8,
+            8,
+            7,
+            7,
+            7,
+            7,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            -3,
+            -3,
+            10,
+            10,
+            10
+          ],
+          2
+        ],
+        "expected": [
+          10,
+          -3
+        ]
+      },
+      {
+        "args": [
+          [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1,
+            3,
+            3,
+            3
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-17-merge-k-sorted",
+    "lesson": "dsa-17",
+    "title": "Merge K sorted lists",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "mergeKSorted",
+      "python": "merge_k_sorted"
+    },
+    "params": [
+      "lists"
+    ],
+    "statement": "You are given `k` lists, each sorted in ascending order (a sorted linked list in the classic version; here each is a JSON array). Merge them into one ascending list and return it.\n\nLet `N` be the total number of values. Concatenating and sorting is O(N log N); do better with a min-heap holding the current head of every list: O(N log k).",
+    "examples": [
+      {
+        "input": "lists = [[1, 4, 5], [1, 3, 4], [2, 6]]",
+        "output": "[1, 1, 2, 3, 4, 4, 5, 6]",
+        "explain": "All values in ascending order."
+      },
+      {
+        "input": "lists = []",
+        "output": "[]",
+        "explain": "No lists at all."
+      }
+    ],
+    "constraints": [
+      "0 <= k <= 10^4",
+      "0 <= each list's length <= 500",
+      "-10^4 <= value <= 10^4",
+      "Each list is sorted ascending"
+    ],
+    "hints": [
+      "Push (value, list index, position) for the first element of every non-empty list.",
+      "Pop the smallest, append its value, and push the next element from the same list if there is one."
+    ],
+    "starter": {
+      "javascript": "function mergeKSorted(lists) {\n  // your code here\n}\n",
+      "python": "def merge_k_sorted(lists):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "import heapq\n\n\ndef merge_k_sorted(lists):\n    heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]   # (value, list, position)\n    heapq.heapify(heap)\n    out = []\n    while heap:\n        value, i, j = heapq.heappop(heap)\n        out.append(value)\n        if j + 1 < len(lists[i]):\n            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))       # that list's next head\n    return out\n",
+      "javascript": "class MinHeap {\n  // less(a, b) is true when a should come out before b\n  constructor(less) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a; a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]]; i = p;\n    }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]]; i = m;\n      }\n    }\n    return top;\n  }\n}\n\nfunction mergeKSorted(lists) {\n  // entries are [value, list, position]; ties broken by list index for determinism\n  const heap = new MinHeap((a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]));\n  lists.forEach((lst, i) => { if (lst.length) heap.push([lst[0], i, 0]); });\n  const out = [];\n  while (heap.size) {\n    const [value, i, j] = heap.pop();\n    out.push(value);\n    if (j + 1 < lists[i].length) heap.push([lists[i][j + 1], i, j + 1]); // that list's next head\n  }\n  return out;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              4,
+              5
+            ],
+            [
+              1,
+              3,
+              4
+            ],
+            [
+              2,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          6
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            []
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            [],
+            [
+              -1,
+              5,
+              11
+            ],
+            [],
+            [
+              6,
+              10
+            ]
+          ]
+        ],
+        "expected": [
+          -1,
+          5,
+          6,
+          10,
+          11
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              5
+            ],
+            [
+              4
+            ],
+            [
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              -10,
+              -5,
+              0
+            ],
+            [
+              -7,
+              -6,
+              100
+            ],
+            [
+              -10000,
+              10000
+            ]
+          ]
+        ],
+        "expected": [
+          -10000,
+          -10,
+          -7,
+          -6,
+          -5,
+          0,
+          100,
+          10000
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              2,
+              4,
+              6,
+              8,
+              10
+            ],
+            [
+              1,
+              3,
+              5,
+              7,
+              9
+            ],
+            [
+              0,
+              11
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              3,
+              6,
+              9,
+              12,
+              15,
+              18,
+              21,
+              24,
+              27,
+              30,
+              33,
+              36,
+              39,
+              42,
+              45,
+              48,
+              51,
+              54,
+              57
+            ],
+            [
+              1,
+              5,
+              9,
+              13,
+              17,
+              21,
+              25,
+              29,
+              33,
+              37,
+              41,
+              45,
+              49,
+              53,
+              57
+            ],
+            [
+              2,
+              7,
+              12,
+              17,
+              22,
+              27,
+              32,
+              37,
+              42,
+              47,
+              52,
+              57
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          9,
+          12,
+          12,
+          13,
+          15,
+          17,
+          17,
+          18,
+          21,
+          21,
+          22,
+          24,
+          25,
+          27,
+          27,
+          29,
+          30,
+          32,
+          33,
+          33,
+          36,
+          37,
+          37,
+          39,
+          41,
+          42,
+          42,
+          45,
+          45,
+          47,
+          48,
+          49,
+          51,
+          52,
+          53,
+          54,
+          57,
+          57,
+          57
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dsa-18-n-queens-count",
+    "lesson": "dsa-18",
+    "title": "Count N-Queens placements",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "nQueens",
+      "python": "n_queens"
+    },
+    "params": [
+      "n"
+    ],
+    "statement": "Place `n` queens on an `n x n` chessboard so that no two attack each other: no two share a row, a column or a diagonal. Return the number of distinct valid placements.\n\nBacktracking: place one queen per row, try each column, skip columns and diagonals already under attack, recurse to the next row, then undo the choice and try the next column.",
+    "examples": [
+      {
+        "input": "n = 4",
+        "output": "2",
+        "explain": "Two mirror-image placements."
+      },
+      {
+        "input": "n = 1",
+        "output": "1",
+        "explain": "One queen on one square."
+      }
+    ],
+    "constraints": [
+      "1 <= n <= 9"
+    ],
+    "hints": [
+      "Track used columns, used 'row - col' diagonals and used 'row + col' anti-diagonals in three sets (or bitmasks).",
+      "When row == n you have placed all queens: count one solution. Remove the queen from all three sets after the recursive call returns."
+    ],
+    "starter": {
+      "javascript": "function nQueens(n) {\n  // your code here\n}\n",
+      "python": "def n_queens(n):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def n_queens(n):\n    cols, diag, anti = set(), set(), set()\n\n    def place(row):\n        if row == n:\n            return 1                                   # every row has a queen\n        count = 0\n        for c in range(n):\n            if c in cols or row - c in diag or row + c in anti:\n                continue                               # prune: square is attacked\n            cols.add(c); diag.add(row - c); anti.add(row + c)       # choose\n            count += place(row + 1)                                 # explore\n            cols.remove(c); diag.remove(row - c); anti.remove(row + c)  # un-choose\n        return count\n\n    return place(0)\n",
+      "javascript": "function nQueens(n) {\n  const cols = new Set(), diag = new Set(), anti = new Set();\n  const place = (row) => {\n    if (row === n) return 1;                        // every row has a queen\n    let count = 0;\n    for (let c = 0; c < n; c++) {\n      if (cols.has(c) || diag.has(row - c) || anti.has(row + c)) continue; // prune\n      cols.add(c); diag.add(row - c); anti.add(row + c);          // choose\n      count += place(row + 1);                                    // explore\n      cols.delete(c); diag.delete(row - c); anti.delete(row + c); // un-choose\n    }\n    return count;\n  };\n  return place(0);\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          4
+        ],
+        "expected": 2,
+        "sample": true
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": 1,
+        "sample": true
+      },
+      {
+        "args": [
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": 10
+      },
+      {
+        "args": [
+          6
+        ],
+        "expected": 4
+      },
+      {
+        "args": [
+          7
+        ],
+        "expected": 40
+      },
+      {
+        "args": [
+          8
+        ],
+        "expected": 92
+      },
+      {
+        "args": [
+          9
+        ],
+        "expected": 352
+      }
+    ]
+  },
+  {
+    "id": "dsa-19-edit-distance",
+    "lesson": "dsa-19",
+    "title": "Edit distance",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "editDistance",
+      "python": "edit_distance"
+    },
+    "params": [
+      "a",
+      "b"
+    ],
+    "statement": "Return the minimum number of single-character edits that turn string `a` into string `b`. An edit is one of:\n\n- insert a character\n- delete a character\n- replace a character with another\n\nThis is the Levenshtein distance. Define `dp[i][j]` as the distance between the first `i` characters of `a` and the first `j` characters of `b`, fill the table bottom-up, and you get O(len(a) * len(b)) time. Keeping only two rows brings space down to O(len(b)).",
+    "examples": [
+      {
+        "input": "a = \"horse\", b = \"ros\"",
+        "output": "3",
+        "explain": "horse -> rorse (replace) -> rose (delete) -> ros (delete)."
+      },
+      {
+        "input": "a = \"intention\", b = \"execution\"",
+        "output": "5",
+        "explain": "Five edits, e.g. delete t, replace i with e, and so on."
+      }
+    ],
+    "constraints": [
+      "0 <= a.length, b.length <= 500",
+      "a and b consist of lowercase English letters"
+    ],
+    "hints": [
+      "Base cases: dp[i][0] = i (delete everything) and dp[0][j] = j (insert everything).",
+      "If a[i-1] == b[j-1], dp[i][j] = dp[i-1][j-1]. Otherwise 1 + min(dp[i-1][j] (delete), dp[i][j-1] (insert), dp[i-1][j-1] (replace))."
+    ],
+    "starter": {
+      "javascript": "function editDistance(a, b) {\n  // your code here\n}\n",
+      "python": "def edit_distance(a, b):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def edit_distance(a, b):\n    prev = list(range(len(b) + 1))            # dp row for i = 0: insert j characters\n    for i in range(1, len(a) + 1):\n        cur = [i] + [0] * len(b)              # dp[i][0] = i deletions\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                cur[j] = prev[j - 1]          # match: no cost\n            else:\n                cur[j] = 1 + min(prev[j],     # delete a[i-1]\n                                 cur[j - 1],  # insert b[j-1]\n                                 prev[j - 1]) # replace\n        prev = cur\n    return prev[len(b)]\n",
+      "javascript": "function editDistance(a, b) {\n  let prev = Array.from({ length: b.length + 1 }, (_, j) => j); // dp row for i = 0\n  for (let i = 1; i <= a.length; i++) {\n    const cur = [i];                                            // dp[i][0] = i deletions\n    for (let j = 1; j <= b.length; j++) {\n      cur[j] = a[i - 1] === b[j - 1]\n        ? prev[j - 1]                                           // match: no cost\n        : 1 + Math.min(prev[j], cur[j - 1], prev[j - 1]);       // delete, insert, replace\n    }\n    prev = cur;\n  }\n  return prev[b.length];\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          "horse",
+          "ros"
+        ],
+        "expected": 3,
+        "sample": true
+      },
+      {
+        "args": [
+          "intention",
+          "execution"
+        ],
+        "expected": 5,
+        "sample": true
+      },
+      {
+        "args": [
+          "",
+          ""
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          "",
+          "abc"
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          "abc",
+          ""
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          "same",
+          "same"
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          "kitten",
+          "sitting"
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          "a",
+          "b"
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          "abcdef",
+          "azced"
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          "sunday",
+          "saturday"
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          "aaaaaaaaaa",
+          "a"
+        ],
+        "expected": 9
+      }
+    ]
+  },
+  {
+    "id": "dsa-20-assign-cookies",
+    "lesson": "dsa-20",
+    "title": "Assign cookies",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "assignCookies",
+      "python": "assign_cookies"
+    },
+    "params": [
+      "greed",
+      "sizes"
+    ],
+    "statement": "Each child `i` is content only with a cookie of size at least `greed[i]`. Each cookie `j` has size `sizes[j]`. Every child gets at most one cookie and every cookie goes to at most one child.\n\nReturn the maximum number of content children.\n\nGreedy: sort both arrays and give each child, from the least greedy up, the smallest cookie that satisfies them. Think about why using a bigger cookie than necessary can never help.",
+    "examples": [
+      {
+        "input": "greed = [1, 2, 3], sizes = [1, 1]",
+        "output": "1",
+        "explain": "Two cookies of size 1 can only satisfy the child with greed 1."
+      },
+      {
+        "input": "greed = [1, 2], sizes = [1, 2, 3]",
+        "output": "2",
+        "explain": "Both children can be satisfied."
+      }
+    ],
+    "constraints": [
+      "0 <= greed.length, sizes.length <= 3 * 10^4",
+      "1 <= greed[i], sizes[j] <= 2^31 - 1"
+    ],
+    "hints": [
+      "Sort both. Walk the cookies from smallest to largest with a pointer on the least greedy unsatisfied child.",
+      "If the current cookie satisfies the child, both advance; otherwise the cookie is too small for everyone left, so skip it."
+    ],
+    "starter": {
+      "javascript": "function assignCookies(greed, sizes) {\n  // your code here\n}\n",
+      "python": "def assign_cookies(greed, sizes):\n    # your code here\n    pass\n"
+    },
+    "solution": {
+      "python": "def assign_cookies(greed, sizes):\n    greed, sizes = sorted(greed), sorted(sizes)\n    child = 0\n    for cookie in sizes:\n        if child < len(greed) and cookie >= greed[child]:\n            child += 1                 # smallest cookie that works goes to the least greedy child\n    return child\n",
+      "javascript": "function assignCookies(greed, sizes) {\n  const g = greed.slice().sort((a, b) => a - b);\n  const s = sizes.slice().sort((a, b) => a - b); // numeric sort: the default sort compares strings\n  let child = 0;\n  for (const cookie of s) {\n    if (child < g.length && cookie >= g[child]) child++; // smallest working cookie to least greedy child\n  }\n  return child;\n}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 1,
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 2,
+        "sample": true
+      },
+      {
+        "args": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            2
+          ],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            10,
+            9,
+            8,
+            7
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            7,
+            8,
+            9,
+            10
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            10,
+            9,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            2147483647,
+            1
+          ],
+          [
+            2147483647,
+            2147483646
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            5,
+            10,
+            2,
+            9,
+            15,
+            9
+          ],
+          [
+            6,
+            1,
+            20,
+            3,
+            8
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  }
+]

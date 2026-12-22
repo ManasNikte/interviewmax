@@ -1,0 +1,512 @@
+[
+ {
+  "scene": 0,
+  "say": "Every app you use is constantly asking other computers for things.",
+  "cap": "Every app you use is constantly asking other computers for things.",
+  "hold": 0.5
+ },
+ {
+  "scene": 0,
+  "say": "Those questions travel as A P I requests. / Let's follow one, end to end.",
+  "cap": "Those questions travel as API requests. Let's follow one, end to end.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "Twenty ideas, / from the client's call to the server's answer.",
+  "cap": "Twenty ideas, from the client's call to the server's answer.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "What an A P I is. / Two programs need to talk, / without knowing each other's insides.",
+  "cap": "What an API is. Two programs need to talk, without knowing each other's insides.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "An A P I is a contract: / what you can ask for, / in what format, / and what comes back.",
+  "cap": "An API is a contract: what you can ask for, in what format, and what comes back.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Ask the weather service for London, / and you get back the temperature, / in a shape you can rely on.",
+  "cap": "Ask the weather service for London, and you get back the temperature, in a shape you can rely on.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The rule: / the contract is the product. / Change the inside, / keep the promise.",
+  "cap": "The rule: the contract is the product. Change the inside, keep the promise.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The request lifecycle. / What actually happens when you call a U R L?",
+  "cap": "The request lifecycle. What actually happens when you call a URL?",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "First, D N S turns the name into an address. / Then a T C P connection, / and a T L S handshake to make it private.",
+  "cap": "First, DNS turns the name into an address. Then a TCP connection, and a TLS handshake to make it private.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Now the H T T P request goes out. / The server does its work, / and the response comes back.",
+  "cap": "Now the HTTP request goes out. The server does its work, and the response comes back.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Each step costs a round trip, / so reusing connections makes A P Is much faster.",
+  "cap": "Each step costs a round trip, so reusing connections makes APIs much faster.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "H T T P methods. / The verb says what you want done to a resource.",
+  "cap": "HTTP methods. The verb says what you want done to a resource.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Get reads. / Post creates. / Put replaces the whole thing. / Patch changes part of it. / Delete removes it.",
+  "cap": "GET reads. POST creates. PUT replaces the whole thing. PATCH changes part of it. DELETE removes it.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Get, slash users, slash forty two / fetches one user. / Patch with a new email / changes only the email.",
+  "cap": "GET /users/42 fetches one user. PATCH with a new email changes only the email.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The gotcha: / a Get must never change anything. / Crawlers call it freely.",
+  "cap": "The gotcha: a GET must never change anything. Crawlers call it freely.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Status codes. / The first digit tells you who should act.",
+  "cap": "Status codes. The first digit tells you who should act.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Two hundreds mean success: / two hundred okay, / two oh one created, / two oh four no content. / Three hundreds redirect.",
+  "cap": "2xx means success: 200 OK, 201 Created, 204 No Content. 3xx redirects.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Four hundreds are the client's fault: / bad request, / unauthorized, / forbidden, / not found, / conflict, / too many requests.",
+  "cap": "4xx is the client's fault: 400 bad request, 401 unauthorized, 403 forbidden, 404 not found, 409 conflict, 429 too many requests.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Five hundreds are the server's fault. / Never send two hundred with an error inside.",
+  "cap": "5xx is the server's fault: 500, 502, 503. Never send 200 with an error inside.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Headers. / Data about the data, / riding on the outside of the envelope.",
+  "cap": "Headers. Data about the data, riding on the outside of the envelope.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Content type says what the body is. / Authorization carries your credentials.",
+  "cap": "Content-Type says what the body is. Authorization carries your credentials.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Accept says what you'd like back. / Cache control says how long it stays fresh.",
+  "cap": "Accept says what you'd like back. Cache-Control says how long it stays fresh.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Forget the content type, / and the server may not even read your body.",
+  "cap": "Forget Content-Type, and the server may not even read your body.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "REST principles. / How do you design U R Ls that anyone can guess?",
+  "cap": "REST principles. How do you design URLs that anyone can guess?",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Resources are nouns. / Slash users, slash forty two, slash orders / is the orders of user forty two.",
+  "cap": "Resources are nouns. /users/42/orders is the orders of user 42.",
+  "hold": 1.5
+ },
+ {
+  "scene": 6,
+  "say": "The method is the verb, / so there's no slash get user or slash delete order.",
+  "cap": "The method is the verb, so there's no /getUser or /deleteOrder.",
+  "hold": 0.5
+ },
+ {
+  "scene": 6,
+  "say": "And every request stands on its own. / Nouns in the path, verbs in the method.",
+  "cap": "And every request stands on its own. Nouns in the path, verbs in the method.",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "Idempotency. / Networks fail, so clients retry. / Is that safe?",
+  "cap": "Idempotency. Networks fail, so clients retry. Is that safe?",
+  "hold": 0.5
+ },
+ {
+  "scene": 7,
+  "say": "An idempotent call has the same effect / whether it runs once or five times. / Get, put and delete are.",
+  "cap": "An idempotent call has the same effect whether it runs once or five times. GET, PUT and DELETE are.",
+  "hold": 1
+ },
+ {
+  "scene": 7,
+  "say": "Post is not. / Retry a payment, / and you might charge the customer twice.",
+  "cap": "POST is not. Retry a payment, and you might charge the customer twice.",
+  "hold": 1.5
+ },
+ {
+  "scene": 7,
+  "say": "So send an idempotency key. / The server sees the same key, / and returns the first result instead.",
+  "cap": "So send an idempotency key. The server sees the same key, and returns the first result instead.",
+  "hold": 1.5
+ },
+ {
+  "scene": 8,
+  "say": "Statelessness. / What if the server remembered you between requests?",
+  "cap": "Statelessness. What if the server remembered you between requests?",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "Then every request would have to go back to that one machine.",
+  "cap": "Then every request would have to go back to that one machine.",
+  "hold": 0.5
+ },
+ {
+  "scene": 8,
+  "say": "Instead, each request carries everything it needs: / who you are, and what you want.",
+  "cap": "Instead, each request carries everything it needs: who you are, and what you want.",
+  "hold": 1
+ },
+ {
+  "scene": 8,
+  "say": "So any server can answer it, / and you scale by simply adding more servers.",
+  "cap": "So any server can answer it, and you scale by simply adding more servers.",
+  "hold": 1.5
+ },
+ {
+  "scene": 9,
+  "say": "Jason and serialisation. / Objects in memory can't travel down a wire.",
+  "cap": "JSON and serialisation. Objects in memory can't travel down a wire.",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "Serialising turns them into text, / like Jason, / and the other side parses them back.",
+  "cap": "Serialising turns them into text, like JSON, and the other side parses them back.",
+  "hold": 1.5
+ },
+ {
+  "scene": 9,
+  "say": "Keys and strings in quotes, / numbers, true or false, / lists and nested objects.",
+  "cap": "Keys and strings in quotes, numbers, true or false, lists and nested objects.",
+  "hold": 0.5
+ },
+ {
+  "scene": 9,
+  "say": "Never trust what arrives. / Validate every field before you use it.",
+  "cap": "Never trust what arrives. Validate every field before you use it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 10,
+  "say": "Authentication. / Who is calling?",
+  "cap": "Authentication. Who is calling?",
+  "hold": 0.5
+ },
+ {
+  "scene": 10,
+  "say": "An A P I key is a simple shared secret, / good for server to server.",
+  "cap": "An API key is a simple shared secret, good for server to server.",
+  "hold": 0.5
+ },
+ {
+  "scene": 10,
+  "say": "Sessions keep a cookie in the browser. / A J W T is a signed token / the server can check without a database lookup.",
+  "cap": "Sessions keep a cookie in the browser. A JWT is a signed token the server can check without a database lookup.",
+  "hold": 1
+ },
+ {
+  "scene": 10,
+  "say": "Send it as a bearer token, / and keep tokens short lived.",
+  "cap": "Send it as a Bearer token, and keep tokens short-lived.",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "Authorisation and oh auth. / Knowing who you are / is not the same as what you may do.",
+  "cap": "Authorisation and OAuth 2.0. Knowing who you are is not the same as what you may do.",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "Roles and scopes decide that: / read orders, yes. / Delete users, no.",
+  "cap": "Roles and scopes decide that: read orders, yes. Delete users, no.",
+  "hold": 1
+ },
+ {
+  "scene": 11,
+  "say": "With oh auth, you sign in at the provider, / and the app gets a token with only the scopes you approved.",
+  "cap": "With OAuth, you sign in at the provider, and the app gets a token with only the scopes you approved.",
+  "hold": 1.5
+ },
+ {
+  "scene": 11,
+  "say": "The app acts for you / without ever seeing your password.",
+  "cap": "The app acts for you without ever seeing your password.",
+  "hold": 0
+ },
+ {
+  "scene": 12,
+  "say": "H T T P S. / On the open network, anyone in the middle can read plain H T T P.",
+  "cap": "HTTPS. On the open network, anyone in the middle can read plain HTTP.",
+  "hold": 0.5
+ },
+ {
+  "scene": 12,
+  "say": "T L S encrypts everything in a private tunnel.",
+  "cap": "TLS encrypts everything in a private tunnel.",
+  "hold": 1
+ },
+ {
+  "scene": 12,
+  "say": "And the server shows a certificate, / signed by an authority, / proving it really is the site you asked for.",
+  "cap": "And the server shows a certificate, signed by an authority, proving it really is the site you asked for.",
+  "hold": 1
+ },
+ {
+  "scene": 12,
+  "say": "Encryption plus identity. / Every A P I should use it.",
+  "cap": "Encryption plus identity. Every API should use it.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "Cores. / A page from one site tries to call another site's A P I.",
+  "cap": "CORS. A page from one site tries to call another site's API.",
+  "hold": 0.5
+ },
+ {
+  "scene": 13,
+  "say": "The browser blocks it by default, / so a malicious page can't use your logged in session.",
+  "cap": "The browser blocks it by default, so a malicious page can't use your logged-in session.",
+  "hold": 1
+ },
+ {
+  "scene": 13,
+  "say": "The server can allow it / with an access control allow origin header, / naming the sites it trusts.",
+  "cap": "The server can allow it with an Access-Control-Allow-Origin header, naming the sites it trusts.",
+  "hold": 1.5
+ },
+ {
+  "scene": 13,
+  "say": "Cores is enforced by the browser, / not the server. / Your curl command ignores it.",
+  "cap": "CORS is enforced by the browser, not the server. Your curl command ignores it.",
+  "hold": 0
+ },
+ {
+  "scene": 14,
+  "say": "Pagination. / A million orders can't come back in one response.",
+  "cap": "Pagination. A million orders can't come back in one response.",
+  "hold": 0.5
+ },
+ {
+  "scene": 14,
+  "say": "Offset and limit: / skip eight, take four. / Simple, but deep pages get slow, / and new rows shift everything.",
+  "cap": "Offset and limit: skip 8, take 4. Simple, but deep pages get slow, and new rows shift everything.",
+  "hold": 1.5
+ },
+ {
+  "scene": 14,
+  "say": "A cursor is a bookmark: / give me four after this one. / Stable and fast at any depth.",
+  "cap": "A cursor is a bookmark: give me 4 after this one. Stable and fast at any depth.",
+  "hold": 2
+ },
+ {
+  "scene": 14,
+  "say": "Always paginate lists, / and return the next cursor in the response.",
+  "cap": "Always paginate lists, and return the next cursor in the response.",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Filtering, sorting and searching. / Clients rarely want everything.",
+  "cap": "Filtering, sorting and searching. Clients rarely want everything.",
+  "hold": 0.5
+ },
+ {
+  "scene": 15,
+  "say": "Put it in the query string: / status equals open, / sort by newest first.",
+  "cap": "Put it in the query string: ?status=open&sort=-created_at",
+  "hold": 1.5
+ },
+ {
+  "scene": 15,
+  "say": "The server filters and orders the data, / and sends back only the matches.",
+  "cap": "The server filters and orders the data, and sends back only the matches.",
+  "hold": 1.5
+ },
+ {
+  "scene": 15,
+  "say": "Use consistent names everywhere, / and only allow fields that are indexed.",
+  "cap": "Use consistent names everywhere, and only allow fields that are indexed.",
+  "hold": 0
+ },
+ {
+  "scene": 16,
+  "say": "Versioning. / Your A P I will change, / but apps in the wild still call the old one.",
+  "cap": "Versioning. Your API will change, but apps in the wild still call the old one.",
+  "hold": 0.5
+ },
+ {
+  "scene": 16,
+  "say": "Put the version in the path, / slash v one, slash v two, / or in a header.",
+  "cap": "Put the version in the path, /v1/, /v2/, or in a header.",
+  "hold": 1
+ },
+ {
+  "scene": 16,
+  "say": "Old clients keep calling version one, / while new clients move to version two.",
+  "cap": "Old clients keep calling v1, while new clients move to v2.",
+  "hold": 1.5
+ },
+ {
+  "scene": 16,
+  "say": "Adding a field is safe. / Renaming or removing one breaks clients. / Never break them.",
+  "cap": "Adding a field is safe. Renaming or removing one breaks clients. Never break them.",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "Rate limiting. / One client can flood a server / and ruin it for everyone.",
+  "cap": "Rate limiting. One client can flood a server and ruin it for everyone.",
+  "hold": 0.5
+ },
+ {
+  "scene": 17,
+  "say": "So each client gets a budget, / say a hundred requests a minute, / like a turnstile.",
+  "cap": "So each client gets a budget, say 100 requests a minute, like a turnstile.",
+  "hold": 1.5
+ },
+ {
+  "scene": 17,
+  "say": "Go over, and you get four twenty nine, too many requests, / with a retry after header.",
+  "cap": "Go over, and you get 429 Too Many Requests, with a Retry-After header.",
+  "hold": 1.5
+ },
+ {
+  "scene": 17,
+  "say": "Good clients wait, / and back off a little more each time.",
+  "cap": "Good clients wait, and back off a little more each time.",
+  "hold": 0
+ },
+ {
+  "scene": 18,
+  "say": "REST, graph Q L, or G R P C?",
+  "cap": "REST, GraphQL, or gRPC?",
+  "hold": 0.5
+ },
+ {
+  "scene": 18,
+  "say": "REST is simple, / and its responses cache well.",
+  "cap": "REST is simple, and its responses cache well.",
+  "hold": 1
+ },
+ {
+  "scene": 18,
+  "say": "With graph Q L, / the client asks for exactly the fields it needs, / from one endpoint.",
+  "cap": "With GraphQL, the client asks for exactly the fields it needs, from one endpoint.",
+  "hold": 1.5
+ },
+ {
+  "scene": 18,
+  "say": "G R P C sends compact binary protobufs over H T T P two. / Fast, and great between services.",
+  "cap": "gRPC sends compact binary protobufs over HTTP/2. Fast, and great between services.",
+  "hold": 1
+ },
+ {
+  "scene": 19,
+  "say": "Webhooks and real time. / Asking are we there yet every second / wastes everyone's time.",
+  "cap": "Webhooks and real-time. Asking \"are we there yet?\" every second wastes everyone's time.",
+  "hold": 1
+ },
+ {
+  "scene": 19,
+  "say": "A webhook reverses the arrow. / When the payment succeeds, / the server calls your U R L.",
+  "cap": "A webhook reverses the arrow. When the payment succeeds, the server calls your URL.",
+  "hold": 1.5
+ },
+ {
+  "scene": 19,
+  "say": "For live updates, / a web socket keeps a two way line open, / and server sent events stream one way.",
+  "cap": "For live updates, a WebSocket keeps a two-way line open, and Server-Sent Events stream one way.",
+  "hold": 1
+ },
+ {
+  "scene": 19,
+  "say": "Verify every webhook's signature, / and expect duplicates.",
+  "cap": "Verify every webhook's signature, and expect duplicates.",
+  "hold": 0
+ },
+ {
+  "scene": 20,
+  "say": "Documentation and error design. / An A P I nobody understands / is an A P I nobody uses.",
+  "cap": "Documentation and error design. An API nobody understands is an API nobody uses.",
+  "hold": 0.5
+ },
+ {
+  "scene": 20,
+  "say": "An open A P I spec describes every endpoint, / and generates docs, clients and tests.",
+  "cap": "An OpenAPI spec describes every endpoint, and generates docs, clients and tests.",
+  "hold": 1
+ },
+ {
+  "scene": 20,
+  "say": "Errors should look the same everywhere: / a code, a message, / and details.",
+  "cap": "Errors should look the same everywhere: a code, a message, and details.",
+  "hold": 1.5
+ },
+ {
+  "scene": 20,
+  "say": "Write the error a tired developer / needs at two in the morning.",
+  "cap": "Write the error a tired developer needs at 2 a.m.",
+  "hold": 0
+ },
+ {
+  "scene": 21,
+  "say": "Twenty ideas, one request. / Name, connect, secure, ask, / and answer clearly.",
+  "cap": "Twenty ideas, one request. Name, connect, secure, ask, and answer clearly.",
+  "hold": 1
+ },
+ {
+  "scene": 21,
+  "say": "Next time you call an A P I, / trace it end to end in your head.",
+  "cap": "Next time you call an API, trace it end to end in your head.",
+  "hold": 0
+ }
+]

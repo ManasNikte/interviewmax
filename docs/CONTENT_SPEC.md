@@ -1,0 +1,98 @@
+# Content spec
+
+Every course is two JSON files. `npm run validate` checks both and runs every reference solution; content is not
+done until it prints `0 errors`.
+
+- `content/lessons/<course>.json`: an array of exactly 20 lessons, in film order.
+- `content/problems/<course>.json`: an array of coding problems, one per lesson (more is fine).
+
+Course ids: `dsa`, `sysdesign`, `sql`, `apis`, `micro`. A lesson id is `<course>-NN` (`dsa-01` … `dsa-20`); lesson
+N is scene N of the course's film (scene 0 is the intro, scene 21 the recap).
+
+## Lesson
+
+```json
+{
+  "id": "dsa-01",
+  "title": "Two pointers",
+  "summary": "Two to four sentences: what it is, the cue that tells you to use it, and what it costs.",
+  "keyPoints": ["3 to 6 short, specific bullets a learner should remember"],
+  "quiz": [
+    { "q": "A question that tests understanding, not recall of a word",
+      "options": ["3 to 5 plausible options"], "answer": 1,
+      "why": "One or two sentences on why the answer is right (and the trap in the others)." }
+  ],
+  "assignment": {
+    "title": "Short imperative title",
+    "brief": "A realistic task, 3 to 6 sentences: design, analyse, explain, or build something by hand.",
+    "deliverables": ["2 to 5 concrete things to produce"],
+    "rubric": ["2 to 5 checks the learner ticks to self-grade"]
+  },
+  "problem": "dsa-01-pair-sum"
+}
+```
+
+Quiz: 3 to 5 questions per lesson; mix concept, scenario and "what is the complexity / trade-off" questions; vary
+the position of the right answer.
+
+## Problem: function or class (JavaScript and Python)
+
+```json
+{
+  "id": "dsa-01-pair-sum",
+  "lesson": "dsa-01",
+  "title": "Pair with target sum",
+  "difficulty": "Easy",
+  "kind": "function",
+  "function": { "javascript": "pairSum", "python": "pair_sum" },
+  "params": ["numbers", "target"],
+  "statement": "Plain text with blank lines between paragraphs. `code` in backticks is shown as code. Lines starting with '- ' become bullets.",
+  "examples": [ { "input": "numbers = [1,2,4,6,8], target = 10", "output": "[1, 4]", "explain": "optional" } ],
+  "constraints": ["2 <= numbers.length <= 10^4", "numbers is sorted ascending"],
+  "hints": ["1 to 3 hints, from gentle to strong"],
+  "starter":  { "javascript": "function pairSum(numbers, target) {\n  // your code\n}\n", "python": "def pair_sum(numbers, target):\n    # your code\n    pass\n" },
+  "solution": { "javascript": "...", "python": "..." },
+  "compare": "exact",
+  "tests": [ { "args": [[1,2,4,6,8], 10], "expected": [1, 4], "sample": true } ]
+}
+```
+
+- `compare`: `exact` (default), `unordered` (top-level list order does not matter), `nested-unordered` (lists of
+  lists, order ignored at every level), `float` (numbers within 1e-6).
+- Values are JSON. Return lists, not tuples or sets, unless `compare` makes order irrelevant. `null` for "none".
+- 6 to 12 tests: 1 to 3 with `"sample": true` (shown and run by **Run**), the rest hidden (run by **Submit**). Cover
+  edge cases: empty, one element, duplicates, negatives, large values. Keep inputs small enough to run in well under a
+  second in Pyodide.
+- No imports beyond the standard library in Python; no Node or browser APIs in JavaScript.
+
+`"kind": "class"` (design problems such as an LRU cache or a rate limiter):
+
+```json
+{ "kind": "class", "class": { "javascript": "LRUCache", "python": "LRUCache" },
+  "tests": [ { "ops": [["LRUCache", 2], ["put", 1, 1], ["get", 1], ["get", 3]], "expected": [null, null, 1, -1], "sample": true } ] }
+```
+
+The first op constructs the class (its expected value is `null`); each later op calls a method. Method names must be
+the same in both languages (use short lowercase names like `get`, `put`, `allow`, `record`). Time is always passed in
+as an argument (`allow(t)`), never read from a clock, so tests are deterministic.
+
+## Problem: SQL (SQL course)
+
+```json
+{
+  "id": "sql-14-dept-headcount", "lesson": "sql-14", "title": "Headcount by department", "difficulty": "Easy",
+  "kind": "sql",
+  "statement": "...", "examples": [], "hints": [],
+  "setup": "CREATE TABLE ...; INSERT INTO ...;",
+  "starter": { "sql": "SELECT\n  -- your query\n  1;" },
+  "solution": { "sql": "SELECT d.name, COUNT(e.id) ..." },
+  "ordered": false,
+  "tests": [ { "sample": true, "expected": { "columns": ["name", "headcount"], "rows": [["Data", 3]] } },
+             { "setup": "INSERT INTO employees VALUES (...);", "expected": { "columns": [...], "rows": [...] } } ]
+}
+```
+
+SQL runs in SQLite (sql.js 1.10.3 = SQLite 3.45 in the browser, sqlite3 in the validator): use SQLite syntax.
+Window functions, CTEs, `||`, RIGHT JOIN and FULL JOIN are all supported; avoid functions newer than SQLite 3.45. A test's
+own `setup` runs after the problem's `setup`, so hidden tests can add rows to catch wrong answers. `ordered: true`
+only when the statement asks for an order.

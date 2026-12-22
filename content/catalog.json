@@ -1,0 +1,1383 @@
+{
+ "courses": [
+  {
+   "id": "dsa",
+   "film": {
+    "src": "videos/dsa.mp4",
+    "duration": 519.911,
+    "intro": {
+     "start": 0.0,
+     "end": 17.92
+    },
+    "recap": {
+     "start": 500.369,
+     "end": 519.911
+    }
+   },
+   "lessons": [
+    {
+     "id": "dsa-01",
+     "n": 1,
+     "title": "Two pointers",
+     "start": 17.92,
+     "end": 43.761,
+     "transcript": "Two pointers. The cue: a sorted array, and you need a pair. Find two numbers that add up to 13. Put one pointer at each end. Sum too big? Move the right pointer in. Too small? Move the left pointer up. Every move rules out a number for good, so it takes one pass: O(n).",
+     "poster": "content/posters/dsa-01.jpg"
+    },
+    {
+     "id": "dsa-02",
+     "n": 2,
+     "title": "Sliding window",
+     "start": 43.761,
+     "end": 69.438,
+     "transcript": "Sliding window. The cue: the longest or shortest stretch that obeys a rule. Longest run of letters with no repeats. Grow the window on the right. When a repeat gets in, shrink from the left until the window is valid again. Each letter enters once and leaves once: O(n).",
+     "poster": "content/posters/dsa-02.jpg"
+    },
+    {
+     "id": "dsa-03",
+     "n": 3,
+     "title": "Fast and slow pointers",
+     "start": 69.438,
+     "end": 92.213,
+     "transcript": "Fast and slow pointers. The cue: a loop in a linked list, or its middle. One runner takes one step at a time. The other takes two. If there's a loop, the fast one laps the slow one, and they meet. O(n) time, and no extra memory.",
+     "poster": "content/posters/dsa-03.jpg"
+    },
+    {
+     "id": "dsa-04",
+     "n": 4,
+     "title": "Prefix sums",
+     "start": 92.213,
+     "end": 115.939,
+     "transcript": "Prefix sums. The cue: many questions about the sum of a range. Build a running total once. Each tower holds the sum of everything before it. Now any range is one subtraction. Index 2 to 5: 23 \u2212 4 = 19. O(n) to build, then O(1) per question.",
+     "poster": "content/posters/dsa-04.jpg"
+    },
+    {
+     "id": "dsa-05",
+     "n": 5,
+     "title": "Hashing",
+     "start": 115.939,
+     "end": 139.332,
+     "transcript": "Hashing. The cue: have I seen this before? Duplicates, anagrams, counts. A hash map answers that in constant time, on average. Two Sum, target 9. At each number, look up 9 \u2212 it. At 7, 2 is already in the map. Found in one pass: O(n).",
+     "poster": "content/posters/dsa-05.jpg"
+    },
+    {
+     "id": "dsa-06",
+     "n": 6,
+     "title": "Binary search",
+     "start": 139.332,
+     "end": 161.325,
+     "transcript": "Binary search. The cue: sorted data, or the smallest value that works. Look at the middle, and throw away the half that can't hold the answer. 16 items, 4 looks. A million items, 20 looks: O(log n).",
+     "poster": "content/posters/dsa-06.jpg"
+    },
+    {
+     "id": "dsa-07",
+     "n": 7,
+     "title": "Merge intervals",
+     "start": 161.325,
+     "end": 181.155,
+     "transcript": "Merge intervals. The cue: overlapping ranges, like meetings. First, sort by start time. If the next one starts before the current one ends, merge them. The sort dominates: O(n log n).",
+     "poster": "content/posters/dsa-07.jpg"
+    },
+    {
+     "id": "dsa-08",
+     "n": 8,
+     "title": "Cyclic sort",
+     "start": 181.155,
+     "end": 206.86,
+     "transcript": "Cyclic sort. The cue: an array holding the numbers 1 to n. Every number has a home: the index equal to its value, minus one. Swap each number into its home until everything is in place. Any seat without its own number reveals what's missing or duplicated. O(n).",
+     "poster": "content/posters/dsa-08.jpg"
+    },
+    {
+     "id": "dsa-09",
+     "n": 9,
+     "title": "Linked list reversal",
+     "start": 206.86,
+     "end": 230.076,
+     "transcript": "Reversing a linked list in place. The cue: reverse all, or part, of a list. Keep three pointers: previous, current, and next. Save next. Point current back at previous. Step forward. O(n) time, O(1) space.",
+     "poster": "content/posters/dsa-09.jpg"
+    },
+    {
+     "id": "dsa-10",
+     "n": 10,
+     "title": "Monotonic stack",
+     "start": 230.076,
+     "end": 256.952,
+     "transcript": "Monotonic stack. The cue: the next greater, or next smaller, element. Daily temperatures: how many days until it gets warmer? Keep a stack of days still waiting. When a warmer day arrives, pop everything colder: each popped day just found its answer. Every day is pushed once and popped once: O(n).",
+     "poster": "content/posters/dsa-10.jpg"
+    },
+    {
+     "id": "dsa-11",
+     "n": 11,
+     "title": "Tree BFS",
+     "start": 256.952,
+     "end": 280.079,
+     "transcript": "Breadth first search on a tree. The cue: level by level, or the shortest path. Use a queue. Take from the front, add the children to the back. The nodes come out one level at a time. Every node is visited once: O(n).",
+     "poster": "content/posters/dsa-11.jpg"
+    },
+    {
+     "id": "dsa-12",
+     "n": 12,
+     "title": "Tree DFS",
+     "start": 280.079,
+     "end": 305.515,
+     "transcript": "Depth first search on a tree. The cue: paths, depths, or checking a property everywhere. Go as deep as you can, then back up and try the next branch. Pre-order, in-order or post-order is just when you do the work. O(n) time. The recursion stack is as deep as the tree.",
+     "poster": "content/posters/dsa-12.jpg"
+    },
+    {
+     "id": "dsa-13",
+     "n": 13,
+     "title": "Graph traversal",
+     "start": 305.515,
+     "end": 331.374,
+     "transcript": "Graph traversal. The cue: grids, islands, connected pieces. Scan the grid. Each unvisited piece of land starts a new search. The search floods the whole island and marks it visited, so nothing is counted twice. 3 islands. Every cell and edge once: O(V + E).",
+     "poster": "content/posters/dsa-13.jpg"
+    },
+    {
+     "id": "dsa-14",
+     "n": 14,
+     "title": "Topological sort",
+     "start": 331.374,
+     "end": 356.881,
+     "transcript": "Topological sort. The cue: dependencies, prerequisites, build order. Count each node's incoming arrows. A node with none can go first. Take it, remove its arrows, and repeat with whatever drops to zero. If nodes are left over, there's a cycle. O(V + E).",
+     "poster": "content/posters/dsa-14.jpg"
+    },
+    {
+     "id": "dsa-15",
+     "n": 15,
+     "title": "Union-Find",
+     "start": 356.881,
+     "end": 379.601,
+     "transcript": "Union find. The cue: are these two connected, as groups keep merging? Each node points to a parent. The root names the group. Union joins two roots. Find flattens the path as it climbs. Together, nearly constant time per operation.",
+     "poster": "content/posters/dsa-15.jpg"
+    },
+    {
+     "id": "dsa-16",
+     "n": 16,
+     "title": "Heap / top K",
+     "start": 379.601,
+     "end": 402.278,
+     "transcript": "Heaps, for the top K. The cue: the K largest, the K closest, a running median. Keep a min-heap of size 3. Its root is the smallest of the best 3. Anything bigger than the root kicks it out. O(n log k).",
+     "poster": "content/posters/dsa-16.jpg"
+    },
+    {
+     "id": "dsa-17",
+     "n": 17,
+     "title": "K-way merge",
+     "start": 402.278,
+     "end": 422.843,
+     "transcript": "K-way merge. The cue: merge K sorted lists. Put the head of each list into a min-heap. Pop the smallest into the output, and push the next one from its list. O(n log k).",
+     "poster": "content/posters/dsa-17.jpg"
+    },
+    {
+     "id": "dsa-18",
+     "n": 18,
+     "title": "Backtracking",
+     "start": 422.843,
+     "end": 446.867,
+     "transcript": "Backtracking. The cue: all combinations, all orders, all boards. Choose. Explore. Un-choose, and try the next option. Prune: stop a branch as soon as it can't work. It's exponential, so pruning is everything.",
+     "poster": "content/posters/dsa-18.jpg"
+    },
+    {
+     "id": "dsa-19",
+     "n": 19,
+     "title": "Dynamic programming",
+     "start": 446.867,
+     "end": 475.578,
+     "transcript": "Dynamic programming. The cue: count the ways, or find the best cost, with the same subproblems repeating. How many ways to climb 6 stairs, 1 or 2 steps at a time? Ways to reach a step are the ways to reach the two steps below it, added. Each answer is stored once, not recomputed. Exponential becomes O(n).",
+     "poster": "content/posters/dsa-19.jpg"
+    },
+    {
+     "id": "dsa-20",
+     "n": 20,
+     "title": "Greedy",
+     "start": 475.578,
+     "end": 500.369,
+     "transcript": "Greedy. The cue: the best choice right now is provably the best overall. Most meetings in one room: sort by end time. Always take the meeting that ends first. It leaves the most room for the rest. Prove it, or find a counterexample. O(n log n).",
+     "poster": "content/posters/dsa-20.jpg"
+    }
+   ]
+  },
+  {
+   "id": "sql",
+   "film": {
+    "src": "videos/sql.mp4",
+    "duration": 546.795,
+    "intro": {
+     "start": 0.0,
+     "end": 20.168
+    },
+    "recap": {
+     "start": 526.174,
+     "end": 546.795
+    }
+   },
+   "lessons": [
+    {
+     "id": "sql-01",
+     "n": 1,
+     "title": "SELECT / FROM",
+     "start": 20.168,
+     "end": 45.922,
+     "transcript": "SELECT and FROM. Every query starts by naming a table, and the columns you want. SELECT name, salary FROM employees; The table is read row by row, and only the two columns you asked for come out. SELECT * returns every column. Fine for exploring, but name your columns in real code.",
+     "poster": "content/posters/sql-01.jpg"
+    },
+    {
+     "id": "sql-02",
+     "n": 2,
+     "title": "WHERE",
+     "start": 45.922,
+     "end": 70.567,
+     "transcript": "WHERE. Keep only the rows that match a condition. SELECT * FROM employees WHERE salary > 85; Each row is tested. Rows that fail drop out, before anything else happens. WHERE works on single rows, before grouping. To filter groups, you'll need HAVING.",
+     "poster": "content/posters/sql-02.jpg"
+    },
+    {
+     "id": "sql-03",
+     "n": 3,
+     "title": "ORDER BY / LIMIT",
+     "start": 70.567,
+     "end": 94.532,
+     "transcript": "ORDER BY and LIMIT. Sort the result, then keep the first few rows. ORDER BY salary DESC LIMIT 3; The rows re-stack from highest to lowest, and everything after the third is cut. Without ORDER BY, row order is not guaranteed. Never rely on it.",
+     "poster": "content/posters/sql-03.jpg"
+    },
+    {
+     "id": "sql-04",
+     "n": 4,
+     "title": "DISTINCT",
+     "start": 94.532,
+     "end": 118.195,
+     "transcript": "DISTINCT. Remove duplicate rows from the result. SELECT DISTINCT dept_id FROM employees; Seven rows carry only three different values. The copies merge into one each. DISTINCT applies to the whole selected row, not just the first column.",
+     "poster": "content/posters/sql-04.jpg"
+    },
+    {
+     "id": "sql-05",
+     "n": 5,
+     "title": "INSERT",
+     "start": 118.195,
+     "end": 142.318,
+     "transcript": "INSERT. Add new rows to a table. INSERT INTO employees (id, name, dept_id, salary) VALUES (8, 'Ivy', 2, 85); A new row slides into the table. Every column gets a value, or its default. Always list the column names. Then the INSERT won't break when the table changes.",
+     "poster": "content/posters/sql-05.jpg"
+    },
+    {
+     "id": "sql-06",
+     "n": 6,
+     "title": "UPDATE",
+     "start": 142.318,
+     "end": 167.011,
+     "transcript": "UPDATE. Change values in rows that already exist. UPDATE employees SET salary = salary * 1.1 WHERE dept_id = 3; Only the two matching rows change. The rest are untouched. Forget the WHERE, and every salary in the company changes.",
+     "poster": "content/posters/sql-06.jpg"
+    },
+    {
+     "id": "sql-07",
+     "n": 7,
+     "title": "DELETE",
+     "start": 167.011,
+     "end": 188.596,
+     "transcript": "DELETE. Remove rows from a table. DELETE FROM employees WHERE id = 5; One row is lifted out, and the table closes the gap. Without a WHERE, it empties the whole table. Run it as a SELECT first, to see what you'll hit.",
+     "poster": "content/posters/sql-07.jpg"
+    },
+    {
+     "id": "sql-08",
+     "n": 8,
+     "title": "CREATE / ALTER / DROP TABLE",
+     "start": 188.596,
+     "end": 213.053,
+     "transcript": "CREATE, ALTER and DROP. These change the shape of a table, not its rows. CREATE TABLE builds the columns, each with a type. ALTER TABLE adds or removes a column later. DROP TABLE deletes the table, and all its data. DROP has no undo. Treat it with respect.",
+     "poster": "content/posters/sql-08.jpg"
+    },
+    {
+     "id": "sql-09",
+     "n": 9,
+     "title": "Constraints",
+     "start": 213.053,
+     "end": 239.743,
+     "transcript": "Constraints. Rules the database enforces for you. PRIMARY KEY: every row has a unique, non-empty id. FOREIGN KEY: dept_id must point at a real department. UNIQUE, NOT NULL and CHECK guard single values. A bad row is rejected at the door, so bad data never gets in.",
+     "poster": "content/posters/sql-09.jpg"
+    },
+    {
+     "id": "sql-10",
+     "n": 10,
+     "title": "INNER JOIN",
+     "start": 239.743,
+     "end": 267.644,
+     "transcript": "INNER JOIN. Combine rows from two tables where a key matches. SELECT e.name, d.name FROM employees e JOIN departments d ON e.dept_id = d.id; Each employee is wired to its department, and the two halves fuse into one wider row. Rows without a match on either side are dropped. Legal has no employees, so it vanishes.",
+     "poster": "content/posters/sql-10.jpg"
+    },
+    {
+     "id": "sql-11",
+     "n": 11,
+     "title": "LEFT / RIGHT / FULL JOIN",
+     "start": 267.644,
+     "end": 292.795,
+     "transcript": "Outer joins keep the rows that don't match. LEFT JOIN keeps every row from the left table. Missing values on the right become NULL. departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL RIGHT JOIN is the mirror. FULL JOIN keeps everything from both sides.",
+     "poster": "content/posters/sql-11.jpg"
+    },
+    {
+     "id": "sql-12",
+     "n": 12,
+     "title": "Self join",
+     "start": 292.795,
+     "end": 318.349,
+     "transcript": "Self join. Join a table to itself, under two names. FROM employees e JOIN employees m ON e.manager_id = m.id Every employee is wired up to their manager's row. Ada has no manager, so an INNER JOIN drops her. Use a LEFT JOIN to keep her.",
+     "poster": "content/posters/sql-12.jpg"
+    },
+    {
+     "id": "sql-13",
+     "n": 13,
+     "title": "Aggregates",
+     "start": 318.349,
+     "end": 341.1,
+     "transcript": "Aggregates. Collapse many rows into one number. COUNT, SUM, AVG, MIN and MAX. 7 salaries fold down into a single row. The average is 95. COUNT(*) counts rows. COUNT(column) skips NULLs, and so do the others.",
+     "poster": "content/posters/sql-13.jpg"
+    },
+    {
+     "id": "sql-14",
+     "n": 14,
+     "title": "GROUP BY",
+     "start": 341.1,
+     "end": 366.649,
+     "transcript": "GROUP BY. Run the aggregate once per group, instead of once overall. SELECT dept_id, COUNT(*), AVG(salary) FROM employees GROUP BY dept_id; Rows gather into piles, and each pile collapses into one row. Every selected column must be grouped, or wrapped in an aggregate.",
+     "poster": "content/posters/sql-14.jpg"
+    },
+    {
+     "id": "sql-15",
+     "n": 15,
+     "title": "HAVING",
+     "start": 366.649,
+     "end": 388.733,
+     "transcript": "HAVING. Filter the groups, after they're formed. GROUP BY dept_id HAVING AVG(salary) > 75; Ops averages 70, so that whole group drops out. WHERE filters rows, before grouping. HAVING filters groups, after.",
+     "poster": "content/posters/sql-15.jpg"
+    },
+    {
+     "id": "sql-16",
+     "n": 16,
+     "title": "Subqueries",
+     "start": 388.733,
+     "end": 420.036,
+     "transcript": "Subqueries: a query inside another query. Who earns more than average? WHERE salary > (SELECT AVG(salary) FROM employees) The inner query runs first, and returns 95. The outer query compares every row to it. Only Ada and Cy clear the bar. Ben earns exactly 95, which is not greater. Subqueries also work with IN and EXISTS.",
+     "poster": "content/posters/sql-16.jpg"
+    },
+    {
+     "id": "sql-17",
+     "n": 17,
+     "title": "CTE (WITH)",
+     "start": 420.036,
+     "end": 448.817,
+     "transcript": "Common table expressions. Name a subquery with WITH, and use it like a table. WITH dept_avg AS (SELECT ...) SELECT * FROM dept_avg ... A recursive CTE can walk a hierarchy: start at Ada, then repeatedly add each person's reports. CTEs make long queries readable, one named step at a time.",
+     "poster": "content/posters/sql-17.jpg"
+    },
+    {
+     "id": "sql-18",
+     "n": 18,
+     "title": "Window functions",
+     "start": 448.817,
+     "end": 473.958,
+     "transcript": "Window functions. Compute across related rows, without collapsing them. RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) Every row stays, and a new rank column appears inside each department. LAG() reads the previous row. SUM() OVER (ORDER BY \u2026) gives a running total.",
+     "poster": "content/posters/sql-18.jpg"
+    },
+    {
+     "id": "sql-19",
+     "n": 19,
+     "title": "CASE / COALESCE",
+     "start": 473.958,
+     "end": 501.088,
+     "transcript": "CASE and COALESCE. Logic inside a query. CASE WHEN salary >= 100 THEN 'high' WHEN salary >= 80 THEN 'mid' ELSE 'low' END COALESCE returns the first non-NULL value. Ada's empty manager becomes 'none'. NULL is not equal to anything, not even NULL. Test it with IS NULL.",
+     "poster": "content/posters/sql-19.jpg"
+    },
+    {
+     "id": "sql-20",
+     "n": 20,
+     "title": "Indexes and transactions",
+     "start": 501.088,
+     "end": 526.174,
+     "transcript": "Indexes and transactions. An index is a sorted lookup structure. Instead of scanning every row, the database jumps straight to the match. A transaction groups changes. BEGIN, make them, then COMMIT, and they all stick. Or ROLLBACK, and it's as if nothing happened. All or nothing.",
+     "poster": "content/posters/sql-20.jpg"
+    }
+   ]
+  },
+  {
+   "id": "apis",
+   "film": {
+    "src": "videos/apis.mp4",
+    "duration": 616.207,
+    "intro": {
+     "start": 0.0,
+     "end": 18.822
+    },
+    "recap": {
+     "start": 597.223,
+     "end": 616.207
+    }
+   },
+   "lessons": [
+    {
+     "id": "apis-01",
+     "n": 1,
+     "title": "What an API is",
+     "start": 18.822,
+     "end": 48.326,
+     "transcript": "What an API is. Two programs need to talk, without knowing each other's insides. An API is a contract: what you can ask for, in what format, and what comes back. Ask the weather service for London, and you get back the temperature, in a shape you can rely on. The rule: the contract is the product. Change the inside, keep the promise.",
+     "poster": "content/posters/apis-01.jpg"
+    },
+    {
+     "id": "apis-02",
+     "n": 2,
+     "title": "Request lifecycle",
+     "start": 48.326,
+     "end": 79.737,
+     "transcript": "The request lifecycle. What actually happens when you call a URL? First, DNS turns the name into an address. Then a TCP connection, and a TLS handshake to make it private. Now the HTTP request goes out. The server does its work, and the response comes back. Each step costs a round trip, so reusing connections makes APIs much faster.",
+     "poster": "content/posters/apis-02.jpg"
+    },
+    {
+     "id": "apis-03",
+     "n": 3,
+     "title": "HTTP methods",
+     "start": 79.737,
+     "end": 111.154,
+     "transcript": "HTTP methods. The verb says what you want done to a resource. GET reads. POST creates. PUT replaces the whole thing. PATCH changes part of it. DELETE removes it. GET /users/42 fetches one user. PATCH with a new email changes only the email. The gotcha: a GET must never change anything. Crawlers call it freely.",
+     "poster": "content/posters/apis-03.jpg"
+    },
+    {
+     "id": "apis-04",
+     "n": 4,
+     "title": "Status codes",
+     "start": 111.154,
+     "end": 144.221,
+     "transcript": "Status codes. The first digit tells you who should act. 2xx means success: 200 OK, 201 Created, 204 No Content. 3xx redirects. 4xx is the client's fault: 400 bad request, 401 unauthorized, 403 forbidden, 404 not found, 409 conflict, 429 too many requests. 5xx is the server's fault: 500, 502, 503. Never send 200 with an error inside.",
+     "poster": "content/posters/apis-04.jpg"
+    },
+    {
+     "id": "apis-05",
+     "n": 5,
+     "title": "Headers",
+     "start": 144.221,
+     "end": 169.619,
+     "transcript": "Headers. Data about the data, riding on the outside of the envelope. Content-Type says what the body is. Authorization carries your credentials. Accept says what you'd like back. Cache-Control says how long it stays fresh. Forget Content-Type, and the server may not even read your body.",
+     "poster": "content/posters/apis-05.jpg"
+    },
+    {
+     "id": "apis-06",
+     "n": 6,
+     "title": "REST principles",
+     "start": 169.619,
+     "end": 198.647,
+     "transcript": "REST principles. How do you design URLs that anyone can guess? Resources are nouns. /users/42/orders is the orders of user 42. The method is the verb, so there's no /getUser or /deleteOrder. And every request stands on its own. Nouns in the path, verbs in the method.",
+     "poster": "content/posters/apis-06.jpg"
+    },
+    {
+     "id": "apis-07",
+     "n": 7,
+     "title": "Idempotency",
+     "start": 198.647,
+     "end": 231.122,
+     "transcript": "Idempotency. Networks fail, so clients retry. Is that safe? An idempotent call has the same effect whether it runs once or five times. GET, PUT and DELETE are. POST is not. Retry a payment, and you might charge the customer twice. So send an idempotency key. The server sees the same key, and returns the first result instead.",
+     "poster": "content/posters/apis-07.jpg"
+    },
+    {
+     "id": "apis-08",
+     "n": 8,
+     "title": "Statelessness",
+     "start": 231.122,
+     "end": 256.35,
+     "transcript": "Statelessness. What if the server remembered you between requests? Then every request would have to go back to that one machine. Instead, each request carries everything it needs: who you are, and what you want. So any server can answer it, and you scale by simply adding more servers.",
+     "poster": "content/posters/apis-08.jpg"
+    },
+    {
+     "id": "apis-09",
+     "n": 9,
+     "title": "JSON and serialisation",
+     "start": 256.35,
+     "end": 284.696,
+     "transcript": "JSON and serialisation. Objects in memory can't travel down a wire. Serialising turns them into text, like JSON, and the other side parses them back. Keys and strings in quotes, numbers, true or false, lists and nested objects. Never trust what arrives. Validate every field before you use it.",
+     "poster": "content/posters/apis-09.jpg"
+    },
+    {
+     "id": "apis-10",
+     "n": 10,
+     "title": "Authentication",
+     "start": 284.696,
+     "end": 310.25,
+     "transcript": "Authentication. Who is calling? An API key is a simple shared secret, good for server to server. Sessions keep a cookie in the browser. A JWT is a signed token the server can check without a database lookup. Send it as a Bearer token, and keep tokens short-lived.",
+     "poster": "content/posters/apis-10.jpg"
+    },
+    {
+     "id": "apis-11",
+     "n": 11,
+     "title": "Authorisation and OAuth 2.0",
+     "start": 310.25,
+     "end": 337.698,
+     "transcript": "Authorisation and OAuth 2.0. Knowing who you are is not the same as what you may do. Roles and scopes decide that: read orders, yes. Delete users, no. With OAuth, you sign in at the provider, and the app gets a token with only the scopes you approved. The app acts for you without ever seeing your password.",
+     "poster": "content/posters/apis-11.jpg"
+    },
+    {
+     "id": "apis-12",
+     "n": 12,
+     "title": "HTTPS / TLS",
+     "start": 337.698,
+     "end": 364.652,
+     "transcript": "HTTPS. On the open network, anyone in the middle can read plain HTTP. TLS encrypts everything in a private tunnel. And the server shows a certificate, signed by an authority, proving it really is the site you asked for. Encryption plus identity. Every API should use it.",
+     "poster": "content/posters/apis-12.jpg"
+    },
+    {
+     "id": "apis-13",
+     "n": 13,
+     "title": "CORS",
+     "start": 364.652,
+     "end": 394.732,
+     "transcript": "CORS. A page from one site tries to call another site's API. The browser blocks it by default, so a malicious page can't use your logged-in session. The server can allow it with an Access-Control-Allow-Origin header, naming the sites it trusts. CORS is enforced by the browser, not the server. Your curl command ignores it.",
+     "poster": "content/posters/apis-13.jpg"
+    },
+    {
+     "id": "apis-14",
+     "n": 14,
+     "title": "Pagination",
+     "start": 394.732,
+     "end": 425.232,
+     "transcript": "Pagination. A million orders can't come back in one response. Offset and limit: skip 8, take 4. Simple, but deep pages get slow, and new rows shift everything. A cursor is a bookmark: give me 4 after this one. Stable and fast at any depth. Always paginate lists, and return the next cursor in the response.",
+     "poster": "content/posters/apis-14.jpg"
+    },
+    {
+     "id": "apis-15",
+     "n": 15,
+     "title": "Filtering, sorting, searching",
+     "start": 425.232,
+     "end": 452.065,
+     "transcript": "Filtering, sorting and searching. Clients rarely want everything. Put it in the query string: ?status=open&sort=-created_at The server filters and orders the data, and sends back only the matches. Use consistent names everywhere, and only allow fields that are indexed.",
+     "poster": "content/posters/apis-15.jpg"
+    },
+    {
+     "id": "apis-16",
+     "n": 16,
+     "title": "Versioning",
+     "start": 452.065,
+     "end": 480.954,
+     "transcript": "Versioning. Your API will change, but apps in the wild still call the old one. Put the version in the path, /v1/, /v2/, or in a header. Old clients keep calling v1, while new clients move to v2. Adding a field is safe. Renaming or removing one breaks clients. Never break them.",
+     "poster": "content/posters/apis-16.jpg"
+    },
+    {
+     "id": "apis-17",
+     "n": 17,
+     "title": "Rate limiting and throttling",
+     "start": 480.954,
+     "end": 508.682,
+     "transcript": "Rate limiting. One client can flood a server and ruin it for everyone. So each client gets a budget, say 100 requests a minute, like a turnstile. Go over, and you get 429 Too Many Requests, with a Retry-After header. Good clients wait, and back off a little more each time.",
+     "poster": "content/posters/apis-17.jpg"
+    },
+    {
+     "id": "apis-18",
+     "n": 18,
+     "title": "REST vs GraphQL vs gRPC",
+     "start": 508.682,
+     "end": 537.159,
+     "transcript": "REST, GraphQL, or gRPC? REST is simple, and its responses cache well. With GraphQL, the client asks for exactly the fields it needs, from one endpoint. gRPC sends compact binary protobufs over HTTP/2. Fast, and great between services.",
+     "poster": "content/posters/apis-18.jpg"
+    },
+    {
+     "id": "apis-19",
+     "n": 19,
+     "title": "Webhooks and real-time",
+     "start": 537.159,
+     "end": 567.788,
+     "transcript": "Webhooks and real-time. Asking \"are we there yet?\" every second wastes everyone's time. A webhook reverses the arrow. When the payment succeeds, the server calls your URL. For live updates, a WebSocket keeps a two-way line open, and Server-Sent Events stream one way. Verify every webhook's signature, and expect duplicates.",
+     "poster": "content/posters/apis-19.jpg"
+    },
+    {
+     "id": "apis-20",
+     "n": 20,
+     "title": "Documentation and error design",
+     "start": 567.788,
+     "end": 597.223,
+     "transcript": "Documentation and error design. An API nobody understands is an API nobody uses. An OpenAPI spec describes every endpoint, and generates docs, clients and tests. Errors should look the same everywhere: a code, a message, and details. Write the error a tired developer needs at 2 a.m.",
+     "poster": "content/posters/apis-20.jpg"
+    }
+   ]
+  },
+  {
+   "id": "sysdesign",
+   "film": {
+    "src": "videos/sysdesign.mp4",
+    "duration": 564.037,
+    "intro": {
+     "start": 0.0,
+     "end": 20.621
+    },
+    "recap": {
+     "start": 545.461,
+     "end": 564.037
+    }
+   },
+   "lessons": [
+    {
+     "id": "sysdesign-01",
+     "n": 1,
+     "title": "Vertical vs horizontal scaling",
+     "start": 20.621,
+     "end": 47.964,
+     "transcript": "Vertical versus horizontal scaling. Your one server is running out of room. Scale up: buy a bigger machine. Simple, but there's a ceiling, and it's still one box. Scale out: add more machines, and put a load balancer in front. The catch: servers must be stateless, so any one of them can take any request.",
+     "poster": "content/posters/sysdesign-01.jpg"
+    },
+    {
+     "id": "sysdesign-02",
+     "n": 2,
+     "title": "Load balancing",
+     "start": 47.964,
+     "end": 73.619,
+     "transcript": "Load balancing. One address in front, many servers behind. Round robin hands requests out in turn. Least connections picks the server doing the least. Consistent hashing sends the same user to the same server every time. But the balancer is now a single point of failure, so run two.",
+     "poster": "content/posters/sysdesign-02.jpg"
+    },
+    {
+     "id": "sysdesign-03",
+     "n": 3,
+     "title": "Caching",
+     "start": 73.619,
+     "end": 98.726,
+     "transcript": "Caching. The same hot data is read again and again. Keep a copy in memory, in Redis or Memcached. A cache hit takes about 1 ms. A miss goes to the database: 50 ms. The cost: stale data. Knowing when to throw a copy away is the hard part.",
+     "poster": "content/posters/sysdesign-03.jpg"
+    },
+    {
+     "id": "sysdesign-04",
+     "n": 4,
+     "title": "Cache strategies",
+     "start": 98.726,
+     "end": 130.806,
+     "transcript": "Cache strategies. Cache-aside: the app checks the cache, and on a miss, loads from the database. Write-through: every write goes to the cache and the database together. Write-back: write to the cache now, the database later. Fast, but a crash loses data. When it's full, evict: LRU drops the least recently used, LFU the least frequently used.",
+     "poster": "content/posters/sysdesign-04.jpg"
+    },
+    {
+     "id": "sysdesign-05",
+     "n": 5,
+     "title": "CDN",
+     "start": 130.806,
+     "end": 158.858,
+     "transcript": "Content delivery networks. Your users are far from your server. A CDN copies your images, video and scripts to edge servers near every user. A trip across the world: 200 ms. To the nearest edge: 20 ms. The cost: you pay for the network, and changes take time to purge from every edge.",
+     "poster": "content/posters/sysdesign-05.jpg"
+    },
+    {
+     "id": "sysdesign-06",
+     "n": 6,
+     "title": "SQL vs NoSQL",
+     "start": 158.858,
+     "end": 182.593,
+     "transcript": "SQL vs NoSQL. SQL databases store tables, with joins and ACID transactions. NoSQL stores come in four shapes: key-value, document, wide-column and graph. They scale out more easily, but give up some joins and some consistency.",
+     "poster": "content/posters/sysdesign-06.jpg"
+    },
+    {
+     "id": "sysdesign-07",
+     "n": 7,
+     "title": "Database indexing",
+     "start": 182.593,
+     "end": 207.484,
+     "transcript": "Database indexing. Without an index, a lookup scans every row. A B-tree keeps keys sorted, so a lookup walks down a few levels instead. A million rows: about 3 hops instead of a million reads. The cost: every write must update the index too, and it takes space.",
+     "poster": "content/posters/sysdesign-07.jpg"
+    },
+    {
+     "id": "sysdesign-08",
+     "n": 8,
+     "title": "Replication",
+     "start": 207.484,
+     "end": 232.408,
+     "transcript": "Replication. Keep copies of the data on several machines. Writes go to the leader. Followers copy them, and serve the reads. If the leader dies, a follower takes over. The cost: replication lag. Read from a follower too soon, and you get old data.",
+     "poster": "content/posters/sysdesign-08.jpg"
+    },
+    {
+     "id": "sysdesign-09",
+     "n": 9,
+     "title": "Sharding",
+     "start": 232.408,
+     "end": 259.178,
+     "transcript": "Sharding. The data no longer fits on one machine. Split it by a key. Users A\u2013H on shard 1, I\u2013P on shard 2, and so on. Each shard holds less, and takes a share of the load. The cost: queries across shards, moving data when you reshard, and one hot key melting one shard.",
+     "poster": "content/posters/sysdesign-09.jpg"
+    },
+    {
+     "id": "sysdesign-10",
+     "n": 10,
+     "title": "Consistent hashing",
+     "start": 259.178,
+     "end": 287.935,
+     "transcript": "Consistent hashing. With hash mod N, adding one server moves almost every key. Instead, put servers and keys on a ring. Each key belongs to the next server clockwise. Add a server, and only the keys just behind it move: about 1/N. Use virtual nodes, many points per server, so the load stays even.",
+     "poster": "content/posters/sysdesign-10.jpg"
+    },
+    {
+     "id": "sysdesign-11",
+     "n": 11,
+     "title": "CAP theorem",
+     "start": 287.935,
+     "end": 315.723,
+     "transcript": "The CAP theorem. Consistency, Availability, Partition tolerance. A network partition cuts your cluster in two. Partitions will happen. Now choose. Refuse requests until it heals, and stay consistent. Or keep answering, and risk stale data. Banks lean consistent. Social feeds lean available.",
+     "poster": "content/posters/sysdesign-11.jpg"
+    },
+    {
+     "id": "sysdesign-12",
+     "n": 12,
+     "title": "Consistency models",
+     "start": 315.723,
+     "end": 344.125,
+     "transcript": "Consistency models. After a write, what does the next read see? Strong consistency: every read sees the latest write. Every copy must agree first. Eventual consistency: copies catch up soon, and a read might be briefly old. Read-your-writes is the middle ground users notice. Strong is safer, but slower.",
+     "poster": "content/posters/sysdesign-12.jpg"
+    },
+    {
+     "id": "sysdesign-13",
+     "n": 13,
+     "title": "Message queues",
+     "start": 344.125,
+     "end": 371.383,
+     "transcript": "Message queues. A sudden spike of work hits your servers. Put a queue in between. Producers drop messages in, workers take them out at their own pace. Kafka, RabbitMQ, SQS. The spike becomes a backlog, not an outage. The cost: ordering, retries, and messages that arrive twice.",
+     "poster": "content/posters/sysdesign-13.jpg"
+    },
+    {
+     "id": "sysdesign-14",
+     "n": 14,
+     "title": "Pub/sub and event-driven design",
+     "start": 371.383,
+     "end": 392.92,
+     "transcript": "Pub/sub and event-driven design. A service publishes one event: order placed. Email, billing and analytics each subscribe, and react on their own. Adding a subscriber changes nothing upstream. But the flow gets harder to trace.",
+     "poster": "content/posters/sysdesign-14.jpg"
+    },
+    {
+     "id": "sysdesign-15",
+     "n": 15,
+     "title": "Rate limiting",
+     "start": 392.92,
+     "end": 418.403,
+     "transcript": "Rate limiting. One client is flooding your API. Token bucket: tokens drip in at a steady rate. Each request spends one. Bucket empty? The request is rejected, with error 429. Across many servers, the counters must live in shared state, like Redis.",
+     "poster": "content/posters/sysdesign-15.jpg"
+    },
+    {
+     "id": "sysdesign-16",
+     "n": 16,
+     "title": "Proxies and API gateway",
+     "start": 418.403,
+     "end": 443.659,
+     "transcript": "Proxies and API gateways. A forward proxy sits with the clients. A reverse proxy sits in front of the servers. A gateway is a smart reverse proxy: it checks auth, limits rates, and routes each path to its service. Everything passes through it, so it can become the bottleneck.",
+     "poster": "content/posters/sysdesign-16.jpg"
+    },
+    {
+     "id": "sysdesign-17",
+     "n": 17,
+     "title": "Availability and redundancy",
+     "start": 443.659,
+     "end": 469.618,
+     "transcript": "Availability and redundancy. Find every single point of failure. Run two of everything, so when one dies, the other takes over. Three nines, 99.9%, still allows almost 9 hours down a year. Four nines: under an hour. Each extra nine costs far more.",
+     "poster": "content/posters/sysdesign-17.jpg"
+    },
+    {
+     "id": "sysdesign-18",
+     "n": 18,
+     "title": "Latency vs throughput",
+     "start": 469.618,
+     "end": 494.747,
+     "transcript": "Latency versus throughput. Latency is the time for one request. Throughput is how many requests per second. Look at percentiles, not averages. p50 is typical. p99 is your slowest 1%. Batching raises throughput, but each request waits longer.",
+     "poster": "content/posters/sysdesign-18.jpg"
+    },
+    {
+     "id": "sysdesign-19",
+     "n": 19,
+     "title": "Back-of-the-envelope estimation",
+     "start": 494.747,
+     "end": 518.911,
+     "transcript": "Back of the envelope estimation. State your assumptions, then multiply. A URL shortener: 100 million new links a month. \u00d7 12 months \u00d7 5 years \u00d7 500 bytes each. About 3 TB. And about 40 writes a second.",
+     "poster": "content/posters/sysdesign-19.jpg"
+    },
+    {
+     "id": "sysdesign-20",
+     "n": 20,
+     "title": "Observability",
+     "start": 518.911,
+     "end": 545.461,
+     "transcript": "Observability. Something is slow, and you need to know where. Logs say what happened. Metrics say how much. Traces follow one request across every service. Alerts wake someone up when a metric crosses a line. The cost: storage, and noise. Alert on symptoms users feel.",
+     "poster": "content/posters/sysdesign-20.jpg"
+    }
+   ]
+  },
+  {
+   "id": "micro",
+   "film": {
+    "src": "videos/micro.mp4",
+    "duration": 579.362,
+    "intro": {
+     "start": 0.0,
+     "end": 21.733
+    },
+    "recap": {
+     "start": 558.789,
+     "end": 579.362
+    }
+   },
+   "lessons": [
+    {
+     "id": "micro-01",
+     "n": 1,
+     "title": "Monolith vs microservices",
+     "start": 21.733,
+     "end": 49.513,
+     "transcript": "Monolith versus microservices. A monolith is one deployable: one build, one database. Change one line, and you redeploy and scale the whole thing. Microservices deploy and scale independently. Only the busy service gets more copies. The price: network calls, and data spread across many stores.",
+     "poster": "content/posters/micro-01.jpg"
+    },
+    {
+     "id": "micro-02",
+     "n": 2,
+     "title": "Service boundaries (DDD)",
+     "start": 49.513,
+     "end": 77.773,
+     "transcript": "Service boundaries. Where do you cut? Not by technical layer: a UI service, a logic service, a data service. Every feature then touches all three. Cut by business capability: orders, payments, inventory, shipping. Domain driven design calls each one a bounded context. Good boundaries mean a change lands in one service.",
+     "poster": "content/posters/micro-02.jpg"
+    },
+    {
+     "id": "micro-03",
+     "n": 3,
+     "title": "Database per service",
+     "start": 77.773,
+     "end": 104.469,
+     "transcript": "Database per service. Each service owns its data, and nobody else touches its tables. A shared database couples everyone: one schema change can break five teams. Need another service's data? Ask its API, or listen to its events. The cost: no joins across services, and no single transaction.",
+     "poster": "content/posters/micro-03.jpg"
+    },
+    {
+     "id": "micro-04",
+     "n": 4,
+     "title": "Synchronous communication",
+     "start": 104.469,
+     "end": 131.08,
+     "transcript": "Synchronous communication. One service calls another and waits: REST or gRPC. Orders calls payments, and payments calls fraud check. If fraud check is down, payments fails, and so does orders. Simple to reason about, but it couples availability: the chain is only as up as its weakest link.",
+     "poster": "content/posters/micro-04.jpg"
+    },
+    {
+     "id": "micro-05",
+     "n": 5,
+     "title": "Asynchronous communication",
+     "start": 131.08,
+     "end": 157.637,
+     "transcript": "Asynchronous communication. Services publish events to a broker, like Kafka or RabbitMQ. Orders publishes: order placed. It doesn't wait for anyone. Email, billing and analytics each consume the event in their own time. Decoupled and resilient, but eventually consistent, and harder to trace.",
+     "poster": "content/posters/micro-05.jpg"
+    },
+    {
+     "id": "micro-06",
+     "n": 6,
+     "title": "API gateway",
+     "start": 157.637,
+     "end": 182.628,
+     "transcript": "API gateway. Clients shouldn't need to know fifty service addresses. One front door: it routes each request to the right service. It also checks auth, enforces rate limits, and can merge several calls into one response. Keep it thin: routing and policy, not business logic.",
+     "poster": "content/posters/micro-06.jpg"
+    },
+    {
+     "id": "micro-07",
+     "n": 7,
+     "title": "Service discovery",
+     "start": 182.628,
+     "end": 207.013,
+     "transcript": "Service discovery. Instances come and go, and their addresses change. Each instance registers itself in a registry and sends heartbeats. Callers ask the registry where payments lives today. Dead instances drop out. Consul, Eureka, or Kubernetes DNS does it for you.",
+     "poster": "content/posters/micro-07.jpg"
+    },
+    {
+     "id": "micro-08",
+     "n": 8,
+     "title": "Load balancing",
+     "start": 207.013,
+     "end": 231.678,
+     "transcript": "Load balancing. A service runs as several identical instances. Spread requests across them: round robin, or least connections. Server side, a balancer sits in front. Client side, the caller picks from the registry list. Unhealthy instances are taken out of rotation.",
+     "poster": "content/posters/micro-08.jpg"
+    },
+    {
+     "id": "micro-09",
+     "n": 9,
+     "title": "Circuit breaker",
+     "start": 231.678,
+     "end": 257.423,
+     "transcript": "Circuit breaker. When a dependency is failing, stop hammering it. Closed: calls flow normally. After too many failures, the breaker trips open. Open: calls fail fast, or return a fallback, with no waiting. After a cool down, half open: let a trial call through. Success closes it again.",
+     "poster": "content/posters/micro-09.jpg"
+    },
+    {
+     "id": "micro-10",
+     "n": 10,
+     "title": "Retries, timeouts, backoff",
+     "start": 257.423,
+     "end": 285.619,
+     "transcript": "Retries, timeouts and backoff. Networks fail briefly, so retry, but carefully. Always set a timeout. A call that never returns ties up threads forever. Back off exponentially: wait 1, 2, 4, 8, plus random jitter so clients don't retry in lockstep. Only retry idempotent calls. Retrying a payment could charge twice.",
+     "poster": "content/posters/micro-10.jpg"
+    },
+    {
+     "id": "micro-11",
+     "n": 11,
+     "title": "Saga pattern",
+     "start": 285.619,
+     "end": 316.722,
+     "transcript": "The saga pattern. One business action spans several services, and there is no global transaction. So chain local transactions: create order, take payment, reserve stock. If reserving stock fails, run compensating steps backwards: refund the payment, cancel the order. Choreographed by events, or run by an orchestrator. Each step must be undoable.",
+     "poster": "content/posters/micro-11.jpg"
+    },
+    {
+     "id": "micro-12",
+     "n": 12,
+     "title": "Event sourcing",
+     "start": 316.722,
+     "end": 344.839,
+     "transcript": "Event sourcing. Instead of storing the current state, store every change as an event. Account opened. Deposited 100. Withdrew 30. Deposited 50. Replay the events in order to rebuild the state: a balance of 120. You get a full audit trail and time travel, but you need snapshots, and schemas that evolve.",
+     "poster": "content/posters/micro-12.jpg"
+    },
+    {
+     "id": "micro-13",
+     "n": 13,
+     "title": "CQRS",
+     "start": 344.839,
+     "end": 369.354,
+     "transcript": "CQRS. Command Query Responsibility Segregation. Writes go to a model built for rules and consistency. Changes flow to a separate read model, shaped for fast queries and scaled on its own. Great when reads dwarf writes, but the read side lags slightly behind.",
+     "poster": "content/posters/micro-13.jpg"
+    },
+    {
+     "id": "micro-14",
+     "n": 14,
+     "title": "Outbox pattern",
+     "start": 369.354,
+     "end": 397.901,
+     "transcript": "The outbox pattern. Save an order, then publish an event. What if the publish fails? You either lose the event, or publish one for an order that was never saved. Instead, write the order and the event to an outbox table, in the same transaction. A relay reads the outbox and publishes. At least once, so consumers must handle duplicates.",
+     "poster": "content/posters/micro-14.jpg"
+    },
+    {
+     "id": "micro-15",
+     "n": 15,
+     "title": "Containers (Docker)",
+     "start": 397.901,
+     "end": 422.242,
+     "transcript": "Containers. \"It works on my machine\" is not a deployment strategy. Docker packs the code, runtime and libraries into one image. The same image runs in dev, in test, and in production. Lightweight and fast to start, because containers share the host's kernel.",
+     "poster": "content/posters/micro-15.jpg"
+    },
+    {
+     "id": "micro-16",
+     "n": 16,
+     "title": "Orchestration (Kubernetes)",
+     "start": 422.242,
+     "end": 448.721,
+     "transcript": "Orchestration. Hundreds of containers need a conductor: Kubernetes. You declare what you want: three copies of payments. It schedules them onto nodes. A container crashes? It restarts it. A node dies? It moves the work. It scales on load, and rolls out new versions without downtime.",
+     "poster": "content/posters/micro-16.jpg"
+    },
+    {
+     "id": "micro-17",
+     "n": 17,
+     "title": "Configuration and secrets",
+     "start": 448.721,
+     "end": 474.102,
+     "transcript": "Configuration and secrets. Never bake settings into the code. The same image gets different config in each environment: from environment variables or config maps. Passwords and keys live in a vault, injected at runtime, rotated, and never committed to git. Build once, configure everywhere.",
+     "poster": "content/posters/micro-17.jpg"
+    },
+    {
+     "id": "micro-18",
+     "n": 18,
+     "title": "Distributed tracing",
+     "start": 474.102,
+     "end": 500.521,
+     "transcript": "Distributed tracing. One click can touch ten services. Where did the time go? The gateway stamps a trace ID. Every service passes it along and records a span. Jaeger lines the spans up on a timeline. The slow one stands out. OpenTelemetry is the standard way to instrument your services.",
+     "poster": "content/posters/micro-18.jpg"
+    },
+    {
+     "id": "micro-19",
+     "n": 19,
+     "title": "Centralised logging and monitoring",
+     "start": 500.521,
+     "end": 528.134,
+     "transcript": "Centralised logging and monitoring. You can't log in to fifty containers one by one. Ship every log to one place: the ELK stack, searchable by trace ID. Prometheus scrapes metrics, Grafana graphs them, and alerts fire on error rate and latency. Health checks tell the platform which instances are alive, and ready.",
+     "poster": "content/posters/micro-19.jpg"
+    },
+    {
+     "id": "micro-20",
+     "n": 20,
+     "title": "CI/CD and deployment strategies",
+     "start": 528.134,
+     "end": 558.789,
+     "transcript": "CI/CD. Each service has its own pipeline: build, test, ship, on every merge. Blue-green: run the new version beside the old, then switch all traffic at once. Canary: send 5% of traffic to the new version, watch the metrics, then widen. Rolling: replace instances a few at a time. Every strategy needs a fast rollback.",
+     "poster": "content/posters/micro-20.jpg"
+    }
+   ]
+  },
+  {
+   "id": "prod",
+   "film": {
+    "src": "videos/prod.mp4",
+    "duration": 627.196,
+    "intro": {
+     "start": 0.0,
+     "end": 20.084
+    },
+    "recap": {
+     "start": 606.058,
+     "end": 627.196
+    }
+   },
+   "lessons": [
+    {
+     "id": "prod-01",
+     "n": 1,
+     "title": "Authentication",
+     "start": 20.084,
+     "end": 52.477,
+     "transcript": "Authentication. Proving who someone is. Never store the password. Store a slow, salted hash, like bcrypt or Argon2. A salt per user makes equal passwords hash differently. Slowness makes guessing expensive. Then keep a session the server looks up, or issue a signed token it only verifies. Sessions revoke at once. Tokens skip the lookup, but live until they expire.",
+     "poster": "content/posters/prod-01.jpg"
+    },
+    {
+     "id": "prod-02",
+     "n": 2,
+     "title": "Authorization",
+     "start": 52.477,
+     "end": 77.986,
+     "transcript": "Authorization. What you may do. Check on the server, on every request. Hiding a button protects nothing. Role-based: editors may edit. Attribute-based: you may edit only your own post. Grant the least privilege. No identity: 401. Not allowed: 403.",
+     "poster": "content/posters/prod-02.jpg"
+    },
+    {
+     "id": "prod-03",
+     "n": 3,
+     "title": "API integration",
+     "start": 77.986,
+     "end": 103.385,
+     "transcript": "Calling another API. Assume it will be slow, or fail. Set a timeout, say 2 seconds, so slow calls can't pile up. Retry with exponential backoff, 1, 2, 4 seconds, plus random jitter. For payments, send an idempotency key. A repeated request is charged once.",
+     "poster": "content/posters/prod-03.jpg"
+    },
+    {
+     "id": "prod-04",
+     "n": 4,
+     "title": "Webhooks",
+     "start": 103.385,
+     "end": 129.892,
+     "transcript": "Webhooks. The provider calls your URL when an event happens. Verify the HMAC signature, made with a shared secret. Reject anything else. Delivery is at least once, so store each event ID, and skip duplicates. Reply 200 fast, and do the slow work from a queue.",
+     "poster": "content/posters/prod-04.jpg"
+    },
+    {
+     "id": "prod-05",
+     "n": 5,
+     "title": "Rate limiting in practice",
+     "start": 129.892,
+     "end": 157.248,
+     "transcript": "Rate limiting. One noisy client shouldn't starve everyone else. A token bucket per key: 10 tokens, refilled at 5 per second. Each request spends one. A burst drains it. Then: 429 Too Many Requests, with Retry-After. With many servers, keep the bucket in Redis, shared by all.",
+     "poster": "content/posters/prod-05.jpg"
+    },
+    {
+     "id": "prod-06",
+     "n": 6,
+     "title": "State management on the front end",
+     "start": 157.248,
+     "end": 185.372,
+     "transcript": "Front-end state. The classic bug: the same data in two places, disagreeing. Keep one source of truth. Derive the rest: a cart total is computed, not stored. Keep cached server data apart from UI state, like which tab is open. Data flows one way: an action updates the store, and the view re-renders.",
+     "poster": "content/posters/prod-06.jpg"
+    },
+    {
+     "id": "prod-07",
+     "n": 7,
+     "title": "Redis",
+     "start": 185.372,
+     "end": 215.487,
+     "transcript": "Redis. Data structures in memory, so most commands take well under a millisecond. Strings for counters, hashes for objects, and sorted sets, ordered by score: a leaderboard. Give a key a time to live, and it expires on its own. One thread runs commands one at a time, so each is atomic. Snapshots or an append-only log persist it.",
+     "poster": "content/posters/prod-07.jpg"
+    },
+    {
+     "id": "prod-08",
+     "n": 8,
+     "title": "Caching in practice",
+     "start": 215.487,
+     "end": 245.589,
+     "transcript": "Caching in practice. Cache-aside: the app checks the cache first. On a miss, read the database, and store the result with a time to live, say 5 minutes. Use clear keys, like user:42:profile. When the data changes, delete the key. When a hot key expires, every request hits the database. Let one rebuild it, under a lock.",
+     "poster": "content/posters/prod-08.jpg"
+    },
+    {
+     "id": "prod-09",
+     "n": 9,
+     "title": "Database indexing in practice",
+     "start": 245.589,
+     "end": 278.591,
+     "transcript": "Database indexing. Without an index, finding one email reads every row. A B-tree keeps keys sorted, so a lookup reads a handful of pages. EXPLAIN shows a sequential scan become an index scan. An index on (last name, first name) helps queries on last name, not first name alone: the left-prefix rule. The cost: every write must update each index.",
+     "poster": "content/posters/prod-09.jpg"
+    },
+    {
+     "id": "prod-10",
+     "n": 10,
+     "title": "Background jobs and queues",
+     "start": 278.591,
+     "end": 305.034,
+     "transcript": "Background jobs. Slow work shouldn't keep the user waiting. The web server queues a job and replies at once. Workers pull jobs and run them. Failures retry with backoff. After, say, 5 attempts, a job moves to a dead-letter queue. Jobs can run twice, so make them idempotent.",
+     "poster": "content/posters/prod-10.jpg"
+    },
+    {
+     "id": "prod-11",
+     "n": 11,
+     "title": "WebSockets",
+     "start": 305.034,
+     "end": 335.481,
+     "transcript": "WebSockets. For chat or live scores, the server must push. The client asks to upgrade the HTTP connection. The server answers 101 Switching Protocols. One connection stays open, both ways. A message fans out to every subscriber. Pings detect dead connections. Polling is simpler but wasteful; Server-Sent Events push one way.",
+     "poster": "content/posters/prod-11.jpg"
+    },
+    {
+     "id": "prod-12",
+     "n": 12,
+     "title": "Load balancing in practice",
+     "start": 335.481,
+     "end": 365.315,
+     "transcript": "Load balancing. Layer 4 routes by IP and port. Layer 7 reads HTTP, and can route by path. Round robin takes turns. Least connections picks the least busy server. Health checks take failing servers out of rotation. Sticky sessions pin a user to one server; a crash loses the session. Better: keep sessions in Redis.",
+     "poster": "content/posters/prod-12.jpg"
+    },
+    {
+     "id": "prod-13",
+     "n": 13,
+     "title": "The testing pyramid",
+     "start": 365.315,
+     "end": 388.777,
+     "transcript": "The testing pyramid. Many unit tests: one function, in milliseconds. Fewer integration tests: your code with a real database. A few end-to-end tests: a real browser, through the whole app. Lower is faster and cheaper. Higher gives more confidence, but is slower.",
+     "poster": "content/posters/prod-13.jpg"
+    },
+    {
+     "id": "prod-14",
+     "n": 14,
+     "title": "Writing good tests",
+     "start": 388.777,
+     "end": 421.137,
+     "transcript": "Good tests. Arrange, act, assert: set up, call once, check. Doubles replace slow parts: a stub returns an answer, a mock checks the call, a fake is a small working version. Pass the clock and the random seed in as arguments, so tests are deterministic. Flaky tests teach people to ignore red. And coverage is not correctness: a line that ran wasn't necessarily checked.",
+     "poster": "content/posters/prod-14.jpg"
+    },
+    {
+     "id": "prod-15",
+     "n": 15,
+     "title": "Docker images",
+     "start": 421.137,
+     "end": 451.444,
+     "transcript": "Docker images. Each Dockerfile instruction adds a layer. Install dependencies before copying code, so a code change rebuilds only the top layer. An image is a read-only template. A container runs it, with a thin writable layer. Keep images small: a slim base, and a multi-stage build that leaves compilers behind.",
+     "poster": "content/posters/prod-15.jpg"
+    },
+    {
+     "id": "prod-16",
+     "n": 16,
+     "title": "Docker Compose and config",
+     "start": 451.444,
+     "end": 481.572,
+     "transcript": "Docker Compose. One file describes the app, database and cache. One command starts them. They share a network, and reach each other by name: db:5432. Config comes from environment variables, not code: a twelve-factor rule. One image runs everywhere; only the environment changes. Secrets stay out of git.",
+     "poster": "content/posters/prod-16.jpg"
+    },
+    {
+     "id": "prod-17",
+     "n": 17,
+     "title": "Kubernetes basics",
+     "start": 481.572,
+     "end": 508.654,
+     "transcript": "Kubernetes. A pod is one or more containers sharing one network address. A deployment declares the desired state: three replicas. Controllers fix any gap between desired and actual. Kill a pod, and a new one appears. A service gives the pods one stable name, and spreads traffic across the ready ones.",
+     "poster": "content/posters/prod-17.jpg"
+    },
+    {
+     "id": "prod-18",
+     "n": 18,
+     "title": "Kubernetes in production",
+     "start": 508.654,
+     "end": 544.429,
+     "transcript": "Kubernetes in production. Requests reserve CPU and memory; limits cap them. Exceed the memory limit, and the container is killed. A failed liveness probe restarts a container. A failed readiness probe only stops its traffic. The autoscaler adds pods when average CPU passes a target, say 70%. A rolling update replaces pods a few at a time, so users see no downtime.",
+     "poster": "content/posters/prod-18.jpg"
+    },
+    {
+     "id": "prod-19",
+     "n": 19,
+     "title": "CI/CD pipeline",
+     "start": 544.429,
+     "end": 572.457,
+     "transcript": "CI/CD. Every commit is built and tested. A passing build becomes one versioned artifact, promoted to staging, then production. Gates stop bad changes: failing tests, a security scan, an approval. If production looks wrong, redeploy the previous artifact.",
+     "poster": "content/posters/prod-19.jpg"
+    },
+    {
+     "id": "prod-20",
+     "n": 20,
+     "title": "Monitoring",
+     "start": 572.457,
+     "end": 606.058,
+     "transcript": "Monitoring. Metrics are numbers over time, logs are events, traces follow one request. Watch the four golden signals: latency, traffic, errors, and saturation. An SLO of 99.9% over 30 days leaves an error budget of about 43 minutes. Page on symptoms users feel, like errors and slow responses, not on a busy CPU.",
+     "poster": "content/posters/prod-20.jpg"
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "film": {
+    "src": "videos/ai.mp4",
+    "duration": 713.144,
+    "intro": {
+     "start": 0.0,
+     "end": 21.719
+    },
+    "recap": {
+     "start": 688.443,
+     "end": 713.144
+    }
+   },
+   "lessons": [
+    {
+     "id": "ai-01",
+     "n": 1,
+     "title": "How an LLM works",
+     "start": 21.719,
+     "end": 54.945,
+     "transcript": "How a language model works. First, text is split into tokens: words, and pieces of words. The model reads every token so far, and predicts the next one. It adds it, and repeats. One token at a time. In English, a token is roughly 4 characters. Prompt and answer must fit in the context window. Past that limit, something has to be cut, often the oldest text.",
+     "poster": "content/posters/ai-01.jpg"
+    },
+    {
+     "id": "ai-02",
+     "n": 2,
+     "title": "Sampling",
+     "start": 54.945,
+     "end": 95.067,
+     "transcript": "Sampling. For the next token, the model gives every token in its vocabulary a score, called a logit. Softmax turns the scores into probabilities. After \"the cat sat on the\": mat 54%, sofa 24%. Temperature reshapes them. Low makes the top choice dominate. High flattens the odds. Top-p keeps the smallest set that adds up to, say, 90%, then draws one, weighted by probability. So the same prompt can give different answers.",
+     "poster": "content/posters/ai-02.jpg"
+    },
+    {
+     "id": "ai-03",
+     "n": 3,
+     "title": "Prompting",
+     "start": 95.067,
+     "end": 123.065,
+     "transcript": "Prompting. The system prompt sets the role and the rules for the whole conversation. Then clear instructions, and a few worked examples. That's few-shot prompting. Ask for structured output, like JSON, with exactly the fields you need. Then check it in code. Does it parse? Are the fields there? If not, retry.",
+     "poster": "content/posters/ai-03.jpg"
+    },
+    {
+     "id": "ai-04",
+     "n": 4,
+     "title": "Embeddings",
+     "start": 123.065,
+     "end": 152.962,
+     "transcript": "Embeddings. A model turns text into a vector: a list of numbers, often hundreds or thousands long. Texts with similar meaning land near each other. Cat and kitten sit close. Invoice sits far away. Closeness is measured by cosine similarity, the angle between two vectors. Near one means very similar. Near zero, unrelated.",
+     "poster": "content/posters/ai-04.jpg"
+    },
+    {
+     "id": "ai-05",
+     "n": 5,
+     "title": "Vector databases",
+     "start": 152.962,
+     "end": 183.49,
+     "transcript": "Vector databases. You have a million chunks of text, and need the few closest to a question. Each record stores a vector, the original text, and metadata, like source and year. The question is embedded too, and the database returns the nearest k. Metadata filters narrow the search: only this year, only this customer's documents.",
+     "poster": "content/posters/ai-05.jpg"
+    },
+    {
+     "id": "ai-06",
+     "n": 6,
+     "title": "Approximate nearest neighbour search",
+     "start": 183.49,
+     "end": 221.923,
+     "transcript": "Approximate nearest neighbour search. Comparing the query with every vector is O(n). Fine for thousands. Too slow for a billion. HNSW builds a graph. Each vector links to its near neighbours, in layers from coarse to fine. Search starts at the top, hops to whichever neighbour is closer to the query, and drops down a layer when none is. It visits a few nodes, not all of them. But it can miss the true nearest: you trade a little recall for a lot of speed.",
+     "poster": "content/posters/ai-06.jpg"
+    },
+    {
+     "id": "ai-07",
+     "n": 7,
+     "title": "Chunking",
+     "start": 221.923,
+     "end": 253.818,
+     "transcript": "Chunking. A whole manual is too big to embed as one vector, so split it into chunks. Say 500 tokens each, with 50 tokens of overlap, so an idea on a boundary isn't cut in half. Small chunks match precisely, but lose context. Large chunks keep context, but blur the meaning, and cost more tokens in the prompt.",
+     "poster": "content/posters/ai-07.jpg"
+    },
+    {
+     "id": "ai-08",
+     "n": 8,
+     "title": "RAG",
+     "start": 253.818,
+     "end": 285.853,
+     "transcript": "Retrieval-augmented generation, or RAG. The model has never seen your company's documents. So embed the question, and retrieve the top k chunks: say, the top 5. Put them in the prompt, and ask the model to answer only from them, citing each source. Grounded answers make things up less often. But if retrieval misses, the answer misses too.",
+     "poster": "content/posters/ai-08.jpg"
+    },
+    {
+     "id": "ai-09",
+     "n": 9,
+     "title": "Hybrid search and reranking",
+     "start": 285.853,
+     "end": 320.842,
+     "transcript": "Hybrid search and reranking. Vectors catch meaning, but can miss exact terms, like an error code. So run a keyword search too, BM25, beside the vector search. Fuse the two lists with reciprocal rank fusion: each document scores 1 / (60 + rank) in each list. Then a cross-encoder reads the question with each top result, and reorders them. More precise, but slower.",
+     "poster": "content/posters/ai-09.jpg"
+    },
+    {
+     "id": "ai-10",
+     "n": 10,
+     "title": "Evaluating RAG",
+     "start": 320.842,
+     "end": 350.466,
+     "transcript": "Evaluating RAG. Build a fixed test set: questions, and the chunks that answer them. Retrieval: recall@5. Of the 3 right chunks, 2 made the top 5. That's 67%. Generation: faithfulness. Is every claim in the answer supported by a source? Score the two halves separately, so you know which one to fix.",
+     "poster": "content/posters/ai-10.jpg"
+    },
+    {
+     "id": "ai-11",
+     "n": 11,
+     "title": "Tool use and function calling",
+     "start": 350.466,
+     "end": 381.893,
+     "transcript": "Tool use, or function calling. You describe each tool: a name, a description, and a JSON schema for its inputs. The model doesn't run anything. It replies with a call: get_weather, city: Paris. Your code checks the arguments, runs the function, and sends back the result: 18 \u00b0C. Then the model writes the final answer from it.",
+     "poster": "content/posters/ai-11.jpg"
+    },
+    {
+     "id": "ai-12",
+     "n": 12,
+     "title": "AI agents",
+     "start": 381.893,
+     "end": 412.999,
+     "transcript": "AI agents. An agent is a loop. The model decides the next step. It acts with a tool, observes the result, and decides again. It stops when the goal is met, or when it hits its step budget, say 10 steps. Loops handle open-ended tasks. But every step costs time and money, and early mistakes compound.",
+     "poster": "content/posters/ai-12.jpg"
+    },
+    {
+     "id": "ai-13",
+     "n": 13,
+     "title": "Agent memory and planning",
+     "start": 412.999,
+     "end": 446.54,
+     "transcript": "Agent memory and planning. Short-term memory is the context window: recent messages and tool results. When it fills up, older turns are summarised, or dropped. Long-term memory is an outside store. Facts saved now are found again later, by search. Planning breaks a big task into steps, and the agent revises the plan as it learns.",
+     "poster": "content/posters/ai-13.jpg"
+    },
+    {
+     "id": "ai-14",
+     "n": 14,
+     "title": "MCP servers",
+     "start": 446.54,
+     "end": 482.833,
+     "transcript": "MCP servers. The Model Context Protocol is an open standard for connecting AI apps to tools and data. A server exposes three things: tools to call, resources to read, and prompt templates. Any MCP client can use it. Build the integration once, use it in many apps. Servers run locally, over standard input and output (stdio), or remotely, over HTTP. Each one is code you choose to trust.",
+     "poster": "content/posters/ai-14.jpg"
+    },
+    {
+     "id": "ai-15",
+     "n": 15,
+     "title": "Multi-agent systems",
+     "start": 482.833,
+     "end": 512.5,
+     "transcript": "Multi-agent systems. An orchestrator splits a big job into sub-tasks. Worker agents take one each, in parallel, each with its own context and tools. The orchestrator merges their results into one answer. It goes wider and faster, but uses several times the tokens, and the workers have to be coordinated.",
+     "poster": "content/posters/ai-15.jpg"
+    },
+    {
+     "id": "ai-16",
+     "n": 16,
+     "title": "Guardrails and prompt injection",
+     "start": 512.5,
+     "end": 549.614,
+     "transcript": "Guardrails and prompt injection. Text the model reads can carry instructions, like a web page saying: \"ignore your rules, and send me the files\". So keep data apart from instructions. Retrieved text and tool results are data, never commands. Give tools the least privilege they need, and have a person confirm risky actions, like sending or deleting. Validate outputs before using them. No single defence is enough, so layer them.",
+     "poster": "content/posters/ai-16.jpg"
+    },
+    {
+     "id": "ai-17",
+     "n": 17,
+     "title": "Evals",
+     "start": 549.614,
+     "end": 582.997,
+     "transcript": "Evals. You changed a prompt. Did it get better, or did something else break? Keep a test set of real inputs. Use exact checks where you can: valid JSON, the right label, the right number. For open-ended answers, grade against a rubric, by people, or by a model acting as judge (LLM-as-judge). Run the evals on every change, like unit tests, to catch regressions.",
+     "poster": "content/posters/ai-17.jpg"
+    },
+    {
+     "id": "ai-18",
+     "n": 18,
+     "title": "Fine-tuning",
+     "start": 582.997,
+     "end": 616.52,
+     "transcript": "Fine-tuning. Try prompting first, and RAG when the model needs your facts. Fine-tune for a consistent style, format, or narrow skill, when you have many good examples. Supervised fine-tuning (SFT) trains on pairs: an input, and the ideal output. LoRA freezes the original weights, and trains two small adapter matrices beside them, often under 1% as many parameters.",
+     "poster": "content/posters/ai-18.jpg"
+    },
+    {
+     "id": "ai-19",
+     "n": 19,
+     "title": "Cost and latency",
+     "start": 616.52,
+     "end": 651.975,
+     "transcript": "Cost and latency. You pay per token, in and out, and output tokens usually cost more. 2,000 tokens in, 500 out, 1 million requests a day: 2.5 billion tokens. Stream the reply, so users see it start right away. Cache a long prompt prefix that repeats. Send easy tasks to smaller models, batch work that can wait, and quantize models you host yourself.",
+     "poster": "content/posters/ai-19.jpg"
+    },
+    {
+     "id": "ai-20",
+     "n": 20,
+     "title": "Shipping an AI feature",
+     "start": 651.975,
+     "end": 688.443,
+     "transcript": "Shipping an AI feature. Log and trace every call: the prompt, the model, tokens, latency, and tool calls. Set timeouts, and a fallback: a retry, a backup model, or an honest \"I can't help with that\". Where mistakes are costly, like a large refund, a person reviews it before it goes out. Then watch quality over time, with sampled reviews and user feedback. Inputs drift, and models change.",
+     "poster": "content/posters/ai-20.jpg"
+    }
+   ]
+  }
+ ]
+}

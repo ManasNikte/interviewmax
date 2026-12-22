@@ -1,0 +1,797 @@
+{
+ "total": 579.362,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 21.733
+  },
+  {
+   "n": 1,
+   "start": 21.733,
+   "end": 49.513
+  },
+  {
+   "n": 2,
+   "start": 49.513,
+   "end": 77.773
+  },
+  {
+   "n": 3,
+   "start": 77.773,
+   "end": 104.469
+  },
+  {
+   "n": 4,
+   "start": 104.469,
+   "end": 131.08
+  },
+  {
+   "n": 5,
+   "start": 131.08,
+   "end": 157.637
+  },
+  {
+   "n": 6,
+   "start": 157.637,
+   "end": 182.628
+  },
+  {
+   "n": 7,
+   "start": 182.628,
+   "end": 207.013
+  },
+  {
+   "n": 8,
+   "start": 207.013,
+   "end": 231.678
+  },
+  {
+   "n": 9,
+   "start": 231.678,
+   "end": 257.423
+  },
+  {
+   "n": 10,
+   "start": 257.423,
+   "end": 285.619
+  },
+  {
+   "n": 11,
+   "start": 285.619,
+   "end": 316.722
+  },
+  {
+   "n": 12,
+   "start": 316.722,
+   "end": 344.839
+  },
+  {
+   "n": 13,
+   "start": 344.839,
+   "end": 369.354
+  },
+  {
+   "n": 14,
+   "start": 369.354,
+   "end": 397.901
+  },
+  {
+   "n": 15,
+   "start": 397.901,
+   "end": 422.242
+  },
+  {
+   "n": 16,
+   "start": 422.242,
+   "end": 448.721
+  },
+  {
+   "n": 17,
+   "start": 448.721,
+   "end": 474.102
+  },
+  {
+   "n": 18,
+   "start": 474.102,
+   "end": 500.521
+  },
+  {
+   "n": 19,
+   "start": 500.521,
+   "end": 528.134
+  },
+  {
+   "n": 20,
+   "start": 528.134,
+   "end": 558.789
+  },
+  {
+   "n": 21,
+   "start": 558.789,
+   "end": 579.362
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Microservices split one big application / into small services that talk over the network.",
+   "cap": "Microservices split one big application into small services that talk over the network.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 8.315
+  },
+  {
+   "scene": 0,
+   "say": "That buys independent teams, deploys and scaling, / and it costs you a distributed system.",
+   "cap": "That buys independent teams, deploys and scaling, and it costs you a distributed system.",
+   "hold": 0,
+   "start": 8.865,
+   "end": 14.955
+  },
+  {
+   "scene": 0,
+   "say": "Here are twenty concepts you need: / what each one solves, and what it costs.",
+   "cap": "Here are twenty concepts you need: what each one solves, and what it costs.",
+   "hold": 0,
+   "start": 15.505,
+   "end": 20.033
+  },
+  {
+   "scene": 1,
+   "say": "Monolith versus microservices. / A monolith is one deployable: one build, one database.",
+   "cap": "Monolith versus microservices. A monolith is one deployable: one build, one database.",
+   "hold": 0,
+   "start": 23.033,
+   "end": 30.311
+  },
+  {
+   "scene": 1,
+   "say": "Change one line, / and you redeploy and scale the whole thing.",
+   "cap": "Change one line, and you redeploy and scale the whole thing.",
+   "hold": 0,
+   "start": 30.861,
+   "end": 34.682
+  },
+  {
+   "scene": 1,
+   "say": "Microservices deploy and scale independently. / Only the busy service gets more copies.",
+   "cap": "Microservices deploy and scale independently. Only the busy service gets more copies.",
+   "hold": 1.5,
+   "start": 35.232,
+   "end": 41.565
+  },
+  {
+   "scene": 1,
+   "say": "The price: network calls, / and data spread across many stores.",
+   "cap": "The price: network calls, and data spread across many stores.",
+   "hold": 0,
+   "start": 43.615,
+   "end": 47.813
+  },
+  {
+   "scene": 2,
+   "say": "Service boundaries. / Where do you cut?",
+   "cap": "Service boundaries. Where do you cut?",
+   "hold": 0,
+   "start": 50.813,
+   "end": 53.39
+  },
+  {
+   "scene": 2,
+   "say": "Not by technical layer: / a U I service, a logic service, a data service. / Every feature then touches all three.",
+   "cap": "Not by technical layer: a UI service, a logic service, a data service. Every feature then touches all three.",
+   "hold": 0,
+   "start": 53.94,
+   "end": 61.804
+  },
+  {
+   "scene": 2,
+   "say": "Cut by business capability: / orders, payments, inventory, shipping. / Domain driven design calls each one a bounded context.",
+   "cap": "Cut by business capability: orders, payments, inventory, shipping. Domain driven design calls each one a bounded context.",
+   "hold": 1,
+   "start": 62.354,
+   "end": 71.036
+  },
+  {
+   "scene": 2,
+   "say": "Good boundaries mean a change lands in one service.",
+   "cap": "Good boundaries mean a change lands in one service.",
+   "hold": 0,
+   "start": 72.586,
+   "end": 76.073
+  },
+  {
+   "scene": 3,
+   "say": "Database per service. / Each service owns its data, and nobody else touches its tables.",
+   "cap": "Database per service. Each service owns its data, and nobody else touches its tables.",
+   "hold": 0,
+   "start": 79.073,
+   "end": 85.247
+  },
+  {
+   "scene": 3,
+   "say": "A shared database couples everyone: / one schema change can break five teams.",
+   "cap": "A shared database couples everyone: one schema change can break five teams.",
+   "hold": 1,
+   "start": 85.797,
+   "end": 90.928
+  },
+  {
+   "scene": 3,
+   "say": "Need another service's data? / Ask its A P I, or listen to its events.",
+   "cap": "Need another service's data? Ask its API, or listen to its events.",
+   "hold": 0,
+   "start": 92.478,
+   "end": 97.521
+  },
+  {
+   "scene": 3,
+   "say": "The cost: no joins across services, / and no single transaction.",
+   "cap": "The cost: no joins across services, and no single transaction.",
+   "hold": 0,
+   "start": 98.071,
+   "end": 102.769
+  },
+  {
+   "scene": 4,
+   "say": "Synchronous communication. / One service calls another and waits: rest or G R P C.",
+   "cap": "Synchronous communication. One service calls another and waits: REST or gRPC.",
+   "hold": 0,
+   "start": 105.769,
+   "end": 111.97
+  },
+  {
+   "scene": 4,
+   "say": "Orders calls payments, / and payments calls fraud check.",
+   "cap": "Orders calls payments, and payments calls fraud check.",
+   "hold": 0,
+   "start": 112.52,
+   "end": 116.039
+  },
+  {
+   "scene": 4,
+   "say": "If fraud check is down, / payments fails, and so does orders.",
+   "cap": "If fraud check is down, payments fails, and so does orders.",
+   "hold": 1.5,
+   "start": 116.589,
+   "end": 120.761
+  },
+  {
+   "scene": 4,
+   "say": "Simple to reason about, / but it couples availability: / the chain is only as up as its weakest link.",
+   "cap": "Simple to reason about, but it couples availability: the chain is only as up as its weakest link.",
+   "hold": 0,
+   "start": 122.811,
+   "end": 129.38
+  },
+  {
+   "scene": 5,
+   "say": "Asynchronous communication. / Services publish events to a broker, like Kafka or Rabbit M Q.",
+   "cap": "Asynchronous communication. Services publish events to a broker, like Kafka or RabbitMQ.",
+   "hold": 0,
+   "start": 132.38,
+   "end": 139.232
+  },
+  {
+   "scene": 5,
+   "say": "Orders publishes: order placed. / It doesn't wait for anyone.",
+   "cap": "Orders publishes: order placed. It doesn't wait for anyone.",
+   "hold": 0,
+   "start": 139.782,
+   "end": 143.774
+  },
+  {
+   "scene": 5,
+   "say": "Email, billing and analytics each consume the event / in their own time.",
+   "cap": "Email, billing and analytics each consume the event in their own time.",
+   "hold": 1.5,
+   "start": 144.324,
+   "end": 148.967
+  },
+  {
+   "scene": 5,
+   "say": "Decoupled and resilient, / but eventually consistent, and harder to trace.",
+   "cap": "Decoupled and resilient, but eventually consistent, and harder to trace.",
+   "hold": 0,
+   "start": 151.017,
+   "end": 155.937
+  },
+  {
+   "scene": 6,
+   "say": "A P I gateway. / Clients shouldn't need to know fifty service addresses.",
+   "cap": "API gateway. Clients shouldn't need to know fifty service addresses.",
+   "hold": 0,
+   "start": 158.937,
+   "end": 163.545
+  },
+  {
+   "scene": 6,
+   "say": "One front door: / it routes each request to the right service.",
+   "cap": "One front door: it routes each request to the right service.",
+   "hold": 0,
+   "start": 164.095,
+   "end": 167.94
+  },
+  {
+   "scene": 6,
+   "say": "It also checks auth, / enforces rate limits, / and can merge several calls into one response.",
+   "cap": "It also checks auth, enforces rate limits, and can merge several calls into one response.",
+   "hold": 1,
+   "start": 168.49,
+   "end": 175.145
+  },
+  {
+   "scene": 6,
+   "say": "Keep it thin: / routing and policy, not business logic.",
+   "cap": "Keep it thin: routing and policy, not business logic.",
+   "hold": 0,
+   "start": 176.695,
+   "end": 180.928
+  },
+  {
+   "scene": 7,
+   "say": "Service discovery. / Instances come and go, and their addresses change.",
+   "cap": "Service discovery. Instances come and go, and their addresses change.",
+   "hold": 0,
+   "start": 183.928,
+   "end": 188.595
+  },
+  {
+   "scene": 7,
+   "say": "Each instance registers itself in a registry / and sends heartbeats.",
+   "cap": "Each instance registers itself in a registry and sends heartbeats.",
+   "hold": 0,
+   "start": 189.145,
+   "end": 193.968
+  },
+  {
+   "scene": 7,
+   "say": "Callers ask the registry where payments lives today. / Dead instances drop out.",
+   "cap": "Callers ask the registry where payments lives today. Dead instances drop out.",
+   "hold": 1,
+   "start": 194.518,
+   "end": 199.797
+  },
+  {
+   "scene": 7,
+   "say": "Consul, Eureka, / or Kubernetes D N S does it for you.",
+   "cap": "Consul, Eureka, or Kubernetes DNS does it for you.",
+   "hold": 0,
+   "start": 201.347,
+   "end": 205.313
+  },
+  {
+   "scene": 8,
+   "say": "Load balancing. / A service runs as several identical instances.",
+   "cap": "Load balancing. A service runs as several identical instances.",
+   "hold": 0,
+   "start": 208.313,
+   "end": 212.909
+  },
+  {
+   "scene": 8,
+   "say": "Spread requests across them: / round robin, or least connections.",
+   "cap": "Spread requests across them: round robin, or least connections.",
+   "hold": 1.5,
+   "start": 213.459,
+   "end": 217.627
+  },
+  {
+   "scene": 8,
+   "say": "Server side, a balancer sits in front. / Client side, the caller picks from the registry list.",
+   "cap": "Server side, a balancer sits in front. Client side, the caller picks from the registry list.",
+   "hold": 0,
+   "start": 219.677,
+   "end": 225.906
+  },
+  {
+   "scene": 8,
+   "say": "Unhealthy instances / are taken out of rotation.",
+   "cap": "Unhealthy instances are taken out of rotation.",
+   "hold": 0,
+   "start": 226.456,
+   "end": 229.978
+  },
+  {
+   "scene": 9,
+   "say": "Circuit breaker. / When a dependency is failing, stop hammering it.",
+   "cap": "Circuit breaker. When a dependency is failing, stop hammering it.",
+   "hold": 0,
+   "start": 232.978,
+   "end": 237.274
+  },
+  {
+   "scene": 9,
+   "say": "Closed: calls flow normally. / After too many failures, the breaker trips open.",
+   "cap": "Closed: calls flow normally. After too many failures, the breaker trips open.",
+   "hold": 1,
+   "start": 237.825,
+   "end": 242.571
+  },
+  {
+   "scene": 9,
+   "say": "Open: calls fail fast, / or return a fallback, with no waiting.",
+   "cap": "Open: calls fail fast, or return a fallback, with no waiting.",
+   "hold": 1,
+   "start": 244.121,
+   "end": 248.548
+  },
+  {
+   "scene": 9,
+   "say": "After a cool down, half open: / let a trial call through. / Success closes it again.",
+   "cap": "After a cool down, half open: let a trial call through. Success closes it again.",
+   "hold": 0,
+   "start": 250.098,
+   "end": 255.723
+  },
+  {
+   "scene": 10,
+   "say": "Retries, timeouts and backoff. / Networks fail briefly, so retry, but carefully.",
+   "cap": "Retries, timeouts and backoff. Networks fail briefly, so retry, but carefully.",
+   "hold": 0,
+   "start": 258.723,
+   "end": 264.331
+  },
+  {
+   "scene": 10,
+   "say": "Always set a timeout. / A call that never returns ties up threads forever.",
+   "cap": "Always set a timeout. A call that never returns ties up threads forever.",
+   "hold": 0,
+   "start": 264.881,
+   "end": 269.67
+  },
+  {
+   "scene": 10,
+   "say": "Back off exponentially: / wait one, two, four, eight, / plus random jitter so clients don't retry in lockstep.",
+   "cap": "Back off exponentially: wait 1, 2, 4, 8, plus random jitter so clients don't retry in lockstep.",
+   "hold": 1,
+   "start": 270.22,
+   "end": 277.547
+  },
+  {
+   "scene": 10,
+   "say": "Only retry idempotent calls. / Retrying a payment could charge twice.",
+   "cap": "Only retry idempotent calls. Retrying a payment could charge twice.",
+   "hold": 0,
+   "start": 279.097,
+   "end": 283.919
+  },
+  {
+   "scene": 11,
+   "say": "The saga pattern. / One business action spans several services, / and there is no global transaction.",
+   "cap": "The saga pattern. One business action spans several services, and there is no global transaction.",
+   "hold": 0,
+   "start": 286.919,
+   "end": 293.685
+  },
+  {
+   "scene": 11,
+   "say": "So chain local transactions: / create order, take payment, reserve stock.",
+   "cap": "So chain local transactions: create order, take payment, reserve stock.",
+   "hold": 1,
+   "start": 294.235,
+   "end": 299.041
+  },
+  {
+   "scene": 11,
+   "say": "If reserving stock fails, / run compensating steps backwards: / refund the payment, cancel the order.",
+   "cap": "If reserving stock fails, run compensating steps backwards: refund the payment, cancel the order.",
+   "hold": 1.5,
+   "start": 300.591,
+   "end": 307.308
+  },
+  {
+   "scene": 11,
+   "say": "Choreographed by events, or run by an orchestrator. / Each step must be undoable.",
+   "cap": "Choreographed by events, or run by an orchestrator. Each step must be undoable.",
+   "hold": 0,
+   "start": 309.358,
+   "end": 315.022
+  },
+  {
+   "scene": 12,
+   "say": "Event sourcing. / Instead of storing the current state, / store every change as an event.",
+   "cap": "Event sourcing. Instead of storing the current state, store every change as an event.",
+   "hold": 0,
+   "start": 318.022,
+   "end": 323.657
+  },
+  {
+   "scene": 12,
+   "say": "Account opened. Deposited one hundred. / Withdrew thirty. Deposited fifty.",
+   "cap": "Account opened. Deposited 100. Withdrew 30. Deposited 50.",
+   "hold": 0,
+   "start": 324.207,
+   "end": 329.656
+  },
+  {
+   "scene": 12,
+   "say": "Replay the events in order / to rebuild the state: / a balance of one hundred and twenty.",
+   "cap": "Replay the events in order to rebuild the state: a balance of 120.",
+   "hold": 1,
+   "start": 330.206,
+   "end": 335.936
+  },
+  {
+   "scene": 12,
+   "say": "You get a full audit trail and time travel, / but you need snapshots, and schemas that evolve.",
+   "cap": "You get a full audit trail and time travel, but you need snapshots, and schemas that evolve.",
+   "hold": 0,
+   "start": 337.486,
+   "end": 343.139
+  },
+  {
+   "scene": 13,
+   "say": "C Q R S. / Command query responsibility segregation.",
+   "cap": "CQRS. Command Query Responsibility Segregation.",
+   "hold": 0,
+   "start": 346.139,
+   "end": 350.744
+  },
+  {
+   "scene": 13,
+   "say": "Writes go to a model built for rules and consistency.",
+   "cap": "Writes go to a model built for rules and consistency.",
+   "hold": 0,
+   "start": 351.293,
+   "end": 354.637
+  },
+  {
+   "scene": 13,
+   "say": "Changes flow to a separate read model, / shaped for fast queries and scaled on its own.",
+   "cap": "Changes flow to a separate read model, shaped for fast queries and scaled on its own.",
+   "hold": 1.5,
+   "start": 355.187,
+   "end": 360.875
+  },
+  {
+   "scene": 13,
+   "say": "Great when reads dwarf writes, / but the read side lags slightly behind.",
+   "cap": "Great when reads dwarf writes, but the read side lags slightly behind.",
+   "hold": 0,
+   "start": 362.925,
+   "end": 367.654
+  },
+  {
+   "scene": 14,
+   "say": "The outbox pattern. / Save an order, then publish an event. / What if the publish fails?",
+   "cap": "The outbox pattern. Save an order, then publish an event. What if the publish fails?",
+   "hold": 0,
+   "start": 370.654,
+   "end": 376.446
+  },
+  {
+   "scene": 14,
+   "say": "You either lose the event, / or publish one for an order that was never saved.",
+   "cap": "You either lose the event, or publish one for an order that was never saved.",
+   "hold": 0,
+   "start": 376.996,
+   "end": 382.03
+  },
+  {
+   "scene": 14,
+   "say": "Instead, write the order and the event / to an outbox table, in the same transaction.",
+   "cap": "Instead, write the order and the event to an outbox table, in the same transaction.",
+   "hold": 1,
+   "start": 382.58,
+   "end": 388.06
+  },
+  {
+   "scene": 14,
+   "say": "A relay reads the outbox and publishes. / At least once, so consumers must handle duplicates.",
+   "cap": "A relay reads the outbox and publishes. At least once, so consumers must handle duplicates.",
+   "hold": 0,
+   "start": 389.61,
+   "end": 396.201
+  },
+  {
+   "scene": 15,
+   "say": "Containers. / It works on my machine, is not a deployment strategy.",
+   "cap": "Containers. \"It works on my machine\" is not a deployment strategy.",
+   "hold": 0,
+   "start": 399.201,
+   "end": 404.092
+  },
+  {
+   "scene": 15,
+   "say": "Docker packs the code, runtime and libraries / into one image.",
+   "cap": "Docker packs the code, runtime and libraries into one image.",
+   "hold": 0,
+   "start": 404.642,
+   "end": 409.308
+  },
+  {
+   "scene": 15,
+   "say": "The same image runs in dev, / in test, / and in production.",
+   "cap": "The same image runs in dev, in test, and in production.",
+   "hold": 1.5,
+   "start": 409.858,
+   "end": 414.254
+  },
+  {
+   "scene": 15,
+   "say": "Lightweight and fast to start, / because containers share the host's kernel.",
+   "cap": "Lightweight and fast to start, because containers share the host's kernel.",
+   "hold": 0,
+   "start": 416.304,
+   "end": 420.542
+  },
+  {
+   "scene": 16,
+   "say": "Orchestration. / Hundreds of containers need a conductor: Kubernetes.",
+   "cap": "Orchestration. Hundreds of containers need a conductor: Kubernetes.",
+   "hold": 0,
+   "start": 423.542,
+   "end": 428.424
+  },
+  {
+   "scene": 16,
+   "say": "You declare what you want: three copies of payments. / It schedules them onto nodes.",
+   "cap": "You declare what you want: three copies of payments. It schedules them onto nodes.",
+   "hold": 1,
+   "start": 428.974,
+   "end": 434.379
+  },
+  {
+   "scene": 16,
+   "say": "A container crashes? / It restarts it. / A node dies? It moves the work.",
+   "cap": "A container crashes? It restarts it. A node dies? It moves the work.",
+   "hold": 1,
+   "start": 435.929,
+   "end": 441.223
+  },
+  {
+   "scene": 16,
+   "say": "It scales on load, / and rolls out new versions without downtime.",
+   "cap": "It scales on load, and rolls out new versions without downtime.",
+   "hold": 0,
+   "start": 442.773,
+   "end": 447.021
+  },
+  {
+   "scene": 17,
+   "say": "Configuration and secrets. / Never bake settings into the code.",
+   "cap": "Configuration and secrets. Never bake settings into the code.",
+   "hold": 0,
+   "start": 450.021,
+   "end": 454.103
+  },
+  {
+   "scene": 17,
+   "say": "The same image gets different config / in each environment: / from environment variables or config maps.",
+   "cap": "The same image gets different config in each environment: from environment variables or config maps.",
+   "hold": 0,
+   "start": 454.653,
+   "end": 461.791
+  },
+  {
+   "scene": 17,
+   "say": "Passwords and keys live in a vault, / injected at runtime, rotated, / and never committed to git.",
+   "cap": "Passwords and keys live in a vault, injected at runtime, rotated, and never committed to git.",
+   "hold": 1,
+   "start": 462.341,
+   "end": 468.857
+  },
+  {
+   "scene": 17,
+   "say": "Build once, configure everywhere.",
+   "cap": "Build once, configure everywhere.",
+   "hold": 0,
+   "start": 470.407,
+   "end": 472.402
+  },
+  {
+   "scene": 18,
+   "say": "Distributed tracing. / One click can touch ten services. / Where did the time go?",
+   "cap": "Distributed tracing. One click can touch ten services. Where did the time go?",
+   "hold": 0,
+   "start": 475.402,
+   "end": 480.923
+  },
+  {
+   "scene": 18,
+   "say": "The gateway stamps a trace I D. / Every service passes it along and records a span.",
+   "cap": "The gateway stamps a trace ID. Every service passes it along and records a span.",
+   "hold": 1,
+   "start": 481.473,
+   "end": 487.075
+  },
+  {
+   "scene": 18,
+   "say": "Jaeger lines the spans up on a timeline. / The slow one stands out.",
+   "cap": "Jaeger lines the spans up on a timeline. The slow one stands out.",
+   "hold": 1,
+   "start": 488.625,
+   "end": 493.123
+  },
+  {
+   "scene": 18,
+   "say": "Open Telemetry is the standard way / to instrument your services.",
+   "cap": "OpenTelemetry is the standard way to instrument your services.",
+   "hold": 0,
+   "start": 494.673,
+   "end": 498.821
+  },
+  {
+   "scene": 19,
+   "say": "Centralised logging and monitoring. / You can't log in to fifty containers one by one.",
+   "cap": "Centralised logging and monitoring. You can't log in to fifty containers one by one.",
+   "hold": 0,
+   "start": 501.821,
+   "end": 507.385
+  },
+  {
+   "scene": 19,
+   "say": "Ship every log to one place: / the E L K stack, / searchable by trace I D.",
+   "cap": "Ship every log to one place: the ELK stack, searchable by trace ID.",
+   "hold": 0,
+   "start": 507.935,
+   "end": 513.818
+  },
+  {
+   "scene": 19,
+   "say": "Prometheus scrapes metrics, / Grafana graphs them, / and alerts fire on error rate and latency.",
+   "cap": "Prometheus scrapes metrics, Grafana graphs them, and alerts fire on error rate and latency.",
+   "hold": 1,
+   "start": 514.368,
+   "end": 520.582
+  },
+  {
+   "scene": 19,
+   "say": "Health checks tell the platform / which instances are alive, and ready.",
+   "cap": "Health checks tell the platform which instances are alive, and ready.",
+   "hold": 0,
+   "start": 522.132,
+   "end": 526.434
+  },
+  {
+   "scene": 20,
+   "say": "C I C D. / Each service has its own pipeline: / build, test, ship, on every merge.",
+   "cap": "CI/CD. Each service has its own pipeline: build, test, ship, on every merge.",
+   "hold": 0,
+   "start": 529.434,
+   "end": 535.328
+  },
+  {
+   "scene": 20,
+   "say": "Blue green: / run the new version beside the old, / then switch all traffic at once.",
+   "cap": "Blue-green: run the new version beside the old, then switch all traffic at once.",
+   "hold": 1,
+   "start": 535.878,
+   "end": 541.378
+  },
+  {
+   "scene": 20,
+   "say": "Canary: / send five percent of traffic to the new version, / watch the metrics, then widen.",
+   "cap": "Canary: send 5% of traffic to the new version, watch the metrics, then widen.",
+   "hold": 1.5,
+   "start": 542.928,
+   "end": 548.904
+  },
+  {
+   "scene": 20,
+   "say": "Rolling: / replace instances a few at a time. / Every strategy needs a fast rollback.",
+   "cap": "Rolling: replace instances a few at a time. Every strategy needs a fast rollback.",
+   "hold": 0,
+   "start": 550.954,
+   "end": 557.089
+  },
+  {
+   "scene": 21,
+   "say": "Twenty concepts. / Split by business capability, / give each service its own data, / and design for failure.",
+   "cap": "20 concepts. Split by business capability, give each service its own data, and design for failure.",
+   "hold": 0,
+   "start": 560.089,
+   "end": 567.409
+  },
+  {
+   "scene": 21,
+   "say": "And remember: / start with a modular monolith, / and split when you must.",
+   "cap": "And remember: start with a modular monolith, and split when you must.",
+   "hold": 0,
+   "start": 567.959,
+   "end": 572.862
+  }
+ ]
+}

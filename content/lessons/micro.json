@@ -1,0 +1,1483 @@
+[
+  {
+    "id": "micro-01",
+    "title": "Monolith vs microservices",
+    "summary": "A monolith ships every capability as one deployable unit; microservices split the system into independently deployable services, each owning one business capability and its data. You reach for microservices when many teams block each other on one codebase and release train, or when parts of the system need very different scaling, and you pay for it with network calls, partial failure, distributed data and a lot more operational machinery. Most systems should start as a well-modularised monolith and extract services along seams that have proven stable.",
+    "keyPoints": [
+      "Microservices are an organisational scaling tool first: independent deploys for independent teams (Conway's law).",
+      "Every in-process call you replace with a network call adds latency, a failure mode and a versioned contract.",
+      "A modular monolith (clear modules, no shared internals) gets most of the design benefit at a fraction of the cost.",
+      "Use the strangler fig pattern: route traffic through a facade and peel capabilities off one at a time.",
+      "The dependency graph between services decides deploy order and blast radius, so keep it acyclic and shallow.",
+      "A distributed monolith (services that must deploy together) has all the costs and none of the benefits."
+    ],
+    "quiz": [
+      {
+        "q": "A 6-engineer startup with one product and unclear domain boundaries asks whether to start with microservices. What is the best advice?",
+        "options": [
+          "Yes, so they never have to migrate later",
+          "Use one microservice per database table",
+          "Start with a modular monolith and extract services once boundaries and team pressure are real",
+          "Use serverless functions for every endpoint"
+        ],
+        "answer": 2,
+        "why": "Microservices pay off when team coordination is the bottleneck and boundaries are known; early on, wrong boundaries are expensive to move across the network."
+      },
+      {
+        "q": "Which symptom most clearly indicates a distributed monolith?",
+        "options": [
+          "Services are written in different languages",
+          "Each service has its own CI pipeline",
+          "Services communicate over HTTP",
+          "A change to one feature routinely requires coordinated releases of several services"
+        ],
+        "answer": 3,
+        "why": "Lock-step releases mean the services are still coupled; you kept the coupling and added the network."
+      },
+      {
+        "q": "A request passes through 4 services in sequence, each 99.9% available. Roughly what is the best-case availability of the request?",
+        "options": [
+          "99.6%",
+          "99.9%",
+          "99.99%",
+          "96%"
+        ],
+        "answer": 0,
+        "why": "Availabilities multiply: 0.999^4 is about 0.996. Every hop you add lowers the ceiling."
+      },
+      {
+        "q": "Which migration technique lets you move from a monolith to services incrementally while users keep one entry point?",
+        "options": [
+          "Big-bang rewrite",
+          "Strangler fig behind a routing facade",
+          "Shared database between old and new code forever",
+          "Two-phase commit across services"
+        ],
+        "answer": 1,
+        "why": "The strangler fig routes some paths to new services and the rest to the monolith, shrinking it step by step with rollback at every stage."
+      }
+    ],
+    "assignment": {
+      "title": "Plan the split of an e-commerce monolith",
+      "brief": "You own a Rails monolith with modules for catalog, cart, checkout, payments, inventory, shipping and notifications. Three teams of five keep colliding on the weekly release. Decide which two capabilities to extract first and in what order, using the strangler fig pattern. Draw the target dependency graph and check it has no cycles. Explain what you will deliberately leave in the monolith and why.",
+      "deliverables": [
+        "A one-page decision record: which services first and the evidence for each",
+        "A dependency diagram of the target state with deploy order",
+        "A step-by-step strangler plan with a rollback point per step"
+      ],
+      "rubric": [
+        "The first extractions have clear ownership and few inbound dependencies",
+        "The graph is acyclic and the deploy order is derivable",
+        "Each step can be rolled back without data loss",
+        "Costs (latency, ops, data consistency) are named, not just benefits"
+      ]
+    },
+    "problem": "micro-01-deploy-order"
+  },
+  {
+    "id": "micro-02",
+    "title": "Service boundaries (DDD)",
+    "summary": "Domain-driven design draws service boundaries around bounded contexts: areas of the business where a term has one precise meaning and one team owns the model. Good boundaries put things that change together and talk a lot inside one service, and leave only narrow, stable contracts between services. The cue is language: when 'customer' means a billing account in one place and a shipping address in another, you are looking at two contexts.",
+    "keyPoints": [
+      "A bounded context is a linguistic and ownership boundary; a service should not span two of them.",
+      "High cohesion inside, low coupling across: measure call frequency and co-change in the monolith to find seams.",
+      "Aggregates are the consistency units inside a context; one transaction should touch one aggregate.",
+      "Context maps name the relationship between contexts (customer/supplier, conformist, anti-corruption layer).",
+      "Split by business capability (pricing, fulfilment), not by technical layer (a 'database service', a 'UI service').",
+      "Chatty services are a smell: if two services call each other on every request, they probably belong together."
+    ],
+    "quiz": [
+      {
+        "q": "Two proposed services call each other synchronously about 40 times per user request. What does this most likely mean?",
+        "options": [
+          "They need a faster network",
+          "The boundary is wrong and they belong in one context",
+          "They should share a database",
+          "They need an API gateway between them"
+        ],
+        "answer": 1,
+        "why": "Heavy chatter is a cohesion signal: the logic is one model split in two. A shared database or gateway hides the symptom."
+      },
+      {
+        "q": "Which split follows DDD best?",
+        "options": [
+          "Frontend service, backend service, database service",
+          "One service per REST resource",
+          "Ordering, Pricing, Fulfilment, each owning its data",
+          "One service per developer"
+        ],
+        "answer": 2,
+        "why": "Bounded contexts follow business capabilities with their own language and data, not technical layers or org trivia."
+      },
+      {
+        "q": "A legacy CRM has a messy 'Account' model that your new Billing service must read. What protects Billing's own model?",
+        "options": [
+          "Copy the CRM schema into Billing",
+          "Make Billing a conformist and use CRM types everywhere",
+          "Let Billing query the CRM database directly",
+          "An anti-corruption layer that translates CRM concepts into Billing's language"
+        ],
+        "answer": 3,
+        "why": "An anti-corruption layer isolates your model from an upstream you cannot change, so its mess does not leak in."
+      },
+      {
+        "q": "Why should one transaction modify only one aggregate?",
+        "options": [
+          "Aggregates are the boundary within which invariants are kept consistent; cross-aggregate rules are eventually consistent",
+          "Databases cannot lock two rows",
+          "It makes JSON smaller",
+          "Aggregates cannot have IDs"
+        ],
+        "answer": 0,
+        "why": "An aggregate guards its invariants atomically; rules spanning aggregates or services are enforced with events and sagas."
+      }
+    ],
+    "assignment": {
+      "title": "Map the bounded contexts of a food-delivery app",
+      "brief": "A food-delivery company has one codebase covering restaurants, menus, orders, couriers, payments, ratings and promotions. List the key terms (order, customer, delivery) and show where their meaning changes. Group the modules into bounded contexts and draw a context map with relationship types. Pick one aggregate per context and state the invariant it protects.",
+      "deliverables": [
+        "A glossary showing at least three terms with different meanings per context",
+        "A context map with relationship labels",
+        "One aggregate per context with its invariant"
+      ],
+      "rubric": [
+        "Contexts follow business capabilities, not layers",
+        "Every cross-context arrow has a named relationship",
+        "Invariants fit inside one aggregate"
+      ]
+    },
+    "problem": "micro-02-bounded-contexts"
+  },
+  {
+    "id": "micro-03",
+    "title": "Database per service",
+    "summary": "Each service owns its data and is the only one allowed to read or write its tables; others go through its API or consume its events. This keeps schemas free to evolve and failures contained, but it ends cross-service joins and ACID transactions, so you trade them for API composition, replicated read models and eventual consistency. A shared table between services is the most common way a microservice architecture quietly becomes a distributed monolith.",
+    "keyPoints": [
+      "Private data: another service may not query your tables, even read-only.",
+      "Owning data means owning its schema migrations; nobody else breaks when you change them.",
+      "Cross-service queries use API composition or a read model built from events, not joins.",
+      "Shared write access (two writers to one table) is the worst coupling; fix it first.",
+      "Polyglot persistence becomes possible: pick the store per service (Postgres, Redis, Elasticsearch).",
+      "Reference data that many services need is published as events and cached locally."
+    ],
+    "quiz": [
+      {
+        "q": "Orders and Billing both write to the same `customers` table. Why is this the most urgent coupling to remove?",
+        "options": [
+          "Neither service can change the schema or rely on invariants without coordinating with the other",
+          "It uses more disk",
+          "Postgres forbids two writers",
+          "It slows reads"
+        ],
+        "answer": 0,
+        "why": "With two writers there is no single owner of the invariants or schema, so every change needs a cross-team release."
+      },
+      {
+        "q": "A report needs orders joined with customer names across two services. Which approach preserves database-per-service?",
+        "options": [
+          "Grant the reporting job read access to both databases",
+          "Build a read model from Order and Customer events",
+          "Move both tables into one shared schema",
+          "Use a cross-database foreign key"
+        ],
+        "answer": 1,
+        "why": "A projection fed by events gives you the join without reaching into another service's private storage."
+      },
+      {
+        "q": "What do you give up by splitting the database?",
+        "options": [
+          "Indexes",
+          "Backups",
+          "Single ACID transactions and joins across the split data",
+          "The ability to use SQL"
+        ],
+        "answer": 2,
+        "why": "Each database is still ACID locally; what disappears is atomicity and joins across services, replaced by sagas and composition."
+      },
+      {
+        "q": "A service only reads another team's `products` table, never writes. Is that acceptable?",
+        "options": [
+          "Yes, reads never cause coupling",
+          "Only on weekends",
+          "Yes, if it uses a view",
+          "No: the reader now depends on the owner's private schema and breaks when it changes"
+        ],
+        "answer": 3,
+        "why": "Read access still couples you to the schema; the owner can no longer refactor freely. Expose an API or publish events instead."
+      }
+    ],
+    "assignment": {
+      "title": "Untangle a shared database",
+      "brief": "Five services share one Postgres database. A query log shows which service touches which tables. Classify each shared table as write-write, read-write or read-only, choose an owner for each, and design how the non-owners will get the data (API call, event-fed copy, or merging services). Sequence the migration so that nothing breaks while both paths exist.",
+      "deliverables": [
+        "A table ownership matrix",
+        "For each non-owner, the access pattern that replaces the direct query",
+        "A migration sequence with dual-write or backfill steps"
+      ],
+      "rubric": [
+        "Every table has exactly one owner",
+        "Write-write tables are resolved first",
+        "The migration has no step that loses or double-applies writes"
+      ]
+    },
+    "problem": "micro-03-shared-tables"
+  },
+  {
+    "id": "micro-04",
+    "title": "Synchronous communication",
+    "summary": "In synchronous communication (REST, gRPC) the caller sends a request and waits for the response, which is simple to reason about and right for queries a user is waiting on. The cost is temporal coupling: the caller is only as available and as fast as everything it calls, and a slow dependency ties up its threads. Keep sync chains short, put deadlines on every call and prefer fan-out in parallel over long sequential chains.",
+    "keyPoints": [
+      "Availability multiplies along a chain; latency adds across sequential calls and takes the max across parallel ones.",
+      "Tail latency dominates fan-out: calling 100 backends means you almost always wait for someone's p99.",
+      "gRPC uses HTTP/2 and Protobuf: compact, typed contracts, streaming, and deadlines propagated across hops.",
+      "Every call needs a timeout shorter than the caller's own deadline, or slow dependencies exhaust thread pools.",
+      "Version contracts and keep changes backward compatible (add fields, never repurpose them).",
+      "Use sync for queries the user is waiting on; use async for work that can happen later."
+    ],
+    "quiz": [
+      {
+        "q": "A page calls 3 services in parallel (40, 70, 55 ms) and then one more (20 ms). What is the request latency, ignoring overhead?",
+        "options": [
+          "185 ms",
+          "70 ms",
+          "60 ms",
+          "90 ms"
+        ],
+        "answer": 3,
+        "why": "Parallel calls cost the slowest one (70 ms), then the sequential call adds 20 ms."
+      },
+      {
+        "q": "Why does fan-out to many backends make tail latency worse?",
+        "options": [
+          "The more backends you wait for, the more likely at least one hits its slow tail",
+          "Parallel calls use more CPU",
+          "HTTP/2 forbids parallel calls",
+          "Responses must be merged"
+        ],
+        "answer": 0,
+        "why": "If each backend is slow 1% of the time, waiting for 100 of them means you are slow about 63% of the time."
+      },
+      {
+        "q": "Which property of gRPC is most useful for call chains?",
+        "options": [
+          "Human-readable payloads",
+          "Deadline propagation, so downstream calls know how much time is left",
+          "It works without a network",
+          "It requires no schema"
+        ],
+        "answer": 1,
+        "why": "Deadlines flow with the request, so a service does not keep working on a request its caller has already abandoned."
+      },
+      {
+        "q": "Which change to a REST response is backward compatible?",
+        "options": [
+          "Renaming a field",
+          "Changing a field from string to number",
+          "Adding a new optional field",
+          "Removing an unused field"
+        ],
+        "answer": 2,
+        "why": "Tolerant readers ignore unknown fields, so adding is safe; renames, type changes and removals break existing clients."
+      }
+    ],
+    "assignment": {
+      "title": "Set the latency and availability budget for checkout",
+      "brief": "Checkout calls cart, pricing, inventory and payments; pricing and inventory can run in parallel. The product goal is 99.9% availability and p99 under 400 ms. Measure (or assume and state) each dependency's availability and p99, compute the end-to-end numbers, and decide which calls must become async, cached or parallel to meet the goal.",
+      "deliverables": [
+        "A call diagram with stages and per-call numbers",
+        "End-to-end availability and latency calculations",
+        "A list of changes with their effect on the numbers"
+      ],
+      "rubric": [
+        "Calculations multiply availabilities and add stage latencies correctly",
+        "Every call has a timeout that fits inside the overall budget",
+        "The final design meets the goal on paper"
+      ]
+    },
+    "problem": "micro-04-call-chain"
+  },
+  {
+    "id": "micro-05",
+    "title": "Asynchronous communication",
+    "summary": "With asynchronous messaging, a service publishes a message to a broker (Kafka, RabbitMQ, SQS) and moves on; consumers process it when they can. This removes temporal coupling, absorbs load spikes in a queue and lets new consumers subscribe without changing the producer. The price is eventual consistency, harder debugging, and delivery semantics you must design for: duplicates, reordering and poison messages.",
+    "keyPoints": [
+      "Queues (point-to-point) spread work across competing consumers; topics (pub/sub) give every subscriber its own copy.",
+      "Events state facts in the past tense (OrderPlaced); commands ask someone to act (ChargeCard).",
+      "Most brokers give at-least-once delivery, so consumers must be idempotent.",
+      "Ordering is per partition or key at best; pick the partition key that needs ordering (e.g. orderId).",
+      "Dead-letter queues hold messages that keep failing, so one poison message does not block the rest.",
+      "Back-pressure: consumer lag is your key metric; a growing lag means you need more consumers or less work."
+    ],
+    "quiz": [
+      {
+        "q": "Billing, analytics and email all need to know when an order is placed. Which design keeps the Order service unaware of them?",
+        "options": [
+          "Order calls each one over REST",
+          "Each service polls the orders table",
+          "Order publishes an OrderPlaced event to a topic each one subscribes to",
+          "Order writes into their databases"
+        ],
+        "answer": 2,
+        "why": "Pub/sub decouples the producer from its consumers; new consumers subscribe without any change to Order."
+      },
+      {
+        "q": "A consumer receives the same PaymentCaptured message twice. What should it do?",
+        "options": [
+          "Crash so an operator notices",
+          "Process it twice",
+          "Send it back to the producer",
+          "Detect the duplicate (by message id or business key) and skip it"
+        ],
+        "answer": 3,
+        "why": "At-least-once delivery makes duplicates normal; idempotent handling is the consumer's job."
+      },
+      {
+        "q": "You need all events of one order processed in order, but different orders can be parallel. In Kafka you would:",
+        "options": [
+          "Partition by orderId",
+          "Use a single partition for everything",
+          "Partition randomly",
+          "Disable consumer groups"
+        ],
+        "answer": 0,
+        "why": "Kafka orders messages within a partition; keying by orderId keeps one order's events together while spreading load."
+      },
+      {
+        "q": "One malformed message makes the consumer throw on every retry, and the queue stops moving. What is the standard fix?",
+        "options": [
+          "Increase the retry count forever",
+          "After N attempts, move it to a dead-letter queue and alert",
+          "Restart the broker",
+          "Delete the topic"
+        ],
+        "answer": 1,
+        "why": "A DLQ isolates poison messages so healthy traffic keeps flowing while someone investigates."
+      }
+    ],
+    "assignment": {
+      "title": "Turn a synchronous order flow into events",
+      "brief": "Today Order calls Billing, Inventory, Email and Analytics synchronously, and an email outage fails checkouts. Redesign the flow with events: name each event and command, choose topics and partition keys, and decide which calls must stay synchronous. Describe how each consumer stays idempotent and what goes to a dead-letter queue.",
+      "deliverables": [
+        "An event catalogue (name, producer, consumers, key, payload)",
+        "A sequence diagram of the new flow",
+        "An idempotency and DLQ policy per consumer"
+      ],
+      "rubric": [
+        "An email outage can no longer fail a checkout",
+        "Events are past-tense facts, commands are imperative",
+        "Every consumer handles duplicates"
+      ]
+    },
+    "problem": "micro-05-event-bus"
+  },
+  {
+    "id": "micro-06",
+    "title": "API gateway",
+    "summary": "An API gateway is the single entry point that sits between clients and services: it routes requests, terminates TLS, authenticates, rate-limits, and can aggregate several backend calls into one response. It keeps clients ignorant of how the backend is split and moves cross-cutting concerns out of every service. Keep business logic out of it, or it turns into a new monolith; a Backend-for-Frontend gives each client type its own thin gateway.",
+    "keyPoints": [
+      "Routing maps public paths and methods to internal services; clients never see service addresses.",
+      "Cross-cutting concerns live here: authentication, rate limiting, request IDs, CORS, TLS.",
+      "Aggregation turns N client round trips into one, which matters on mobile networks.",
+      "Degrade gracefully: return partial content when an optional backend is down instead of failing the page.",
+      "Backend-for-Frontend (BFF): one gateway per client type so mobile and web can evolve separately.",
+      "The gateway is on every request path, so it must be highly available and horizontally scaled."
+    ],
+    "quiz": [
+      {
+        "q": "A mobile app makes 6 calls to render the home screen and is slow on 3G. What helps most?",
+        "options": [
+          "A bigger database",
+          "An aggregation endpoint (or BFF) in the gateway that fans out server-side and returns one response",
+          "Switching to XML",
+          "Client-side retries"
+        ],
+        "answer": 1,
+        "why": "Server-side fan-out swaps six high-latency mobile round trips for one, plus fast calls inside the data centre."
+      },
+      {
+        "q": "Which responsibility does NOT belong in an API gateway?",
+        "options": [
+          "TLS termination",
+          "Rate limiting",
+          "Calculating order discounts",
+          "Request routing"
+        ],
+        "answer": 2,
+        "why": "Discount rules are domain logic; put them in the gateway and every pricing change becomes a gateway deploy."
+      },
+      {
+        "q": "A request matches the path /users/:id but uses DELETE, which no route allows. What should the gateway return?",
+        "options": [
+          "404 Not Found",
+          "500 Internal Server Error",
+          "200 with an empty body",
+          "405 Method Not Allowed"
+        ],
+        "answer": 3,
+        "why": "The resource exists but the method is not supported: 405, ideally with an Allow header."
+      },
+      {
+        "q": "The recommendations backend is down while users load a product page. What is the best gateway behaviour?",
+        "options": [
+          "Return the product data without recommendations and mark the response as partial",
+          "Fail the whole page with 503",
+          "Retry recommendations forever",
+          "Redirect to the home page"
+        ],
+        "answer": 0,
+        "why": "Optional data should degrade gracefully; only fail when the essential backends are down."
+      }
+    ],
+    "assignment": {
+      "title": "Design the gateway for a banking app",
+      "brief": "A bank has web, iOS and partner-API clients talking to accounts, transactions, cards and notifications services. Design the gateway layer: route table, which concerns live in the gateway, whether you need BFFs, and which screens get aggregation endpoints. Define what each endpoint returns when an optional backend is down.",
+      "deliverables": [
+        "A route table (method, path, backend services)",
+        "A list of gateway concerns and where each is implemented",
+        "A degradation table per aggregated endpoint"
+      ],
+      "rubric": [
+        "No business rules in the gateway",
+        "Partner traffic is rate-limited separately from first-party clients",
+        "Every aggregated endpoint states its essential and optional backends"
+      ]
+    },
+    "problem": "micro-06-gateway"
+  },
+  {
+    "id": "micro-07",
+    "title": "Service discovery",
+    "summary": "Instances of services come and go as they scale, crash and redeploy, so callers cannot hard-code addresses. A service registry keeps the live list: instances register, renew a lease with heartbeats, and expire if they stop. Clients look instances up themselves (client-side discovery, e.g. Eureka) or call a stable name that a load balancer or DNS resolves (server-side discovery, e.g. Kubernetes Services).",
+    "keyPoints": [
+      "Registry = the source of truth for which instances are alive right now.",
+      "Heartbeats plus a TTL turn a crashed instance into an expired entry without anyone deregistering it.",
+      "Graceful shutdown should deregister first, so no new traffic arrives while in-flight requests finish.",
+      "Client-side discovery: the client picks an instance (smart client); server-side: a proxy or DNS does it.",
+      "In Kubernetes, a Service gives a stable virtual IP and DNS name, and Endpoints track ready pods.",
+      "Health checks should test readiness to serve, not just that the process is running."
+    ],
+    "quiz": [
+      {
+        "q": "An instance crashes without deregistering. With a 30 s TTL and 10 s heartbeats, when do callers stop seeing it?",
+        "options": [
+          "Within about 30 seconds of its last heartbeat",
+          "Immediately",
+          "Never",
+          "After the next deploy"
+        ],
+        "answer": 0,
+        "why": "The lease expires once no heartbeat arrives for a TTL; that delay is the window in which calls can still hit the dead instance."
+      },
+      {
+        "q": "What is the main difference between client-side and server-side discovery?",
+        "options": [
+          "Client-side uses UDP",
+          "In client-side discovery the caller queries the registry and picks an instance; in server-side a proxy or DNS does it",
+          "Server-side discovery has no registry",
+          "Client-side discovery is only for databases"
+        ],
+        "answer": 1,
+        "why": "Client-side moves logic (and libraries) into every caller; server-side hides it behind a stable address."
+      },
+      {
+        "q": "Why lower the TTL from 90 s to 15 s, and what does it cost?",
+        "options": [
+          "It saves memory",
+          "It makes DNS faster",
+          "Faster removal of dead instances at the cost of more heartbeat traffic and more false expiries during GC pauses",
+          "There is no cost"
+        ],
+        "answer": 2,
+        "why": "Shorter leases detect failure sooner but need more frequent heartbeats and are less tolerant of brief pauses."
+      },
+      {
+        "q": "In Kubernetes, how does a pod in the `shop` namespace usually find the `payments` service?",
+        "options": [
+          "Hard-coded pod IP",
+          "Multicast",
+          "Reading etcd directly",
+          "A DNS name such as payments.shop.svc.cluster.local backed by a Service"
+        ],
+        "answer": 3,
+        "why": "Kubernetes Services provide stable DNS and virtual IPs; kube-proxy or the CNI routes to ready endpoints."
+      }
+    ],
+    "assignment": {
+      "title": "Write the discovery runbook for a zombie instance",
+      "brief": "Users report 1 in 10 requests to the inventory service failing for several minutes after deploys. You suspect old instances stay in the registry after they stop serving. Explain how registration, heartbeats, TTL and readiness checks interact during a rolling deploy, then write a runbook: how to confirm the cause, the immediate mitigation and the permanent fix.",
+      "deliverables": [
+        "A timeline of one instance through a deploy (register, ready, drain, deregister, exit)",
+        "The runbook with commands or dashboards to check",
+        "Recommended TTL, heartbeat and preStop settings with justification"
+      ],
+      "rubric": [
+        "Shutdown deregisters before the process stops accepting requests",
+        "TTL trade-offs are stated",
+        "The fix prevents recurrence, not only the current incident"
+      ]
+    },
+    "problem": "micro-07-service-registry"
+  },
+  {
+    "id": "micro-08",
+    "title": "Load balancing",
+    "summary": "A load balancer spreads requests over healthy instances so none is overloaded and failed ones receive no traffic. Layer 4 balancers route TCP connections; layer 7 balancers see HTTP and can route by path, header or cookie. The algorithm matters: round robin is simple, weighted variants support canaries and mixed hardware, and least-connections or power-of-two-choices adapt to uneven request cost.",
+    "keyPoints": [
+      "L4 balances connections (fast, protocol-agnostic); L7 balances requests (routing, retries, header rules).",
+      "Weighted round robin sends traffic in proportion to weights; the smooth variant avoids bursts to one node.",
+      "Least connections and power of two choices react to slow instances better than round robin.",
+      "Health checks remove failing instances; outlier detection ejects those that return errors.",
+      "HTTP/2 and gRPC multiplex many requests on one connection, so L4 balancing can pin all load on one pod.",
+      "Sticky sessions trade even load for locality; prefer stateless services and shared session stores."
+    ],
+    "quiz": [
+      {
+        "q": "A gRPC client keeps one HTTP/2 connection open; behind an L4 balancer one pod gets all of its traffic. Why?",
+        "options": [
+          "gRPC disables load balancing",
+          "HTTP/2 needs sticky sessions",
+          "The pod is too fast",
+          "L4 balances connections, and all requests ride on one long-lived connection"
+        ],
+        "answer": 3,
+        "why": "Connection-level balancing cannot spread requests multiplexed on one connection; use an L7 proxy or client-side balancing."
+      },
+      {
+        "q": "Servers A, B, C have weights 5, 1, 1. Which sequence does smooth weighted round robin produce for 7 requests?",
+        "options": [
+          "A A B A C A A",
+          "A A A A A B C",
+          "A B C A B C A",
+          "B C A A A A A"
+        ],
+        "answer": 0,
+        "why": "Smooth WRR interleaves the light servers between the heavy one's picks while keeping the 5:1:1 ratio."
+      },
+      {
+        "q": "Some requests take 10 ms and others 2 s. Which algorithm copes best?",
+        "options": [
+          "Plain round robin",
+          "Least outstanding requests / power of two choices",
+          "Random",
+          "Hash by client IP"
+        ],
+        "answer": 1,
+        "why": "Adaptive algorithms look at current load; round robin assumes all requests cost the same."
+      },
+      {
+        "q": "What does setting a server's weight to 0 typically achieve?",
+        "options": [
+          "It gets the most traffic",
+          "It is deleted",
+          "It is drained: no new requests, while existing ones can finish",
+          "It becomes the health checker"
+        ],
+        "answer": 2,
+        "why": "Weight 0 is a standard way to drain an instance before maintenance or to stop a canary."
+      }
+    ],
+    "assignment": {
+      "title": "Pick and tune a load-balancing strategy",
+      "brief": "Your search service runs 12 pods on mixed hardware (8 large, 4 small) and receives gRPC traffic with very uneven query cost. Users see p99 spikes when a pod is garbage-collecting. Choose the balancing layer, algorithm, weights, health checks and outlier detection, and explain how you would verify the improvement.",
+      "deliverables": [
+        "A design note naming layer, algorithm and weights",
+        "Health check and outlier-ejection settings",
+        "An experiment plan with the metrics that prove success"
+      ],
+      "rubric": [
+        "The design handles HTTP/2 multiplexing",
+        "Weights reflect capacity",
+        "Success is measured on p99, not only average latency"
+      ]
+    },
+    "problem": "micro-08-weighted-round-robin"
+  },
+  {
+    "id": "micro-09",
+    "title": "Circuit breaker",
+    "summary": "A circuit breaker wraps calls to a dependency and stops calling it after repeated failures, failing fast instead of piling up timeouts. After a cooldown it lets one trial call through (half-open); success closes the circuit, failure opens it again. It protects both the caller's resources and the struggling dependency, and pairs with a fallback such as cached data or a degraded response.",
+    "keyPoints": [
+      "Closed: calls flow, failures are counted. Open: calls fail immediately. Half-open: a limited trial decides.",
+      "Failing fast frees threads and connections that would otherwise wait on timeouts (cascading failure).",
+      "Trip on a failure rate or consecutive failures over a minimum number of calls, not on a single error.",
+      "Always pair the breaker with a fallback and with metrics and alerts on state changes.",
+      "Bulkheads (separate pools per dependency) complement breakers by limiting how much one dependency can consume.",
+      "Libraries: Resilience4j, Polly, Envoy outlier detection, Istio connection pools."
+    ],
+    "quiz": [
+      {
+        "q": "Why is failing fast better than waiting for a 5-second timeout when a dependency is down?",
+        "options": [
+          "It hides the outage",
+          "Timeouts are not allowed in HTTP",
+          "Waiting ties up threads and connections, which can exhaust the caller and cascade the outage",
+          "It is cheaper for the network"
+        ],
+        "answer": 2,
+        "why": "Blocked threads are the mechanism of cascading failure; an open breaker returns immediately and keeps the caller healthy."
+      },
+      {
+        "q": "In the half-open state, what should happen?",
+        "options": [
+          "All traffic resumes",
+          "The breaker resets every minute",
+          "Only retries are allowed",
+          "A limited number of trial calls are allowed; their result closes or reopens the circuit"
+        ],
+        "answer": 3,
+        "why": "Half-open probes recovery carefully so a still-broken dependency is not flooded again."
+      },
+      {
+        "q": "A breaker trips after 1 failure out of 2 calls in a quiet period. What is the likely misconfiguration?",
+        "options": [
+          "No minimum number of calls before computing the failure rate",
+          "Cooldown too long",
+          "Threshold too high",
+          "Too many trial calls"
+        ],
+        "answer": 0,
+        "why": "Without a minimum volume, a 50% failure rate from two calls trips the circuit on noise."
+      },
+      {
+        "q": "Which fallback is appropriate when the recommendations service circuit is open?",
+        "options": [
+          "Throw a 500 to the user",
+          "Serve popular items from a cache",
+          "Retry immediately in a loop",
+          "Call recommendations through a different URL"
+        ],
+        "answer": 1,
+        "why": "A cached or default response keeps the page useful; retrying against an open circuit defeats its purpose."
+      }
+    ],
+    "assignment": {
+      "title": "Protect checkout from a flaky fraud-check service",
+      "brief": "The fraud-check service sometimes hangs for 30 s under load and takes checkout down with it. Design a circuit breaker for the checkout-to-fraud call: thresholds, minimum volume, cooldown, half-open trials, timeout and the fallback policy (allow small orders, hold large ones for manual review). Write the alerting rules and the runbook entry for when the breaker opens.",
+      "deliverables": [
+        "Breaker configuration with justification for each number",
+        "A state diagram with transitions labelled",
+        "A fallback policy and the runbook entry"
+      ],
+      "rubric": [
+        "The timeout is shorter than checkout's own deadline",
+        "The breaker cannot trip on a handful of calls",
+        "Fallback behaviour is a business decision written down, not a guess"
+      ]
+    },
+    "problem": "micro-09-circuit-breaker"
+  },
+  {
+    "id": "micro-10",
+    "title": "Retries, timeouts, backoff",
+    "summary": "Transient failures are normal in distributed systems, so callers retry, but naive retries multiply load exactly when a service is struggling. Good clients set a timeout on every call, retry only idempotent or idempotency-keyed operations, wait with exponential backoff and jitter between attempts, and stop when a retry budget or deadline is spent. Retrying at every layer of a deep call chain multiplies attempts exponentially, so retry at one layer.",
+    "keyPoints": [
+      "Every remote call needs a timeout; without one a hung dependency holds your resources forever.",
+      "Exponential backoff with a cap spaces attempts out; jitter spreads clients so they do not retry in lockstep.",
+      "Full jitter: wait a random time between 0 and the capped exponential ceiling.",
+      "Retry only safe operations; use idempotency keys for POSTs like payments.",
+      "Retries at 3 layers with 3 attempts each can turn 1 request into 27; retry at the edge or one layer only.",
+      "Use a retry budget (e.g. retries at most 10% of requests) and respect Retry-After and 429/503 signals."
+    ],
+    "quiz": [
+      {
+        "q": "Why add jitter to exponential backoff?",
+        "options": [
+          "To make delays shorter",
+          "So many clients that failed together do not retry at the same instants (thundering herd)",
+          "To make tests deterministic",
+          "Because exponents overflow"
+        ],
+        "answer": 1,
+        "why": "Synchronised retries arrive in waves that knock a recovering service down again; jitter spreads them out."
+      },
+      {
+        "q": "Each of 3 services in a chain retries failed calls up to 3 times (4 attempts total). How many calls can the deepest service receive for one user request?",
+        "options": [
+          "4",
+          "12",
+          "64",
+          "9"
+        ],
+        "answer": 2,
+        "why": "Attempts multiply per layer: 4 x 4 x 4 = 64. That is why retries belong at one layer."
+      },
+      {
+        "q": "Which request is safe to retry automatically without extra design?",
+        "options": [
+          "POST /payments without a key",
+          "POST /emails/send",
+          "PATCH /balance increment by 10",
+          "GET /orders/42"
+        ],
+        "answer": 3,
+        "why": "GET is idempotent; the others repeat side effects unless an idempotency key deduplicates them."
+      },
+      {
+        "q": "A server answers 429 with Retry-After: 30. What should a well-behaved client do?",
+        "options": [
+          "Wait at least 30 seconds before retrying",
+          "Retry immediately",
+          "Switch to another API key",
+          "Treat it as success"
+        ],
+        "answer": 0,
+        "why": "The server is shedding load and telling you when to come back; ignoring it extends the overload."
+      }
+    ],
+    "assignment": {
+      "title": "Write the retry policy for a payments client",
+      "brief": "Your service calls a payment provider that times out about 0.5% of the time and occasionally returns 503 and 429. Write a retry policy: which operations retry, timeouts per attempt and overall, backoff and jitter parameters, retry budget, and how idempotency keys prevent double charges. Show the actual wait schedule for 5 retries.",
+      "deliverables": [
+        "A written policy (one page)",
+        "A table of the wait schedule with and without jitter",
+        "A sequence diagram of a retried payment with an idempotency key"
+      ],
+      "rubric": [
+        "The overall deadline bounds the sum of waits and attempts",
+        "Non-idempotent calls are never retried without a key",
+        "429 and Retry-After are honoured"
+      ]
+    },
+    "problem": "micro-10-backoff-schedule"
+  },
+  {
+    "id": "micro-11",
+    "title": "Saga pattern",
+    "summary": "A saga replaces a distributed ACID transaction with a sequence of local transactions, each of which has a compensating action that semantically undoes it. If a step fails, the saga runs the compensations of the completed steps in reverse order. Sagas are coordinated either by an orchestrator that tells each service what to do, or by choreography where services react to each other's events.",
+    "keyPoints": [
+      "Two-phase commit across services blocks on the coordinator and couples availability; sagas avoid it.",
+      "A compensation is a new business action (refund, release stock), not a rollback; it must be idempotent and retryable.",
+      "Order steps so that the ones hardest to undo (pivot transactions) come as late as possible.",
+      "Orchestration centralises the flow and is easier to observe; choreography is looser but harder to follow.",
+      "Sagas lack isolation: other requests can see intermediate state, so use semantic locks or pending states.",
+      "Persist saga state so a crashed orchestrator can resume exactly where it stopped."
+    ],
+    "quiz": [
+      {
+        "q": "Checkout runs createOrder, reserveStock, chargeCard, shipOrder. chargeCard fails. What does the saga do?",
+        "options": [
+          "Runs releaseStock then cancelOrder",
+          "Retries chargeCard forever",
+          "Runs cancelOrder then releaseStock",
+          "Leaves the order as is"
+        ],
+        "answer": 0,
+        "why": "Completed steps are compensated in reverse order of execution: stock was reserved last, so it is released first."
+      },
+      {
+        "q": "Why should the 'ship the parcel' step come last?",
+        "options": [
+          "Shipping is the slowest step",
+          "It is effectively impossible to undo, so it should only run once everything else has succeeded",
+          "Couriers require it",
+          "It has no API"
+        ],
+        "answer": 1,
+        "why": "Put irreversible pivot steps last, after every step that can still fail."
+      },
+      {
+        "q": "What isolation problem do sagas have that ACID transactions do not?",
+        "options": [
+          "Lost updates are impossible",
+          "They cannot use databases",
+          "Other transactions can observe intermediate states, such as a reserved but unpaid order",
+          "They are always slower"
+        ],
+        "answer": 2,
+        "why": "Each local step commits immediately; countermeasures include pending states and semantic locks."
+      },
+      {
+        "q": "When is orchestration usually preferable to choreography?",
+        "options": [
+          "When there are only two services",
+          "When you want no central component at all",
+          "When events are not available",
+          "When the flow has many steps and you need one place to see and change it"
+        ],
+        "answer": 3,
+        "why": "Choreography gets hard to follow as steps grow; an orchestrator makes the flow explicit and observable."
+      }
+    ],
+    "assignment": {
+      "title": "Design the saga for travel booking",
+      "brief": "A travel site books a flight, a hotel and a car, then charges the card and emails a confirmation. Any provider can fail and some cancellations incur fees. Design the saga: step order, compensations, which step is the pivot, retry rules for compensations, and the states a booking passes through. Decide between orchestration and choreography and justify it.",
+      "deliverables": [
+        "A step table with action, compensation and whether it is retryable",
+        "A state machine for the booking",
+        "A failure walkthrough for the hotel step failing"
+      ],
+      "rubric": [
+        "Compensations run in reverse order and are idempotent",
+        "The irreversible step comes after all fallible steps",
+        "Users never see a confirmed booking that is later silently undone"
+      ]
+    },
+    "problem": "micro-11-saga-orchestrator"
+  },
+  {
+    "id": "micro-12",
+    "title": "Event sourcing",
+    "summary": "Event sourcing stores every change to an entity as an immutable event in an append-only log, and derives current state by replaying those events. You get a complete audit trail, the ability to rebuild state or new read models at any point in time, and a natural source of integration events. The costs are a different programming model, event schema evolution, and replay time, which snapshots mitigate.",
+    "keyPoints": [
+      "The event log is the source of truth; state is a left fold of events (state = apply(state, event)).",
+      "Events are facts in the past tense and are never updated or deleted; corrections are new events.",
+      "Snapshots store state at a version so replay starts from there instead of from the beginning.",
+      "Optimistic concurrency: append with an expected version to prevent two writers from conflicting.",
+      "Upcasters transform old event versions on read so the schema can evolve.",
+      "Replaying with a cutoff answers 'what did we know at time T' for audits and debugging."
+    ],
+    "quiz": [
+      {
+        "q": "A customer disputes a balance from three months ago. What does event sourcing give you that a CRUD table does not?",
+        "options": [
+          "Faster queries",
+          "Smaller storage",
+          "Automatic backups",
+          "The exact sequence of changes, so you can replay state as of any point"
+        ],
+        "answer": 3,
+        "why": "A CRUD row only holds the latest value; the event log holds the full history and can be replayed to any version."
+      },
+      {
+        "q": "A deposit event was recorded with the wrong amount. What is the correct fix?",
+        "options": [
+          "Append a correcting event (e.g. DepositCorrected)",
+          "Edit the event in place",
+          "Delete it",
+          "Rebuild the database from backups"
+        ],
+        "answer": 0,
+        "why": "Events are immutable facts; you fix mistakes with new events so the audit trail stays honest."
+      },
+      {
+        "q": "Replaying 2 million events per aggregate is too slow. What is the standard mitigation?",
+        "options": [
+          "Delete old events",
+          "Periodic snapshots plus replay of only the events after the snapshot",
+          "Store state in the event",
+          "Use bigger servers"
+        ],
+        "answer": 1,
+        "why": "Snapshots cap replay cost while the log stays complete."
+      },
+      {
+        "q": "Two requests load an account at version 7 and both try to append. How does the store keep them consistent?",
+        "options": [
+          "Last write wins",
+          "Both are appended",
+          "Append with expected version 7; the second append fails and retries on the new state",
+          "A global lock on the whole store"
+        ],
+        "answer": 2,
+        "why": "Optimistic concurrency per stream rejects the stale writer instead of losing an update."
+      }
+    ],
+    "assignment": {
+      "title": "Model a shopping cart with event sourcing",
+      "brief": "Design an event-sourced shopping cart. Define the events, the apply function and the invariants (maximum quantity, cannot check out an empty cart). Show the event stream for a realistic session with an item added, changed, removed and checked out, and the resulting state after each event. Describe your snapshot policy and how you would add a new field to an existing event type.",
+      "deliverables": [
+        "An event catalogue with payloads",
+        "A worked replay table (event -> state)",
+        "Snapshot and schema-evolution policies"
+      ],
+      "rubric": [
+        "Events are past tense and immutable",
+        "State after each event follows only from the previous state and the event",
+        "Old events stay readable after the schema change"
+      ]
+    },
+    "problem": "micro-12-event-replay"
+  },
+  {
+    "id": "micro-13",
+    "title": "CQRS",
+    "summary": "Command Query Responsibility Segregation separates the model that handles writes (commands that enforce invariants) from the models that serve reads (queries shaped exactly for each screen). Read models are projections kept up to date from events, often in a different store such as Elasticsearch or Redis. It pays off when reads and writes have very different shapes or scale; it costs eventual consistency between the two sides and more moving parts.",
+    "keyPoints": [
+      "Commands change state and return little; queries return data and change nothing.",
+      "A projection consumes events and updates a denormalised read model; it must be idempotent.",
+      "Read models can be thrown away and rebuilt from the event log.",
+      "Reads are eventually consistent: design the UI for it (read-your-writes, optimistic updates).",
+      "Different read models can live in different stores, each optimised for one query.",
+      "Do not apply CQRS to simple CRUD screens; it is a tool for complex or high-scale parts."
+    ],
+    "quiz": [
+      {
+        "q": "A dashboard needs 'top 10 customers by spend', recalculated on every page load over 50 million orders. What does CQRS suggest?",
+        "options": [
+          "A bigger SQL query",
+          "Caching the page for a day",
+          "A read model that is updated as order events arrive, so the query is a simple lookup",
+          "Moving orders to a spreadsheet"
+        ],
+        "answer": 2,
+        "why": "Precomputing the answer in a projection turns an expensive aggregate into a cheap read."
+      },
+      {
+        "q": "A user places an order and immediately reloads; the order is missing from their list. Why, and what is a fix?",
+        "options": [
+          "A bug in the database; restart it",
+          "CQRS loses data",
+          "The cache is too small",
+          "The read model lags the write side; return the new order from the command or read your own writes from the write model"
+        ],
+        "answer": 3,
+        "why": "Projections are eventually consistent; UIs compensate with optimistic display or read-your-writes paths."
+      },
+      {
+        "q": "Your projection receives OrderPlaced for o1 twice. What must it do?",
+        "options": [
+          "Ignore the duplicate because the order already exists in its state",
+          "Count the order twice",
+          "Crash",
+          "Delete the order"
+        ],
+        "answer": 0,
+        "why": "Projections must be idempotent under at-least-once delivery."
+      },
+      {
+        "q": "When is CQRS most likely overkill?",
+        "options": [
+          "A trading system with heavy reads",
+          "A simple admin CRUD form for editing a list of countries",
+          "A social feed",
+          "A search page"
+        ],
+        "answer": 1,
+        "why": "Separate models add latency, infrastructure and complexity that a simple CRUD screen does not need."
+      }
+    ],
+    "assignment": {
+      "title": "Design the read side of an order system",
+      "brief": "An order service emits OrderPlaced, OrderAmended, OrderShipped and OrderCancelled. Three screens need data: customer order history, a warehouse picking list and a finance revenue dashboard. Design one read model per screen: its store, schema, which events update it and how. Explain how you rebuild a read model after a bug and how the UI handles lag.",
+      "deliverables": [
+        "Three read model designs (store, schema, event handlers)",
+        "A rebuild procedure",
+        "A UX note on eventual consistency"
+      ],
+      "rubric": [
+        "Each read model answers its query without joins at read time",
+        "Handlers are idempotent",
+        "The rebuild does not need downtime of the write side"
+      ]
+    },
+    "problem": "micro-13-cqrs-projection"
+  },
+  {
+    "id": "micro-14",
+    "title": "Outbox pattern",
+    "summary": "A service often needs to update its database and publish an event, but doing both is a dual write: a crash in between leaves them inconsistent. The transactional outbox writes the event into an outbox table in the same local transaction as the business change, and a relay (a poller or change-data-capture such as Debezium) publishes outbox rows to the broker and marks them sent. Delivery becomes at-least-once, so consumers deduplicate.",
+    "keyPoints": [
+      "Never write to the database and the broker as two independent steps; one of them will eventually fail alone.",
+      "The outbox row commits atomically with the business data, so an event exists if and only if the change does.",
+      "The relay publishes in order, then marks rows sent; a crash in between causes a duplicate publish.",
+      "Consumers keep a processed-message table (the inbox) to make handling idempotent.",
+      "CDC relays read the database log instead of polling, giving low latency and no extra queries.",
+      "Clean up or archive sent rows so the outbox table does not grow forever."
+    ],
+    "quiz": [
+      {
+        "q": "A service commits an order, then publishing OrderPlaced to Kafka fails. What is the problem?",
+        "options": [
+          "Nothing, Kafka retries",
+          "The order exists but no one is ever told about it, so downstream state diverges",
+          "The order is rolled back automatically",
+          "Kafka stores it anyway"
+        ],
+        "answer": 1,
+        "why": "This is the dual-write problem; the outbox makes the event part of the same transaction as the order."
+      },
+      {
+        "q": "The relay publishes a message and crashes before marking it sent. What happens next?",
+        "options": [
+          "The message is lost",
+          "The database rolls back",
+          "After restart it publishes the message again, so the consumer sees a duplicate",
+          "The broker deletes it"
+        ],
+        "answer": 2,
+        "why": "That is why outbox delivery is at-least-once and consumers must be idempotent."
+      },
+      {
+        "q": "What does change data capture add compared with a polling relay?",
+        "options": [
+          "Exactly-once delivery everywhere",
+          "No need for a broker",
+          "Automatic schema design",
+          "Events read from the database's transaction log with low latency and no polling queries"
+        ],
+        "answer": 3,
+        "why": "CDC tails the WAL or binlog; it still gives at-least-once delivery."
+      },
+      {
+        "q": "Why publish outbox rows in insertion order per aggregate?",
+        "options": [
+          "Consumers rely on seeing OrderPlaced before OrderCancelled for the same order",
+          "It is faster",
+          "Brokers require it",
+          "To save disk"
+        ],
+        "answer": 0,
+        "why": "Out-of-order events can make consumers apply a cancel before the order exists."
+      }
+    ],
+    "assignment": {
+      "title": "Fix the lost-events incident",
+      "brief": "Inventory sometimes shows stock for orders that were never confirmed, because Order writes to Postgres and then calls Kafka in the same request handler. Write the incident analysis and the fix using the outbox pattern: the outbox table schema, the transaction boundaries, the relay design (polling or CDC), ordering, cleanup, and the consumer-side deduplication.",
+      "deliverables": [
+        "An incident write-up with the failure timeline",
+        "Outbox table DDL and the relay design",
+        "A consumer inbox design and a test plan that injects crashes"
+      ],
+      "rubric": [
+        "The business row and event are written in one transaction",
+        "Duplicates are expected and handled",
+        "The test plan covers a crash between publish and mark-sent"
+      ]
+    },
+    "problem": "micro-14-outbox-relay"
+  },
+  {
+    "id": "micro-15",
+    "title": "Containers (Docker)",
+    "summary": "A container packages an application with its runtime and dependencies into an image that runs the same on a laptop, CI and production. Images are built in layers; each Dockerfile instruction creates one, and a layer is reused from cache until its inputs change, after which it and every later layer rebuild. Containers isolate processes with Linux namespaces and cgroups, so they share the host kernel and start in milliseconds, unlike virtual machines.",
+    "keyPoints": [
+      "Order Dockerfile instructions from least to most frequently changing: dependencies before source code.",
+      "A change invalidates that layer and every layer after it.",
+      "Multi-stage builds compile in a full image and copy only the artefact into a slim runtime image.",
+      "Use .dockerignore to keep .git, node_modules and secrets out of the build context.",
+      "Run as a non-root user, pin base image versions (or digests) and scan images for CVEs.",
+      "Containers are processes with namespaces (isolation) and cgroups (resource limits), not lightweight VMs."
+    ],
+    "quiz": [
+      {
+        "q": "A Dockerfile copies the whole source tree, then runs `npm ci`. Every code change reinstalls all dependencies. What is the fix?",
+        "options": [
+          "Copy package.json and the lockfile first, run npm ci, then copy the rest",
+          "Use a bigger CI runner",
+          "Disable the cache",
+          "Use ADD instead of COPY"
+        ],
+        "answer": 0,
+        "why": "Dependencies then live in a layer that only rebuilds when the manifest changes."
+      },
+      {
+        "q": "What does a multi-stage build mainly achieve?",
+        "options": [
+          "Faster networking",
+          "A small runtime image without compilers and build tools",
+          "Running two containers at once",
+          "Automatic scaling"
+        ],
+        "answer": 1,
+        "why": "The final stage contains only what is needed at runtime, shrinking size and attack surface."
+      },
+      {
+        "q": "What do containers share that virtual machines do not?",
+        "options": [
+          "The filesystem",
+          "The network card driver inside the guest",
+          "The host kernel",
+          "The BIOS"
+        ],
+        "answer": 2,
+        "why": "Containers are isolated processes on the host kernel; VMs each run their own kernel on a hypervisor."
+      },
+      {
+        "q": "Why use `node:20.11-alpine` (or a digest) rather than `node:latest`?",
+        "options": [
+          "latest does not exist",
+          "Alpine is always faster",
+          "Tags are required by Kubernetes",
+          "Builds stay reproducible and do not change underneath you"
+        ],
+        "answer": 3,
+        "why": "Floating tags change over time, so the same Dockerfile can produce a different, possibly broken image."
+      }
+    ],
+    "assignment": {
+      "title": "Optimise a slow, bloated image",
+      "brief": "A Python API image is 1.4 GB, runs as root, and takes 6 minutes to build on every commit because dependencies reinstall each time. Rewrite its Dockerfile: layer order, multi-stage build, a pinned slim base, a non-root user and a .dockerignore. Estimate the new image size and which layers rebuild for a source-only change.",
+      "deliverables": [
+        "The before and after Dockerfiles",
+        "A .dockerignore",
+        "A table of which layers rebuild for a source change, a dependency change and a base image bump"
+      ],
+      "rubric": [
+        "Dependencies are installed before the source is copied",
+        "The final image has no build tools and runs as non-root",
+        "Secrets never enter the build context"
+      ]
+    },
+    "problem": "micro-15-docker-layer-cache"
+  },
+  {
+    "id": "micro-16",
+    "title": "Orchestration (Kubernetes)",
+    "summary": "Kubernetes runs containers across a cluster by continuously reconciling the desired state you declare (Deployments, Services, ConfigMaps) with the actual state. The scheduler places pods on nodes that fit their CPU and memory requests and then scores the candidates; controllers restart failed pods, roll out new versions and scale replicas. You get self-healing and declarative operations in exchange for a substantial platform to learn and run.",
+    "keyPoints": [
+      "Declarative: you describe the desired state; controllers loop until reality matches it.",
+      "A pod is the scheduling unit; a Deployment manages ReplicaSets of identical pods for rolling updates.",
+      "The scheduler filters nodes by resource requests, taints and affinity, then scores them (spread or bin-pack).",
+      "Requests drive scheduling; limits cap usage (exceeding memory limit = OOMKilled, CPU = throttled).",
+      "Liveness probes restart stuck containers; readiness probes keep unready pods out of Service endpoints.",
+      "The Horizontal Pod Autoscaler scales replicas on metrics such as CPU or requests per second."
+    ],
+    "quiz": [
+      {
+        "q": "A pod stays Pending with the event '0/5 nodes are available: insufficient memory'. What does it mean?",
+        "options": [
+          "The container crashed",
+          "The image is missing",
+          "The pod exceeded its limit",
+          "No node has enough unreserved memory to satisfy the pod's memory request"
+        ],
+        "answer": 3,
+        "why": "Scheduling uses requests; if no node can fit them, the pod cannot be placed until capacity frees up or is added."
+      },
+      {
+        "q": "What happens when a container exceeds its memory limit?",
+        "options": [
+          "It is OOMKilled and restarted",
+          "It is throttled",
+          "It moves to another node",
+          "Nothing"
+        ],
+        "answer": 0,
+        "why": "Memory is incompressible: the kernel kills the process. CPU over the limit is throttled instead."
+      },
+      {
+        "q": "A pod is alive but still warming its cache for 60 seconds. Which probe keeps traffic away from it?",
+        "options": [
+          "Liveness",
+          "Readiness",
+          "Startup only",
+          "None is needed"
+        ],
+        "answer": 1,
+        "why": "Readiness gates Service endpoints; a liveness failure would restart it, which is not what you want here."
+      },
+      {
+        "q": "Which scheduling strategy leaves the most whole nodes free for scale-down?",
+        "options": [
+          "Spread (least allocated)",
+          "Random",
+          "Bin packing (most allocated / best fit)",
+          "Round robin"
+        ],
+        "answer": 2,
+        "why": "Bin packing concentrates pods so the cluster autoscaler can remove empty nodes; spreading favours resilience."
+      }
+    ],
+    "assignment": {
+      "title": "Write the manifests and runbook for a stateless API",
+      "brief": "Deploy a stateless orders API to Kubernetes. Write the Deployment (replicas, resources, probes, rolling update settings), Service and HorizontalPodAutoscaler. Then write a runbook for two failures: pods stuck Pending after a traffic spike, and pods in CrashLoopBackOff after a deploy.",
+      "deliverables": [
+        "Deployment, Service and HPA YAML",
+        "Justification for requests, limits and probe timings",
+        "A runbook with diagnostic commands for both failures"
+      ],
+      "rubric": [
+        "Readiness and liveness probes check different things",
+        "Requests are based on measured usage",
+        "The runbook starts with kubectl describe and events, then logs"
+      ]
+    },
+    "problem": "micro-16-pod-scheduler"
+  },
+  {
+    "id": "micro-17",
+    "title": "Configuration and secrets",
+    "summary": "Twelve-factor services keep configuration out of the code and inject it per environment, typically through layered sources such as defaults, files, environment variables and command-line flags, with a clear precedence. Secrets are configuration that must never appear in code, images or logs: they live in a secrets manager (Vault, AWS Secrets Manager, Kubernetes Secrets with encryption at rest), are delivered at runtime, are scoped per service and are rotated regularly.",
+    "keyPoints": [
+      "Same image in every environment; only configuration changes (build once, deploy many).",
+      "Define a precedence such as defaults < file < env < flags, and log which source won (without values for secrets).",
+      "Validate and type-check configuration at startup and fail fast on invalid values.",
+      "Never bake secrets into images or commit them; mask them in logs and error messages.",
+      "Kubernetes Secrets are base64, not encrypted, unless encryption at rest and RBAC are configured.",
+      "Prefer short-lived, dynamically issued credentials and automatic rotation over long-lived static keys."
+    ],
+    "quiz": [
+      {
+        "q": "Why build one image and inject configuration per environment rather than build per environment?",
+        "options": [
+          "It is required by Docker",
+          "Images cannot contain files",
+          "The artefact you tested is exactly the one you deploy; only config differs",
+          "It makes builds slower"
+        ],
+        "answer": 2,
+        "why": "Rebuilding per environment means production runs something that was never tested."
+      },
+      {
+        "q": "A Kubernetes Secret holds a database password. Which statement is true by default?",
+        "options": [
+          "It is encrypted with AES in etcd",
+          "Pods cannot read it",
+          "It rotates itself",
+          "Its value is only base64-encoded, so anyone who can read the Secret can read the password"
+        ],
+        "answer": 3,
+        "why": "Base64 is encoding, not encryption; enable encryption at rest and restrict access with RBAC."
+      },
+      {
+        "q": "APP_PORT=eighty is set in the environment for an integer setting. What should the service do?",
+        "options": [
+          "Fail fast at startup (or reject the value) with a clear error naming the key",
+          "Silently use 0",
+          "Pick a random port",
+          "Ignore all configuration"
+        ],
+        "answer": 0,
+        "why": "Configuration errors should surface immediately, not as a confusing failure later."
+      },
+      {
+        "q": "A secret leaked into a public Git repository an hour ago and was deleted in the next commit. What must you do?",
+        "options": [
+          "Nothing, it was deleted",
+          "Rotate the secret immediately, then purge history and investigate use",
+          "Make the repo private",
+          "Add it to .gitignore"
+        ],
+        "answer": 1,
+        "why": "The secret is compromised the moment it is pushed; history and forks keep it. Rotation is the only real fix."
+      }
+    ],
+    "assignment": {
+      "title": "Design configuration and secrets for a payments service",
+      "brief": "A payments service runs in dev, staging and prod and needs a database URL, a provider API key, feature flags and tuning parameters. Design the configuration layers and precedence, which values are secrets, where each lives, how the service receives them at runtime, how rotation works without downtime, and what the startup validation checks.",
+      "deliverables": [
+        "A table of every setting with type, default, source and secret flag",
+        "A rotation procedure for the provider key",
+        "The startup validation rules"
+      ],
+      "rubric": [
+        "No secret is in the image, the repo or the logs",
+        "Precedence is explicit and testable",
+        "Rotation needs no redeploy or downtime"
+      ]
+    },
+    "problem": "micro-17-config-precedence"
+  },
+  {
+    "id": "micro-18",
+    "title": "Distributed tracing",
+    "summary": "Distributed tracing follows one request across services: the entry point creates a trace id, every unit of work records a span with its parent span id, start and end, and the context is propagated in headers (W3C traceparent). Assembled into a tree, spans show where time went and which dependency failed. The critical path, the chain of spans that actually delayed the response, is where optimisation pays off.",
+    "keyPoints": [
+      "Trace = tree of spans sharing a trace id; each span has an id, a parent id, timing and attributes.",
+      "Context propagation (traceparent header) must survive every hop, including message queues.",
+      "OpenTelemetry is the vendor-neutral standard for instrumentation; backends include Jaeger, Tempo and Zipkin.",
+      "Optimise the critical path: speeding up a span that runs in parallel with a longer one changes nothing.",
+      "Sampling (head or tail-based) controls cost; tail-based keeps slow and failed traces.",
+      "Orphan spans mean broken propagation or dropped data; fix them or traces lie."
+    ],
+    "quiz": [
+      {
+        "q": "A trace shows the root span takes 120 ms; children A (5-60 ms) and B (62-118 ms) run one after another, and C (5-30 ms) runs in parallel with A. Which span shortens the request if you speed it up by 20 ms?",
+        "options": [
+          "C",
+          "A or B",
+          "Neither",
+          "Only the root"
+        ],
+        "answer": 1,
+        "why": "A and B are on the critical path; C finishes long before A, so making it faster changes nothing."
+      },
+      {
+        "q": "Spans from the email service appear as separate traces instead of under the order trace. What is the likely cause?",
+        "options": [
+          "Email is too fast",
+          "The clocks are wrong",
+          "Trace context is not propagated through the message queue headers",
+          "Sampling is set to 100%"
+        ],
+        "answer": 2,
+        "why": "Asynchronous hops need context injected into message metadata and extracted by the consumer."
+      },
+      {
+        "q": "Why prefer tail-based sampling for an API with rare but important errors?",
+        "options": [
+          "It is cheaper to run",
+          "It samples nothing",
+          "It needs no collector",
+          "It decides after the trace completes, so it can keep all slow or failed traces"
+        ],
+        "answer": 3,
+        "why": "Head sampling decides at the start and drops most interesting failures; tail sampling sees the outcome first."
+      },
+      {
+        "q": "Which standard header carries trace context between services?",
+        "options": [
+          "traceparent",
+          "X-Forwarded-For",
+          "Authorization",
+          "Content-Type"
+        ],
+        "answer": 0,
+        "why": "W3C Trace Context defines traceparent (and tracestate), used by OpenTelemetry."
+      }
+    ],
+    "assignment": {
+      "title": "Diagnose a slow checkout with a trace",
+      "brief": "You are given a trace of a 2.3-second checkout with 14 spans across gateway, cart, pricing, inventory, payments and a database. Build the span tree, find the critical path, compute each service's share of it, and propose the two changes that cut the most latency. Then list the instrumentation gaps you found (orphan spans, missing attributes).",
+      "deliverables": [
+        "A drawn span tree with the critical path highlighted",
+        "A table of critical-path time per service",
+        "Two ranked proposals with expected savings, and an instrumentation fix list"
+      ],
+      "rubric": [
+        "Proposals target spans on the critical path",
+        "Expected savings are computed, not guessed",
+        "Propagation gaps are identified"
+      ]
+    },
+    "problem": "micro-18-trace-critical-path"
+  },
+  {
+    "id": "micro-19",
+    "title": "Centralised logging and monitoring",
+    "summary": "With dozens of services, logs and metrics must be shipped to central systems (ELK or Loki for logs, Prometheus for metrics, Grafana for dashboards) and correlated by request and trace ids. Monitor what users feel using the RED method (rate, errors, duration) for services and USE (utilisation, saturation, errors) for resources, define SLOs, and alert on symptoms with enough traffic and duration to avoid noise.",
+    "keyPoints": [
+      "Structured JSON logs with timestamp, level, service, trace id and request id make logs searchable and joinable.",
+      "Metrics are cheap aggregates; logs are detailed events; traces are request paths. Use all three.",
+      "RED for request-driven services; USE for resources like CPU, disks and queues.",
+      "Alert on SLO burn (symptoms users feel), not on every cause such as high CPU.",
+      "Require a minimum request count and duration in alert rules so they do not flap.",
+      "Watch label cardinality: user ids as metric labels can take Prometheus down."
+    ],
+    "quiz": [
+      {
+        "q": "Which alert is most useful to wake someone up at night?",
+        "options": [
+          "Checkout error rate above the SLO burn rate for 5 minutes",
+          "CPU above 80% on one node",
+          "A single 500 error",
+          "Disk 50% full"
+        ],
+        "answer": 0,
+        "why": "Page on user-facing symptoms with a duration; causes like CPU go on dashboards and tickets."
+      },
+      {
+        "q": "Why put the trace id in every log line?",
+        "options": [
+          "It makes logs smaller",
+          "You can jump from a log line to the full request trace and find all logs of that request across services",
+          "Elasticsearch requires it",
+          "It replaces timestamps"
+        ],
+        "answer": 1,
+        "why": "Correlation ids are what make centralised logs useful for one request across many services."
+      },
+      {
+        "q": "A team adds `user_id` as a Prometheus label on a request counter. What is the risk?",
+        "options": [
+          "None",
+          "Labels are ignored",
+          "Huge cardinality: one time series per user, exhausting memory",
+          "Counters cannot have labels"
+        ],
+        "answer": 2,
+        "why": "Each label value combination is a new series; unbounded values belong in logs or traces."
+      },
+      {
+        "q": "An error-rate alert fires at 3 a.m. when 1 of 2 requests failed. What rule change prevents this?",
+        "options": [
+          "Lower the threshold",
+          "Alert on every error",
+          "Remove the window",
+          "Require a minimum number of requests in the window"
+        ],
+        "answer": 3,
+        "why": "Low-traffic windows produce extreme rates; a minimum volume makes the rate meaningful."
+      }
+    ],
+    "assignment": {
+      "title": "Build the observability plan for a new service",
+      "brief": "You are launching a notifications service. Define its log format, the RED metrics with names and labels, one SLO with an error budget, two alerts (one page, one ticket) with exact rules, and a Grafana dashboard layout. Explain how an on-call engineer gets from the page to the root cause using logs, metrics and traces.",
+      "deliverables": [
+        "A log schema example",
+        "Metric definitions, the SLO and the two alert rules",
+        "A dashboard sketch and an investigation walkthrough"
+      ],
+      "rubric": [
+        "Alerts are symptom-based with volume and duration guards",
+        "No unbounded labels",
+        "Logs, metrics and traces are linked by ids"
+      ]
+    },
+    "problem": "micro-19-error-rate-alert"
+  },
+  {
+    "id": "micro-20",
+    "title": "CI/CD and deployment strategies",
+    "summary": "Continuous integration builds and tests every change; continuous delivery keeps the main branch always releasable and deploys it through automated pipelines. Deployment strategies limit the blast radius of a bad release: rolling updates replace instances gradually, blue-green switches traffic between two full environments, and canaries send a small percentage of traffic to the new version and promote or roll back based on metrics. Feature flags separate deploying code from releasing features.",
+    "keyPoints": [
+      "Build once, test, sign and promote the same artefact through every environment.",
+      "Rolling updates are cheap but mix versions; blue-green switches instantly and rolls back instantly at double the cost.",
+      "Canaries compare new against baseline on error rate and latency at increasing traffic weights.",
+      "Automate the promote or rollback decision; humans are slow and optimistic at 2 a.m.",
+      "Database changes use expand-and-contract so old and new versions run at the same time.",
+      "Feature flags decouple deploy from release and give a kill switch without redeploying."
+    ],
+    "quiz": [
+      {
+        "q": "A canary at 5% traffic shows 3% errors while the baseline shows 0.5%, with plenty of requests. What should the controller do?",
+        "options": [
+          "Promote, it is only 5%",
+          "Wait a week",
+          "Double the traffic",
+          "Roll back automatically"
+        ],
+        "answer": 3,
+        "why": "The canary is about six times worse with enough data; automated rollback is exactly what canaries are for."
+      },
+      {
+        "q": "Which strategy gives the fastest full rollback?",
+        "options": [
+          "Blue-green (switch traffic back to the old environment)",
+          "Rolling update",
+          "Recreate",
+          "Manual SSH deploy"
+        ],
+        "answer": 0,
+        "why": "The old environment is still running, so rollback is a routing switch."
+      },
+      {
+        "q": "Version 2 renames a database column. How do you deploy it without downtime?",
+        "options": [
+          "Rename the column and deploy at once",
+          "Expand-and-contract: add the new column, write both, migrate reads, then drop the old one in a later release",
+          "Stop all traffic during the migration",
+          "Use a feature flag only"
+        ],
+        "answer": 1,
+        "why": "During rollout both versions run, so the schema must support both until the old version is gone."
+      },
+      {
+        "q": "Why does canary analysis require a minimum number of requests?",
+        "options": [
+          "To save money",
+          "Kubernetes needs it",
+          "Rates from tiny samples are noise and cause false promotes or rollbacks",
+          "To slow down releases"
+        ],
+        "answer": 2,
+        "why": "Statistical decisions need enough data; one error in 10 requests is not a 10% error rate you can trust."
+      }
+    ],
+    "assignment": {
+      "title": "Design the delivery pipeline for the orders service",
+      "brief": "Design a CI/CD pipeline for the orders service from commit to 100% production traffic. Include build, test stages, image signing, environment promotion, a canary with explicit weights, metrics and thresholds, automated rollback, and how a database migration ships safely. Write the rollback runbook for when automation fails.",
+      "deliverables": [
+        "A pipeline diagram with gates",
+        "Canary analysis configuration (weights, metrics, thresholds, minimum sample)",
+        "A database migration plan using expand-and-contract and a rollback runbook"
+      ],
+      "rubric": [
+        "The same artefact is promoted through all environments",
+        "Rollback is automatic on clear failure",
+        "Every schema change is compatible with the previous version"
+      ]
+    },
+    "problem": "micro-20-canary-analysis"
+  }
+]

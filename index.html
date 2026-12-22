@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<title>Learning Auto Pilot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Learning Auto Pilot: 100 engineering concepts taught with narrated 3D films, exercises, assignments and a LeetCode-style code editor, on a weekly plan that keeps you on track. Built by Manas Nikte.">
+<meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>
+  // theme and sidebar state before first paint (no flash)
+  try {
+    const s = JSON.parse(localStorage.getItem("lap.v1") || "{}");
+    document.documentElement.dataset.theme = (s.profile && s.profile.theme) || "system";
+    if (localStorage.getItem("lap.rail") === "1") document.documentElement.classList.add("sb-rail");
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://rsms.me">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&amp;display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sb-brand">
+      <a class="brand-home" href="#/" aria-label="Learning Auto Pilot home"><img class="logo" src="assets/favicon.svg" alt="" width="32" height="32"></a>
+      <div class="brand-text">
+        <a class="brand-name" href="#/">Learning Auto Pilot</a>
+        <span class="brand-tag">Built by <a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer" title="Manas Nikte on LinkedIn">Manas Nikte</a></span>
+      </div>
+    </div>
+    <button type="button" class="sb-search" id="sb-search" aria-label="Search and jump (Ctrl K)" title="Search lessons, problems and pages">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sb-label">Search</span><kbd class="sb-kbd" id="sb-kbd">⌘K</kbd>
+    </button>
+    <nav class="sb-nav" id="nav"></nav>
+    <div class="sb-foot">
+      <div class="sb-account" id="sb-account" hidden></div>
+      <div class="sb-week" id="sb-week"></div>
+      <div class="sb-tools">
+        <button type="button" class="sb-collapse" id="sb-collapse" title="Collapse the sidebar" aria-label="Collapse the sidebar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span class="sb-label">Collapse</span></button>
+        <button type="button" class="sb-icon" id="sb-theme" title="Switch theme" aria-label="Switch theme"></button>
+        <button type="button" class="sb-icon" id="sb-help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg></button>
+      </div>
+    </div>
+  </aside>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand-home" href="#/" aria-label="Learning Auto Pilot home"><img class="logo" src="assets/favicon.svg" alt="" width="28" height="28"></a>
+      <div class="brand-text"><a class="brand-name" href="#/">Learning Auto Pilot</a><span class="brand-tag">Built by <a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer">Manas Nikte</a></span></div>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost icon-only" id="tb-search" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button type="button" class="btn ghost icon-only" id="tb-theme" aria-label="Switch theme"></button>
+    </header>
+    <main id="view" tabindex="-1">
+      <div class="skel-page" aria-busy="true" aria-label="Loading your courses">
+        <div class="skel" style="height:32px;width:40%"></div>
+        <div class="skel" style="height:16px;width:24%;margin-top:12px"></div>
+        <div class="skel" style="height:300px;margin-top:28px;border-radius:16px"></div>
+        <div class="skel-row"><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Learning Auto Pilot needs JavaScript to run.</p></noscript>
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

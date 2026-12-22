@@ -1,0 +1,524 @@
+[
+ {
+  "scene": 0,
+  "say": "Code that works on your laptop / isn't yet a service people can trust.",
+  "cap": "Code that works on your laptop isn't yet a service people can trust.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "Production engineering is the rest: / who may do what, how systems talk, / how you ship, and how you know it's healthy.",
+  "cap": "Production engineering is the rest: who may do what, how systems talk, how you ship, and how you know it's healthy.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "Here are twenty concepts, / and what each one costs.",
+  "cap": "Here are twenty concepts, and what each one costs.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Authentication. / Proving who someone is.",
+  "cap": "Authentication. Proving who someone is.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Never store the password. / Store a slow, salted hash, / like bee crypt or argon two.",
+  "cap": "Never store the password. Store a slow, salted hash, like bcrypt or Argon2.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "A salt per user makes equal passwords hash differently. / Slowness makes guessing expensive.",
+  "cap": "A salt per user makes equal passwords hash differently. Slowness makes guessing expensive.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Then keep a session the server looks up, / or issue a signed token it only verifies.",
+  "cap": "Then keep a session the server looks up, or issue a signed token it only verifies.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Sessions revoke at once. / Tokens skip the lookup, / but live until they expire.",
+  "cap": "Sessions revoke at once. Tokens skip the lookup, but live until they expire.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Authorization. / What you may do.",
+  "cap": "Authorization. What you may do.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Check on the server, on every request. / Hiding a button protects nothing.",
+  "cap": "Check on the server, on every request. Hiding a button protects nothing.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Role based: editors may edit. / Attribute based: / you may edit only your own post.",
+  "cap": "Role-based: editors may edit. Attribute-based: you may edit only your own post.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Grant the least privilege. / No identity: four oh one. / Not allowed: four oh three.",
+  "cap": "Grant the least privilege. No identity: 401. Not allowed: 403.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Calling another A P I. / Assume it will be slow, or fail.",
+  "cap": "Calling another API. Assume it will be slow, or fail.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Set a timeout, say two seconds, / so slow calls can't pile up.",
+  "cap": "Set a timeout, say 2 seconds, so slow calls can't pile up.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Retry with exponential backoff, / one, two, four seconds, / plus random jitter.",
+  "cap": "Retry with exponential backoff, 1, 2, 4 seconds, plus random jitter.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "For payments, send an idempotency key. / A repeated request is charged once.",
+  "cap": "For payments, send an idempotency key. A repeated request is charged once.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Webhooks. / The provider calls your U R L when an event happens.",
+  "cap": "Webhooks. The provider calls your URL when an event happens.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Verify the H mac signature, / made with a shared secret. / Reject anything else.",
+  "cap": "Verify the HMAC signature, made with a shared secret. Reject anything else.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Delivery is at least once, / so store each event I D, and skip duplicates.",
+  "cap": "Delivery is at least once, so store each event ID, and skip duplicates.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Reply two hundred fast, / and do the slow work from a queue.",
+  "cap": "Reply 200 fast, and do the slow work from a queue.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Rate limiting. / One noisy client shouldn't starve everyone else.",
+  "cap": "Rate limiting. One noisy client shouldn't starve everyone else.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "A token bucket per key: / ten tokens, refilled at five per second. / Each request spends one.",
+  "cap": "A token bucket per key: 10 tokens, refilled at 5 per second. Each request spends one.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "A burst drains it. / Then: four twenty nine, too many requests, / with retry after.",
+  "cap": "A burst drains it. Then: 429 Too Many Requests, with Retry-After.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "With many servers, / keep the bucket in Reddis, / shared by all.",
+  "cap": "With many servers, keep the bucket in Redis, shared by all.",
+  "hold": 0.5
+ },
+ {
+  "scene": 6,
+  "say": "Front end state. / The classic bug: / the same data in two places, disagreeing.",
+  "cap": "Front-end state. The classic bug: the same data in two places, disagreeing.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Keep one source of truth. / Derive the rest: / a cart total is computed, not stored.",
+  "cap": "Keep one source of truth. Derive the rest: a cart total is computed, not stored.",
+  "hold": 0.5
+ },
+ {
+  "scene": 6,
+  "say": "Keep cached server data / apart from U I state, like which tab is open.",
+  "cap": "Keep cached server data apart from UI state, like which tab is open.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Data flows one way: / an action updates the store, / and the view re renders.",
+  "cap": "Data flows one way: an action updates the store, and the view re-renders.",
+  "hold": 1
+ },
+ {
+  "scene": 7,
+  "say": "Reddis. / Data structures in memory, / so most commands take well under a millisecond.",
+  "cap": "Redis. Data structures in memory, so most commands take well under a millisecond.",
+  "hold": 0
+ },
+ {
+  "scene": 7,
+  "say": "Strings for counters, hashes for objects, / and sorted sets, ordered by score: a leaderboard.",
+  "cap": "Strings for counters, hashes for objects, and sorted sets, ordered by score: a leaderboard.",
+  "hold": 1
+ },
+ {
+  "scene": 7,
+  "say": "Give a key a time to live, / and it expires on its own.",
+  "cap": "Give a key a time to live, and it expires on its own.",
+  "hold": 1
+ },
+ {
+  "scene": 7,
+  "say": "One thread runs commands one at a time, so each is atomic. / Snapshots or an append only log persist it.",
+  "cap": "One thread runs commands one at a time, so each is atomic. Snapshots or an append-only log persist it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 8,
+  "say": "Caching in practice. / Cache aside: / the app checks the cache first.",
+  "cap": "Caching in practice. Cache-aside: the app checks the cache first.",
+  "hold": 0
+ },
+ {
+  "scene": 8,
+  "say": "On a miss, read the database, / and store the result with a time to live, / say five minutes.",
+  "cap": "On a miss, read the database, and store the result with a time to live, say 5 minutes.",
+  "hold": 0.5
+ },
+ {
+  "scene": 8,
+  "say": "Use clear keys, like user, forty two, profile. / When the data changes, delete the key.",
+  "cap": "Use clear keys, like user:42:profile. When the data changes, delete the key.",
+  "hold": 0.5
+ },
+ {
+  "scene": 8,
+  "say": "When a hot key expires, / every request hits the database. / Let one rebuild it, under a lock.",
+  "cap": "When a hot key expires, every request hits the database. Let one rebuild it, under a lock.",
+  "hold": 1.5
+ },
+ {
+  "scene": 9,
+  "say": "Database indexing. / Without an index, / finding one email reads every row.",
+  "cap": "Database indexing. Without an index, finding one email reads every row.",
+  "hold": 0.5
+ },
+ {
+  "scene": 9,
+  "say": "A B tree keeps keys sorted, / so a lookup reads a handful of pages.",
+  "cap": "A B-tree keeps keys sorted, so a lookup reads a handful of pages.",
+  "hold": 1
+ },
+ {
+  "scene": 9,
+  "say": "Explain shows a sequential scan / become an index scan.",
+  "cap": "EXPLAIN shows a sequential scan become an index scan.",
+  "hold": 0
+ },
+ {
+  "scene": 9,
+  "say": "An index on last name, then first name, / helps queries on last name, / not first name alone: the left prefix rule.",
+  "cap": "An index on (last name, first name) helps queries on last name, not first name alone: the left-prefix rule.",
+  "hold": 0.5
+ },
+ {
+  "scene": 9,
+  "say": "The cost: / every write must update each index.",
+  "cap": "The cost: every write must update each index.",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "Background jobs. / Slow work shouldn't keep the user waiting.",
+  "cap": "Background jobs. Slow work shouldn't keep the user waiting.",
+  "hold": 0
+ },
+ {
+  "scene": 10,
+  "say": "The web server queues a job and replies at once. / Workers pull jobs and run them.",
+  "cap": "The web server queues a job and replies at once. Workers pull jobs and run them.",
+  "hold": 0.5
+ },
+ {
+  "scene": 10,
+  "say": "Failures retry with backoff. / After, say, five attempts, / a job moves to a dead letter queue.",
+  "cap": "Failures retry with backoff. After, say, 5 attempts, a job moves to a dead-letter queue.",
+  "hold": 1
+ },
+ {
+  "scene": 10,
+  "say": "Jobs can run twice, / so make them idempotent.",
+  "cap": "Jobs can run twice, so make them idempotent.",
+  "hold": 1.5
+ },
+ {
+  "scene": 11,
+  "say": "Web sockets. / For chat or live scores, the server must push.",
+  "cap": "WebSockets. For chat or live scores, the server must push.",
+  "hold": 0
+ },
+ {
+  "scene": 11,
+  "say": "The client asks to upgrade the H T T P connection. / The server answers one oh one, switching protocols.",
+  "cap": "The client asks to upgrade the HTTP connection. The server answers 101 Switching Protocols.",
+  "hold": 0.5
+ },
+ {
+  "scene": 11,
+  "say": "One connection stays open, both ways. / A message fans out to every subscriber.",
+  "cap": "One connection stays open, both ways. A message fans out to every subscriber.",
+  "hold": 1
+ },
+ {
+  "scene": 11,
+  "say": "Pings detect dead connections. / Polling is simpler but wasteful; / server sent events push one way.",
+  "cap": "Pings detect dead connections. Polling is simpler but wasteful; Server-Sent Events push one way.",
+  "hold": 1
+ },
+ {
+  "scene": 12,
+  "say": "Load balancing. / Layer four routes by I P and port. / Layer seven reads H T T P, and can route by path.",
+  "cap": "Load balancing. Layer 4 routes by IP and port. Layer 7 reads HTTP, and can route by path.",
+  "hold": 0.5
+ },
+ {
+  "scene": 12,
+  "say": "Round robin takes turns. / Least connections picks the least busy server.",
+  "cap": "Round robin takes turns. Least connections picks the least busy server.",
+  "hold": 1
+ },
+ {
+  "scene": 12,
+  "say": "Health checks take failing servers out of rotation.",
+  "cap": "Health checks take failing servers out of rotation.",
+  "hold": 1
+ },
+ {
+  "scene": 12,
+  "say": "Sticky sessions pin a user to one server; / a crash loses the session. / Better: keep sessions in Reddis.",
+  "cap": "Sticky sessions pin a user to one server; a crash loses the session. Better: keep sessions in Redis.",
+  "hold": 0.5
+ },
+ {
+  "scene": 13,
+  "say": "The testing pyramid. / Many unit tests: / one function, in milliseconds.",
+  "cap": "The testing pyramid. Many unit tests: one function, in milliseconds.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "Fewer integration tests: / your code with a real database.",
+  "cap": "Fewer integration tests: your code with a real database.",
+  "hold": 0
+ },
+ {
+  "scene": 13,
+  "say": "A few end to end tests: / a real browser, through the whole app.",
+  "cap": "A few end-to-end tests: a real browser, through the whole app.",
+  "hold": 0.5
+ },
+ {
+  "scene": 13,
+  "say": "Lower is faster and cheaper. / Higher gives more confidence, but is slower.",
+  "cap": "Lower is faster and cheaper. Higher gives more confidence, but is slower.",
+  "hold": 0.5
+ },
+ {
+  "scene": 14,
+  "say": "Good tests. / Arrange, act, assert: / set up, call once, check.",
+  "cap": "Good tests. Arrange, act, assert: set up, call once, check.",
+  "hold": 0.5
+ },
+ {
+  "scene": 14,
+  "say": "Doubles replace slow parts: / a stub returns an answer, / a mock checks the call, / a fake is a small working version.",
+  "cap": "Doubles replace slow parts: a stub returns an answer, a mock checks the call, a fake is a small working version.",
+  "hold": 0.5
+ },
+ {
+  "scene": 14,
+  "say": "Pass the clock and the random seed in as arguments, / so tests are deterministic. / Flaky tests teach people to ignore red.",
+  "cap": "Pass the clock and the random seed in as arguments, so tests are deterministic. Flaky tests teach people to ignore red.",
+  "hold": 0.5
+ },
+ {
+  "scene": 14,
+  "say": "And coverage is not correctness: / a line that ran / wasn't necessarily checked.",
+  "cap": "And coverage is not correctness: a line that ran wasn't necessarily checked.",
+  "hold": 0
+ },
+ {
+  "scene": 15,
+  "say": "Docker images. / Each Dockerfile instruction adds a layer.",
+  "cap": "Docker images. Each Dockerfile instruction adds a layer.",
+  "hold": 0.5
+ },
+ {
+  "scene": 15,
+  "say": "Install dependencies before copying code, / so a code change rebuilds only the top layer.",
+  "cap": "Install dependencies before copying code, so a code change rebuilds only the top layer.",
+  "hold": 1
+ },
+ {
+  "scene": 15,
+  "say": "An image is a read only template. / A container runs it, / with a thin writable layer.",
+  "cap": "An image is a read-only template. A container runs it, with a thin writable layer.",
+  "hold": 0.5
+ },
+ {
+  "scene": 15,
+  "say": "Keep images small: / a slim base, / and a multi stage build that leaves compilers behind.",
+  "cap": "Keep images small: a slim base, and a multi-stage build that leaves compilers behind.",
+  "hold": 0.5
+ },
+ {
+  "scene": 16,
+  "say": "Docker Compose. / One file describes the app, database and cache. / One command starts them.",
+  "cap": "Docker Compose. One file describes the app, database and cache. One command starts them.",
+  "hold": 0.5
+ },
+ {
+  "scene": 16,
+  "say": "They share a network, / and reach each other by name: / D B, port five four three two.",
+  "cap": "They share a network, and reach each other by name: db:5432.",
+  "hold": 0.5
+ },
+ {
+  "scene": 16,
+  "say": "Config comes from environment variables, / not code: / a twelve factor rule.",
+  "cap": "Config comes from environment variables, not code: a twelve-factor rule.",
+  "hold": 0.5
+ },
+ {
+  "scene": 16,
+  "say": "One image runs everywhere; / only the environment changes. / Secrets stay out of git.",
+  "cap": "One image runs everywhere; only the environment changes. Secrets stay out of git.",
+  "hold": 0.5
+ },
+ {
+  "scene": 17,
+  "say": "Kubernetes. / A pod is one or more containers / sharing one network address.",
+  "cap": "Kubernetes. A pod is one or more containers sharing one network address.",
+  "hold": 0
+ },
+ {
+  "scene": 17,
+  "say": "A deployment declares the desired state: / three replicas.",
+  "cap": "A deployment declares the desired state: three replicas.",
+  "hold": 0.5
+ },
+ {
+  "scene": 17,
+  "say": "Controllers fix any gap between desired and actual. / Kill a pod, and a new one appears.",
+  "cap": "Controllers fix any gap between desired and actual. Kill a pod, and a new one appears.",
+  "hold": 1
+ },
+ {
+  "scene": 17,
+  "say": "A service gives the pods one stable name, / and spreads traffic across the ready ones.",
+  "cap": "A service gives the pods one stable name, and spreads traffic across the ready ones.",
+  "hold": 0.5
+ },
+ {
+  "scene": 18,
+  "say": "Kubernetes in production. / Requests reserve C P U and memory; / limits cap them. / Exceed the memory limit, and the container is killed.",
+  "cap": "Kubernetes in production. Requests reserve CPU and memory; limits cap them. Exceed the memory limit, and the container is killed.",
+  "hold": 0.5
+ },
+ {
+  "scene": 18,
+  "say": "A failed liveness probe restarts a container. / A failed readiness probe only stops its traffic.",
+  "cap": "A failed liveness probe restarts a container. A failed readiness probe only stops its traffic.",
+  "hold": 1
+ },
+ {
+  "scene": 18,
+  "say": "The autoscaler adds pods / when average C P U passes a target, / say seventy percent.",
+  "cap": "The autoscaler adds pods when average CPU passes a target, say 70%.",
+  "hold": 1
+ },
+ {
+  "scene": 18,
+  "say": "A rolling update replaces pods a few at a time, / so users see no downtime.",
+  "cap": "A rolling update replaces pods a few at a time, so users see no downtime.",
+  "hold": 1.5
+ },
+ {
+  "scene": 19,
+  "say": "C I, C D. / Every commit is built and tested.",
+  "cap": "CI/CD. Every commit is built and tested.",
+  "hold": 1
+ },
+ {
+  "scene": 19,
+  "say": "A passing build becomes one versioned artifact, / promoted to staging, then production.",
+  "cap": "A passing build becomes one versioned artifact, promoted to staging, then production.",
+  "hold": 1.5
+ },
+ {
+  "scene": 19,
+  "say": "Gates stop bad changes: / failing tests, a security scan, / an approval.",
+  "cap": "Gates stop bad changes: failing tests, a security scan, an approval.",
+  "hold": 1
+ },
+ {
+  "scene": 19,
+  "say": "If production looks wrong, / redeploy the previous artifact.",
+  "cap": "If production looks wrong, redeploy the previous artifact.",
+  "hold": 1
+ },
+ {
+  "scene": 20,
+  "say": "Monitoring. / Metrics are numbers over time, / logs are events, / traces follow one request.",
+  "cap": "Monitoring. Metrics are numbers over time, logs are events, traces follow one request.",
+  "hold": 0.5
+ },
+ {
+  "scene": 20,
+  "say": "Watch the four golden signals: / latency, traffic, errors, and saturation.",
+  "cap": "Watch the four golden signals: latency, traffic, errors, and saturation.",
+  "hold": 0.5
+ },
+ {
+  "scene": 20,
+  "say": "An S L O of ninety nine point nine percent over thirty days / leaves an error budget of about forty three minutes.",
+  "cap": "An SLO of 99.9% over 30 days leaves an error budget of about 43 minutes.",
+  "hold": 1
+ },
+ {
+  "scene": 20,
+  "say": "Page on symptoms users feel, / like errors and slow responses, / not on a busy C P U.",
+  "cap": "Page on symptoms users feel, like errors and slow responses, not on a busy CPU.",
+  "hold": 1
+ },
+ {
+  "scene": 21,
+  "say": "Twenty concepts. / Check every request, / call other systems defensively, / and keep state where it belongs.",
+  "cap": "20 concepts. Check every request, call other systems defensively, and keep state where it belongs.",
+  "hold": 0
+ },
+ {
+  "scene": 21,
+  "say": "Test at the right level, / ship one artifact everywhere, / and watch what users feel.",
+  "cap": "Test at the right level, ship one artifact everywhere, and watch what users feel.",
+  "hold": 0
+ }
+]

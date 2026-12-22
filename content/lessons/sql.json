@@ -1,0 +1,1473 @@
+[
+  {
+    "id": "sql-01",
+    "title": "SELECT / FROM",
+    "summary": "SELECT chooses which columns and computed expressions come back; FROM names the table (or join) they come from. Reach for it whenever you need to read data, and shape the output with aliases and expressions instead of post-processing in code. The cost is driven by how many rows FROM has to scan, not by how many columns you list, but listing only what you need keeps results small and lets covering indexes help.",
+    "keyPoints": [
+      "Logical order of evaluation: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. That is why standard SQL (and PostgreSQL) will not let WHERE use a SELECT alias; SQLite tolerates it as an extension.",
+      "`AS` renames a column or table; aliases make joins readable and give computed columns real names.",
+      "Expressions are allowed in the select list: `salary / 12`, `lower(name) || '@corp.io'`. `||` concatenates in SQLite and PostgreSQL; MySQL uses CONCAT().",
+      "Any arithmetic or concatenation involving NULL produces NULL.",
+      "Without ORDER BY, row order is unspecified, even if it looks stable today.",
+      "Prefer explicit columns over `SELECT *` in application code: it survives schema changes and transfers less data."
+    ],
+    "quiz": [
+      {
+        "q": "Why does `SELECT salary * 12 AS annual FROM employees WHERE annual > 100000` fail in PostgreSQL?",
+        "options": [
+          "WHERE is evaluated before SELECT, so the alias does not exist yet",
+          "Aliases must be quoted",
+          "Arithmetic is not allowed in the select list",
+          "WHERE can only compare columns with literals"
+        ],
+        "answer": 0,
+        "why": "Logically WHERE runs before the select list is computed. Repeat the expression or wrap the query in a subquery/CTE."
+      },
+      {
+        "q": "You run `SELECT name FROM employees` twice and get the rows in the same order. What is guaranteed about the order?",
+        "options": [
+          "Primary-key order",
+          "Insertion order",
+          "Nothing: without ORDER BY the engine may return any order",
+          "Alphabetical order"
+        ],
+        "answer": 2,
+        "why": "Order is an implementation detail (scan path, parallelism, page layout). Only ORDER BY guarantees it."
+      },
+      {
+        "q": "What does `SELECT 'Hi ' || NULL` return in SQLite?",
+        "options": [
+          "'Hi '",
+          "NULL",
+          "'Hi NULL'",
+          "An error"
+        ],
+        "answer": 1,
+        "why": "NULL means unknown, so concatenating with it gives unknown. Use COALESCE to supply a fallback."
+      },
+      {
+        "q": "Which is the strongest reason to avoid `SELECT *` in production queries?",
+        "options": [
+          "It is slower to parse",
+          "It cannot be used with joins",
+          "SQLite does not support it inside views",
+          "It couples code to column order and count, over-fetches, and defeats covering indexes"
+        ],
+        "answer": 3,
+        "why": "Parsing cost is negligible; the real costs are fragility when columns change and needless I/O."
+      }
+    ],
+    "assignment": {
+      "title": "Write a read-only report by hand",
+      "brief": "Using the course schema, write three SELECT queries: a directory (name, hire date, generated email), a payroll view (name, salary, monthly pay as `salary / 12.0`), and a query that returns each employee's name next to the literal text 'active'. For each, write down the logical evaluation order of its clauses and predict the first two rows before running it. Then run them and explain any surprise (integer versus real division is a common one).",
+      "deliverables": [
+        "Three queries with aliases on every computed column",
+        "Predicted versus actual output for each",
+        "One paragraph on integer division: `salary / 12` versus `salary / 12.0`"
+      ],
+      "rubric": [
+        "Every computed column has a meaningful alias",
+        "No query uses SELECT *",
+        "You can explain why an alias cannot be used in WHERE in standard SQL"
+      ]
+    },
+    "problem": "sql-01-employee-directory"
+  },
+  {
+    "id": "sql-02",
+    "title": "WHERE",
+    "summary": "WHERE keeps only the rows whose condition is TRUE; rows where it is FALSE or NULL (unknown) are dropped. Use it to filter before any grouping or sorting happens. SQL uses three-valued logic, so most WHERE bugs are NULL bugs. A predicate on an indexed column without functions wrapped around it (a sargable predicate) can use an index; otherwise it scans.",
+    "keyPoints": [
+      "Comparisons with NULL yield NULL: `x = NULL` is never true. Use `IS NULL` / `IS NOT NULL`.",
+      "`dept_id <> 1` silently drops rows where dept_id is NULL; add `OR dept_id IS NULL` if those rows belong.",
+      "`NOT IN (subquery)` returns no rows at all if the subquery yields a NULL; prefer NOT EXISTS.",
+      "AND binds tighter than OR: always parenthesise mixed conditions.",
+      "`BETWEEN a AND b` is inclusive at both ends; `LIKE` is case-insensitive for ASCII in SQLite but case-sensitive in PostgreSQL.",
+      "Keep columns bare: `hired_at >= '2022-01-01'` can use an index, `strftime('%Y', hired_at) = '2022'` cannot."
+    ],
+    "quiz": [
+      {
+        "q": "How many rows does `SELECT * FROM employees WHERE manager_id = NULL` return?",
+        "options": [
+          "The rows with no manager",
+          "Zero",
+          "All rows",
+          "It raises an error"
+        ],
+        "answer": 1,
+        "why": "`manager_id = NULL` evaluates to NULL for every row, and WHERE only keeps TRUE. Use `IS NULL`."
+      },
+      {
+        "q": "`WHERE dept_id = 1 OR dept_id = 2 AND salary > 100000` is read as:",
+        "options": [
+          "(dept_id = 1 OR dept_id = 2) AND salary > 100000",
+          "dept_id = 1 OR (dept_id = 2 AND salary > 100000)",
+          "An error: mixing AND and OR needs parentheses",
+          "dept_id IN (1, 2, 100000)"
+        ],
+        "answer": 1,
+        "why": "AND has higher precedence than OR, so every Engineering employee passes regardless of salary."
+      },
+      {
+        "q": "`SELECT name FROM employees WHERE id NOT IN (SELECT manager_id FROM employees)` returns nothing. Why?",
+        "options": [
+          "NOT IN cannot use subqueries",
+          "Every employee is somebody's manager",
+          "manager_id contains NULLs, so `id NOT IN (..., NULL)` is never TRUE",
+          "The subquery needs DISTINCT"
+        ],
+        "answer": 2,
+        "why": "`x NOT IN (a, NULL)` means `x <> a AND x <> NULL`, which is at best NULL. Filter NULLs or use NOT EXISTS."
+      },
+      {
+        "q": "Which predicate lets an index on `hired_at` be used?",
+        "options": [
+          "`WHERE substr(hired_at, 1, 4) = '2022'`",
+          "`WHERE strftime('%Y', hired_at) = '2022'`",
+          "`WHERE hired_at || '' = '2022-05-30'`",
+          "`WHERE hired_at >= '2022-01-01' AND hired_at < '2023-01-01'`"
+        ],
+        "answer": 3,
+        "why": "Wrapping the column in a function hides it from the index; a range on the bare column is sargable."
+      }
+    ],
+    "assignment": {
+      "title": "Hunt the NULL bugs",
+      "brief": "Write WHERE clauses for four requests against the employees table: people outside Engineering, people without a manager, people hired in 2022, and people in Sales or Marketing earning over 100000. For each, write the naive version first, then add a row to the data that makes the naive version wrong, and fix it. Explain each failure in one sentence.",
+      "deliverables": [
+        "Four naive queries and four corrected queries",
+        "One INSERT per pair that exposes the bug",
+        "A one-line explanation per bug"
+      ],
+      "rubric": [
+        "At least one bug is caused by NULL and three-valued logic",
+        "Mixed AND/OR conditions are parenthesised",
+        "The 2022 filter is a range on the bare column, not a function call"
+      ]
+    },
+    "problem": "sql-02-non-engineering-mid-band"
+  },
+  {
+    "id": "sql-03",
+    "title": "ORDER BY / LIMIT",
+    "summary": "ORDER BY sorts the final result and LIMIT/OFFSET cut a window out of it; both run last, after SELECT. Use them for top-N lists and pagination, and always add a unique tie-breaker so the order is deterministic. Sorting costs O(n log n) unless an index already delivers rows in order, and a large OFFSET still reads and throws away every skipped row.",
+    "keyPoints": [
+      "Sort by several keys: `ORDER BY salary DESC, name ASC`; the second key only breaks ties in the first.",
+      "Without a unique tie-breaker, rows with equal keys can swap between runs and pages can repeat or skip rows.",
+      "SQLite sorts NULLs first in ascending order (PostgreSQL sorts them last); `NULLS FIRST/LAST` makes it explicit.",
+      "LIMIT is applied after ORDER BY, so `ORDER BY salary DESC LIMIT 3` is a true top 3.",
+      "OFFSET pagination is O(offset); keyset pagination (`WHERE (salary, id) < (?, ?) ORDER BY salary DESC, id DESC LIMIT 20`) stays fast.",
+      "ORDER BY may use a select-list alias or expression, because it runs after SELECT."
+    ],
+    "quiz": [
+      {
+        "q": "Why is `ORDER BY salary DESC LIMIT 10 OFFSET 10` risky for paging through employees?",
+        "options": [
+          "OFFSET is not supported in SQLite",
+          "LIMIT runs before ORDER BY",
+          "Salary ties have no defined order, so a row can appear on two pages or on none",
+          "It returns 20 rows"
+        ],
+        "answer": 2,
+        "why": "Equal salaries can come back in any order each time; add a unique key such as id to the ORDER BY."
+      },
+      {
+        "q": "Page 5,000 of a feed with `LIMIT 20 OFFSET 100000` is slow. What is the standard fix?",
+        "options": [
+          "Add DISTINCT",
+          "Keyset pagination: filter by the last seen sort key and keep LIMIT 20",
+          "Increase the page size",
+          "Remove ORDER BY"
+        ],
+        "answer": 1,
+        "why": "OFFSET still reads and discards 100000 rows; a WHERE on an indexed sort key jumps straight to the page."
+      },
+      {
+        "q": "In SQLite, where do NULL salaries appear with `ORDER BY salary ASC`?",
+        "options": [
+          "First",
+          "Last",
+          "They are excluded",
+          "In random positions"
+        ],
+        "answer": 0,
+        "why": "SQLite treats NULL as smaller than any value. Write `NULLS LAST` if you want them at the end."
+      },
+      {
+        "q": "What is the time complexity of `ORDER BY salary DESC LIMIT 3` when there is no index on salary?",
+        "options": [
+          "O(1)",
+          "O(log n)",
+          "O(n): the engine still has to look at every row, though it can keep only the best 3",
+          "O(n^2)"
+        ],
+        "answer": 2,
+        "why": "Every row must be examined to find the top 3; engines use a bounded heap so it is about O(n log k)."
+      }
+    ],
+    "assignment": {
+      "title": "Design a leaderboard page",
+      "brief": "You are building a 'top earners' admin page that shows 20 employees per page, highest salary first. Write the query for page 1 and page 3 with OFFSET, then rewrite page 3 using keyset pagination. Insert three employees with identical salaries and show how a missing tie-breaker can make a row appear on two pages. Recommend an index for the keyset version.",
+      "deliverables": [
+        "OFFSET queries for pages 1 and 3",
+        "Keyset version of page 3 with the values it needs from page 2",
+        "A tie scenario that breaks the naive version",
+        "The index you would create, and why"
+      ],
+      "rubric": [
+        "Every ORDER BY ends in a unique column",
+        "The keyset query has no OFFSET",
+        "You can state the cost difference between OFFSET and keyset pagination"
+      ]
+    },
+    "problem": "sql-03-top-three-earners"
+  },
+  {
+    "id": "sql-04",
+    "title": "DISTINCT",
+    "summary": "DISTINCT removes duplicate rows from the result, comparing every selected column together. Use it when you genuinely want the set of different values, such as the list of departments that have staff. It costs a sort or hash over the result, and using it to hide duplicates created by a bad join is a classic code smell.",
+    "keyPoints": [
+      "DISTINCT applies to the whole row, not to the first column: `SELECT DISTINCT dept_id, salary` dedupes pairs.",
+      "For DISTINCT, NULLs are treated as equal, so all NULLs collapse into one row.",
+      "`COUNT(DISTINCT col)` counts different non-NULL values.",
+      "Second-highest salary: `SELECT (SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1)` returns NULL, not an empty result, when it does not exist.",
+      "If a join creates duplicates you did not expect, fix the join (or use EXISTS) instead of adding DISTINCT.",
+      "`GROUP BY col` with no aggregates produces the same rows as `SELECT DISTINCT col`."
+    ],
+    "quiz": [
+      {
+        "q": "`SELECT DISTINCT dept_id, manager_id FROM employees` removes rows that are duplicates in...",
+        "options": [
+          "dept_id only",
+          "manager_id only",
+          "both columns together",
+          "the primary key"
+        ],
+        "answer": 2,
+        "why": "DISTINCT compares entire output rows; two rows are duplicates only if every selected column matches."
+      },
+      {
+        "q": "Salaries are 150, 150, 120. What does `ORDER BY salary DESC LIMIT 1 OFFSET 1` return without DISTINCT?",
+        "options": [
+          "150",
+          "120",
+          "NULL",
+          "No row"
+        ],
+        "answer": 0,
+        "why": "The second row is the other 150. You need DISTINCT so the tie at the top counts once."
+      },
+      {
+        "q": "A query joining employees to orders returns each employee several times; a teammate adds DISTINCT. What is the better fix?",
+        "options": [
+          "Add ORDER BY",
+          "Use EXISTS (or aggregate orders first) so the join does not multiply employee rows",
+          "Use LIMIT 1",
+          "Use UNION ALL"
+        ],
+        "answer": 1,
+        "why": "DISTINCT hides the fan-out but still pays for it, and breaks as soon as a selected column differs."
+      },
+      {
+        "q": "dept_id values are 1, 1, 2, NULL, NULL. What do `COUNT(DISTINCT dept_id)` and `SELECT DISTINCT dept_id` give?",
+        "options": [
+          "3 and 3 rows",
+          "2 and 2 rows",
+          "3 and 4 rows",
+          "2 and 3 rows"
+        ],
+        "answer": 3,
+        "why": "COUNT ignores NULLs (2), but DISTINCT keeps one NULL row (1, 2, NULL = 3 rows)."
+      }
+    ],
+    "assignment": {
+      "title": "Second, third, Nth",
+      "brief": "Write a query returning the Nth highest distinct salary for N = 2, then generalise it so N comes from a parameter. Solve it three ways: DISTINCT with LIMIT/OFFSET, a correlated COUNT(DISTINCT) subquery, and DENSE_RANK (preview of lesson 18). Test each one with a tie at the top, with a single employee, and with all salaries equal.",
+      "deliverables": [
+        "Three working queries",
+        "A table of results for the three edge cases",
+        "A short note on which version you would ship and why"
+      ],
+      "rubric": [
+        "Every version returns NULL (one row) when the Nth salary does not exist",
+        "Ties at the top are handled",
+        "You can explain the cost of each approach"
+      ]
+    },
+    "problem": "sql-04-second-highest-salary"
+  },
+  {
+    "id": "sql-05",
+    "title": "INSERT",
+    "summary": "INSERT adds rows, either from literal VALUES or from the result of a SELECT. Always list the target columns so the statement survives schema changes, and batch many rows in one statement or one transaction. Each row must satisfy every constraint, so INSERT is also where bad data gets stopped.",
+    "keyPoints": [
+      "Name the columns: `INSERT INTO employees (id, name, ...) VALUES (...)`; omitted columns get their DEFAULT or NULL.",
+      "Multi-row VALUES and `INSERT INTO ... SELECT ...` are far faster than one statement per row.",
+      "A scalar subquery can supply a value: `(SELECT id FROM departments WHERE name = 'Legal')`; never hard-code ids you can look up.",
+      "Upsert: `INSERT ... ON CONFLICT (col) DO UPDATE SET ...` (SQLite 3.24+, PostgreSQL); `INSERT OR IGNORE` skips conflicting rows in SQLite.",
+      "`RETURNING` (SQLite 3.35+, PostgreSQL) gives back generated ids without a second query.",
+      "In SQLite an INTEGER PRIMARY KEY gets the next rowid automatically when you insert NULL or omit it."
+    ],
+    "quiz": [
+      {
+        "q": "Why list columns explicitly in an INSERT?",
+        "options": [
+          "It is required by SQLite",
+          "So the statement keeps working, and stays correct, when columns are added or reordered",
+          "It makes the insert run faster",
+          "It disables constraints"
+        ],
+        "answer": 1,
+        "why": "`INSERT INTO t VALUES (...)` depends on the current column order and count; a migration breaks it or, worse, shifts values silently."
+      },
+      {
+        "q": "You need to insert 50,000 rows into SQLite from a script. What gives the biggest speed-up?",
+        "options": [
+          "Wrap all inserts in a single transaction (or use multi-row INSERT)",
+          "Add an index first",
+          "Insert in random order",
+          "Use SELECT * before each insert"
+        ],
+        "answer": 0,
+        "why": "Without an explicit transaction each INSERT is its own transaction with its own fsync; one transaction is often 100x faster."
+      },
+      {
+        "q": "What does `INSERT INTO users (email) VALUES ('a@x.io') ON CONFLICT (email) DO NOTHING` do when the email exists?",
+        "options": [
+          "Raises a UNIQUE constraint error",
+          "Inserts a duplicate",
+          "Skips that row without an error",
+          "Updates the existing row"
+        ],
+        "answer": 2,
+        "why": "DO NOTHING turns the conflict into a no-op; DO UPDATE would modify the existing row instead."
+      },
+      {
+        "q": "Which statement copies every Engineering employee into an `alumni(id, name)` table?",
+        "options": [
+          "`INSERT INTO alumni VALUES (SELECT id, name FROM employees WHERE dept_id = 1)`",
+          "`COPY employees TO alumni WHERE dept_id = 1`",
+          "`SELECT id, name INTO alumni FROM employees`",
+          "`INSERT INTO alumni (id, name) SELECT id, name FROM employees WHERE dept_id = 1`"
+        ],
+        "answer": 3,
+        "why": "INSERT ... SELECT inserts every row the query returns; VALUES expects literal rows, and SELECT INTO is not SQLite syntax."
+      }
+    ],
+    "assignment": {
+      "title": "Seed a new department",
+      "brief": "Create the data for a new 'Platform' department: insert the department, then three employees reporting to Ben, using subqueries to find every id you need. Write it once as three single-row INSERTs and once as a single multi-row INSERT. Then make the script safe to run twice using `INSERT OR IGNORE` or `ON CONFLICT`, and explain what happens on the second run.",
+      "deliverables": [
+        "The seed script in both forms",
+        "An idempotent version",
+        "A short note on what each run changes"
+      ],
+      "rubric": [
+        "No id is hard-coded except the new employee ids",
+        "Every INSERT lists its columns",
+        "Running the idempotent script twice leaves the same data"
+      ]
+    },
+    "problem": "sql-05-hire-into-legal"
+  },
+  {
+    "id": "sql-06",
+    "title": "UPDATE",
+    "summary": "UPDATE changes column values in the rows that match its WHERE clause. It is the statement most likely to do real damage: forget the WHERE and every row changes. Preview the WHERE as a SELECT first, and do it inside a transaction when the change matters. Cost is finding the rows (index on the WHERE columns) plus rewriting them and every index that covers the changed columns.",
+    "keyPoints": [
+      "No WHERE means every row: always run `SELECT ... WHERE <same condition>` first.",
+      "All SET expressions read the OLD row values, so `SET a = b, b = a` swaps in SQLite and PostgreSQL (MySQL evaluates left to right).",
+      "Use subqueries to look up related ids: `WHERE dept_id IN (SELECT id FROM departments WHERE name = 'Sales')`; SQLite 3.33+ also supports `UPDATE ... FROM`.",
+      "Integer arithmetic truncates: `salary * 11 / 10` stays whole, `salary * 1.1` produces a REAL with float error.",
+      "Updating an indexed column costs an index write too; updating a primary key can cascade."
+    ],
+    "quiz": [
+      {
+        "q": "What is the safest habit before running `UPDATE employees SET salary = salary * 2 WHERE ...` on production?",
+        "options": [
+          "Run the same WHERE as a SELECT and check the row count, then update inside a transaction",
+          "Add LIMIT 1",
+          "Drop the indexes first",
+          "Run it twice to be sure"
+        ],
+        "answer": 0,
+        "why": "Previewing tells you exactly which rows change; a transaction lets you ROLLBACK if the count is wrong."
+      },
+      {
+        "q": "In SQLite, what does `UPDATE t SET a = b, b = a` do?",
+        "options": [
+          "Sets both to the old b",
+          "Swaps a and b",
+          "Raises an error",
+          "Sets both to the old a"
+        ],
+        "answer": 1,
+        "why": "Every SET expression sees the row as it was before the update, so the values swap."
+      },
+      {
+        "q": "You want to raise salaries by 10% and keep them integers. Which expression is right in SQLite?",
+        "options": [
+          "`salary * 1.1`",
+          "`salary + salary / 10.0`",
+          "`salary * 11 / 10`",
+          "`ROUND(salary) * 1.1`"
+        ],
+        "answer": 2,
+        "why": "Multiplying first then integer-dividing keeps an INTEGER; anything with a REAL literal produces a float."
+      },
+      {
+        "q": "An UPDATE has `WHERE hired_at < '2022-01-01'` and hired_at is an ISO date string. Is the comparison correct?",
+        "options": [
+          "No, strings cannot be compared with <",
+          "Only if you cast to DATE first",
+          "No, SQLite compares strings by length",
+          "Yes: ISO-8601 strings sort lexicographically in date order"
+        ],
+        "answer": 3,
+        "why": "YYYY-MM-DD strings compare correctly as text, which is why SQLite stores dates that way."
+      }
+    ],
+    "assignment": {
+      "title": "Run a safe salary adjustment",
+      "brief": "Finance wants: everyone in Sales below the company median gets +5000, and Marketing gets +3%. Write each change as a SELECT preview, then as an UPDATE, all inside one transaction. Show the before and after salaries, and write the ROLLBACK you would run if the preview counts look wrong. Explain how you computed the median in SQLite.",
+      "deliverables": [
+        "Preview SELECTs with expected row counts",
+        "The two UPDATE statements inside BEGIN ... COMMIT",
+        "A before/after table",
+        "The rollback plan"
+      ],
+      "rubric": [
+        "Each UPDATE has a WHERE you previewed",
+        "Department ids are looked up by name",
+        "Salaries stay integers"
+      ]
+    },
+    "problem": "sql-06-tenure-raise"
+  },
+  {
+    "id": "sql-07",
+    "title": "DELETE",
+    "summary": "DELETE removes the rows that match its WHERE clause; without WHERE it empties the table. Use it with the same care as UPDATE: preview, then delete inside a transaction. Many systems soft-delete (a deleted_at column) instead, because a hard delete cannot be undone once committed and may cascade through foreign keys.",
+    "keyPoints": [
+      "DELETE removes rows; DROP TABLE removes the table; TRUNCATE (not in SQLite) empties it quickly. SQLite optimises `DELETE FROM t` with no WHERE.",
+      "Dedupe pattern: `DELETE FROM t WHERE id NOT IN (SELECT MIN(id) FROM t GROUP BY <duplicate key>)`.",
+      "`NOT IN` with a subquery that can return NULL deletes nothing; make sure the subquery column is non-NULL or use NOT EXISTS.",
+      "`ON DELETE CASCADE` deletes child rows too; SQLite only enforces foreign keys after `PRAGMA foreign_keys = ON`.",
+      "Soft delete keeps history and makes undo trivial, at the cost of a filter on every query."
+    ],
+    "quiz": [
+      {
+        "q": "Which statement deletes duplicates (same email) and keeps the oldest row?",
+        "options": [
+          "`DELETE FROM users WHERE id IN (SELECT MIN(id) FROM users GROUP BY email)`",
+          "`DELETE FROM users WHERE id NOT IN (SELECT MIN(id) FROM users GROUP BY email)`",
+          "`DELETE DISTINCT FROM users`",
+          "`DELETE FROM users GROUP BY email HAVING COUNT(*) > 1`"
+        ],
+        "answer": 1,
+        "why": "Keep the MIN(id) of each group and delete everything else; the first option deletes the keepers."
+      },
+      {
+        "q": "You run `DELETE FROM orders WHERE employee_id NOT IN (SELECT id FROM former_staff)` and nothing is deleted. Most likely cause?",
+        "options": [
+          "former_staff.id contains a NULL",
+          "NOT IN is not allowed in DELETE",
+          "orders has no primary key",
+          "DELETE needs a JOIN"
+        ],
+        "answer": 0,
+        "why": "One NULL in the list makes every NOT IN comparison unknown; use NOT EXISTS or filter the NULL."
+      },
+      {
+        "q": "In SQLite, departments has `ON DELETE CASCADE` on employees.dept_id, but deleting a department leaves its employees. Why?",
+        "options": [
+          "CASCADE only works with DROP",
+          "The employees table needs an index first",
+          "Foreign keys are not enforced until `PRAGMA foreign_keys = ON` is run on the connection",
+          "CASCADE requires a trigger"
+        ],
+        "answer": 2,
+        "why": "SQLite parses foreign keys but enforces them only when the pragma is on, per connection."
+      },
+      {
+        "q": "What is the main trade-off of soft deletes (`deleted_at` column) versus DELETE?",
+        "options": [
+          "Soft deletes are irreversible",
+          "Soft deletes free disk space faster",
+          "Soft deletes cannot be indexed",
+          "Easy undo and audit history, but every query must filter deleted rows and the table keeps growing"
+        ],
+        "answer": 3,
+        "why": "Forgetting `WHERE deleted_at IS NULL` is the classic soft-delete bug; partial indexes help."
+      }
+    ],
+    "assignment": {
+      "title": "Clean up a messy import",
+      "brief": "Insert ten duplicate rows into employees (some exact copies, some with the same name but a different hire date). Write the query that lists duplicate groups, then the DELETE that keeps the lowest id per group, preview it, and run it in a transaction. Finally, redo the cleanup with `ROW_NUMBER() OVER (PARTITION BY ...)` and compare.",
+      "deliverables": [
+        "The duplicate-finding query and its output",
+        "The DELETE plus its preview",
+        "The ROW_NUMBER version"
+      ],
+      "rubric": [
+        "People with the same name but a different hire date survive",
+        "The DELETE ran inside a transaction",
+        "Both versions delete exactly the same rows"
+      ]
+    },
+    "problem": "sql-07-delete-duplicates"
+  },
+  {
+    "id": "sql-08",
+    "title": "CREATE / ALTER / DROP TABLE",
+    "summary": "DDL defines structure: CREATE TABLE declares columns, types and constraints; ALTER TABLE changes an existing table; DROP TABLE removes it. Write DDL as versioned, repeatable migrations (IF NOT EXISTS / IF EXISTS) rather than one-off edits. In SQLite, ALTER is limited and some changes rewrite the whole table, so plan schemas up front.",
+    "keyPoints": [
+      "SQLite uses type affinity: the declared type is a hint and any value can be stored unless the table is STRICT (3.37+).",
+      "SQLite ALTER TABLE supports ADD COLUMN, RENAME TO, RENAME COLUMN (3.25+) and DROP COLUMN (3.35+); anything else needs the create-copy-drop-rename rebuild.",
+      "`ADD COLUMN ... NOT NULL` requires a non-NULL DEFAULT, because existing rows need a value.",
+      "`CREATE TABLE IF NOT EXISTS` and `DROP TABLE IF EXISTS` make migrations safe to re-run.",
+      "SQLite and PostgreSQL run DDL inside transactions; MySQL commits implicitly on DDL, so a failed migration can be half-applied."
+    ],
+    "quiz": [
+      {
+        "q": "Why does `ALTER TABLE employees ADD COLUMN title TEXT NOT NULL` fail on a table that has rows?",
+        "options": [
+          "TEXT cannot be NOT NULL",
+          "Existing rows would have NULL in a NOT NULL column; add a DEFAULT",
+          "ALTER TABLE cannot add columns in SQLite",
+          "The table must be empty for any ALTER"
+        ],
+        "answer": 1,
+        "why": "Give it `DEFAULT 'Staff'` so existing rows get a valid value."
+      },
+      {
+        "q": "A migration runs `DROP TABLE legacy_staff;` and fails on a fresh database. What is the fix?",
+        "options": [
+          "`DROP TABLE IF EXISTS legacy_staff;`",
+          "`DELETE FROM legacy_staff;`",
+          "Wrap it in a SELECT",
+          "Use TRUNCATE"
+        ],
+        "answer": 0,
+        "why": "IF EXISTS makes the drop a no-op when the table is missing, so the migration is idempotent."
+      },
+      {
+        "q": "In a non-STRICT SQLite table, what happens when you insert 'abc' into an INTEGER column?",
+        "options": [
+          "An error",
+          "It is stored as 0",
+          "It is stored as the text 'abc'",
+          "It is stored as NULL"
+        ],
+        "answer": 2,
+        "why": "Affinity tries to convert; when it cannot, SQLite keeps the text. STRICT tables reject it."
+      },
+      {
+        "q": "Why is running DDL inside a transaction valuable in PostgreSQL and SQLite?",
+        "options": [
+          "It makes DDL faster",
+          "It locks fewer rows",
+          "It is required for CREATE INDEX",
+          "A failing step rolls back the whole migration instead of leaving a half-applied schema"
+        ],
+        "answer": 3,
+        "why": "Transactional DDL means a migration is all-or-nothing; MySQL lacks this."
+      }
+    ],
+    "assignment": {
+      "title": "Write a reversible migration",
+      "brief": "Write migration 002 for the course schema: create `projects`, add `title` to employees, and rename `hired_at` to `start_date`. Write the matching down-migration that undoes it. Make both idempotent where SQLite allows, and run up, down, up to prove it.",
+      "deliverables": [
+        "The up-migration script",
+        "The down-migration script",
+        "Output of running up, down, up"
+      ],
+      "rubric": [
+        "Both scripts run inside a transaction",
+        "Re-running the up-migration does not fail",
+        "You explain which SQLite ALTER operations you could not express directly"
+      ]
+    },
+    "problem": "sql-08-schema-migration"
+  },
+  {
+    "id": "sql-09",
+    "title": "Constraints",
+    "summary": "Constraints are rules the database enforces on every write: PRIMARY KEY, NOT NULL, UNIQUE, CHECK, FOREIGN KEY and DEFAULT. They are the last line of defence when application validation is skipped or races, so put every business invariant you can in the schema. Checking them costs a little on each write (UNIQUE and PRIMARY KEY need an index), which is almost always worth it.",
+    "keyPoints": [
+      "PRIMARY KEY = unique + not null (in SQLite only INTEGER PRIMARY KEY is guaranteed NOT NULL; other PK types allow NULL for legacy reasons, so add NOT NULL).",
+      "UNIQUE allows several NULLs in SQLite and PostgreSQL, because NULL is not equal to NULL.",
+      "A CHECK passes when its expression is NULL, so pair CHECK with NOT NULL if the value is required.",
+      "Composite constraints: `UNIQUE (employee_id, skill)` enforces uniqueness of the pair.",
+      "SQLite enforces FOREIGN KEY only with `PRAGMA foreign_keys = ON`.",
+      "App-level 'check then insert' races under concurrency; a UNIQUE constraint does not."
+    ],
+    "quiz": [
+      {
+        "q": "Two requests sign up the same email at the same moment. The app checks 'email exists?' before inserting. What prevents the duplicate?",
+        "options": [
+          "The app check",
+          "A UNIQUE constraint on email",
+          "An index on name",
+          "Sorting by email"
+        ],
+        "answer": 1,
+        "why": "Both requests can pass the check before either inserts; only the database constraint is atomic."
+      },
+      {
+        "q": "`level INTEGER CHECK (level BETWEEN 1 AND 5)`: what happens when you insert NULL into level?",
+        "options": [
+          "The insert is rejected",
+          "level becomes 1",
+          "The insert succeeds, because the CHECK is NULL, not false",
+          "level becomes 0"
+        ],
+        "answer": 2,
+        "why": "A CHECK constraint only fails when it is FALSE. Add NOT NULL to require a value."
+      },
+      {
+        "q": "A UNIQUE column in SQLite gets three rows with NULL. What happens?",
+        "options": [
+          "All three are accepted",
+          "The second insert fails",
+          "Only one NULL is kept",
+          "NULLs are converted to ''"
+        ],
+        "answer": 0,
+        "why": "NULLs are distinct from each other for UNIQUE purposes (PostgreSQL 15 adds NULLS NOT DISTINCT to change that)."
+      },
+      {
+        "q": "Which constraint stops an employee row pointing at a department that does not exist?",
+        "options": [
+          "CHECK (dept_id > 0)",
+          "UNIQUE (dept_id)",
+          "NOT NULL",
+          "FOREIGN KEY (dept_id) REFERENCES departments(id), with enforcement on"
+        ],
+        "answer": 3,
+        "why": "Only a foreign key checks another table; in SQLite remember the pragma."
+      }
+    ],
+    "assignment": {
+      "title": "Design the rules into the schema",
+      "brief": "Design a `time_off` table: employee, start date, end date, type (vacation, sick, parental), and status. Write every rule you can as a constraint: required fields, allowed types, end on or after start, and no two requests for the same employee starting on the same day. Then write five INSERTs that each break exactly one rule and show the error each one gets.",
+      "deliverables": [
+        "CREATE TABLE with all constraints",
+        "Five failing INSERTs and their errors",
+        "A list of rules you could NOT express as constraints"
+      ],
+      "rubric": [
+        "Every required column is NOT NULL",
+        "CHECKs are paired with NOT NULL where needed",
+        "Foreign keys are enforced in your test session"
+      ]
+    },
+    "problem": "sql-09-skills-constraints"
+  },
+  {
+    "id": "sql-10",
+    "title": "INNER JOIN",
+    "summary": "An INNER JOIN combines rows from two tables where the ON condition is true and drops rows with no match on either side. Use it to look up related data (an employee's department name). Cardinality matters: joining a one-to-many relationship repeats the 'one' side once per match. With an index on the join key, each lookup is O(log n); without one the engine may scan or build a temporary index.",
+    "keyPoints": [
+      "`FROM employees AS e JOIN departments AS d ON d.id = e.dept_id`: JOIN means INNER JOIN.",
+      "Rows whose join key is NULL never match, because NULL = anything is not true.",
+      "For INNER joins, a condition in ON or in WHERE gives the same result; for outer joins it does not.",
+      "Joining one-to-many multiplies rows; aggregating after the join can double count.",
+      "Index the foreign key column (`employees.dept_id`) so joins and deletes on the parent stay fast."
+    ],
+    "quiz": [
+      {
+        "q": "Jay has dept_id NULL. In `employees JOIN departments ON d.id = e.dept_id`, Jay is...",
+        "options": [
+          "Returned with a NULL department",
+          "Dropped from the result",
+          "Returned once per department",
+          "An error"
+        ],
+        "answer": 1,
+        "why": "NULL never equals anything, so Jay has no match and an INNER JOIN drops him."
+      },
+      {
+        "q": "employees has 10 rows, orders has 8 rows all belonging to 3 employees. How many rows does `employees JOIN orders ON o.employee_id = e.id` return?",
+        "options": [
+          "8",
+          "10",
+          "3",
+          "80"
+        ],
+        "answer": 0,
+        "why": "One row per matching (employee, order) pair: each order matches exactly one employee, so 8."
+      },
+      {
+        "q": "You sum salaries after joining employees to orders. Why is the total too high?",
+        "options": [
+          "SUM ignores NULLs",
+          "The join is missing an index",
+          "Each employee's salary repeats once per order",
+          "SUM needs DISTINCT"
+        ],
+        "answer": 2,
+        "why": "Fan-out: aggregate orders per employee first (subquery or CTE), then join."
+      },
+      {
+        "q": "Which index best supports `SELECT ... FROM employees e JOIN departments d ON d.id = e.dept_id WHERE d.name = 'Sales'`?",
+        "options": [
+          "An index on employees.salary",
+          "An index on employees.name",
+          "No index helps joins",
+          "An index on employees.dept_id (departments.id is already the primary key)"
+        ],
+        "answer": 3,
+        "why": "The engine finds Sales by name, then looks up employees by dept_id."
+      }
+    ],
+    "assignment": {
+      "title": "Explain a join by drawing it",
+      "brief": "Take the employees and departments tables and, by hand, draw the result of an INNER JOIN on dept_id: list each output row and cross out the rows that disappear. Then add orders and predict the row count of employees JOIN orders before running it. Finally write the correct query for 'total order amount per department name'.",
+      "deliverables": [
+        "Hand-drawn join result",
+        "Predicted versus actual row counts",
+        "The per-department revenue query"
+      ],
+      "rubric": [
+        "You identified every row the INNER JOIN drops and why",
+        "Your revenue query does not double count",
+        "Every column reference is qualified with a table alias"
+      ]
+    },
+    "problem": "sql-10-employee-departments"
+  },
+  {
+    "id": "sql-11",
+    "title": "LEFT / RIGHT / FULL JOIN",
+    "summary": "Outer joins keep unmatched rows and fill the missing side with NULLs: LEFT keeps every left row, RIGHT every right row, FULL both. Use them when 'no match' is information you need, such as departments with no employees. The classic bug is filtering the right-hand table in WHERE, which throws away the NULL rows and quietly turns the LEFT JOIN back into an INNER JOIN.",
+    "keyPoints": [
+      "Anti-join: `LEFT JOIN ... WHERE right.id IS NULL` finds rows with no match (or use NOT EXISTS).",
+      "Put conditions on the optional table in ON, not in WHERE: `LEFT JOIN orders o ON o.employee_id = e.id AND o.amount > 1000`.",
+      "Count the right side's key, not `*`: `COUNT(e.id)` gives 0 for an empty department.",
+      "RIGHT JOIN is LEFT JOIN with the tables swapped; FULL OUTER JOIN keeps both sides. SQLite supports both since 3.39.",
+      "Test for 'missing' with a column that is never NULL in real rows, such as the primary key."
+    ],
+    "quiz": [
+      {
+        "q": "Which query lists departments with no employees?",
+        "options": [
+          "`SELECT d.name FROM departments d JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL`",
+          "`SELECT d.name FROM departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL`",
+          "`SELECT d.name FROM departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.dept_id = d.id`",
+          "`SELECT d.name FROM departments d WHERE d.id NOT IN (SELECT dept_id FROM employees)`"
+        ],
+        "answer": 1,
+        "why": "The anti-join keeps unmatched departments and selects them. The NOT IN version fails because Jay's dept_id is NULL."
+      },
+      {
+        "q": "`FROM employees e LEFT JOIN orders o ON o.employee_id = e.id WHERE o.amount > 1000` returns no employees without orders. Why?",
+        "options": [
+          "LEFT JOIN does not keep unmatched rows",
+          "orders needs an index",
+          "The WHERE condition is NULL for unmatched rows, so they are filtered out; move it into ON",
+          "amount must be cast"
+        ],
+        "answer": 2,
+        "why": "Unmatched rows have o.amount NULL; `NULL > 1000` is not true. In ON, the condition limits which orders match instead."
+      },
+      {
+        "q": "Legal has no employees. What does `SELECT d.name, COUNT(*) FROM departments d LEFT JOIN employees e ON e.dept_id = d.id GROUP BY d.name` show for Legal?",
+        "options": [
+          "1",
+          "0",
+          "NULL",
+          "Legal is missing"
+        ],
+        "answer": 0,
+        "why": "COUNT(*) counts the one NULL-filled row. COUNT(e.id) would give 0."
+      },
+      {
+        "q": "When is FULL OUTER JOIN the right tool?",
+        "options": [
+          "To speed up an INNER JOIN",
+          "To remove duplicates",
+          "When either table could be empty",
+          "When you need unmatched rows from both sides, such as reconciling two lists"
+        ],
+        "answer": 3,
+        "why": "FULL keeps orphans on both sides, which is what a reconciliation report needs."
+      }
+    ],
+    "assignment": {
+      "title": "Reconcile two systems",
+      "brief": "HR exports a list of employees and payroll exports a list of who got paid. Model them as two tables with an overlapping, imperfect set of employee ids. Write one query that shows: people in both, people only in HR, and people only in payroll, with a status column. Do it with FULL OUTER JOIN, then again with LEFT JOIN + UNION ALL for databases without FULL JOIN.",
+      "deliverables": [
+        "Both tables with sample data",
+        "The FULL OUTER JOIN version",
+        "The LEFT JOIN + UNION ALL version",
+        "The result of each"
+      ],
+      "rubric": [
+        "Both versions return the same rows",
+        "Status is computed with CASE on which side is NULL",
+        "No filter on the optional side sits in WHERE by mistake"
+      ]
+    },
+    "problem": "sql-11-unmatched-both-sides"
+  },
+  {
+    "id": "sql-12",
+    "title": "Self join",
+    "summary": "A self join joins a table to itself using two aliases, so one row can be compared with another row of the same table. It is the tool for hierarchies stored as a parent pointer (employee to manager) and for pairwise comparisons. One level of the hierarchy per join; for arbitrary depth you need a recursive CTE (lesson 17).",
+    "keyPoints": [
+      "Two aliases, two roles: `employees AS e JOIN employees AS m ON m.id = e.manager_id`.",
+      "Use LEFT JOIN to keep people with no manager (their manager columns are NULL).",
+      "Pairs without mirror duplicates or self-pairs: `ON a.id < b.id`.",
+      "Classic interview: employees earning more than their manager, `WHERE e.salary > m.salary`.",
+      "Index the parent pointer (manager_id) so 'who reports to X' is fast."
+    ],
+    "quiz": [
+      {
+        "q": "Which query lists every employee with their manager's name, including Ava who has none?",
+        "options": [
+          "`FROM employees e JOIN employees m ON m.id = e.manager_id`",
+          "`FROM employees e LEFT JOIN employees m ON m.id = e.manager_id`",
+          "`FROM employees e, employees m`",
+          "`FROM employees e LEFT JOIN employees m ON e.id = m.manager_id`"
+        ],
+        "answer": 1,
+        "why": "LEFT JOIN keeps rows with NULL manager_id; the last option joins in the wrong direction (finds reports, not managers)."
+      },
+      {
+        "q": "To list each pair of employees in the same department exactly once, which condition do you add?",
+        "options": [
+          "`a.id <> b.id`",
+          "`a.id = b.id`",
+          "`a.id < b.id`",
+          "`a.name <> b.name`"
+        ],
+        "answer": 2,
+        "why": "`<>` gives both (A, B) and (B, A); `<` keeps one ordering and excludes self-pairs."
+      },
+      {
+        "q": "Cara and her manager Ben both earn 120000. Does `WHERE e.salary > m.salary` return Cara?",
+        "options": [
+          "No: equal is not strictly greater",
+          "Yes",
+          "Only if Ben has no manager",
+          "It raises an error"
+        ],
+        "answer": 0,
+        "why": "Strictly greater excludes ties; read the requirement carefully when ties exist."
+      },
+      {
+        "q": "Why can a self join not find all of Ava's indirect reports at any depth?",
+        "options": [
+          "Self joins are not allowed on primary keys",
+          "Self joins only work with LEFT JOIN",
+          "It would need an index",
+          "Each join adds exactly one level; unknown depth needs a recursive CTE"
+        ],
+        "answer": 3,
+        "why": "Three levels need three joins; for arbitrary depth, use WITH RECURSIVE."
+      }
+    ],
+    "assignment": {
+      "title": "Map the org chart by hand",
+      "brief": "Draw the org chart of the course dataset from manager_id. Then write queries for: each employee with their manager and skip-level manager (two self joins), managers with their number of direct reports, and pairs of colleagues in the same department hired within a year of each other.",
+      "deliverables": [
+        "The drawn org chart",
+        "Three queries with their output",
+        "A note on which joins must be LEFT and why"
+      ],
+      "rubric": [
+        "Ava and Jay still appear in the manager query",
+        "Colleague pairs are not duplicated",
+        "Aliases make each role clear"
+      ]
+    },
+    "problem": "sql-12-earns-more-than-manager"
+  },
+  {
+    "id": "sql-13",
+    "title": "Aggregates",
+    "summary": "Aggregate functions (COUNT, SUM, AVG, MIN, MAX) collapse many rows into one value. Without GROUP BY, the whole input is one group and you always get exactly one row. Their NULL rules are the source of most bugs: everything except COUNT(*) ignores NULLs, and SUM over zero rows is NULL, not 0.",
+    "keyPoints": [
+      "COUNT(*) counts rows; COUNT(col) counts non-NULL values; COUNT(DISTINCT col) counts different non-NULL values.",
+      "SUM/AVG/MIN/MAX ignore NULLs; over an empty input they return NULL. Wrap with COALESCE(..., 0); SQLite's TOTAL() returns 0.0.",
+      "AVG in SQLite always returns a REAL, even over integers.",
+      "An aggregate query with no GROUP BY returns one row even for an empty table.",
+      "Standard SQL rejects bare columns next to aggregates; SQLite allows them (with MIN/MAX it takes the value from the extreme row), PostgreSQL errors."
+    ],
+    "quiz": [
+      {
+        "q": "manager_id has 2 NULLs among 10 rows. What are COUNT(*) and COUNT(manager_id)?",
+        "options": [
+          "10 and 10",
+          "8 and 10",
+          "10 and 8",
+          "8 and 8"
+        ],
+        "answer": 2,
+        "why": "COUNT(*) counts rows; COUNT(column) skips NULLs."
+      },
+      {
+        "q": "What does `SELECT SUM(salary) FROM employees WHERE dept_id = 4` return when Legal is empty?",
+        "options": [
+          "A single row containing NULL",
+          "A single row containing 0",
+          "No rows",
+          "An error"
+        ],
+        "answer": 0,
+        "why": "One row (no GROUP BY) whose SUM over zero inputs is NULL; use COALESCE(SUM(salary), 0)."
+      },
+      {
+        "q": "Salaries are 100, NULL, 200. What is AVG(salary)?",
+        "options": [
+          "100",
+          "150",
+          "NULL",
+          "300"
+        ],
+        "answer": 1,
+        "why": "AVG ignores the NULL: (100 + 200) / 2 = 150. If NULL should count as 0, use AVG(COALESCE(salary, 0))."
+      },
+      {
+        "q": "Why does PostgreSQL reject `SELECT name, MAX(salary) FROM employees`?",
+        "options": [
+          "MAX needs DISTINCT",
+          "name must be quoted",
+          "MAX only works on integers",
+          "name is neither aggregated nor grouped, so its value is ambiguous"
+        ],
+        "answer": 3,
+        "why": "SQLite accepts it as an extension (returning the name from the max row); portable SQL uses ORDER BY ... LIMIT 1 or a window."
+      }
+    ],
+    "assignment": {
+      "title": "Build a KPI tile row",
+      "brief": "Write one query that returns, for the whole company: headcount, how many have a manager, number of departments covered, total payroll, average salary rounded to the nearest 100, and the newest hire date. Run it on the full table and on an empty copy of employees, and make every value sensible in both cases.",
+      "deliverables": [
+        "The KPI query",
+        "Output on the real and empty tables",
+        "Notes on each NULL you had to handle"
+      ],
+      "rubric": [
+        "Counts use the right COUNT form",
+        "The empty-table run returns one row with 0 counts",
+        "You know why AVG returns a REAL"
+      ]
+    },
+    "problem": "sql-13-payroll-summary"
+  },
+  {
+    "id": "sql-14",
+    "title": "GROUP BY",
+    "summary": "GROUP BY splits rows into groups by one or more keys and runs the aggregates once per group, giving one output row per group. Use it for 'per X' questions: headcount per department, revenue per month. It costs a sort or hash over the input. Groups only exist for keys that appear in the data, so to report empty groups you must start from the table that lists every key and LEFT JOIN.",
+    "keyPoints": [
+      "Every selected column must be grouped or aggregated (standard SQL; SQLite is lenient).",
+      "Group by the key, not just the label: `GROUP BY d.id, d.name` stays correct if two departments share a name.",
+      "All NULL keys form a single group.",
+      "Empty groups: `FROM departments LEFT JOIN employees` + `COUNT(e.id)` + `COALESCE(SUM(...), 0)`.",
+      "You can group by an expression: `GROUP BY strftime('%Y-%m', ordered_at)`."
+    ],
+    "quiz": [
+      {
+        "q": "`SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id` on our data returns how many rows?",
+        "options": [
+          "3",
+          "4",
+          "5",
+          "10"
+        ],
+        "answer": 1,
+        "why": "Engineering, Sales, Marketing and one group for NULL (Jay). Legal has no rows, so no group."
+      },
+      {
+        "q": "How do you make Legal appear with headcount 0?",
+        "options": [
+          "Add `HAVING COUNT(*) >= 0`",
+          "Use `GROUP BY dept_id WITH ZERO`",
+          "Start FROM departments, LEFT JOIN employees, and COUNT(e.id)",
+          "Use `COUNT(*) + 0`"
+        ],
+        "answer": 2,
+        "why": "Groups come from rows that exist; departments supplies every key, the LEFT JOIN keeps Legal, and COUNT(e.id) counts 0 for it."
+      },
+      {
+        "q": "Why prefer `GROUP BY d.id, d.name` over `GROUP BY d.name`?",
+        "options": [
+          "Names may not be unique, so grouping by name could merge different departments",
+          "It is required by SQLite",
+          "It sorts the output",
+          "It makes COUNT faster"
+        ],
+        "answer": 0,
+        "why": "Group by the identity; include the label for display."
+      },
+      {
+        "q": "What is the typical cost of GROUP BY on n rows without a helpful index?",
+        "options": [
+          "O(1)",
+          "O(log n)",
+          "O(n^2)",
+          "O(n log n) for a sort, or O(n) expected with a hash aggregate"
+        ],
+        "answer": 3,
+        "why": "Engines either sort by the group key or hash it; an index on the key can deliver rows already grouped."
+      }
+    ],
+    "assignment": {
+      "title": "Department scorecard",
+      "brief": "Produce a scorecard with one row per department, including empty ones: headcount, payroll, average salary, earliest hire date, and number of managers in the department. Then produce the same per hire year. Explain every place where an empty group would have shown NULL and how you handled it.",
+      "deliverables": [
+        "Per-department scorecard query and output",
+        "Per-hire-year query and output",
+        "A list of NULL edge cases handled"
+      ],
+      "rubric": [
+        "Legal appears with zeros",
+        "Grouping uses ids, not only names",
+        "No bare, ungrouped columns"
+      ]
+    },
+    "problem": "sql-14-headcount-by-department"
+  },
+  {
+    "id": "sql-15",
+    "title": "HAVING",
+    "summary": "HAVING filters groups after aggregation, the way WHERE filters rows before it. Use it whenever the condition depends on an aggregate: departments with at least two high earners, customers with more than five orders. Put every condition that does not need an aggregate in WHERE instead, so fewer rows reach the grouping step.",
+    "keyPoints": [
+      "WHERE runs before GROUP BY (on rows); HAVING runs after (on groups).",
+      "Aggregates are not allowed in WHERE: `WHERE COUNT(*) > 2` is an error.",
+      "Row filter + group filter together: `WHERE salary >= 100000 GROUP BY dept_id HAVING COUNT(*) >= 2`.",
+      "Find duplicates: `GROUP BY email HAVING COUNT(*) > 1`.",
+      "HAVING without GROUP BY treats the whole table as one group."
+    ],
+    "quiz": [
+      {
+        "q": "Which query returns departments with an average salary over 100000?",
+        "options": [
+          "`... WHERE AVG(salary) > 100000 GROUP BY dept_id`",
+          "`... GROUP BY dept_id HAVING AVG(salary) > 100000`",
+          "`... GROUP BY dept_id WHERE AVG(salary) > 100000`",
+          "`... HAVING salary > 100000`"
+        ],
+        "answer": 1,
+        "why": "Conditions on aggregates go in HAVING, after GROUP BY."
+      },
+      {
+        "q": "'Departments with at least two employees earning 100000 or more.' Where does `salary >= 100000` go?",
+        "options": [
+          "In HAVING",
+          "In ORDER BY",
+          "In WHERE, with COUNT(*) >= 2 in HAVING",
+          "In the GROUP BY"
+        ],
+        "answer": 2,
+        "why": "The salary test is per row (WHERE); the count test is per group (HAVING)."
+      },
+      {
+        "q": "`... GROUP BY dept_id HAVING dept_id = 2` works but is not ideal. Why?",
+        "options": [
+          "It filters after grouping every department; WHERE dept_id = 2 would discard rows before the work",
+          "HAVING cannot use columns",
+          "It returns the wrong rows",
+          "It disables indexes on dept_id permanently"
+        ],
+        "answer": 0,
+        "why": "Correct result, wasted work: non-aggregate filters belong in WHERE."
+      },
+      {
+        "q": "Which query finds emails that appear more than once in users?",
+        "options": [
+          "`SELECT DISTINCT email FROM users`",
+          "`SELECT email FROM users WHERE COUNT(*) > 1`",
+          "`SELECT email FROM users ORDER BY email`",
+          "`SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1`"
+        ],
+        "answer": 3,
+        "why": "Group by the value and keep groups with more than one row."
+      }
+    ],
+    "assignment": {
+      "title": "Write the WHERE versus HAVING decision table",
+      "brief": "For six business questions about the dataset (e.g. 'managers with three or more reports', 'months with revenue over 3000', 'departments where everyone was hired after 2020'), decide for each condition whether it belongs in WHERE or HAVING, then write and run the query. For one of them, write a version with the condition in the wrong clause and explain what changes.",
+      "deliverables": [
+        "A table: question, WHERE part, HAVING part",
+        "Six working queries",
+        "One deliberately wrong version with explanation"
+      ],
+      "rubric": [
+        "No aggregate appears in WHERE",
+        "No plain row filter sits in HAVING without reason",
+        "'Everyone hired after 2020' is expressed with MIN(hired_at) in HAVING"
+      ]
+    },
+    "problem": "sql-15-high-earner-departments"
+  },
+  {
+    "id": "sql-16",
+    "title": "Subqueries",
+    "summary": "A subquery is a query inside another: a scalar subquery returns one value, IN/EXISTS subqueries test membership, and a subquery in FROM acts as a temporary table. A correlated subquery refers to the outer row and is conceptually re-run for each row; optimizers often rewrite it as a join, but not always. Use them when a question has a natural 'compared with what?' step.",
+    "keyPoints": [
+      "Scalar subquery: `WHERE salary > (SELECT AVG(salary) FROM employees)`; it must return at most one row.",
+      "Correlated: `WHERE e.salary > (SELECT AVG(x.salary) FROM employees x WHERE x.dept_id = e.dept_id)`.",
+      "EXISTS stops at the first match and is NULL-safe; NOT IN breaks if the subquery returns a NULL.",
+      "A scalar subquery with no rows yields NULL; with several rows, PostgreSQL errors and SQLite silently uses the first.",
+      "Derived table: `FROM (SELECT dept_id, AVG(salary) AS avg_sal FROM employees GROUP BY dept_id) AS a` then join; often clearer as a CTE."
+    ],
+    "quiz": [
+      {
+        "q": "What does a correlated subquery reference that an ordinary one does not?",
+        "options": [
+          "A column of the outer query's current row",
+          "An index",
+          "A CTE",
+          "A window function"
+        ],
+        "answer": 0,
+        "why": "That reference is why it is (conceptually) evaluated once per outer row."
+      },
+      {
+        "q": "Which is the NULL-safe way to find departments with no employees?",
+        "options": [
+          "`WHERE id NOT IN (SELECT dept_id FROM employees)`",
+          "`WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id)`",
+          "`WHERE id <> ALL (SELECT dept_id FROM employees)`",
+          "`WHERE id NOT LIKE (SELECT dept_id FROM employees)`"
+        ],
+        "answer": 1,
+        "why": "Jay's NULL dept_id makes NOT IN and <> ALL return no rows; NOT EXISTS ignores it."
+      },
+      {
+        "q": "For an employee with dept_id NULL, what does `(SELECT AVG(x.salary) FROM employees x WHERE x.dept_id = e.dept_id)` return?",
+        "options": [
+          "The company average",
+          "0",
+          "NULL, because `x.dept_id = NULL` matches no rows",
+          "Jay's own salary"
+        ],
+        "answer": 2,
+        "why": "No rows match, AVG of nothing is NULL, and `salary > NULL` is not true, so the row is excluded."
+      },
+      {
+        "q": "A correlated subquery over 1 million rows is slow. What is the usual rewrite?",
+        "options": [
+          "Add DISTINCT",
+          "Use LIMIT",
+          "Move it to ORDER BY",
+          "Pre-aggregate once per group (CTE or derived table) and join, or use a window function"
+        ],
+        "answer": 3,
+        "why": "Computing each department average once and joining is O(n) instead of potentially O(n^2)."
+      }
+    ],
+    "assignment": {
+      "title": "Three ways to the same answer",
+      "brief": "Answer 'employees paid above their department average' three ways: a correlated subquery, a derived table joined back, and AVG() OVER (PARTITION BY dept_id). Confirm all three return the same rows, then run EXPLAIN QUERY PLAN on each and describe how SQLite executes them.",
+      "deliverables": [
+        "Three queries",
+        "Proof they return the same rows",
+        "EXPLAIN QUERY PLAN output with a two-line reading of each"
+      ],
+      "rubric": [
+        "Employees with no department are excluded in every version",
+        "You can say which version you would ship and why",
+        "You can name the NULL trap in NOT IN"
+      ]
+    },
+    "problem": "sql-16-above-department-average"
+  },
+  {
+    "id": "sql-17",
+    "title": "CTE (WITH)",
+    "summary": "A common table expression (WITH name AS (...)) names a subquery so the main query can read like a series of steps. Use it to break complex logic into readable stages or to reuse one result several times. WITH RECURSIVE adds a second power: walking hierarchies and graphs of unknown depth, such as an org chart, from an anchor row outward.",
+    "keyPoints": [
+      "`WITH a AS (...), b AS (SELECT ... FROM a) SELECT ... FROM b`: later CTEs can use earlier ones.",
+      "Recursive CTE = anchor member UNION ALL recursive member that joins the CTE itself; it stops when an iteration adds no rows.",
+      "UNION (instead of UNION ALL) removes duplicates and can stop cycles; or track a depth / path and cap it.",
+      "Materialisation: PostgreSQL 12+ inlines CTEs by default, SQLite may inline or materialise; `AS MATERIALIZED` / `NOT MATERIALIZED` (SQLite 3.35+) let you choose.",
+      "A CTE lives only for the statement that defines it; for reuse across queries, use a view."
+    ],
+    "quiz": [
+      {
+        "q": "What are the two parts of a recursive CTE?",
+        "options": [
+          "A SELECT and a GROUP BY",
+          "An anchor query and a recursive query that references the CTE, joined by UNION ALL",
+          "Two CTEs with the same name",
+          "A view and a trigger"
+        ],
+        "answer": 1,
+        "why": "The anchor seeds the result; the recursive part runs repeatedly on the newly added rows until none are added."
+      },
+      {
+        "q": "A recursive org-chart CTE never finishes. What is the most likely cause?",
+        "options": [
+          "A cycle in manager_id (A manages B manages A)",
+          "Missing ORDER BY",
+          "Using UNION ALL with an index",
+          "Too few rows"
+        ],
+        "answer": 0,
+        "why": "With a cycle, every iteration adds rows. Guard with a depth limit or a path check, or use UNION."
+      },
+      {
+        "q": "When is a CTE better than a nested subquery?",
+        "options": [
+          "Always faster",
+          "Never; they are identical in every way",
+          "When the logic has several steps or one result is used more than once, for readability",
+          "Only with window functions"
+        ],
+        "answer": 2,
+        "why": "Performance is usually similar; the win is readability and reuse within the statement."
+      },
+      {
+        "q": "In `WITH RECURSIVE tree AS (SELECT id, 0 AS depth FROM employees WHERE name = 'Ava' UNION ALL SELECT e.id, t.depth + 1 FROM employees e JOIN tree t ON e.manager_id = t.id) SELECT * FROM tree`, what depth does Cara get?",
+        "options": [
+          "0",
+          "1",
+          "3",
+          "2"
+        ],
+        "answer": 3,
+        "why": "Ava is 0, Ben (reports to Ava) is 1, Cara (reports to Ben) is 2."
+      }
+    ],
+    "assignment": {
+      "title": "Refactor a monster query",
+      "brief": "Write a single query that, per department, shows payroll, the top earner, and the payroll's share of the company total. First write it with nested subqueries, then refactor it into named CTEs (one per step). Finally, add a recursive CTE that prints Ava's org chart with indentation (`substr('        ', 1, depth * 2) || name`).",
+      "deliverables": [
+        "The nested version",
+        "The CTE version",
+        "The indented org chart"
+      ],
+      "rubric": [
+        "Both versions return identical rows",
+        "Each CTE has a name that says what it holds",
+        "The recursive CTE has a safeguard against cycles"
+      ]
+    },
+    "problem": "sql-17-reporting-tree"
+  },
+  {
+    "id": "sql-18",
+    "title": "Window functions",
+    "summary": "A window function computes a value across a set of related rows (the window) without collapsing them, so you keep every row and gain ranks, running totals or neighbouring values. Use it for top-N per group, running totals, and period-over-period change. Windows run after WHERE/GROUP BY/HAVING, so you filter on their results in an outer query or CTE. Supported in SQLite since 3.25.",
+    "keyPoints": [
+      "`fn() OVER (PARTITION BY key ORDER BY col)`: PARTITION BY restarts per group, ORDER BY orders within it.",
+      "ROW_NUMBER gives 1,2,3,4; RANK gives 1,2,2,4; DENSE_RANK gives 1,2,2,3 on a tie.",
+      "LAG(x) / LEAD(x) read the previous / next row; the first row's LAG is NULL.",
+      "`SUM(x) OVER (ORDER BY d)` is a running total; the default frame is RANGE ... CURRENT ROW, so tied d values share one total. Use `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` for strict row-by-row.",
+      "You cannot use a window in WHERE: compute it in a CTE, then `WHERE rn <= 3`."
+    ],
+    "quiz": [
+      {
+        "q": "Salaries 150, 120, 120, 95 ordered descending. What does DENSE_RANK give 95?",
+        "options": [
+          "4",
+          "3",
+          "2",
+          "1"
+        ],
+        "answer": 1,
+        "why": "DENSE_RANK does not leave gaps: 1, 2, 2, 3. RANK would give 4, ROW_NUMBER 4."
+      },
+      {
+        "q": "Which query returns the top 2 earners per department?",
+        "options": [
+          "`SELECT ... WHERE ROW_NUMBER() OVER (...) <= 2`",
+          "`SELECT ... GROUP BY dept_id LIMIT 2`",
+          "`WITH r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn FROM employees) SELECT * FROM r WHERE rn <= 2`",
+          "`SELECT TOP 2 PER dept_id ...`"
+        ],
+        "answer": 2,
+        "why": "Windows are computed after WHERE, so filter in an outer query. Use DENSE_RANK if ties should all be kept."
+      },
+      {
+        "q": "What does `revenue - LAG(revenue) OVER (ORDER BY month)` return on the first month?",
+        "options": [
+          "NULL",
+          "0",
+          "The first month's revenue",
+          "An error"
+        ],
+        "answer": 0,
+        "why": "LAG has no previous row, returns NULL, and anything minus NULL is NULL. `LAG(revenue, 1, 0)` supplies a default."
+      },
+      {
+        "q": "Two orders share the same date and you compute `SUM(amount) OVER (ORDER BY ordered_at)`. What do those two rows show?",
+        "options": [
+          "Each shows its own partial sum",
+          "NULL",
+          "An error",
+          "The same running total, including both orders"
+        ],
+        "answer": 3,
+        "why": "The default RANGE frame includes all peers with an equal ORDER BY value. Add a tie-breaker or use a ROWS frame."
+      }
+    ],
+    "assignment": {
+      "title": "Build a sales analytics view",
+      "brief": "Using orders, produce: each order with the employee's running total and rank within their month; monthly revenue with month-over-month change and percent change; and the top 2 orders per employee. Explain where you used ROWS versus the default frame and why.",
+      "deliverables": [
+        "Three queries with outputs",
+        "Percent change computed safely (NULLIF to avoid dividing by zero)",
+        "A note on frame choices"
+      ],
+      "rubric": [
+        "Filtering on a window result happens in an outer query",
+        "Ties are handled deliberately",
+        "The first month's change is NULL, not 0, unless you chose a default on purpose"
+      ]
+    },
+    "problem": "sql-18-monthly-revenue-trend"
+  },
+  {
+    "id": "sql-19",
+    "title": "CASE / COALESCE",
+    "summary": "CASE is SQL's if/else expression: it returns the result of the first WHEN that is true, else the ELSE value (or NULL without one). COALESCE returns its first non-NULL argument and is the standard way to supply defaults. Together they power bucketing, custom sort orders and conditional aggregation (pivots), all in one pass over the data.",
+    "keyPoints": [
+      "Searched CASE checks conditions top to bottom and stops at the first true one: order the branches from most to least specific.",
+      "No ELSE means NULL for rows that match nothing.",
+      "`CASE x WHEN NULL THEN ...` never matches; use `CASE WHEN x IS NULL THEN ...`.",
+      "Pivot with conditional aggregation: `SUM(CASE WHEN salary >= 120000 THEN 1 ELSE 0 END) AS senior` (or `COUNT(CASE WHEN ... THEN 1 END)`).",
+      "`COALESCE(d.name, 'Unassigned')` for display; `x / NULLIF(y, 0)` to avoid division by zero.",
+      "Custom order: `ORDER BY CASE status WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END`."
+    ],
+    "quiz": [
+      {
+        "q": "`CASE WHEN salary >= 90000 THEN 'Mid' WHEN salary >= 120000 THEN 'Senior' ELSE 'Junior' END`: what does a 150000 salary get?",
+        "options": [
+          "'Senior'",
+          "'Mid'",
+          "'Junior'",
+          "NULL"
+        ],
+        "answer": 1,
+        "why": "The first true branch wins; 150000 >= 90000 is true, so Senior is never reached. Order branches from the highest threshold down."
+      },
+      {
+        "q": "What does `COALESCE(NULL, NULL, 'x', 'y')` return?",
+        "options": [
+          "NULL",
+          "'y'",
+          "'x'",
+          "An error"
+        ],
+        "answer": 2,
+        "why": "COALESCE returns the first non-NULL argument."
+      },
+      {
+        "q": "How do you count Senior, Mid and Junior employees per department as three columns in one query?",
+        "options": [
+          "Conditional aggregation: SUM(CASE WHEN ... THEN 1 ELSE 0 END) per band, GROUP BY department",
+          "Three separate queries joined with UNION",
+          "GROUP BY band",
+          "A window function per band"
+        ],
+        "answer": 0,
+        "why": "One pass, one row per department, one column per band: a pivot."
+      },
+      {
+        "q": "`SELECT revenue / prev_revenue` fails or misbehaves when prev_revenue is 0. Safest fix?",
+        "options": [
+          "Add WHERE revenue > 0",
+          "Use CAST",
+          "Wrap it in COALESCE",
+          "`revenue * 1.0 / NULLIF(prev_revenue, 0)`"
+        ],
+        "answer": 3,
+        "why": "NULLIF turns 0 into NULL so the division yields NULL instead of an error (or SQLite's silent NULL); `* 1.0` avoids integer division."
+      }
+    ],
+    "assignment": {
+      "title": "Build a compensation report",
+      "brief": "Write one query that returns, per department (with 'Unassigned' for people without one): headcount per salary band as columns, the share of senior staff as a percentage, and a 'risk' label from CASE (e.g. 'thin' if headcount < 3). Sort departments by a custom order you define with CASE. Hand-compute the Engineering row before running the query.",
+      "deliverables": [
+        "The query",
+        "Your hand-computed Engineering row versus the actual one",
+        "A note on every NULL the query had to handle"
+      ],
+      "rubric": [
+        "Band thresholds are inclusive and exclusive exactly as specified",
+        "No division by zero is possible",
+        "CASE branches are ordered from most to least specific"
+      ]
+    },
+    "problem": "sql-19-salary-bands-pivot"
+  },
+  {
+    "id": "sql-20",
+    "title": "Indexes and transactions",
+    "summary": "An index is a sorted B-tree over one or more columns that lets the engine find rows in O(log n) instead of scanning the table; every index also slows writes and uses space. A transaction groups statements into one atomic unit: either all of them commit or none do. Use indexes for the columns you filter, join and sort on, and transactions for any change that must not be half-applied.",
+    "keyPoints": [
+      "Composite index (dept_id, salary) serves `WHERE dept_id = ?`, `WHERE dept_id = ? AND salary > ?`, and `ORDER BY salary` within a dept, but not `WHERE salary > ?` alone (leftmost prefix rule).",
+      "A covering index contains every column the query needs, so the table is never read.",
+      "Check with `EXPLAIN QUERY PLAN`: SEARCH ... USING INDEX is good, SCAN is a full table scan.",
+      "ACID: atomicity (all or nothing), consistency (constraints hold), isolation (concurrent transactions do not see half-done work), durability (committed survives a crash).",
+      "`BEGIN; ... COMMIT;` or `ROLLBACK;`. SQLite allows one writer at a time; WAL mode lets readers proceed during a write.",
+      "Isolation levels trade anomalies (dirty, non-repeatable, phantom reads, write skew) for concurrency; PostgreSQL defaults to READ COMMITTED, SQLite is serializable."
+    ],
+    "quiz": [
+      {
+        "q": "With an index on (dept_id, salary), which query can NOT use it efficiently?",
+        "options": [
+          "`WHERE dept_id = 2`",
+          "`WHERE dept_id = 2 AND salary > 100000`",
+          "`WHERE salary > 100000`",
+          "`WHERE dept_id = 2 ORDER BY salary`"
+        ],
+        "answer": 2,
+        "why": "B-tree composite indexes are sorted by dept_id first; salary alone is not a leftmost prefix."
+      },
+      {
+        "q": "A transfer debits one account and credits another. The server crashes between the two UPDATEs inside BEGIN ... COMMIT. After restart?",
+        "options": [
+          "Neither change is applied",
+          "Only the debit is applied",
+          "Only the credit is applied",
+          "Both are applied"
+        ],
+        "answer": 0,
+        "why": "Atomicity: an uncommitted transaction is rolled back during recovery."
+      },
+      {
+        "q": "Why not index every column?",
+        "options": [
+          "Indexes make SELECT slower",
+          "Each index costs storage and must be updated on every INSERT, UPDATE and DELETE",
+          "SQLite allows only one index per table",
+          "Indexes disable transactions"
+        ],
+        "answer": 1,
+        "why": "Indexes are a read/write trade-off; low-selectivity columns (e.g. a boolean) rarely help reads anyway."
+      },
+      {
+        "q": "EXPLAIN QUERY PLAN shows `SCAN employees` for `WHERE lower(name) = 'ava'` despite an index on name. Why?",
+        "options": [
+          "The table is too small",
+          "Indexes do not work on TEXT",
+          "The index is corrupt",
+          "The function call hides the column from the index; use an expression index on lower(name) or compare the bare column"
+        ],
+        "answer": 3,
+        "why": "The index stores name, not lower(name). SQLite supports indexes on expressions."
+      }
+    ],
+    "assignment": {
+      "title": "Tune and protect a workload",
+      "brief": "Take three slow-looking queries on the dataset (filter by department and salary, find reports of a manager, monthly revenue). Run EXPLAIN QUERY PLAN before and after adding the indexes you choose, and justify each index. Then write a payroll-change script that moves two employees between departments atomically and a second script that deliberately fails halfway, showing the rollback.",
+      "deliverables": [
+        "Before and after query plans",
+        "Your CREATE INDEX statements with one-line justifications",
+        "The atomic script and the failing script with outputs"
+      ],
+      "rubric": [
+        "Every index matches a real query predicate",
+        "The failing script leaves the data unchanged",
+        "You can explain the leftmost-prefix rule with your own index"
+      ]
+    },
+    "problem": "sql-20-index-and-transactions"
+  }
+]

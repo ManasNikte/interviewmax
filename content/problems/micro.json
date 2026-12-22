@@ -1,0 +1,6548 @@
+[
+  {
+    "id": "micro-01-deploy-order",
+    "lesson": "micro-01",
+    "title": "Deploy order and blast radius",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "deployPlan",
+      "python": "deploy_plan"
+    },
+    "params": [
+      "services",
+      "deps",
+      "failed"
+    ],
+    "statement": "Splitting a monolith turns function calls into a dependency graph between services. Two questions come up on day one: in what order can we deploy everything from scratch, and if one service goes down, who else is affected?\n\nYou are given `services` (unique names), `deps` (pairs `[a, b]` meaning **a depends on b**, so b must be deployed before a) and the name of a `failed` service.\n\nReturn an object `{\"order\": ..., \"impacted\": ...}` where:\n- `order` is a deploy order in which every service comes after everything it depends on. When several services are ready at the same time, pick the alphabetically smallest first (so the answer is unique). If the graph has a cycle, `order` is `null`.\n- `impacted` is the alphabetically sorted list of services that depend on `failed` directly or transitively (the blast radius). It never contains `failed` itself.",
+    "examples": [
+      {
+        "input": "services = [\"web\", \"orders\", \"payments\", \"db\"], deps = [[\"web\", \"orders\"], [\"orders\", \"payments\"], [\"orders\", \"db\"], [\"payments\", \"db\"]], failed = \"payments\"",
+        "output": "{\"impacted\": [\"orders\", \"web\"], \"order\": [\"db\", \"payments\", \"orders\", \"web\"]}"
+      },
+      {
+        "input": "services = [\"auth\", \"cart\", \"catalog\", \"search\"], deps = [[\"cart\", \"catalog\"], [\"search\", \"catalog\"]], failed = \"catalog\"",
+        "output": "{\"impacted\": [\"cart\", \"search\"], \"order\": [\"auth\", \"catalog\", \"cart\", \"search\"]}"
+      }
+    ],
+    "constraints": [
+      "1 <= services.length <= 50",
+      "every name in deps appears in services",
+      "deps may contain duplicate edges"
+    ],
+    "hints": [
+      "This is Kahn's topological sort: count incoming dependencies, start from services with none.",
+      "Keep the ready set sorted (or use a min-heap) to break ties alphabetically.",
+      "For the blast radius, build the reverse graph (b -> services that depend on b) and run a DFS from `failed`."
+    ],
+    "starter": {
+      "javascript": "function deployPlan(services, deps, failed) {\n  // your code\n  return { order: [], impacted: [] };\n}\n",
+      "python": "def deploy_plan(services, deps, failed):\n    # your code\n    return {\"order\": [], \"impacted\": []}\n"
+    },
+    "solution": {
+      "javascript": "function deployPlan(services, deps, failed) {\n  const indeg = {}, users = {};\n  for (const s of services) { indeg[s] = 0; users[s] = []; }\n  for (const [a, b] of deps) { indeg[a]++; users[b].push(a); }\n  const ready = services.filter((s) => indeg[s] === 0);\n  const order = [];\n  while (ready.length) {\n    ready.sort();\n    const s = ready.shift();\n    order.push(s);\n    for (const u of users[s]) if (--indeg[u] === 0) ready.push(u);\n  }\n  const seen = new Set(), stack = [failed];\n  while (stack.length) {\n    const s = stack.pop();\n    for (const u of users[s] || []) if (!seen.has(u)) { seen.add(u); stack.push(u); }\n  }\n  seen.delete(failed);\n  return { order: order.length === services.length ? order : null, impacted: [...seen].sort() };\n}\n",
+      "python": "import heapq\n\n\ndef deploy_plan(services, deps, failed):\n    indeg = {s: 0 for s in services}\n    users = {s: [] for s in services}  # b -> services that depend on b\n    for a, b in deps:\n        indeg[a] += 1\n        users[b].append(a)\n    heap = [s for s in services if indeg[s] == 0]\n    heapq.heapify(heap)\n    order = []\n    while heap:\n        s = heapq.heappop(heap)\n        order.append(s)\n        for u in users[s]:\n            indeg[u] -= 1\n            if indeg[u] == 0:\n                heapq.heappush(heap, u)\n    seen, stack = set(), [failed]\n    while stack:\n        s = stack.pop()\n        for u in users.get(s, []):\n            if u not in seen:\n                seen.add(u)\n                stack.append(u)\n    seen.discard(failed)\n    return {\"order\": order if len(order) == len(services) else None, \"impacted\": sorted(seen)}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            "web",
+            "orders",
+            "payments",
+            "db"
+          ],
+          [
+            [
+              "web",
+              "orders"
+            ],
+            [
+              "orders",
+              "payments"
+            ],
+            [
+              "orders",
+              "db"
+            ],
+            [
+              "payments",
+              "db"
+            ]
+          ],
+          "payments"
+        ],
+        "expected": {
+          "impacted": [
+            "orders",
+            "web"
+          ],
+          "order": [
+            "db",
+            "payments",
+            "orders",
+            "web"
+          ]
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            "auth",
+            "cart",
+            "catalog",
+            "search"
+          ],
+          [
+            [
+              "cart",
+              "catalog"
+            ],
+            [
+              "search",
+              "catalog"
+            ]
+          ],
+          "catalog"
+        ],
+        "expected": {
+          "impacted": [
+            "cart",
+            "search"
+          ],
+          "order": [
+            "auth",
+            "catalog",
+            "cart",
+            "search"
+          ]
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            "solo"
+          ],
+          [],
+          "solo"
+        ],
+        "expected": {
+          "impacted": [],
+          "order": [
+            "solo"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "b",
+              "c"
+            ],
+            [
+              "c",
+              "a"
+            ]
+          ],
+          "a"
+        ],
+        "expected": {
+          "impacted": [
+            "b",
+            "c"
+          ],
+          "order": null
+        }
+      },
+      {
+        "args": [
+          [
+            "z",
+            "y",
+            "x"
+          ],
+          [],
+          "x"
+        ],
+        "expected": {
+          "impacted": [],
+          "order": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            "api",
+            "users",
+            "db"
+          ],
+          [
+            [
+              "api",
+              "users"
+            ],
+            [
+              "api",
+              "users"
+            ],
+            [
+              "users",
+              "db"
+            ]
+          ],
+          "db"
+        ],
+        "expected": {
+          "impacted": [
+            "api",
+            "users"
+          ],
+          "order": [
+            "db",
+            "users",
+            "api"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            "gw",
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          [
+            [
+              "gw",
+              "a"
+            ],
+            [
+              "gw",
+              "b"
+            ],
+            [
+              "a",
+              "c"
+            ],
+            [
+              "b",
+              "c"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ],
+          "c"
+        ],
+        "expected": {
+          "impacted": [
+            "a",
+            "b",
+            "gw"
+          ],
+          "order": [
+            "d",
+            "c",
+            "a",
+            "b",
+            "gw"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            "gw",
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          [
+            [
+              "gw",
+              "a"
+            ],
+            [
+              "gw",
+              "b"
+            ],
+            [
+              "a",
+              "c"
+            ],
+            [
+              "b",
+              "c"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ],
+          "gw"
+        ],
+        "expected": {
+          "impacted": [],
+          "order": [
+            "d",
+            "c",
+            "a",
+            "b",
+            "gw"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            "m",
+            "n",
+            "o",
+            "p"
+          ],
+          [
+            [
+              "n",
+              "m"
+            ],
+            [
+              "o",
+              "p"
+            ],
+            [
+              "p",
+              "o"
+            ]
+          ],
+          "m"
+        ],
+        "expected": {
+          "impacted": [
+            "n"
+          ],
+          "order": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "micro-02-bounded-contexts",
+    "lesson": "micro-02",
+    "title": "Find candidate bounded contexts",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "boundedContexts",
+      "python": "bounded_contexts"
+    },
+    "params": [
+      "modules",
+      "calls",
+      "threshold"
+    ],
+    "statement": "A good service boundary keeps chatty modules together. You profiled a monolith and recorded how often its modules call each other.\n\n`calls` is a list of `[a, b, count]` (module a called module b `count` times). Calls in both directions between the same pair add up, and self-calls are ignored. Two modules are **coupled** when their total call count is at least `threshold`. Coupling is transitive: if A is coupled to B and B to C, all three belong to the same context.\n\nReturn the candidate bounded contexts: a list of groups, each group sorted alphabetically, and the groups sorted by their first module. Modules with no strong coupling form a group of one.",
+    "examples": [
+      {
+        "input": "modules = [\"billing\", \"cart\", \"catalog\", \"invoice\", \"pricing\"], calls = [[\"cart\", \"pricing\", 900], [\"billing\", \"invoice\", 500], [\"cart\", \"catalog\", 3], [\"pricing\", \"catalog\", 40]], threshold = 50",
+        "output": "[[\"billing\", \"invoice\"], [\"cart\", \"pricing\"], [\"catalog\"]]"
+      },
+      {
+        "input": "modules = [\"a\", \"b\", \"c\"], calls = [[\"a\", \"b\", 30], [\"b\", \"a\", 30], [\"b\", \"c\", 59]], threshold = 60",
+        "output": "[[\"a\", \"b\"], [\"c\"]]"
+      }
+    ],
+    "constraints": [
+      "1 <= modules.length <= 100",
+      "0 <= count <= 10^6",
+      "1 <= threshold"
+    ],
+    "hints": [
+      "Sum the weights per unordered pair first; only then compare with the threshold.",
+      "Union-find (or BFS over the coupled edges) gives the connected components."
+    ],
+    "starter": {
+      "javascript": "function boundedContexts(modules, calls, threshold) {\n  // your code\n  return [];\n}\n",
+      "python": "def bounded_contexts(modules, calls, threshold):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function boundedContexts(modules, calls, threshold) {\n  const weight = new Map();\n  for (const [a, b, n] of calls) {\n    if (a === b) continue;\n    const k = a < b ? a + \"|\" + b : b + \"|\" + a;\n    weight.set(k, (weight.get(k) || 0) + n);\n  }\n  const parent = new Map(modules.map((m) => [m, m]));\n  const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };\n  for (const [k, n] of weight) if (n >= threshold) { const [a, b] = k.split(\"|\"); parent.set(find(a), find(b)); }\n  const groups = new Map();\n  for (const m of modules) { const r = find(m); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m); }\n  return [...groups.values()].map((g) => g.sort()).sort((p, q) => (p[0] < q[0] ? -1 : 1));\n}\n",
+      "python": "def bounded_contexts(modules, calls, threshold):\n    weight = {}\n    for a, b, n in calls:\n        if a == b:\n            continue\n        k = (min(a, b), max(a, b))\n        weight[k] = weight.get(k, 0) + n\n    parent = {m: m for m in modules}\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    for (a, b), n in weight.items():\n        if n >= threshold:\n            parent[find(a)] = find(b)\n    groups = {}\n    for m in modules:\n        groups.setdefault(find(m), []).append(m)\n    return sorted(sorted(g) for g in groups.values())\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            "billing",
+            "cart",
+            "catalog",
+            "invoice",
+            "pricing"
+          ],
+          [
+            [
+              "cart",
+              "pricing",
+              900
+            ],
+            [
+              "billing",
+              "invoice",
+              500
+            ],
+            [
+              "cart",
+              "catalog",
+              3
+            ],
+            [
+              "pricing",
+              "catalog",
+              40
+            ]
+          ],
+          50
+        ],
+        "expected": [
+          [
+            "billing",
+            "invoice"
+          ],
+          [
+            "cart",
+            "pricing"
+          ],
+          [
+            "catalog"
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            [
+              "a",
+              "b",
+              30
+            ],
+            [
+              "b",
+              "a",
+              30
+            ],
+            [
+              "b",
+              "c",
+              59
+            ]
+          ],
+          60
+        ],
+        "expected": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            "x"
+          ],
+          [],
+          1
+        ],
+        "expected": [
+          [
+            "x"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            [
+              "a",
+              "a",
+              1000
+            ]
+          ],
+          10
+        ],
+        "expected": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "d",
+            "c",
+            "b",
+            "a"
+          ],
+          [
+            [
+              "a",
+              "b",
+              5
+            ],
+            [
+              "c",
+              "d",
+              5
+            ],
+            [
+              "b",
+              "c",
+              5
+            ]
+          ],
+          5
+        ],
+        "expected": [
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "u",
+            "v",
+            "w",
+            "x",
+            "y"
+          ],
+          [
+            [
+              "u",
+              "v",
+              10
+            ],
+            [
+              "w",
+              "x",
+              10
+            ],
+            [
+              "y",
+              "u",
+              9
+            ]
+          ],
+          10
+        ],
+        "expected": [
+          [
+            "u",
+            "v"
+          ],
+          [
+            "w",
+            "x"
+          ],
+          [
+            "y"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "orders",
+            "ship",
+            "stock",
+            "users",
+            "auth",
+            "profile"
+          ],
+          [
+            [
+              "orders",
+              "stock",
+              120
+            ],
+            [
+              "ship",
+              "orders",
+              80
+            ],
+            [
+              "users",
+              "auth",
+              300
+            ],
+            [
+              "profile",
+              "users",
+              75
+            ],
+            [
+              "orders",
+              "users",
+              20
+            ]
+          ],
+          50
+        ],
+        "expected": [
+          [
+            "auth",
+            "profile",
+            "users"
+          ],
+          [
+            "orders",
+            "ship",
+            "stock"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            "p",
+            "q",
+            "r"
+          ],
+          [
+            [
+              "p",
+              "q",
+              0
+            ],
+            [
+              "q",
+              "r",
+              1
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          [
+            "p"
+          ],
+          [
+            "q",
+            "r"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-03-shared-tables",
+    "lesson": "micro-03",
+    "title": "Detect shared tables",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "sharedTables",
+      "python": "shared_tables"
+    },
+    "params": [
+      "access"
+    ],
+    "statement": "Database-per-service means no two services touch the same table. You scanned every service's queries and got `access`: an object mapping a service name to a list of `[table, mode]` pairs, where mode is `\"r\"` (read) or `\"w\"` (write). A service that both reads and writes a table counts as a writer.\n\nReport every table used by two or more services as `[table, services, kind]`:\n- `services` is the sorted list of services touching the table.\n- `kind` is `\"write-write\"` if two or more of them write it (the worst case: no single owner), `\"read-write\"` if exactly one writes it (one owner, others should go through its API or events), or `\"read-only\"` if nobody writes it.\n\nSort the result by table name.",
+    "examples": [
+      {
+        "input": "access = {\"orders\": [[\"orders\", \"w\"], [\"customers\", \"r\"]], \"billing\": [[\"invoices\", \"w\"], [\"orders\", \"r\"]], \"crm\": [[\"customers\", \"w\"]]}",
+        "output": "[[\"customers\", [\"crm\", \"orders\"], \"read-write\"], [\"orders\", [\"billing\", \"orders\"], \"read-write\"]]"
+      },
+      {
+        "input": "access = {\"a\": [[\"t\", \"w\"]], \"b\": [[\"t\", \"w\"]]}",
+        "output": "[[\"t\", [\"a\", \"b\"], \"write-write\"]]"
+      }
+    ],
+    "constraints": [
+      "0 <= number of services <= 50",
+      "pairs may repeat"
+    ],
+    "hints": [
+      "Build table -> {service: strongest mode} first.",
+      "Only then count writers per table."
+    ],
+    "starter": {
+      "javascript": "function sharedTables(access) {\n  // your code\n  return [];\n}\n",
+      "python": "def shared_tables(access):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function sharedTables(access) {\n  const use = new Map();\n  for (const [svc, items] of Object.entries(access)) {\n    for (const [table, mode] of items) {\n      if (!use.has(table)) use.set(table, new Map());\n      const u = use.get(table);\n      u.set(svc, mode === \"w\" || u.get(svc) === \"w\" ? \"w\" : \"r\");\n    }\n  }\n  const out = [];\n  for (const table of [...use.keys()].sort()) {\n    const u = use.get(table);\n    if (u.size < 2) continue;\n    const writers = [...u.values()].filter((m) => m === \"w\").length;\n    const kind = writers >= 2 ? \"write-write\" : writers === 1 ? \"read-write\" : \"read-only\";\n    out.push([table, [...u.keys()].sort(), kind]);\n  }\n  return out;\n}\n",
+      "python": "def shared_tables(access):\n    use = {}\n    for svc, items in access.items():\n        for table, mode in items:\n            u = use.setdefault(table, {})\n            u[svc] = \"w\" if mode == \"w\" or u.get(svc) == \"w\" else \"r\"\n    out = []\n    for table in sorted(use):\n        u = use[table]\n        if len(u) < 2:\n            continue\n        writers = sum(1 for m in u.values() if m == \"w\")\n        kind = \"write-write\" if writers >= 2 else (\"read-write\" if writers == 1 else \"read-only\")\n        out.append([table, sorted(u), kind])\n    return out\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "orders": [
+              [
+                "orders",
+                "w"
+              ],
+              [
+                "customers",
+                "r"
+              ]
+            ],
+            "billing": [
+              [
+                "invoices",
+                "w"
+              ],
+              [
+                "orders",
+                "r"
+              ]
+            ],
+            "crm": [
+              [
+                "customers",
+                "w"
+              ]
+            ]
+          }
+        ],
+        "expected": [
+          [
+            "customers",
+            [
+              "crm",
+              "orders"
+            ],
+            "read-write"
+          ],
+          [
+            "orders",
+            [
+              "billing",
+              "orders"
+            ],
+            "read-write"
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "a": [
+              [
+                "t",
+                "w"
+              ]
+            ],
+            "b": [
+              [
+                "t",
+                "w"
+              ]
+            ]
+          }
+        ],
+        "expected": [
+          [
+            "t",
+            [
+              "a",
+              "b"
+            ],
+            "write-write"
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          {}
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          {
+            "solo": [
+              [
+                "x",
+                "w"
+              ],
+              [
+                "y",
+                "r"
+              ]
+            ]
+          }
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          {
+            "a": [
+              [
+                "t",
+                "r"
+              ],
+              [
+                "t",
+                "w"
+              ]
+            ],
+            "b": [
+              [
+                "t",
+                "r"
+              ]
+            ]
+          }
+        ],
+        "expected": [
+          [
+            "t",
+            [
+              "a",
+              "b"
+            ],
+            "read-write"
+          ]
+        ]
+      },
+      {
+        "args": [
+          {
+            "a": [
+              [
+                "ref",
+                "r"
+              ]
+            ],
+            "b": [
+              [
+                "ref",
+                "r"
+              ]
+            ],
+            "c": [
+              [
+                "ref",
+                "r"
+              ],
+              [
+                "own",
+                "w"
+              ]
+            ]
+          }
+        ],
+        "expected": [
+          [
+            "ref",
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            "read-only"
+          ]
+        ]
+      },
+      {
+        "args": [
+          {
+            "s1": [
+              [
+                "users",
+                "w"
+              ]
+            ],
+            "s2": [
+              [
+                "users",
+                "w"
+              ],
+              [
+                "audit",
+                "w"
+              ]
+            ],
+            "s3": [
+              [
+                "users",
+                "r"
+              ],
+              [
+                "audit",
+                "r"
+              ]
+            ],
+            "s4": [
+              [
+                "zeta",
+                "r"
+              ]
+            ]
+          }
+        ],
+        "expected": [
+          [
+            "audit",
+            [
+              "s2",
+              "s3"
+            ],
+            "read-write"
+          ],
+          [
+            "users",
+            [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "write-write"
+          ]
+        ]
+      },
+      {
+        "args": [
+          {
+            "a": [
+              [
+                "t",
+                "r"
+              ],
+              [
+                "t",
+                "r"
+              ]
+            ],
+            "b": [
+              [
+                "u",
+                "w"
+              ]
+            ]
+          }
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "micro-04-call-chain",
+    "lesson": "micro-04",
+    "title": "End-to-end SLO of a call chain",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "chainHealth",
+      "python": "chain_health"
+    },
+    "params": [
+      "stages"
+    ],
+    "statement": "A request that fans out over synchronous calls is only as healthy as all of its dependencies together.\n\n`stages` is a list of stages executed one after another. Each stage is a list of calls made **in parallel**, and each call is `[availability, latencyMs]` (availability between 0 and 1). The request succeeds only if every call succeeds, and each stage takes as long as its slowest call.\n\nReturn `[availability, latencyMs]` for the whole request: the product of every call's availability, and the sum over stages of the slowest call in that stage. With no stages the answer is `[1, 0]`.\n\n(Results are compared with a 1e-6 tolerance.)",
+    "examples": [
+      {
+        "input": "stages = [[[0.999, 20]], [[0.999, 35], [0.995, 50]], [[0.9999, 5]]]",
+        "output": "[0.9929116939005, 75]"
+      },
+      {
+        "input": "stages = [[[0.99, 100]]]",
+        "output": "[0.99, 100]"
+      }
+    ],
+    "constraints": [
+      "0 <= stages.length <= 20",
+      "every stage has at least one call"
+    ],
+    "hints": [
+      "Availabilities multiply: five 99.9% dependencies give about 99.5%.",
+      "Parallel calls add their failure chances but not their latencies."
+    ],
+    "starter": {
+      "javascript": "function chainHealth(stages) {\n  // your code\n  return [0, 0];\n}\n",
+      "python": "def chain_health(stages):\n    # your code\n    return [0, 0]\n"
+    },
+    "solution": {
+      "javascript": "function chainHealth(stages) {\n  let availability = 1, latency = 0;\n  for (const stage of stages) {\n    let slowest = 0;\n    for (const [a, ms] of stage) { availability *= a; slowest = Math.max(slowest, ms); }\n    latency += slowest;\n  }\n  return [availability, latency];\n}\n",
+      "python": "def chain_health(stages):\n    availability, latency = 1.0, 0\n    for stage in stages:\n        slowest = 0\n        for a, ms in stage:\n            availability *= a\n            slowest = max(slowest, ms)\n        latency += slowest\n    return [availability, latency]\n"
+    },
+    "compare": "float",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              [
+                0.999,
+                20
+              ]
+            ],
+            [
+              [
+                0.999,
+                35
+              ],
+              [
+                0.995,
+                50
+              ]
+            ],
+            [
+              [
+                0.9999,
+                5
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          0.9929116939005,
+          75
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                0.99,
+                100
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          0.99,
+          100
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                1,
+                10
+              ]
+            ],
+            [
+              [
+                1,
+                10
+              ]
+            ],
+            [
+              [
+                1,
+                10
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          30
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                0.9,
+                5
+              ],
+              [
+                0.9,
+                7
+              ],
+              [
+                0.9,
+                6
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          0.7290000000000001,
+          7
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                0.999,
+                10
+              ]
+            ],
+            [
+              [
+                0.999,
+                10
+              ]
+            ],
+            [
+              [
+                0.999,
+                10
+              ]
+            ],
+            [
+              [
+                0.999,
+                10
+              ]
+            ],
+            [
+              [
+                0.999,
+                10
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          0.995009990004999,
+          50
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                0.5,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                300
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          300
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                0.9995,
+                12
+              ],
+              [
+                0.999,
+                80
+              ],
+              [
+                0.9999,
+                15
+              ]
+            ],
+            [
+              [
+                0.998,
+                40
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          0.9964038486501,
+          120
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-05-event-bus",
+    "lesson": "micro-05",
+    "title": "In-memory event bus with topic wildcards",
+    "difficulty": "Medium",
+    "kind": "class",
+    "class": {
+      "javascript": "EventBus",
+      "python": "EventBus"
+    },
+    "statement": "Build the core of a publish/subscribe broker. Publishers never know who listens; each subscriber has its own queue and reads at its own pace.\n\nImplement `EventBus` with:\n- `subscribe(subscriber, pattern)` adds a subscription and returns `true`, or `false` if that subscriber already has that exact pattern.\n- `unsubscribe(subscriber, pattern)` removes it; returns `true` if it existed, else `false`. Messages already queued stay queued.\n- `publish(topic, payload)` appends `payload` to the queue of every subscriber with at least one matching pattern (once per subscriber, even if several patterns match) and returns the sorted list of those subscribers.\n- `poll(subscriber)` returns and clears that subscriber's queue, oldest first (`[]` for an unknown subscriber).\n\nPatterns: an exact topic such as `orders.created`; a prefix wildcard such as `orders.*`, which matches any topic that starts with `orders.` (at any depth); or `*`, which matches everything. Messages published before a subscription are not delivered to it.",
+    "examples": [
+      {
+        "input": "EventBus() -> subscribe(\"billing\", \"orders.created\") -> subscribe(\"audit\", \"*\") -> publish(\"orders.created\", {\"id\": 1}) -> publish(\"users.signup\", \"u7\") -> poll(\"billing\") -> poll(\"audit\")",
+        "output": "[null, true, true, [\"audit\", \"billing\"], [\"audit\"], [{\"id\": 1}], [{\"id\": 1}, \"u7\"]]"
+      },
+      {
+        "input": "EventBus() -> subscribe(\"ship\", \"orders.*\") -> publish(\"orders\", \"x\") -> publish(\"orders.paid\", \"p1\") -> publish(\"orders.eu.paid\", \"p2\") -> poll(\"ship\") -> poll(\"ship\")",
+        "output": "[null, true, [], [\"ship\"], [\"ship\"], [\"p1\", \"p2\"], []]"
+      }
+    ],
+    "constraints": [
+      "at most 200 operations",
+      "payloads are any JSON values"
+    ],
+    "hints": [
+      "Store subscriber -> list of patterns, and subscriber -> queue.",
+      "`orders.*` matches when topic starts with `orders.` (pattern minus the final `*`)."
+    ],
+    "starter": {
+      "javascript": "class EventBus {\n  constructor() {}\n  subscribe(subscriber, pattern) {}\n  unsubscribe(subscriber, pattern) {}\n  publish(topic, payload) {}\n  poll(subscriber) {}\n}\n",
+      "python": "class EventBus:\n    def __init__(self):\n        pass\n\n    def subscribe(self, subscriber, pattern):\n        pass\n\n    def unsubscribe(self, subscriber, pattern):\n        pass\n\n    def publish(self, topic, payload):\n        pass\n\n    def poll(self, subscriber):\n        pass\n"
+    },
+    "solution": {
+      "javascript": "class EventBus {\n  constructor() { this.subs = new Map(); this.queues = new Map(); }\n  subscribe(subscriber, pattern) {\n    if (!this.subs.has(subscriber)) { this.subs.set(subscriber, []); }\n    if (!this.queues.has(subscriber)) this.queues.set(subscriber, []);\n    const pats = this.subs.get(subscriber);\n    if (pats.includes(pattern)) return false;\n    pats.push(pattern);\n    return true;\n  }\n  unsubscribe(subscriber, pattern) {\n    const pats = this.subs.get(subscriber) || [];\n    const i = pats.indexOf(pattern);\n    if (i < 0) return false;\n    pats.splice(i, 1);\n    return true;\n  }\n  static match(pattern, topic) {\n    if (pattern === \"*\") return true;\n    if (pattern.endsWith(\".*\")) return topic.startsWith(pattern.slice(0, -1));\n    return pattern === topic;\n  }\n  publish(topic, payload) {\n    const hit = [...this.subs.entries()].filter(([, pats]) => pats.some((p) => EventBus.match(p, topic))).map(([s]) => s).sort();\n    for (const s of hit) this.queues.get(s).push(payload);\n    return hit;\n  }\n  poll(subscriber) {\n    const q = this.queues.get(subscriber) || [];\n    if (this.queues.has(subscriber)) this.queues.set(subscriber, []);\n    return q;\n  }\n}\n",
+      "python": "class EventBus:\n    def __init__(self):\n        self.subs = {}\n        self.queues = {}\n\n    def subscribe(self, subscriber, pattern):\n        pats = self.subs.setdefault(subscriber, [])\n        self.queues.setdefault(subscriber, [])\n        if pattern in pats:\n            return False\n        pats.append(pattern)\n        return True\n\n    def unsubscribe(self, subscriber, pattern):\n        pats = self.subs.get(subscriber, [])\n        if pattern not in pats:\n            return False\n        pats.remove(pattern)\n        return True\n\n    @staticmethod\n    def _match(pattern, topic):\n        if pattern == \"*\":\n            return True\n        if pattern.endswith(\".*\"):\n            return topic.startswith(pattern[:-1])\n        return pattern == topic\n\n    def publish(self, topic, payload):\n        hit = sorted(s for s, pats in self.subs.items() if any(self._match(p, topic) for p in pats))\n        for s in hit:\n            self.queues[s].append(payload)\n        return hit\n\n    def poll(self, subscriber):\n        q = self.queues.get(subscriber, [])\n        if subscriber in self.queues:\n            self.queues[subscriber] = []\n        return q\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "ops": [
+          [
+            "EventBus"
+          ],
+          [
+            "subscribe",
+            "billing",
+            "orders.created"
+          ],
+          [
+            "subscribe",
+            "audit",
+            "*"
+          ],
+          [
+            "publish",
+            "orders.created",
+            {
+              "id": 1
+            }
+          ],
+          [
+            "publish",
+            "users.signup",
+            "u7"
+          ],
+          [
+            "poll",
+            "billing"
+          ],
+          [
+            "poll",
+            "audit"
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          true,
+          [
+            "audit",
+            "billing"
+          ],
+          [
+            "audit"
+          ],
+          [
+            {
+              "id": 1
+            }
+          ],
+          [
+            {
+              "id": 1
+            },
+            "u7"
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "EventBus"
+          ],
+          [
+            "subscribe",
+            "ship",
+            "orders.*"
+          ],
+          [
+            "publish",
+            "orders",
+            "x"
+          ],
+          [
+            "publish",
+            "orders.paid",
+            "p1"
+          ],
+          [
+            "publish",
+            "orders.eu.paid",
+            "p2"
+          ],
+          [
+            "poll",
+            "ship"
+          ],
+          [
+            "poll",
+            "ship"
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          [],
+          [
+            "ship"
+          ],
+          [
+            "ship"
+          ],
+          [
+            "p1",
+            "p2"
+          ],
+          []
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "EventBus"
+          ],
+          [
+            "publish",
+            "a",
+            1
+          ],
+          [
+            "subscribe",
+            "s",
+            "a"
+          ],
+          [
+            "publish",
+            "a",
+            2
+          ],
+          [
+            "poll",
+            "s"
+          ]
+        ],
+        "expected": [
+          null,
+          [],
+          true,
+          [
+            "s"
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "ops": [
+          [
+            "EventBus"
+          ],
+          [
+            "subscribe",
+            "s",
+            "a"
+          ],
+          [
+            "subscribe",
+            "s",
+            "a"
+          ],
+          [
+            "subscribe",
+            "s",
+            "*"
+          ],
+          [
+            "publish",
+            "a",
+            "once"
+          ],
+          [
+            "poll",
+            "s"
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          false,
+          true,
+          [
+            "s"
+          ],
+          [
+            "once"
+          ]
+        ]
+      },
+      {
+        "ops": [
+          [
+            "EventBus"
+          ],
+          [
+            "subscribe",
+            "s",
+            "t"
+          ],
+          [
+            "publish",
+            "t",
+            1
+          ],
+          [
+            "unsubscribe",
+            "s",
+            "t"
+          ],
+          [
+            "unsubscribe",
+            "s",
+            "t"
+          ],
+          [
+            "publish",
+            "t",
+            2
+          ],
+          [
+            "poll",
+            "s"
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          [
+            "s"
+          ],
+          true,
+          false,
+          [],
+          [
+            1
+          ]
+        ]
+      },
+      {
+        "ops": [
+          [
+            "EventBus"
+          ],
+          [
+            "poll",
+            "ghost"
+          ],
+          [
+            "unsubscribe",
+            "ghost",
+            "x"
+          ],
+          [
+            "publish",
+            "x",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          [],
+          false,
+          []
+        ]
+      },
+      {
+        "ops": [
+          [
+            "EventBus"
+          ],
+          [
+            "subscribe",
+            "zeta",
+            "pay.*"
+          ],
+          [
+            "subscribe",
+            "alpha",
+            "pay.done"
+          ],
+          [
+            "subscribe",
+            "mid",
+            "payx"
+          ],
+          [
+            "publish",
+            "pay.done",
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            "publish",
+            "payx",
+            "no-dot"
+          ],
+          [
+            "poll",
+            "zeta"
+          ],
+          [
+            "poll",
+            "mid"
+          ],
+          [
+            "poll",
+            "alpha"
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          true,
+          true,
+          [
+            "alpha",
+            "zeta"
+          ],
+          [
+            "mid"
+          ],
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            "no-dot"
+          ],
+          [
+            [
+              1,
+              2
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-06-gateway",
+    "lesson": "micro-06",
+    "title": "Gateway routing and response aggregation",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "handle",
+      "python": "handle"
+    },
+    "params": [
+      "routes",
+      "request",
+      "backends"
+    ],
+    "statement": "Write the request handler of a small API gateway.\n\n`routes` is a list of `[method, pattern, services]`. A pattern is a path such as `/users/:id/orders`, where a segment starting with `:` captures that segment as a parameter. `request` is `[method, path]`. Paths may carry a query string (`?...`, ignored) and empty segments (from `//` or a trailing `/`) are ignored on both sides. `backends` maps a service name to its JSON object response, or to `null` when the service is down (a missing service is also down).\n\nReturn `{\"status\", \"params\", \"body\", \"missing\"}`:\n- Take the **first** route whose method and pattern both match. Call its services in order, merge their response objects into `body` (later services overwrite earlier keys) and list the services that are down in `missing` (in route order).\n- Status is `200` when nothing is missing, `206` (partial content, graceful degradation) when some but not all are missing, and `503` with `body: null` when every service is down. A route with no services returns `200` with an empty body.\n- If no route matches the path at all, return status `404`; if some route matches the path but none with this method, return `405`. Both use `params: {}`, `body: null`, `missing: []`.",
+    "examples": [
+      {
+        "input": "routes = [[\"GET\", \"/users/:id\", [\"users\", \"orders\"]]], request = [\"GET\", \"/users/42\"], backends = {\"users\": {\"name\": \"Ada\"}, \"orders\": {\"orders\": 3}}",
+        "output": "{\"body\": {\"name\": \"Ada\", \"orders\": 3}, \"missing\": [], \"params\": {\"id\": \"42\"}, \"status\": 200}"
+      },
+      {
+        "input": "routes = [[\"GET\", \"/users/:id\", [\"users\", \"recs\"]]], request = [\"GET\", \"/users/7?expand=1\"], backends = {\"users\": {\"name\": \"Lin\"}, \"recs\": null}",
+        "output": "{\"body\": {\"name\": \"Lin\"}, \"missing\": [\"recs\"], \"params\": {\"id\": \"7\"}, \"status\": 206}"
+      },
+      {
+        "input": "routes = [[\"GET\", \"/users/:id\", [\"users\"]]], request = [\"DELETE\", \"/users/7\"], backends = {\"users\": {\"x\": 1}}",
+        "output": "{\"body\": null, \"missing\": [], \"params\": {}, \"status\": 405}"
+      }
+    ],
+    "constraints": [
+      "0 <= routes.length <= 50",
+      "methods are upper-case strings"
+    ],
+    "hints": [
+      "Split both pattern and path on `/` and drop empty segments; lengths must be equal.",
+      "Remember whether any route matched the path so you can tell 404 from 405.",
+      "Use `== null` in JavaScript (or `.get()` in Python) so both a missing key and `null` mean down."
+    ],
+    "starter": {
+      "javascript": "function handle(routes, request, backends) {\n  // your code\n  return { status: 404, params: {}, body: null, missing: [] };\n}\n",
+      "python": "def handle(routes, request, backends):\n    # your code\n    return {\"status\": 404, \"params\": {}, \"body\": None, \"missing\": []}\n"
+    },
+    "solution": {
+      "javascript": "function handle(routes, request, backends) {\n  const [method, path] = request;\n  const segs = path.split(\"?\")[0].split(\"/\").filter((s) => s);\n  let pathMatched = false;\n  for (const [rMethod, pattern, services] of routes) {\n    const psegs = pattern.split(\"/\").filter((s) => s);\n    if (psegs.length !== segs.length) continue;\n    const params = {};\n    let ok = true;\n    for (let i = 0; i < psegs.length; i++) {\n      if (psegs[i].startsWith(\":\")) params[psegs[i].slice(1)] = segs[i];\n      else if (psegs[i] !== segs[i]) { ok = false; break; }\n    }\n    if (!ok) continue;\n    pathMatched = true;\n    if (rMethod !== method) continue;\n    const body = {}, missing = [];\n    for (const svc of services) {\n      const resp = Object.prototype.hasOwnProperty.call(backends, svc) ? backends[svc] : null;\n      if (resp == null) missing.push(svc); else Object.assign(body, resp);\n    }\n    if (missing.length && missing.length === services.length) return { status: 503, params, body: null, missing };\n    return { status: missing.length ? 206 : 200, params, body, missing };\n  }\n  return { status: pathMatched ? 405 : 404, params: {}, body: null, missing: [] };\n}\n",
+      "python": "def handle(routes, request, backends):\n    method, path = request\n    segs = [s for s in path.split(\"?\")[0].split(\"/\") if s]\n    path_matched = False\n    for r_method, pattern, services in routes:\n        psegs = [s for s in pattern.split(\"/\") if s]\n        if len(psegs) != len(segs):\n            continue\n        params, ok = {}, True\n        for p, s in zip(psegs, segs):\n            if p.startswith(\":\"):\n                params[p[1:]] = s\n            elif p != s:\n                ok = False\n                break\n        if not ok:\n            continue\n        path_matched = True\n        if r_method != method:\n            continue\n        body, missing = {}, []\n        for svc in services:\n            resp = backends.get(svc)\n            if resp is None:\n                missing.append(svc)\n            else:\n                body.update(resp)\n        if missing and len(missing) == len(services):\n            return {\"status\": 503, \"params\": params, \"body\": None, \"missing\": missing}\n        return {\"status\": 206 if missing else 200, \"params\": params, \"body\": body, \"missing\": missing}\n    return {\"status\": 405 if path_matched else 404, \"params\": {}, \"body\": None, \"missing\": []}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users/:id",
+              [
+                "users",
+                "orders"
+              ]
+            ]
+          ],
+          [
+            "GET",
+            "/users/42"
+          ],
+          {
+            "users": {
+              "name": "Ada"
+            },
+            "orders": {
+              "orders": 3
+            }
+          }
+        ],
+        "expected": {
+          "body": {
+            "name": "Ada",
+            "orders": 3
+          },
+          "missing": [],
+          "params": {
+            "id": "42"
+          },
+          "status": 200
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users/:id",
+              [
+                "users",
+                "recs"
+              ]
+            ]
+          ],
+          [
+            "GET",
+            "/users/7?expand=1"
+          ],
+          {
+            "users": {
+              "name": "Lin"
+            },
+            "recs": null
+          }
+        ],
+        "expected": {
+          "body": {
+            "name": "Lin"
+          },
+          "missing": [
+            "recs"
+          ],
+          "params": {
+            "id": "7"
+          },
+          "status": 206
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users/:id",
+              [
+                "users"
+              ]
+            ]
+          ],
+          [
+            "DELETE",
+            "/users/7"
+          ],
+          {
+            "users": {
+              "x": 1
+            }
+          }
+        ],
+        "expected": {
+          "body": null,
+          "missing": [],
+          "params": {},
+          "status": 405
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users/:id",
+              [
+                "users"
+              ]
+            ]
+          ],
+          [
+            "GET",
+            "/products/7"
+          ],
+          {}
+        ],
+        "expected": {
+          "body": null,
+          "missing": [],
+          "params": {},
+          "status": 404
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/a",
+              [
+                "s1",
+                "s2"
+              ]
+            ]
+          ],
+          [
+            "GET",
+            "/a"
+          ],
+          {
+            "s1": null
+          }
+        ],
+        "expected": {
+          "body": null,
+          "missing": [
+            "s1",
+            "s2"
+          ],
+          "params": {},
+          "status": 503
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "POST",
+              "/orders",
+              [
+                "orders"
+              ]
+            ],
+            [
+              "GET",
+              "/orders/:oid/items/:iid",
+              [
+                "orders",
+                "catalog"
+              ]
+            ]
+          ],
+          [
+            "GET",
+            "//orders/9/items/12/"
+          ],
+          {
+            "orders": {
+              "qty": 2,
+              "src": "orders"
+            },
+            "catalog": {
+              "title": "Pen",
+              "src": "catalog"
+            }
+          }
+        ],
+        "expected": {
+          "body": {
+            "qty": 2,
+            "src": "catalog",
+            "title": "Pen"
+          },
+          "missing": [],
+          "params": {
+            "iid": "12",
+            "oid": "9"
+          },
+          "status": 200
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/x/:id",
+              [
+                "a"
+              ]
+            ],
+            [
+              "GET",
+              "/x/me",
+              [
+                "b"
+              ]
+            ]
+          ],
+          [
+            "GET",
+            "/x/me"
+          ],
+          {
+            "a": {
+              "who": "a"
+            },
+            "b": {
+              "who": "b"
+            }
+          }
+        ],
+        "expected": {
+          "body": {
+            "who": "a"
+          },
+          "missing": [],
+          "params": {
+            "id": "me"
+          },
+          "status": 200
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/health",
+              []
+            ]
+          ],
+          [
+            "GET",
+            "/health"
+          ],
+          {}
+        ],
+        "expected": {
+          "body": {},
+          "missing": [],
+          "params": {},
+          "status": 200
+        }
+      },
+      {
+        "args": [
+          [],
+          [
+            "GET",
+            "/"
+          ],
+          {}
+        ],
+        "expected": {
+          "body": null,
+          "missing": [],
+          "params": {},
+          "status": 404
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "PUT",
+              "/cfg",
+              [
+                "c"
+              ]
+            ],
+            [
+              "GET",
+              "/cfg",
+              [
+                "c"
+              ]
+            ]
+          ],
+          [
+            "GET",
+            "/cfg"
+          ],
+          {
+            "c": {}
+          }
+        ],
+        "expected": {
+          "body": {},
+          "missing": [],
+          "params": {},
+          "status": 200
+        }
+      }
+    ]
+  },
+  {
+    "id": "micro-07-service-registry",
+    "lesson": "micro-07",
+    "title": "Service registry with heartbeats",
+    "difficulty": "Medium",
+    "kind": "class",
+    "class": {
+      "javascript": "ServiceRegistry",
+      "python": "ServiceRegistry"
+    },
+    "statement": "Implement a client-side discovery registry in the style of Eureka or Consul. Instances register, keep themselves alive with heartbeats, and silently disappear when they stop.\n\n`ServiceRegistry(ttl)`; an instance last seen at time `s` is **alive** at time `t` while `t - s < ttl`. Time is always passed in.\n- `register(service, instance, t)` registers (or re-registers, possibly under a new service) the instance as seen at `t`. Returns `true`.\n- `heartbeat(instance, t)`: if the instance is registered and still alive, record `t` as its last-seen time and return `true`. If it has already expired, remove it and return `false` (it must register again). Unknown instances return `false`.\n- `lookup(service, t)` returns the sorted list of alive instance ids of that service (expired ones are removed).\n- `deregister(instance)` removes the instance (graceful shutdown); returns `true` if it was registered, else `false`.\n\nInstance ids are unique across all services.",
+    "examples": [
+      {
+        "input": "ServiceRegistry(30) -> register(\"orders\", \"orders-2\", 0) -> register(\"orders\", \"orders-1\", 5) -> lookup(\"orders\", 10) -> heartbeat(\"orders-1\", 25) -> lookup(\"orders\", 31) -> lookup(\"orders\", 55)",
+        "output": "[null, true, true, [\"orders-1\", \"orders-2\"], true, [\"orders-1\"], []]"
+      },
+      {
+        "input": "ServiceRegistry(10) -> register(\"a\", \"a1\", 0) -> heartbeat(\"a1\", 9) -> heartbeat(\"a1\", 19) -> heartbeat(\"a1\", 29) -> lookup(\"a\", 29)",
+        "output": "[null, true, true, false, false, []]"
+      }
+    ],
+    "constraints": [
+      "1 <= ttl <= 10^6",
+      "times never go backwards",
+      "at most 200 operations"
+    ],
+    "hints": [
+      "Store instance -> [service, lastSeen].",
+      "An instance seen at s with ttl 10 is alive at s+9 and dead at s+10."
+    ],
+    "starter": {
+      "javascript": "class ServiceRegistry {\n  constructor(ttl) {}\n  register(service, instance, t) {}\n  heartbeat(instance, t) {}\n  lookup(service, t) {}\n  deregister(instance) {}\n}\n",
+      "python": "class ServiceRegistry:\n    def __init__(self, ttl):\n        pass\n\n    def register(self, service, instance, t):\n        pass\n\n    def heartbeat(self, instance, t):\n        pass\n\n    def lookup(self, service, t):\n        pass\n\n    def deregister(self, instance):\n        pass\n"
+    },
+    "solution": {
+      "javascript": "class ServiceRegistry {\n  constructor(ttl) { this.ttl = ttl; this.inst = new Map(); }\n  register(service, instance, t) { this.inst.set(instance, [service, t]); return true; }\n  heartbeat(instance, t) {\n    const rec = this.inst.get(instance);\n    if (!rec) return false;\n    if (t - rec[1] >= this.ttl) { this.inst.delete(instance); return false; }\n    rec[1] = t;\n    return true;\n  }\n  lookup(service, t) {\n    const out = [];\n    for (const [id, [svc, seen]] of [...this.inst]) {\n      if (t - seen >= this.ttl) { this.inst.delete(id); continue; }\n      if (svc === service) out.push(id);\n    }\n    return out.sort();\n  }\n  deregister(instance) { return this.inst.delete(instance); }\n}\n",
+      "python": "class ServiceRegistry:\n    def __init__(self, ttl):\n        self.ttl = ttl\n        self.inst = {}\n\n    def register(self, service, instance, t):\n        self.inst[instance] = [service, t]\n        return True\n\n    def heartbeat(self, instance, t):\n        rec = self.inst.get(instance)\n        if rec is None:\n            return False\n        if t - rec[1] >= self.ttl:\n            del self.inst[instance]\n            return False\n        rec[1] = t\n        return True\n\n    def lookup(self, service, t):\n        out = []\n        for iid, (svc, seen) in list(self.inst.items()):\n            if t - seen >= self.ttl:\n                del self.inst[iid]\n                continue\n            if svc == service:\n                out.append(iid)\n        return sorted(out)\n\n    def deregister(self, instance):\n        return self.inst.pop(instance, None) is not None\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "ops": [
+          [
+            "ServiceRegistry",
+            30
+          ],
+          [
+            "register",
+            "orders",
+            "orders-2",
+            0
+          ],
+          [
+            "register",
+            "orders",
+            "orders-1",
+            5
+          ],
+          [
+            "lookup",
+            "orders",
+            10
+          ],
+          [
+            "heartbeat",
+            "orders-1",
+            25
+          ],
+          [
+            "lookup",
+            "orders",
+            31
+          ],
+          [
+            "lookup",
+            "orders",
+            55
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          true,
+          [
+            "orders-1",
+            "orders-2"
+          ],
+          true,
+          [
+            "orders-1"
+          ],
+          []
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "ServiceRegistry",
+            10
+          ],
+          [
+            "register",
+            "a",
+            "a1",
+            0
+          ],
+          [
+            "heartbeat",
+            "a1",
+            9
+          ],
+          [
+            "heartbeat",
+            "a1",
+            19
+          ],
+          [
+            "heartbeat",
+            "a1",
+            29
+          ],
+          [
+            "lookup",
+            "a",
+            29
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          true,
+          false,
+          false,
+          []
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "ServiceRegistry",
+            5
+          ],
+          [
+            "heartbeat",
+            "ghost",
+            0
+          ],
+          [
+            "deregister",
+            "ghost"
+          ],
+          [
+            "lookup",
+            "x",
+            0
+          ]
+        ],
+        "expected": [
+          null,
+          false,
+          false,
+          []
+        ]
+      },
+      {
+        "ops": [
+          [
+            "ServiceRegistry",
+            10
+          ],
+          [
+            "register",
+            "a",
+            "a1",
+            0
+          ],
+          [
+            "heartbeat",
+            "a1",
+            10
+          ],
+          [
+            "heartbeat",
+            "a1",
+            11
+          ],
+          [
+            "register",
+            "a",
+            "a1",
+            12
+          ],
+          [
+            "lookup",
+            "a",
+            12
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          false,
+          false,
+          true,
+          [
+            "a1"
+          ]
+        ]
+      },
+      {
+        "ops": [
+          [
+            "ServiceRegistry",
+            100
+          ],
+          [
+            "register",
+            "a",
+            "a1",
+            0
+          ],
+          [
+            "register",
+            "b",
+            "b1",
+            0
+          ],
+          [
+            "deregister",
+            "a1"
+          ],
+          [
+            "deregister",
+            "a1"
+          ],
+          [
+            "lookup",
+            "a",
+            1
+          ],
+          [
+            "lookup",
+            "b",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          true,
+          true,
+          false,
+          [],
+          [
+            "b1"
+          ]
+        ]
+      },
+      {
+        "ops": [
+          [
+            "ServiceRegistry",
+            20
+          ],
+          [
+            "register",
+            "a",
+            "x1",
+            0
+          ],
+          [
+            "register",
+            "b",
+            "x1",
+            5
+          ],
+          [
+            "lookup",
+            "a",
+            6
+          ],
+          [
+            "lookup",
+            "b",
+            6
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          true,
+          [],
+          [
+            "x1"
+          ]
+        ]
+      },
+      {
+        "ops": [
+          [
+            "ServiceRegistry",
+            1
+          ],
+          [
+            "register",
+            "s",
+            "s1",
+            3
+          ],
+          [
+            "lookup",
+            "s",
+            3
+          ],
+          [
+            "lookup",
+            "s",
+            4
+          ],
+          [
+            "heartbeat",
+            "s1",
+            4
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          [
+            "s1"
+          ],
+          [],
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-08-weighted-round-robin",
+    "lesson": "micro-08",
+    "title": "Smooth weighted round robin",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "weightedRoundRobin",
+      "python": "weighted_round_robin"
+    },
+    "params": [
+      "servers",
+      "n"
+    ],
+    "statement": "Plain weighted round robin sends bursts (`a a a a a b c`). NGINX's **smooth** weighted round robin spreads them out (`a a b a c a a`). Implement it.\n\n`servers` is a list of `[name, weight]`. Every server keeps a `current` value, starting at 0. For each of the `n` requests:\n- add each server's weight to its `current`;\n- pick the server with the largest `current` (on a tie, the one earliest in the list);\n- subtract the total weight of all servers from the picked server's `current`.\n\nServers with weight 0 (drained) never receive traffic and take no part. Return the list of picked names. If every weight is 0, return `[]`.",
+    "examples": [
+      {
+        "input": "servers = [[\"a\", 5], [\"b\", 1], [\"c\", 1]], n = 7",
+        "output": "[\"a\", \"a\", \"b\", \"a\", \"c\", \"a\", \"a\"]"
+      },
+      {
+        "input": "servers = [[\"blue\", 1], [\"green\", 1]], n = 4",
+        "output": "[\"blue\", \"green\", \"blue\", \"green\"]"
+      }
+    ],
+    "constraints": [
+      "1 <= servers.length <= 20",
+      "0 <= weight <= 100",
+      "0 <= n <= 200"
+    ],
+    "hints": [
+      "Total weight is the sum of positive weights only.",
+      "Over any window of `sum(weights)` requests, each server is picked exactly `weight` times."
+    ],
+    "starter": {
+      "javascript": "function weightedRoundRobin(servers, n) {\n  // your code\n  return [];\n}\n",
+      "python": "def weighted_round_robin(servers, n):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function weightedRoundRobin(servers, n) {\n  const current = servers.map(() => 0);\n  const total = servers.reduce((s, [, w]) => s + Math.max(w, 0), 0);\n  const out = [];\n  if (total <= 0) return out;\n  for (let r = 0; r < n; r++) {\n    let best = -1;\n    servers.forEach(([, w], i) => {\n      if (w <= 0) return;\n      current[i] += w;\n      if (best === -1 || current[i] > current[best]) best = i;\n    });\n    current[best] -= total;\n    out.push(servers[best][0]);\n  }\n  return out;\n}\n",
+      "python": "def weighted_round_robin(servers, n):\n    current = [0] * len(servers)\n    total = sum(max(w, 0) for _, w in servers)\n    out = []\n    if total <= 0:\n        return out\n    for _ in range(n):\n        best = -1\n        for i, (_, w) in enumerate(servers):\n            if w <= 0:\n                continue\n            current[i] += w\n            if best == -1 or current[i] > current[best]:\n                best = i\n        current[best] -= total\n        out.append(servers[best][0])\n    return out\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              5
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ]
+          ],
+          7
+        ],
+        "expected": [
+          "a",
+          "a",
+          "b",
+          "a",
+          "c",
+          "a",
+          "a"
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "blue",
+              1
+            ],
+            [
+              "green",
+              1
+            ]
+          ],
+          4
+        ],
+        "expected": [
+          "blue",
+          "green",
+          "blue",
+          "green"
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              3
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              0
+            ],
+            [
+              "b",
+              0
+            ]
+          ],
+          5
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "old",
+              0
+            ],
+            [
+              "new",
+              2
+            ],
+            [
+              "mid",
+              1
+            ]
+          ],
+          6
+        ],
+        "expected": [
+          "new",
+          "mid",
+          "new",
+          "new",
+          "mid",
+          "new"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "x",
+              4
+            ],
+            [
+              "y",
+              3
+            ],
+            [
+              "z",
+              2
+            ]
+          ],
+          9
+        ],
+        "expected": [
+          "x",
+          "y",
+          "z",
+          "x",
+          "y",
+          "x",
+          "z",
+          "y",
+          "x"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ]
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "canary",
+              1
+            ],
+            [
+              "stable",
+              9
+            ]
+          ],
+          20
+        ],
+        "expected": [
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "canary",
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "canary",
+          "stable",
+          "stable",
+          "stable",
+          "stable",
+          "stable"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-09-circuit-breaker",
+    "lesson": "micro-09",
+    "title": "Circuit breaker state machine",
+    "difficulty": "Hard",
+    "kind": "class",
+    "class": {
+      "javascript": "CircuitBreaker",
+      "python": "CircuitBreaker"
+    },
+    "statement": "Implement a circuit breaker with the three classic states. Time is passed into every call.\n\n`CircuitBreaker(threshold, cooldown)`:\n- **closed**: every call is allowed. A recorded failure increases a consecutive-failure counter; a success resets it to 0. When the counter reaches `threshold`, the breaker becomes **open** and remembers the time it opened.\n- **open**: calls are rejected. Once `t - openedAt >= cooldown`, the breaker becomes **half-open** (this happens lazily, inside whichever method is called).\n- **half-open**: exactly one trial call is allowed; further `allow` calls return `false` until a result is recorded. A recorded success closes the breaker (counter 0); a recorded failure opens it again with `openedAt = t`.\n\nMethods:\n- `allow(t)` returns whether the call may proceed.\n- `record(ok, t)` records a result (`ok` is a boolean) and returns the state name afterwards. Results recorded while the breaker is open are ignored.\n- `state(t)` returns `\"closed\"`, `\"open\"` or `\"half-open\"`.",
+    "examples": [
+      {
+        "input": "CircuitBreaker(3, 10) -> record(false, 1) -> record(false, 2) -> record(false, 3) -> allow(5) -> state(12) -> allow(13) -> allow(13) -> record(true, 14) -> allow(15)",
+        "output": "[null, \"closed\", \"closed\", \"open\", false, \"open\", true, false, \"closed\", true]"
+      },
+      {
+        "input": "CircuitBreaker(2, 5) -> record(false, 0) -> record(true, 1) -> record(false, 2) -> state(2) -> record(false, 3) -> state(3)",
+        "output": "[null, \"closed\", \"closed\", \"closed\", \"closed\", \"open\", \"open\"]"
+      }
+    ],
+    "constraints": [
+      "1 <= threshold <= 100",
+      "0 <= cooldown <= 10^6",
+      "times never go backwards"
+    ],
+    "hints": [
+      "Write one private `tick(t)` that moves open -> half-open when the cooldown has passed, and call it first in every method.",
+      "Keep a `trialInFlight` flag for half-open; reset it whenever you leave half-open."
+    ],
+    "starter": {
+      "javascript": "class CircuitBreaker {\n  constructor(threshold, cooldown) {}\n  allow(t) {}\n  record(ok, t) {}\n  state(t) {}\n}\n",
+      "python": "class CircuitBreaker:\n    def __init__(self, threshold, cooldown):\n        pass\n\n    def allow(self, t):\n        pass\n\n    def record(self, ok, t):\n        pass\n\n    def state(self, t):\n        pass\n"
+    },
+    "solution": {
+      "javascript": "class CircuitBreaker {\n  constructor(threshold, cooldown) {\n    this.threshold = threshold; this.cooldown = cooldown;\n    this.st = \"closed\"; this.fails = 0; this.openedAt = 0; this.trial = false;\n  }\n  tick(t) {\n    if (this.st === \"open\" && t - this.openedAt >= this.cooldown) { this.st = \"half-open\"; this.trial = false; }\n  }\n  state(t) { this.tick(t); return this.st; }\n  allow(t) {\n    this.tick(t);\n    if (this.st === \"closed\") return true;\n    if (this.st === \"half-open\" && !this.trial) { this.trial = true; return true; }\n    return false;\n  }\n  record(ok, t) {\n    this.tick(t);\n    if (this.st === \"closed\") {\n      if (ok) this.fails = 0;\n      else if (++this.fails >= this.threshold) { this.st = \"open\"; this.openedAt = t; }\n    } else if (this.st === \"half-open\") {\n      if (ok) { this.st = \"closed\"; this.fails = 0; } else { this.st = \"open\"; this.openedAt = t; }\n      this.trial = false;\n    }\n    return this.st;\n  }\n}\n",
+      "python": "class CircuitBreaker:\n    def __init__(self, threshold, cooldown):\n        self.threshold = threshold\n        self.cooldown = cooldown\n        self.st = \"closed\"\n        self.fails = 0\n        self.opened_at = 0\n        self.trial = False\n\n    def _tick(self, t):\n        if self.st == \"open\" and t - self.opened_at >= self.cooldown:\n            self.st = \"half-open\"\n            self.trial = False\n\n    def state(self, t):\n        self._tick(t)\n        return self.st\n\n    def allow(self, t):\n        self._tick(t)\n        if self.st == \"closed\":\n            return True\n        if self.st == \"half-open\" and not self.trial:\n            self.trial = True\n            return True\n        return False\n\n    def record(self, ok, t):\n        self._tick(t)\n        if self.st == \"closed\":\n            if ok:\n                self.fails = 0\n            else:\n                self.fails += 1\n                if self.fails >= self.threshold:\n                    self.st = \"open\"\n                    self.opened_at = t\n        elif self.st == \"half-open\":\n            if ok:\n                self.st = \"closed\"\n                self.fails = 0\n            else:\n                self.st = \"open\"\n                self.opened_at = t\n            self.trial = False\n        return self.st\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "ops": [
+          [
+            "CircuitBreaker",
+            3,
+            10
+          ],
+          [
+            "record",
+            false,
+            1
+          ],
+          [
+            "record",
+            false,
+            2
+          ],
+          [
+            "record",
+            false,
+            3
+          ],
+          [
+            "allow",
+            5
+          ],
+          [
+            "state",
+            12
+          ],
+          [
+            "allow",
+            13
+          ],
+          [
+            "allow",
+            13
+          ],
+          [
+            "record",
+            true,
+            14
+          ],
+          [
+            "allow",
+            15
+          ]
+        ],
+        "expected": [
+          null,
+          "closed",
+          "closed",
+          "open",
+          false,
+          "open",
+          true,
+          false,
+          "closed",
+          true
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "CircuitBreaker",
+            2,
+            5
+          ],
+          [
+            "record",
+            false,
+            0
+          ],
+          [
+            "record",
+            true,
+            1
+          ],
+          [
+            "record",
+            false,
+            2
+          ],
+          [
+            "state",
+            2
+          ],
+          [
+            "record",
+            false,
+            3
+          ],
+          [
+            "state",
+            3
+          ]
+        ],
+        "expected": [
+          null,
+          "closed",
+          "closed",
+          "closed",
+          "closed",
+          "open",
+          "open"
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "CircuitBreaker",
+            1,
+            10
+          ],
+          [
+            "record",
+            false,
+            0
+          ],
+          [
+            "allow",
+            10
+          ],
+          [
+            "record",
+            false,
+            11
+          ],
+          [
+            "allow",
+            20
+          ],
+          [
+            "state",
+            21
+          ],
+          [
+            "allow",
+            21
+          ]
+        ],
+        "expected": [
+          null,
+          "open",
+          true,
+          "open",
+          false,
+          "half-open",
+          true
+        ]
+      },
+      {
+        "ops": [
+          [
+            "CircuitBreaker",
+            1,
+            0
+          ],
+          [
+            "record",
+            false,
+            4
+          ],
+          [
+            "state",
+            4
+          ],
+          [
+            "allow",
+            4
+          ],
+          [
+            "allow",
+            4
+          ]
+        ],
+        "expected": [
+          null,
+          "open",
+          "half-open",
+          true,
+          false
+        ]
+      },
+      {
+        "ops": [
+          [
+            "CircuitBreaker",
+            2,
+            100
+          ],
+          [
+            "record",
+            false,
+            0
+          ],
+          [
+            "record",
+            false,
+            1
+          ],
+          [
+            "record",
+            true,
+            2
+          ],
+          [
+            "record",
+            false,
+            3
+          ],
+          [
+            "state",
+            50
+          ],
+          [
+            "state",
+            101
+          ]
+        ],
+        "expected": [
+          null,
+          "closed",
+          "open",
+          "open",
+          "open",
+          "open",
+          "half-open"
+        ]
+      },
+      {
+        "ops": [
+          [
+            "CircuitBreaker",
+            3,
+            10
+          ],
+          [
+            "allow",
+            0
+          ],
+          [
+            "record",
+            true,
+            0
+          ],
+          [
+            "state",
+            0
+          ],
+          [
+            "record",
+            false,
+            1
+          ],
+          [
+            "record",
+            false,
+            2
+          ],
+          [
+            "record",
+            true,
+            3
+          ],
+          [
+            "record",
+            false,
+            4
+          ],
+          [
+            "record",
+            false,
+            5
+          ],
+          [
+            "state",
+            6
+          ]
+        ],
+        "expected": [
+          null,
+          true,
+          "closed",
+          "closed",
+          "closed",
+          "closed",
+          "closed",
+          "closed",
+          "closed",
+          "closed"
+        ]
+      },
+      {
+        "ops": [
+          [
+            "CircuitBreaker",
+            2,
+            10
+          ],
+          [
+            "record",
+            false,
+            0
+          ],
+          [
+            "record",
+            false,
+            0
+          ],
+          [
+            "state",
+            9
+          ],
+          [
+            "record",
+            true,
+            15
+          ],
+          [
+            "state",
+            15
+          ],
+          [
+            "allow",
+            16
+          ]
+        ],
+        "expected": [
+          null,
+          "closed",
+          "open",
+          "open",
+          "closed",
+          "closed",
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-10-backoff-schedule",
+    "lesson": "micro-10",
+    "title": "Capped exponential backoff with jitter",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "backoffSchedule",
+      "python": "backoff_schedule"
+    },
+    "params": [
+      "base",
+      "factor",
+      "cap",
+      "retries",
+      "jitters",
+      "budget"
+    ],
+    "statement": "Compute the waits before each retry using **full jitter** backoff, with the random numbers passed in so the result is deterministic.\n\nFor retry `i` (0-based, at most `retries` of them):\n- the ceiling is `min(cap, base * factor^i)`;\n- the wait is `floor(ceiling * jitters[i])`, where each jitter is in `[0, 1]`; if `jitters` has no value for `i`, use `1`.\n\nA retry budget (the caller's deadline) limits the total: stop as soon as adding the next wait would make the sum of waits exceed `budget`, and do not include that wait. Return the list of waits in milliseconds.",
+    "examples": [
+      {
+        "input": "base = 100, factor = 2, cap = 1000, retries = 5, jitters = [], budget = 100000",
+        "output": "[100, 200, 400, 800, 1000]"
+      },
+      {
+        "input": "base = 100, factor = 2, cap = 1000, retries = 5, jitters = [0.5, 0.25, 1, 0.1, 0.9], budget = 100000",
+        "output": "[50, 50, 400, 80, 900]"
+      }
+    ],
+    "constraints": [
+      "1 <= base <= 10^4",
+      "1 <= factor <= 4",
+      "0 <= retries <= 30",
+      "0 <= budget <= 10^9"
+    ],
+    "hints": [
+      "Cap before multiplying by the jitter, otherwise the cap does not bound the wait.",
+      "Stop at the first wait that does not fit the budget; later, smaller waits are not tried."
+    ],
+    "starter": {
+      "javascript": "function backoffSchedule(base, factor, cap, retries, jitters, budget) {\n  // your code\n  return [];\n}\n",
+      "python": "def backoff_schedule(base, factor, cap, retries, jitters, budget):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function backoffSchedule(base, factor, cap, retries, jitters, budget) {\n  const out = [];\n  let spent = 0;\n  for (let i = 0; i < retries; i++) {\n    const ceiling = Math.min(cap, base * Math.pow(factor, i));\n    const j = i < jitters.length ? jitters[i] : 1;\n    const wait = Math.floor(ceiling * j);\n    if (spent + wait > budget) break;\n    spent += wait;\n    out.push(wait);\n  }\n  return out;\n}\n",
+      "python": "import math\n\n\ndef backoff_schedule(base, factor, cap, retries, jitters, budget):\n    out, spent = [], 0\n    for i in range(retries):\n        ceiling = min(cap, base * factor ** i)\n        j = jitters[i] if i < len(jitters) else 1\n        wait = math.floor(ceiling * j)\n        if spent + wait > budget:\n            break\n        spent += wait\n        out.append(wait)\n    return out\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          100,
+          2,
+          1000,
+          5,
+          [],
+          100000
+        ],
+        "expected": [
+          100,
+          200,
+          400,
+          800,
+          1000
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          100,
+          2,
+          1000,
+          5,
+          [
+            0.5,
+            0.25,
+            1,
+            0.1,
+            0.9
+          ],
+          100000
+        ],
+        "expected": [
+          50,
+          50,
+          400,
+          80,
+          900
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          100,
+          2,
+          1000,
+          6,
+          [],
+          1500
+        ],
+        "expected": [
+          100,
+          200,
+          400,
+          800
+        ]
+      },
+      {
+        "args": [
+          50,
+          3,
+          2000,
+          0,
+          [],
+          1000
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          200,
+          2,
+          300,
+          4,
+          [
+            1,
+            1,
+            0,
+            0.5
+          ],
+          10000
+        ],
+        "expected": [
+          200,
+          300,
+          0,
+          150
+        ]
+      },
+      {
+        "args": [
+          10,
+          1,
+          1000,
+          4,
+          [
+            0.33,
+            0.66
+          ],
+          1000
+        ],
+        "expected": [
+          3,
+          6,
+          10,
+          10
+        ]
+      },
+      {
+        "args": [
+          100,
+          2,
+          100000,
+          10,
+          [],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          1000,
+          2,
+          30000,
+          8,
+          [
+            0.3,
+            0.7,
+            0.1,
+            0.95,
+            0.5,
+            0.2,
+            0.8,
+            0.6
+          ],
+          60000
+        ],
+        "expected": [
+          300,
+          1400,
+          400,
+          7600,
+          8000,
+          6000,
+          24000
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-11-saga-orchestrator",
+    "lesson": "micro-11",
+    "title": "Saga orchestrator with compensations",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "runSaga",
+      "python": "run_saga"
+    },
+    "params": [
+      "steps",
+      "failAt",
+      "compFailures"
+    ],
+    "statement": "An orchestrated saga runs local transactions one by one. If one fails, it undoes the completed ones by running their **compensating** actions in reverse order.\n\n`steps` is a list of `[name, compensation]`; `compensation` is `null` for steps that need no undo (for example a read or a notification). `failAt` is the name of the step that fails, or `null` if all succeed. `compFailures` maps a compensation name to how many times it fails transiently before it succeeds (compensations must eventually succeed, so the orchestrator retries them).\n\nReturn `{\"status\", \"log\"}` where the log records, in order:\n- `\"do:<name>\"` for each step that completes;\n- `\"fail:<name>\"` for the failing step (it did not complete, so it is not compensated);\n- then for each completed step in reverse order that has a compensation: one `\"retry:<comp>\"` per transient failure, then `\"undo:<comp>\"`.\n\n`status` is `\"committed\"` if every step completed, otherwise `\"compensated\"`.",
+    "examples": [
+      {
+        "input": "steps = [[\"createOrder\", \"cancelOrder\"], [\"reserveStock\", \"releaseStock\"], [\"chargeCard\", \"refundCard\"], [\"shipOrder\", null]], failAt = \"chargeCard\", compFailures = {}",
+        "output": "{\"log\": [\"do:createOrder\", \"do:reserveStock\", \"fail:chargeCard\", \"undo:releaseStock\", \"undo:cancelOrder\"], \"status\": \"compensated\"}"
+      },
+      {
+        "input": "steps = [[\"createOrder\", \"cancelOrder\"], [\"reserveStock\", \"releaseStock\"], [\"chargeCard\", \"refundCard\"]], failAt = null, compFailures = {}",
+        "output": "{\"log\": [\"do:createOrder\", \"do:reserveStock\", \"do:chargeCard\"], \"status\": \"committed\"}"
+      }
+    ],
+    "constraints": [
+      "0 <= steps.length <= 20",
+      "step names are unique",
+      "0 <= compFailures values <= 5"
+    ],
+    "hints": [
+      "Keep a stack of completed steps; on failure, pop it.",
+      "A `failAt` that names no step means the saga commits."
+    ],
+    "starter": {
+      "javascript": "function runSaga(steps, failAt, compFailures) {\n  // your code\n  return { status: \"committed\", log: [] };\n}\n",
+      "python": "def run_saga(steps, fail_at, comp_failures):\n    # your code\n    return {\"status\": \"committed\", \"log\": []}\n"
+    },
+    "solution": {
+      "javascript": "function runSaga(steps, failAt, compFailures) {\n  const log = [], done = [];\n  for (const [name, comp] of steps) {\n    if (name === failAt) {\n      log.push(\"fail:\" + name);\n      for (let i = done.length - 1; i >= 0; i--) {\n        const c = done[i][1];\n        if (c === null) continue;\n        for (let k = 0; k < (compFailures[c] || 0); k++) log.push(\"retry:\" + c);\n        log.push(\"undo:\" + c);\n      }\n      return { status: \"compensated\", log };\n    }\n    log.push(\"do:\" + name);\n    done.push([name, comp]);\n  }\n  return { status: \"committed\", log };\n}\n",
+      "python": "def run_saga(steps, fail_at, comp_failures):\n    log, done = [], []\n    for name, comp in steps:\n        if name == fail_at:\n            log.append(\"fail:\" + name)\n            for _, c in reversed(done):\n                if c is None:\n                    continue\n                log.extend([\"retry:\" + c] * comp_failures.get(c, 0))\n                log.append(\"undo:\" + c)\n            return {\"status\": \"compensated\", \"log\": log}\n        log.append(\"do:\" + name)\n        done.append((name, comp))\n    return {\"status\": \"committed\", \"log\": log}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "createOrder",
+              "cancelOrder"
+            ],
+            [
+              "reserveStock",
+              "releaseStock"
+            ],
+            [
+              "chargeCard",
+              "refundCard"
+            ],
+            [
+              "shipOrder",
+              null
+            ]
+          ],
+          "chargeCard",
+          {}
+        ],
+        "expected": {
+          "log": [
+            "do:createOrder",
+            "do:reserveStock",
+            "fail:chargeCard",
+            "undo:releaseStock",
+            "undo:cancelOrder"
+          ],
+          "status": "compensated"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "createOrder",
+              "cancelOrder"
+            ],
+            [
+              "reserveStock",
+              "releaseStock"
+            ],
+            [
+              "chargeCard",
+              "refundCard"
+            ]
+          ],
+          null,
+          {}
+        ],
+        "expected": {
+          "log": [
+            "do:createOrder",
+            "do:reserveStock",
+            "do:chargeCard"
+          ],
+          "status": "committed"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "undoA"
+            ],
+            [
+              "b",
+              "undoB"
+            ],
+            [
+              "c",
+              "undoC"
+            ]
+          ],
+          "c",
+          {
+            "undoA": 2
+          }
+        ],
+        "expected": {
+          "log": [
+            "do:a",
+            "do:b",
+            "fail:c",
+            "undo:undoB",
+            "retry:undoA",
+            "retry:undoA",
+            "undo:undoA"
+          ],
+          "status": "compensated"
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "undoA"
+            ]
+          ],
+          "a",
+          {}
+        ],
+        "expected": {
+          "log": [
+            "fail:a"
+          ],
+          "status": "compensated"
+        }
+      },
+      {
+        "args": [
+          [],
+          null,
+          {}
+        ],
+        "expected": {
+          "log": [],
+          "status": "committed"
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "undoA"
+            ],
+            [
+              "notify",
+              null
+            ],
+            [
+              "b",
+              "undoB"
+            ],
+            [
+              "c",
+              "undoC"
+            ]
+          ],
+          "c",
+          {
+            "undoB": 1
+          }
+        ],
+        "expected": {
+          "log": [
+            "do:a",
+            "do:notify",
+            "do:b",
+            "fail:c",
+            "retry:undoB",
+            "undo:undoB",
+            "undo:undoA"
+          ],
+          "status": "compensated"
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              "undoA"
+            ],
+            [
+              "b",
+              "undoB"
+            ]
+          ],
+          "zzz",
+          {
+            "undoA": 3
+          }
+        ],
+        "expected": {
+          "log": [
+            "do:a",
+            "do:b"
+          ],
+          "status": "committed"
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "book",
+              "unbook"
+            ],
+            [
+              "pay",
+              "refund"
+            ],
+            [
+              "email",
+              null
+            ],
+            [
+              "confirm",
+              "unconfirm"
+            ]
+          ],
+          "confirm",
+          {
+            "refund": 2,
+            "unbook": 1
+          }
+        ],
+        "expected": {
+          "log": [
+            "do:book",
+            "do:pay",
+            "do:email",
+            "fail:confirm",
+            "retry:refund",
+            "retry:refund",
+            "undo:refund",
+            "retry:unbook",
+            "undo:unbook"
+          ],
+          "status": "compensated"
+        }
+      }
+    ]
+  },
+  {
+    "id": "micro-12-event-replay",
+    "lesson": "micro-12",
+    "title": "Rebuild account state from events",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "replay",
+      "python": "replay"
+    },
+    "params": [
+      "events",
+      "upTo"
+    ],
+    "statement": "In an event-sourced system the event log is the source of truth and current state is a left fold over it. Rebuild bank accounts from their events.\n\nEach event is `[seq, account, type, amount]`. Events may arrive out of order and may be duplicated (at-least-once delivery): apply them in increasing `seq`, and apply each `seq` only once (keep the first occurrence). If `upTo` is not `null`, ignore events with `seq > upTo` (time travel: the state as of that point).\n\nRules (an event that breaks a rule is skipped and does not count):\n- `Opened`: creates the account with balance 0, open. Ignored if the account already exists (even if closed).\n- `Deposited`: adds `amount` to an open account.\n- `Withdrawn`: subtracts `amount` from an open account if the balance is at least `amount`.\n- `Closed`: closes an open account whose balance is exactly 0.\n\nReturn an object mapping each account to `{\"balance\", \"open\", \"version\"}`, where `version` is the number of events applied to that account.",
+    "examples": [
+      {
+        "input": "events = [[1, \"A\", \"Opened\", 0], [2, \"A\", \"Deposited\", 100], [3, \"A\", \"Withdrawn\", 30]], upTo = null",
+        "output": "{\"A\": {\"balance\": 70, \"open\": true, \"version\": 3}}"
+      },
+      {
+        "input": "events = [[3, \"A\", \"Withdrawn\", 30], [1, \"A\", \"Opened\", 0], [2, \"A\", \"Deposited\", 100], [2, \"A\", \"Deposited\", 100]], upTo = null",
+        "output": "{\"A\": {\"balance\": 70, \"open\": true, \"version\": 3}}"
+      }
+    ],
+    "constraints": [
+      "0 <= events.length <= 200",
+      "seq values are positive integers",
+      "amount is 0 for Opened and Closed"
+    ],
+    "hints": [
+      "Sort by seq (a stable sort keeps the first duplicate first), then skip seqs you have already seen.",
+      "Events for an account that was never opened are skipped."
+    ],
+    "starter": {
+      "javascript": "function replay(events, upTo) {\n  // your code\n  return {};\n}\n",
+      "python": "def replay(events, up_to):\n    # your code\n    return {}\n"
+    },
+    "solution": {
+      "javascript": "function replay(events, upTo) {\n  const sorted = events.slice().sort((a, b) => a[0] - b[0]);\n  const seen = new Set(), acc = {};\n  for (const [seq, id, type, amount] of sorted) {\n    if (seen.has(seq) || (upTo !== null && seq > upTo)) continue;\n    seen.add(seq);\n    const a = acc[id];\n    let applied = false;\n    if (type === \"Opened\") { if (!a) { acc[id] = { balance: 0, open: true, version: 1 }; } continue; }\n    if (!a || !a.open) continue;\n    if (type === \"Deposited\") { a.balance += amount; applied = true; }\n    else if (type === \"Withdrawn\") { if (a.balance >= amount) { a.balance -= amount; applied = true; } }\n    else if (type === \"Closed\") { if (a.balance === 0) { a.open = false; applied = true; } }\n    if (applied) a.version++;\n  }\n  return acc;\n}\n",
+      "python": "def replay(events, up_to):\n    seen, acc = set(), {}\n    for seq, aid, typ, amount in sorted(events, key=lambda e: e[0]):\n        if seq in seen or (up_to is not None and seq > up_to):\n            continue\n        seen.add(seq)\n        a = acc.get(aid)\n        if typ == \"Opened\":\n            if a is None:\n                acc[aid] = {\"balance\": 0, \"open\": True, \"version\": 1}\n            continue\n        if a is None or not a[\"open\"]:\n            continue\n        applied = False\n        if typ == \"Deposited\":\n            a[\"balance\"] += amount\n            applied = True\n        elif typ == \"Withdrawn\" and a[\"balance\"] >= amount:\n            a[\"balance\"] -= amount\n            applied = True\n        elif typ == \"Closed\" and a[\"balance\"] == 0:\n            a[\"open\"] = False\n            applied = True\n        if applied:\n            a[\"version\"] += 1\n    return acc\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              "A",
+              "Opened",
+              0
+            ],
+            [
+              2,
+              "A",
+              "Deposited",
+              100
+            ],
+            [
+              3,
+              "A",
+              "Withdrawn",
+              30
+            ]
+          ],
+          null
+        ],
+        "expected": {
+          "A": {
+            "balance": 70,
+            "open": true,
+            "version": 3
+          }
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              "A",
+              "Withdrawn",
+              30
+            ],
+            [
+              1,
+              "A",
+              "Opened",
+              0
+            ],
+            [
+              2,
+              "A",
+              "Deposited",
+              100
+            ],
+            [
+              2,
+              "A",
+              "Deposited",
+              100
+            ]
+          ],
+          null
+        ],
+        "expected": {
+          "A": {
+            "balance": 70,
+            "open": true,
+            "version": 3
+          }
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [],
+          null
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "A",
+              "Opened",
+              0
+            ],
+            [
+              2,
+              "A",
+              "Deposited",
+              100
+            ],
+            [
+              3,
+              "A",
+              "Withdrawn",
+              30
+            ]
+          ],
+          2
+        ],
+        "expected": {
+          "A": {
+            "balance": 100,
+            "open": true,
+            "version": 2
+          }
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "B",
+              "Deposited",
+              50
+            ],
+            [
+              2,
+              "B",
+              "Opened",
+              0
+            ],
+            [
+              3,
+              "B",
+              "Withdrawn",
+              10
+            ]
+          ],
+          null
+        ],
+        "expected": {
+          "B": {
+            "balance": 0,
+            "open": true,
+            "version": 1
+          }
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "C",
+              "Opened",
+              0
+            ],
+            [
+              2,
+              "C",
+              "Deposited",
+              5
+            ],
+            [
+              3,
+              "C",
+              "Closed",
+              0
+            ],
+            [
+              4,
+              "C",
+              "Withdrawn",
+              5
+            ],
+            [
+              5,
+              "C",
+              "Closed",
+              0
+            ],
+            [
+              6,
+              "C",
+              "Deposited",
+              9
+            ]
+          ],
+          null
+        ],
+        "expected": {
+          "C": {
+            "balance": 0,
+            "open": false,
+            "version": 4
+          }
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "D",
+              "Opened",
+              0
+            ],
+            [
+              2,
+              "D",
+              "Closed",
+              0
+            ],
+            [
+              3,
+              "D",
+              "Opened",
+              0
+            ],
+            [
+              4,
+              "D",
+              "Deposited",
+              10
+            ]
+          ],
+          null
+        ],
+        "expected": {
+          "D": {
+            "balance": 0,
+            "open": false,
+            "version": 2
+          }
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              10,
+              "X",
+              "Opened",
+              0
+            ],
+            [
+              20,
+              "Y",
+              "Opened",
+              0
+            ],
+            [
+              30,
+              "X",
+              "Deposited",
+              70
+            ],
+            [
+              40,
+              "Y",
+              "Deposited",
+              5
+            ],
+            [
+              50,
+              "X",
+              "Withdrawn",
+              70
+            ],
+            [
+              60,
+              "Y",
+              "Withdrawn",
+              6
+            ],
+            [
+              70,
+              "X",
+              "Closed",
+              0
+            ]
+          ],
+          65
+        ],
+        "expected": {
+          "X": {
+            "balance": 0,
+            "open": true,
+            "version": 3
+          },
+          "Y": {
+            "balance": 5,
+            "open": true,
+            "version": 2
+          }
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "E",
+              "Opened",
+              0
+            ],
+            [
+              2,
+              "E",
+              "Deposited",
+              0
+            ],
+            [
+              3,
+              "E",
+              "Withdrawn",
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "micro-13-cqrs-projection",
+    "lesson": "micro-13",
+    "title": "CQRS read model: top customers",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "project",
+      "python": "project"
+    },
+    "params": [
+      "events",
+      "top"
+    ],
+    "statement": "In CQRS the write side emits events and a projector folds them into a denormalised read model that answers one query fast. Build the \"top customers\" read model from order events.\n\nEvents are lists:\n- `[\"OrderPlaced\", orderId, customer, amount]` (ignored if that order id already exists, so redelivery is idempotent);\n- `[\"OrderAmended\", orderId, newAmount]` (ignored if the order is unknown or cancelled);\n- `[\"OrderCancelled\", orderId]` (ignored if the order is unknown or already cancelled).\n\nReturn rows `[customer, activeOrders, totalAmount]` over orders that are not cancelled, only for customers with at least one active order, sorted by total descending, then customer name ascending. If `top` is not `null`, return only the first `top` rows.",
+    "examples": [
+      {
+        "input": "events = [[\"OrderPlaced\", \"o1\", \"ana\", 50], [\"OrderPlaced\", \"o2\", \"bo\", 80], [\"OrderPlaced\", \"o3\", \"ana\", 40], [\"OrderCancelled\", \"o2\"]], top = null",
+        "output": "[[\"ana\", 2, 90]]"
+      },
+      {
+        "input": "events = [[\"OrderPlaced\", \"o1\", \"ana\", 10], [\"OrderAmended\", \"o1\", 99], [\"OrderPlaced\", \"o1\", \"ana\", 10]], top = null",
+        "output": "[[\"ana\", 1, 99]]"
+      }
+    ],
+    "constraints": [
+      "0 <= events.length <= 500",
+      "amounts are non-negative integers"
+    ],
+    "hints": [
+      "Keep the order table (id -> customer, amount, cancelled) as projector state, then aggregate.",
+      "Sort by a compound key: (-total, customer)."
+    ],
+    "starter": {
+      "javascript": "function project(events, top) {\n  // your code\n  return [];\n}\n",
+      "python": "def project(events, top):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function project(events, top) {\n  const orders = new Map();\n  for (const e of events) {\n    const [type, id] = e;\n    const o = orders.get(id);\n    if (type === \"OrderPlaced\") { if (!o) orders.set(id, { customer: e[2], amount: e[3], cancelled: false }); }\n    else if (type === \"OrderAmended\") { if (o && !o.cancelled) o.amount = e[2]; }\n    else if (type === \"OrderCancelled\") { if (o) o.cancelled = true; }\n  }\n  const agg = new Map();\n  for (const o of orders.values()) {\n    if (o.cancelled) continue;\n    const r = agg.get(o.customer) || [o.customer, 0, 0];\n    r[1] += 1; r[2] += o.amount;\n    agg.set(o.customer, r);\n  }\n  const rows = [...agg.values()].sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));\n  return top === null ? rows : rows.slice(0, top);\n}\n",
+      "python": "def project(events, top):\n    orders = {}\n    for e in events:\n        typ, oid = e[0], e[1]\n        o = orders.get(oid)\n        if typ == \"OrderPlaced\":\n            if o is None:\n                orders[oid] = {\"customer\": e[2], \"amount\": e[3], \"cancelled\": False}\n        elif typ == \"OrderAmended\":\n            if o is not None and not o[\"cancelled\"]:\n                o[\"amount\"] = e[2]\n        elif typ == \"OrderCancelled\":\n            if o is not None:\n                o[\"cancelled\"] = True\n    agg = {}\n    for o in orders.values():\n        if o[\"cancelled\"]:\n            continue\n        r = agg.setdefault(o[\"customer\"], [o[\"customer\"], 0, 0])\n        r[1] += 1\n        r[2] += o[\"amount\"]\n    rows = sorted(agg.values(), key=lambda r: (-r[2], r[0]))\n    return rows if top is None else rows[:top]\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "OrderPlaced",
+              "o1",
+              "ana",
+              50
+            ],
+            [
+              "OrderPlaced",
+              "o2",
+              "bo",
+              80
+            ],
+            [
+              "OrderPlaced",
+              "o3",
+              "ana",
+              40
+            ],
+            [
+              "OrderCancelled",
+              "o2"
+            ]
+          ],
+          null
+        ],
+        "expected": [
+          [
+            "ana",
+            2,
+            90
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "OrderPlaced",
+              "o1",
+              "ana",
+              10
+            ],
+            [
+              "OrderAmended",
+              "o1",
+              99
+            ],
+            [
+              "OrderPlaced",
+              "o1",
+              "ana",
+              10
+            ]
+          ],
+          null
+        ],
+        "expected": [
+          [
+            "ana",
+            1,
+            99
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [],
+          null
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "OrderPlaced",
+              "o1",
+              "cy",
+              30
+            ],
+            [
+              "OrderPlaced",
+              "o2",
+              "al",
+              30
+            ],
+            [
+              "OrderPlaced",
+              "o3",
+              "bo",
+              30
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          [
+            "al",
+            1,
+            30
+          ],
+          [
+            "bo",
+            1,
+            30
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "OrderCancelled",
+              "ghost"
+            ],
+            [
+              "OrderAmended",
+              "ghost",
+              5
+            ],
+            [
+              "OrderPlaced",
+              "o1",
+              "a",
+              1
+            ],
+            [
+              "OrderCancelled",
+              "o1"
+            ],
+            [
+              "OrderAmended",
+              "o1",
+              500
+            ]
+          ],
+          null
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "OrderPlaced",
+              "1",
+              "x",
+              5
+            ],
+            [
+              "OrderPlaced",
+              "2",
+              "y",
+              7
+            ],
+            [
+              "OrderPlaced",
+              "3",
+              "x",
+              3
+            ],
+            [
+              "OrderAmended",
+              "2",
+              1
+            ],
+            [
+              "OrderPlaced",
+              "4",
+              "z",
+              0
+            ]
+          ],
+          null
+        ],
+        "expected": [
+          [
+            "x",
+            2,
+            8
+          ],
+          [
+            "y",
+            1,
+            1
+          ],
+          [
+            "z",
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "OrderPlaced",
+              "1",
+              "x",
+              5
+            ],
+            [
+              "OrderPlaced",
+              "2",
+              "y",
+              7
+            ]
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "OrderPlaced",
+              "a",
+              "m",
+              100
+            ],
+            [
+              "OrderPlaced",
+              "b",
+              "n",
+              60
+            ],
+            [
+              "OrderPlaced",
+              "c",
+              "n",
+              60
+            ],
+            [
+              "OrderCancelled",
+              "c"
+            ],
+            [
+              "OrderCancelled",
+              "c"
+            ],
+            [
+              "OrderPlaced",
+              "d",
+              "o",
+              100
+            ]
+          ],
+          5
+        ],
+        "expected": [
+          [
+            "m",
+            1,
+            100
+          ],
+          [
+            "o",
+            1,
+            100
+          ],
+          [
+            "n",
+            1,
+            60
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-14-outbox-relay",
+    "lesson": "micro-14",
+    "title": "Transactional outbox relay",
+    "difficulty": "Hard",
+    "kind": "class",
+    "class": {
+      "javascript": "Outbox",
+      "python": "Outbox"
+    },
+    "statement": "The outbox pattern writes the business row and an outbox row in one local transaction; a relay later publishes unsent outbox rows to the broker and marks them sent. A crash between \"publish\" and \"mark sent\" causes a redelivery, so delivery is **at-least-once** and consumers must be idempotent.\n\nImplement `Outbox()` with an idempotent consumer attached:\n- `write(id)` inserts an unsent message (ids are unique) and returns the number of unsent messages.\n- `relay(batch, crashAfter)` takes up to `batch` unsent messages, oldest first. For each one it publishes it to the consumer, then marks it sent. If `crashAfter` is a number `k`, the relay crashes right after publishing its k-th message of this call, **before** marking it sent, and stops. Returns the list of ids published in this call. (`crashAfter` is `null` for no crash; if fewer than `k` messages are relayed, no crash happens.)\n- `pending()` returns the ids of unsent messages, oldest first.\n- `delivered()` returns the ids the consumer has processed, each once, in first-receipt order.\n- `duplicates()` returns how many deliveries the consumer dropped as duplicates.",
+    "examples": [
+      {
+        "input": "Outbox() -> write(\"m1\") -> write(\"m2\") -> write(\"m3\") -> relay(2, null) -> pending() -> relay(10, null) -> delivered() -> duplicates()",
+        "output": "[null, 1, 2, 3, [\"m1\", \"m2\"], [\"m3\"], [\"m3\"], [\"m1\", \"m2\", \"m3\"], 0]"
+      },
+      {
+        "input": "Outbox() -> write(\"a\") -> write(\"b\") -> relay(5, 1) -> pending() -> relay(5, null) -> delivered() -> duplicates()",
+        "output": "[null, 1, 2, [\"a\"], [\"a\", \"b\"], [\"a\", \"b\"], [\"a\", \"b\"], 1]"
+      }
+    ],
+    "constraints": [
+      "at most 200 operations",
+      "1 <= batch <= 100",
+      "crashAfter is null or >= 1"
+    ],
+    "hints": [
+      "Keep a list of ids plus a sent flag (or a set of sent ids).",
+      "The consumer is a set of processed ids plus a list for the order and a duplicate counter."
+    ],
+    "starter": {
+      "javascript": "class Outbox {\n  constructor() {}\n  write(id) {}\n  relay(batch, crashAfter) {}\n  pending() {}\n  delivered() {}\n  duplicates() {}\n}\n",
+      "python": "class Outbox:\n    def __init__(self):\n        pass\n\n    def write(self, id):\n        pass\n\n    def relay(self, batch, crash_after):\n        pass\n\n    def pending(self):\n        pass\n\n    def delivered(self):\n        pass\n\n    def duplicates(self):\n        pass\n"
+    },
+    "solution": {
+      "javascript": "class Outbox {\n  constructor() { this.rows = []; this.sent = new Set(); this.seen = new Set(); this.order = []; this.dups = 0; }\n  write(id) { this.rows.push(id); return this.pending().length; }\n  consume(id) {\n    if (this.seen.has(id)) { this.dups++; return; }\n    this.seen.add(id); this.order.push(id);\n  }\n  relay(batch, crashAfter) {\n    const out = [];\n    for (const id of this.pending().slice(0, batch)) {\n      this.consume(id);\n      out.push(id);\n      if (crashAfter !== null && out.length === crashAfter) break;\n      this.sent.add(id);\n    }\n    return out;\n  }\n  pending() { return this.rows.filter((id) => !this.sent.has(id)); }\n  delivered() { return this.order.slice(); }\n  duplicates() { return this.dups; }\n}\n",
+      "python": "class Outbox:\n    def __init__(self):\n        self.rows = []\n        self.sent = set()\n        self.seen = set()\n        self.order = []\n        self.dups = 0\n\n    def write(self, id):\n        self.rows.append(id)\n        return len(self.pending())\n\n    def _consume(self, id):\n        if id in self.seen:\n            self.dups += 1\n            return\n        self.seen.add(id)\n        self.order.append(id)\n\n    def relay(self, batch, crash_after):\n        out = []\n        for id in self.pending()[:batch]:\n            self._consume(id)\n            out.append(id)\n            if crash_after is not None and len(out) == crash_after:\n                break\n            self.sent.add(id)\n        return out\n\n    def pending(self):\n        return [i for i in self.rows if i not in self.sent]\n\n    def delivered(self):\n        return list(self.order)\n\n    def duplicates(self):\n        return self.dups\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "ops": [
+          [
+            "Outbox"
+          ],
+          [
+            "write",
+            "m1"
+          ],
+          [
+            "write",
+            "m2"
+          ],
+          [
+            "write",
+            "m3"
+          ],
+          [
+            "relay",
+            2,
+            null
+          ],
+          [
+            "pending"
+          ],
+          [
+            "relay",
+            10,
+            null
+          ],
+          [
+            "delivered"
+          ],
+          [
+            "duplicates"
+          ]
+        ],
+        "expected": [
+          null,
+          1,
+          2,
+          3,
+          [
+            "m1",
+            "m2"
+          ],
+          [
+            "m3"
+          ],
+          [
+            "m3"
+          ],
+          [
+            "m1",
+            "m2",
+            "m3"
+          ],
+          0
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "Outbox"
+          ],
+          [
+            "write",
+            "a"
+          ],
+          [
+            "write",
+            "b"
+          ],
+          [
+            "relay",
+            5,
+            1
+          ],
+          [
+            "pending"
+          ],
+          [
+            "relay",
+            5,
+            null
+          ],
+          [
+            "delivered"
+          ],
+          [
+            "duplicates"
+          ]
+        ],
+        "expected": [
+          null,
+          1,
+          2,
+          [
+            "a"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          1
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "Outbox"
+          ],
+          [
+            "relay",
+            3,
+            null
+          ],
+          [
+            "pending"
+          ],
+          [
+            "delivered"
+          ],
+          [
+            "duplicates"
+          ]
+        ],
+        "expected": [
+          null,
+          [],
+          [],
+          [],
+          0
+        ]
+      },
+      {
+        "ops": [
+          [
+            "Outbox"
+          ],
+          [
+            "write",
+            "x"
+          ],
+          [
+            "relay",
+            1,
+            2
+          ],
+          [
+            "pending"
+          ],
+          [
+            "duplicates"
+          ]
+        ],
+        "expected": [
+          null,
+          1,
+          [
+            "x"
+          ],
+          [],
+          0
+        ]
+      },
+      {
+        "ops": [
+          [
+            "Outbox"
+          ],
+          [
+            "write",
+            "a"
+          ],
+          [
+            "write",
+            "b"
+          ],
+          [
+            "write",
+            "c"
+          ],
+          [
+            "relay",
+            3,
+            2
+          ],
+          [
+            "relay",
+            3,
+            1
+          ],
+          [
+            "relay",
+            3,
+            1
+          ],
+          [
+            "relay",
+            3,
+            null
+          ],
+          [
+            "pending"
+          ],
+          [
+            "delivered"
+          ],
+          [
+            "duplicates"
+          ]
+        ],
+        "expected": [
+          null,
+          1,
+          2,
+          3,
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b"
+          ],
+          [
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [],
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          3
+        ]
+      },
+      {
+        "ops": [
+          [
+            "Outbox"
+          ],
+          [
+            "write",
+            "a"
+          ],
+          [
+            "relay",
+            1,
+            null
+          ],
+          [
+            "write",
+            "b"
+          ],
+          [
+            "write",
+            "c"
+          ],
+          [
+            "relay",
+            1,
+            null
+          ],
+          [
+            "pending"
+          ],
+          [
+            "delivered"
+          ]
+        ],
+        "expected": [
+          null,
+          1,
+          [
+            "a"
+          ],
+          1,
+          2,
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ]
+      },
+      {
+        "ops": [
+          [
+            "Outbox"
+          ],
+          [
+            "write",
+            "p"
+          ],
+          [
+            "relay",
+            1,
+            1
+          ],
+          [
+            "relay",
+            1,
+            1
+          ],
+          [
+            "relay",
+            1,
+            1
+          ],
+          [
+            "pending"
+          ],
+          [
+            "duplicates"
+          ],
+          [
+            "relay",
+            1,
+            null
+          ],
+          [
+            "pending"
+          ],
+          [
+            "delivered"
+          ]
+        ],
+        "expected": [
+          null,
+          1,
+          [
+            "p"
+          ],
+          [
+            "p"
+          ],
+          [
+            "p"
+          ],
+          [
+            "p"
+          ],
+          2,
+          [
+            "p"
+          ],
+          [],
+          [
+            "p"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-15-docker-layer-cache",
+    "lesson": "micro-15",
+    "title": "Which Docker layers rebuild?",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "rebuiltLayers",
+      "python": "rebuilt_layers"
+    },
+    "params": [
+      "layers",
+      "changed",
+      "ignore"
+    ],
+    "statement": "Docker caches each image layer and reuses it until something it depends on changes; once one layer is rebuilt, **every layer after it** is rebuilt too. That is why `COPY package.json` + `RUN npm ci` comes before `COPY . .`.\n\n`layers` is a list of `[instruction, inputs]`, where `inputs` lists the build-context paths the layer copies: an exact file (`package.json`), a directory prefix ending in `/` (`src/`), or `.` for the whole context. `changed` is the list of changed files. `ignore` is the `.dockerignore`: exact files or directory prefixes ending in `/`; ignored files never invalidate anything.\n\nReturn the 0-based indices of the layers that are rebuilt, in order (an empty list when the whole build is cached).",
+    "examples": [
+      {
+        "input": "layers = [[\"FROM node:20\", []], [\"COPY package.json package-lock.json ./\", [\"package.json\", \"package-lock.json\"]], [\"RUN npm ci\", []], [\"COPY . .\", [\".\"]], [\"RUN npm run build\", []]], changed = [\"src/app.js\"], ignore = []",
+        "output": "[3, 4]"
+      },
+      {
+        "input": "layers = [[\"FROM node:20\", []], [\"COPY package.json package-lock.json ./\", [\"package.json\", \"package-lock.json\"]], [\"RUN npm ci\", []], [\"COPY . .\", [\".\"]], [\"RUN npm run build\", []]], changed = [\"package-lock.json\"], ignore = []",
+        "output": "[1, 2, 3, 4]"
+      }
+    ],
+    "constraints": [
+      "1 <= layers.length <= 30",
+      "0 <= changed.length <= 100"
+    ],
+    "hints": [
+      "First drop the ignored files from `changed`.",
+      "Find the first layer whose inputs match any remaining changed file; everything from there on is rebuilt."
+    ],
+    "starter": {
+      "javascript": "function rebuiltLayers(layers, changed, ignore) {\n  // your code\n  return [];\n}\n",
+      "python": "def rebuilt_layers(layers, changed, ignore):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function rebuiltLayers(layers, changed, ignore) {\n  const hit = (rule, f) => (rule.endsWith(\"/\") ? f.startsWith(rule) : f === rule);\n  const files = changed.filter((f) => !ignore.some((r) => hit(r, f)));\n  const touches = (inputs) => files.some((f) => inputs.some((p) => p === \".\" || hit(p, f)));\n  const first = layers.findIndex(([, inputs]) => touches(inputs));\n  if (first < 0) return [];\n  return layers.map((_, i) => i).slice(first);\n}\n",
+      "python": "def rebuilt_layers(layers, changed, ignore):\n    def hit(rule, f):\n        return f.startswith(rule) if rule.endswith(\"/\") else f == rule\n\n    files = [f for f in changed if not any(hit(r, f) for r in ignore)]\n    for i, (_, inputs) in enumerate(layers):\n        if any(p == \".\" or hit(p, f) for f in files for p in inputs):\n            return list(range(i, len(layers)))\n    return []\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "FROM node:20",
+              []
+            ],
+            [
+              "COPY package.json package-lock.json ./",
+              [
+                "package.json",
+                "package-lock.json"
+              ]
+            ],
+            [
+              "RUN npm ci",
+              []
+            ],
+            [
+              "COPY . .",
+              [
+                "."
+              ]
+            ],
+            [
+              "RUN npm run build",
+              []
+            ]
+          ],
+          [
+            "src/app.js"
+          ],
+          []
+        ],
+        "expected": [
+          3,
+          4
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "FROM node:20",
+              []
+            ],
+            [
+              "COPY package.json package-lock.json ./",
+              [
+                "package.json",
+                "package-lock.json"
+              ]
+            ],
+            [
+              "RUN npm ci",
+              []
+            ],
+            [
+              "COPY . .",
+              [
+                "."
+              ]
+            ],
+            [
+              "RUN npm run build",
+              []
+            ]
+          ],
+          [
+            "package-lock.json"
+          ],
+          []
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "FROM node:20",
+              []
+            ],
+            [
+              "COPY . .",
+              [
+                "."
+              ]
+            ]
+          ],
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "FROM node:20",
+              []
+            ],
+            [
+              "COPY . .",
+              [
+                "."
+              ]
+            ],
+            [
+              "RUN make",
+              []
+            ]
+          ],
+          [
+            "README.md",
+            "docs/a.md"
+          ],
+          [
+            "README.md",
+            "docs/"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "FROM python:3.12",
+              []
+            ],
+            [
+              "COPY requirements.txt .",
+              [
+                "requirements.txt"
+              ]
+            ],
+            [
+              "RUN pip install -r requirements.txt",
+              []
+            ],
+            [
+              "COPY app/ app/",
+              [
+                "app/"
+              ]
+            ],
+            [
+              "COPY config/ config/",
+              [
+                "config/"
+              ]
+            ]
+          ],
+          [
+            "config/prod.yaml"
+          ],
+          []
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "FROM go",
+              []
+            ],
+            [
+              "COPY go.mod go.sum ./",
+              [
+                "go.mod",
+                "go.sum"
+              ]
+            ],
+            [
+              "RUN go mod download",
+              []
+            ],
+            [
+              "COPY . .",
+              [
+                "."
+              ]
+            ]
+          ],
+          [
+            "go.sum",
+            "main.go"
+          ],
+          []
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "FROM x",
+              []
+            ],
+            [
+              "COPY app/ app/",
+              [
+                "app/"
+              ]
+            ]
+          ],
+          [
+            "application.txt"
+          ],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "FROM x",
+              []
+            ],
+            [
+              "COPY . .",
+              [
+                "."
+              ]
+            ]
+          ],
+          [
+            ".git/HEAD"
+          ],
+          [
+            ".git/"
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "micro-16-pod-scheduler",
+    "lesson": "micro-16",
+    "title": "Pod scheduler: fit and score",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "schedule",
+      "python": "schedule"
+    },
+    "params": [
+      "nodes",
+      "pods",
+      "strategy"
+    ],
+    "statement": "The Kubernetes scheduler filters nodes that can fit a pod's resource **requests**, then scores the survivors. Implement a simplified version.\n\n`nodes` is a list of `[name, cpuMillicores, memoryMiB]` (allocatable capacity). `pods` is a list of `[name, cpu, memory]` requests, scheduled one at a time in the given order; each placed pod uses up capacity on its node.\n\nA node fits a pod if its remaining CPU and memory are both at least the pod's requests. Among fitting nodes choose by `strategy`:\n- `\"first-fit\"`: the first fitting node in list order.\n- `\"best-fit\"` (bin packing): the node with the least CPU left after placement, then the least memory left, then list order.\n- `\"spread\"` (least allocated): the node with the most CPU remaining before placement, then the most memory remaining, then list order.\n\nReturn a list with the chosen node name for each pod, or `null` when no node fits (the pod stays Pending).",
+    "examples": [
+      {
+        "input": "nodes = [[\"n1\", 2000, 4096], [\"n2\", 4000, 8192]], pods = [[\"api\", 500, 512], [\"db\", 1800, 4096], [\"web\", 300, 256]], strategy = \"first-fit\"",
+        "output": "[\"n1\", \"n2\", \"n1\"]"
+      },
+      {
+        "input": "nodes = [[\"n1\", 2000, 4096], [\"n2\", 4000, 8192]], pods = [[\"api\", 500, 512], [\"db\", 1800, 4096], [\"web\", 300, 256]], strategy = \"spread\"",
+        "output": "[\"n2\", \"n2\", \"n1\"]"
+      }
+    ],
+    "constraints": [
+      "1 <= nodes.length <= 20",
+      "0 <= pods.length <= 100"
+    ],
+    "hints": [
+      "Keep remaining [cpu, mem] per node and compare tuples.",
+      "Python tuples compare lexicographically; in JavaScript write the comparison out."
+    ],
+    "starter": {
+      "javascript": "function schedule(nodes, pods, strategy) {\n  // your code\n  return [];\n}\n",
+      "python": "def schedule(nodes, pods, strategy):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function schedule(nodes, pods, strategy) {\n  const left = nodes.map(([, c, m]) => [c, m]);\n  const out = [];\n  for (const [, cpu, mem] of pods) {\n    let best = -1, bestKey = null;\n    for (let i = 0; i < nodes.length; i++) {\n      const [c, m] = left[i];\n      if (c < cpu || m < mem) continue;\n      let key;\n      if (strategy === \"first-fit\") key = [0, 0];\n      else if (strategy === \"best-fit\") key = [c - cpu, m - mem];\n      else key = [-c, -m];\n      if (best === -1 || key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) { best = i; bestKey = key; }\n    }\n    if (best === -1) { out.push(null); continue; }\n    left[best][0] -= cpu; left[best][1] -= mem;\n    out.push(nodes[best][0]);\n  }\n  return out;\n}\n",
+      "python": "def schedule(nodes, pods, strategy):\n    left = [[c, m] for _, c, m in nodes]\n    out = []\n    for _, cpu, mem in pods:\n        best, best_key = -1, None\n        for i, (c, m) in enumerate(left):\n            if c < cpu or m < mem:\n                continue\n            if strategy == \"first-fit\":\n                key = (0, 0)\n            elif strategy == \"best-fit\":\n                key = (c - cpu, m - mem)\n            else:\n                key = (-c, -m)\n            if best == -1 or key < best_key:\n                best, best_key = i, key\n        if best == -1:\n            out.append(None)\n            continue\n        left[best][0] -= cpu\n        left[best][1] -= mem\n        out.append(nodes[best][0])\n    return out\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "n1",
+              2000,
+              4096
+            ],
+            [
+              "n2",
+              4000,
+              8192
+            ]
+          ],
+          [
+            [
+              "api",
+              500,
+              512
+            ],
+            [
+              "db",
+              1800,
+              4096
+            ],
+            [
+              "web",
+              300,
+              256
+            ]
+          ],
+          "first-fit"
+        ],
+        "expected": [
+          "n1",
+          "n2",
+          "n1"
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "n1",
+              2000,
+              4096
+            ],
+            [
+              "n2",
+              4000,
+              8192
+            ]
+          ],
+          [
+            [
+              "api",
+              500,
+              512
+            ],
+            [
+              "db",
+              1800,
+              4096
+            ],
+            [
+              "web",
+              300,
+              256
+            ]
+          ],
+          "spread"
+        ],
+        "expected": [
+          "n2",
+          "n2",
+          "n1"
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "n1",
+              2000,
+              4096
+            ],
+            [
+              "n2",
+              4000,
+              8192
+            ]
+          ],
+          [
+            [
+              "api",
+              500,
+              512
+            ],
+            [
+              "db",
+              1800,
+              4096
+            ],
+            [
+              "web",
+              300,
+              256
+            ]
+          ],
+          "best-fit"
+        ],
+        "expected": [
+          "n1",
+          "n2",
+          "n1"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "n1",
+              1000,
+              1024
+            ]
+          ],
+          [
+            [
+              "big",
+              2000,
+              512
+            ],
+            [
+              "ok",
+              1000,
+              1024
+            ],
+            [
+              "late",
+              1,
+              1
+            ]
+          ],
+          "first-fit"
+        ],
+        "expected": [
+          null,
+          "n1",
+          null
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              1000,
+              1000
+            ],
+            [
+              "b",
+              1000,
+              1000
+            ]
+          ],
+          [],
+          "spread"
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              1000,
+              1000
+            ],
+            [
+              "b",
+              1000,
+              1000
+            ],
+            [
+              "c",
+              1000,
+              1000
+            ]
+          ],
+          [
+            [
+              "p1",
+              100,
+              100
+            ],
+            [
+              "p2",
+              100,
+              100
+            ],
+            [
+              "p3",
+              100,
+              100
+            ],
+            [
+              "p4",
+              100,
+              100
+            ]
+          ],
+          "spread"
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c",
+          "a"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              1000,
+              2000
+            ],
+            [
+              "b",
+              1000,
+              1000
+            ],
+            [
+              "c",
+              1500,
+              1000
+            ]
+          ],
+          [
+            [
+              "p1",
+              600,
+              500
+            ],
+            [
+              "p2",
+              400,
+              500
+            ],
+            [
+              "p3",
+              900,
+              900
+            ]
+          ],
+          "best-fit"
+        ],
+        "expected": [
+          "b",
+          "b",
+          "a"
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              "a",
+              4000,
+              512
+            ],
+            [
+              "b",
+              1000,
+              8192
+            ]
+          ],
+          [
+            [
+              "memhog",
+              500,
+              4096
+            ],
+            [
+              "cpuhog",
+              3000,
+              256
+            ],
+            [
+              "tiny",
+              600,
+              100
+            ]
+          ],
+          "best-fit"
+        ],
+        "expected": [
+          "b",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-17-config-precedence",
+    "lesson": "micro-17",
+    "title": "Resolve layered configuration",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "resolveConfig",
+      "python": "resolve_config"
+    },
+    "params": [
+      "defaults",
+      "file",
+      "env",
+      "flags",
+      "secrets"
+    ],
+    "statement": "Twelve-factor services read configuration from several layers. Resolve the final config with precedence **defaults < file < env < flags**.\n\n- `defaults` defines every valid key and its type (integer, boolean or string).\n- `file` maps keys to already-typed values (applied as is).\n- `env` maps environment variable names to strings. Only names starting with `APP_` count; the key is the rest of the name, lower-cased, with `__` turned into `.` (so `APP_DB__HOST` is `db.host` and `APP_MAX_CONNS` is `max_conns`).\n- `flags` is a list like `[\"--port=8080\", \"--debug\"]`; `--key` with no `=` means `\"true\"`. Later flags win.\n\nString values from env and flags are converted to the type of the default: integers must match an optional `-` and digits only; booleans must be `true` or `false` (any case); strings are taken as is. A value that cannot be converted is rejected (the lower layer's value stays) and its key is reported in `errors`. Keys that are not in `defaults` are reported in `unknown` and ignored.\n\nReturn `{\"config\", \"sources\", \"unknown\", \"errors\"}`: `config` with every key in `secrets` replaced by `\"****\"`, `sources` mapping each key to `\"default\"`, `\"file\"`, `\"env\"` or `\"flag\"` (the layer its value came from), and `unknown` and `errors` as sorted lists without duplicates.",
+    "examples": [
+      {
+        "input": "defaults = {\"port\": 8080, \"debug\": false, \"db.host\": \"localhost\", \"db.password\": \"\"}, file = {\"db.host\": \"db.internal\"}, env = {\"APP_DB__PASSWORD\": \"s3cret\", \"APP_PORT\": \"9000\", \"HOME\": \"/root\"}, flags = [\"--debug\"], secrets = [\"db.password\"]",
+        "output": "{\"config\": {\"db.host\": \"db.internal\", \"db.password\": \"****\", \"debug\": true, \"port\": 9000}, \"errors\": [], \"sources\": {\"db.host\": \"file\", \"db.password\": \"env\", \"debug\": \"flag\", \"port\": \"env\"}, \"unknown\": []}"
+      },
+      {
+        "input": "defaults = {\"port\": 80, \"mode\": \"dev\"}, file = {}, env = {}, flags = [], secrets = []",
+        "output": "{\"config\": {\"mode\": \"dev\", \"port\": 80}, \"errors\": [], \"sources\": {\"mode\": \"default\", \"port\": \"default\"}, \"unknown\": []}"
+      }
+    ],
+    "constraints": [
+      "defaults has 1 to 30 keys",
+      "integer defaults are whole numbers"
+    ],
+    "hints": [
+      "Check for booleans before integers: in Python `isinstance(True, int)` is `True`.",
+      "Write one `apply(key, value, source, fromString)` helper and call it for every layer in order."
+    ],
+    "starter": {
+      "javascript": "function resolveConfig(defaults, file, env, flags, secrets) {\n  // your code\n  return { config: {}, sources: {}, unknown: [], errors: [] };\n}\n",
+      "python": "def resolve_config(defaults, file, env, flags, secrets):\n    # your code\n    return {\"config\": {}, \"sources\": {}, \"unknown\": [], \"errors\": []}\n"
+    },
+    "solution": {
+      "javascript": "function resolveConfig(defaults, file, env, flags, secrets) {\n  const config = { ...defaults }, sources = {};\n  for (const k of Object.keys(defaults)) sources[k] = \"default\";\n  const unknown = new Set(), errors = new Set();\n  const has = (k) => Object.prototype.hasOwnProperty.call(defaults, k);\n  const coerce = (k, s) => {\n    const d = defaults[k];\n    if (typeof d === \"boolean\") { const l = s.toLowerCase(); return l === \"true\" ? [true] : l === \"false\" ? [false] : null; }\n    if (typeof d === \"number\") return /^-?\\d+$/.test(s) ? [parseInt(s, 10)] : null;\n    return [s];\n  };\n  const apply = (k, v, src, fromString) => {\n    if (!has(k)) { unknown.add(k); return; }\n    if (fromString) { const c = coerce(k, v); if (c === null) { errors.add(k); return; } v = c[0]; }\n    config[k] = v; sources[k] = src;\n  };\n  for (const [k, v] of Object.entries(file)) apply(k, v, \"file\", false);\n  for (const [name, v] of Object.entries(env)) if (name.startsWith(\"APP_\")) apply(name.slice(4).toLowerCase().split(\"__\").join(\".\"), v, \"env\", true);\n  for (const f of flags) {\n    const body = f.replace(/^--/, \"\");\n    const i = body.indexOf(\"=\");\n    apply(i < 0 ? body : body.slice(0, i), i < 0 ? \"true\" : body.slice(i + 1), \"flag\", true);\n  }\n  for (const k of secrets) if (has(k)) config[k] = \"****\";\n  return { config, sources, unknown: [...unknown].sort(), errors: [...errors].sort() };\n}\n",
+      "python": "import re\n\n\ndef resolve_config(defaults, file, env, flags, secrets):\n    config = dict(defaults)\n    sources = {k: \"default\" for k in defaults}\n    unknown, errors = set(), set()\n\n    def coerce(k, s):\n        d = defaults[k]\n        if isinstance(d, bool):\n            low = s.lower()\n            return [True] if low == \"true\" else [False] if low == \"false\" else None\n        if isinstance(d, (int, float)):\n            return [int(s)] if re.fullmatch(r\"-?\\d+\", s) else None\n        return [s]\n\n    def apply(k, v, src, from_string):\n        if k not in defaults:\n            unknown.add(k)\n            return\n        if from_string:\n            c = coerce(k, v)\n            if c is None:\n                errors.add(k)\n                return\n            v = c[0]\n        config[k] = v\n        sources[k] = src\n\n    for k, v in file.items():\n        apply(k, v, \"file\", False)\n    for name, v in env.items():\n        if name.startswith(\"APP_\"):\n            apply(name[4:].lower().replace(\"__\", \".\"), v, \"env\", True)\n    for f in flags:\n        body = f[2:] if f.startswith(\"--\") else f\n        if \"=\" in body:\n            k, v = body.split(\"=\", 1)\n        else:\n            k, v = body, \"true\"\n        apply(k, v, \"flag\", True)\n    for k in secrets:\n        if k in defaults:\n            config[k] = \"****\"\n    return {\"config\": config, \"sources\": sources, \"unknown\": sorted(unknown), \"errors\": sorted(errors)}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "port": 8080,
+            "debug": false,
+            "db.host": "localhost",
+            "db.password": ""
+          },
+          {
+            "db.host": "db.internal"
+          },
+          {
+            "APP_DB__PASSWORD": "s3cret",
+            "APP_PORT": "9000",
+            "HOME": "/root"
+          },
+          [
+            "--debug"
+          ],
+          [
+            "db.password"
+          ]
+        ],
+        "expected": {
+          "config": {
+            "db.host": "db.internal",
+            "db.password": "****",
+            "debug": true,
+            "port": 9000
+          },
+          "errors": [],
+          "sources": {
+            "db.host": "file",
+            "db.password": "env",
+            "debug": "flag",
+            "port": "env"
+          },
+          "unknown": []
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "port": 80,
+            "mode": "dev"
+          },
+          {},
+          {},
+          [],
+          []
+        ],
+        "expected": {
+          "config": {
+            "mode": "dev",
+            "port": 80
+          },
+          "errors": [],
+          "sources": {
+            "mode": "default",
+            "port": "default"
+          },
+          "unknown": []
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "port": 80
+          },
+          {},
+          {
+            "APP_PORT": "eighty"
+          },
+          [
+            "--port=81",
+            "--port=82"
+          ],
+          []
+        ],
+        "expected": {
+          "config": {
+            "port": 82
+          },
+          "errors": [
+            "port"
+          ],
+          "sources": {
+            "port": "flag"
+          },
+          "unknown": []
+        }
+      },
+      {
+        "args": [
+          {
+            "port": 80,
+            "debug": false
+          },
+          {
+            "color": "red"
+          },
+          {
+            "APP_VERBOSE": "1"
+          },
+          [
+            "--nope=1",
+            "--debug=maybe"
+          ],
+          []
+        ],
+        "expected": {
+          "config": {
+            "debug": false,
+            "port": 80
+          },
+          "errors": [
+            "debug"
+          ],
+          "sources": {
+            "debug": "default",
+            "port": "default"
+          },
+          "unknown": [
+            "color",
+            "nope",
+            "verbose"
+          ]
+        }
+      },
+      {
+        "args": [
+          {
+            "retries": 3,
+            "tls": true
+          },
+          {
+            "retries": 5
+          },
+          {
+            "APP_TLS": "FALSE",
+            "APP_RETRIES": "-1"
+          },
+          [],
+          [
+            "missing.key"
+          ]
+        ],
+        "expected": {
+          "config": {
+            "retries": -1,
+            "tls": false
+          },
+          "errors": [],
+          "sources": {
+            "retries": "env",
+            "tls": "env"
+          },
+          "unknown": []
+        }
+      },
+      {
+        "args": [
+          {
+            "max_conns": 10,
+            "api.key": "",
+            "region": "eu"
+          },
+          {
+            "region": "us"
+          },
+          {
+            "APP_MAX_CONNS": "25",
+            "app_region": "ap"
+          },
+          [
+            "--api.key=abc=def"
+          ],
+          [
+            "api.key"
+          ]
+        ],
+        "expected": {
+          "config": {
+            "api.key": "****",
+            "max_conns": 25,
+            "region": "us"
+          },
+          "errors": [],
+          "sources": {
+            "api.key": "flag",
+            "max_conns": "env",
+            "region": "file"
+          },
+          "unknown": []
+        }
+      },
+      {
+        "args": [
+          {
+            "n": 1
+          },
+          {},
+          {
+            "APP_N": "1.5"
+          },
+          [
+            "--n=+2"
+          ],
+          []
+        ],
+        "expected": {
+          "config": {
+            "n": 1
+          },
+          "errors": [
+            "n"
+          ],
+          "sources": {
+            "n": "default"
+          },
+          "unknown": []
+        }
+      },
+      {
+        "args": [
+          {
+            "flag": false,
+            "name": "x"
+          },
+          {
+            "flag": true
+          },
+          {},
+          [
+            "--flag=false",
+            "--name=",
+            "--name=final"
+          ],
+          [
+            "name"
+          ]
+        ],
+        "expected": {
+          "config": {
+            "flag": false,
+            "name": "****"
+          },
+          "errors": [],
+          "sources": {
+            "flag": "flag",
+            "name": "flag"
+          },
+          "unknown": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "micro-18-trace-critical-path",
+    "lesson": "micro-18",
+    "title": "Trace tree and critical path",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "analyzeTrace",
+      "python": "analyze_trace"
+    },
+    "params": [
+      "spans"
+    ],
+    "statement": "A trace is a tree of spans. To speed up a slow request you follow its **critical path**: the chain of spans that actually blocked the response.\n\nEach span is `[spanId, parentId, service, start, end]` (times in ms). Exactly one span has `parentId` `null`: the root. A span whose parent id does not exist is an **orphan** (its parent was not sampled or was lost); orphans and everything below them are left out of the tree.\n\nReturn `{\"root\", \"path\", \"services\", \"depth\", \"orphans\"}`:\n- `path`: start at the root and repeatedly move to the child that **ends last**; on a tie, the child that started earliest; on another tie, the smaller span id (string order). Stop at a span with no children. `path` lists the span ids.\n- `services`: the service of each span on the path, with consecutive repeats collapsed (`[\"gw\", \"orders\", \"orders\", \"db\"]` becomes `[\"gw\", \"orders\", \"db\"]`).\n- `depth`: the number of spans on the longest root-to-leaf chain of the tree (the root alone is depth 1).\n- `orphans`: the sorted ids of orphan spans.\n\nThis \"follow the last-finishing child\" rule is the simple version of critical-path analysis. Production tools such as Jaeger also walk backwards through earlier children that ran sequentially before that child started.",
+    "examples": [
+      {
+        "input": "spans = [[\"a\", null, \"gateway\", 0, 120], [\"b\", \"a\", \"orders\", 5, 60], [\"c\", \"a\", \"users\", 5, 30], [\"d\", \"b\", \"db\", 10, 55], [\"e\", \"a\", \"payments\", 62, 118]]",
+        "output": "{\"depth\": 3, \"orphans\": [], \"path\": [\"a\", \"e\"], \"root\": \"a\", \"services\": [\"gateway\", \"payments\"]}"
+      },
+      {
+        "input": "spans = [[\"r\", null, \"web\", 0, 10]]",
+        "output": "{\"depth\": 1, \"orphans\": [], \"path\": [\"r\"], \"root\": \"r\", \"services\": [\"web\"]}"
+      }
+    ],
+    "constraints": [
+      "1 <= spans.length <= 200",
+      "span ids are unique strings",
+      "start <= end"
+    ],
+    "hints": [
+      "Build parent -> children lists, keyed by id.",
+      "Depth is a DFS from the root; orphans never get visited because their parent is not in the tree."
+    ],
+    "starter": {
+      "javascript": "function analyzeTrace(spans) {\n  // your code\n  return { root: null, path: [], services: [], depth: 0, orphans: [] };\n}\n",
+      "python": "def analyze_trace(spans):\n    # your code\n    return {\"root\": None, \"path\": [], \"services\": [], \"depth\": 0, \"orphans\": []}\n"
+    },
+    "solution": {
+      "javascript": "function analyzeTrace(spans) {\n  const byId = new Map(spans.map((s) => [s[0], s]));\n  const kids = new Map();\n  let root = null;\n  const orphans = [];\n  for (const s of spans) {\n    const [id, parent] = s;\n    if (parent === null) { root = id; continue; }\n    if (!byId.has(parent)) { orphans.push(id); continue; }\n    if (!kids.has(parent)) kids.set(parent, []);\n    kids.get(parent).push(s);\n  }\n  const better = (a, b) => a[4] !== b[4] ? a[4] > b[4] : a[3] !== b[3] ? a[3] < b[3] : a[0] < b[0];\n  const path = [root];\n  let cur = root;\n  while ((kids.get(cur) || []).length) {\n    let best = null;\n    for (const k of kids.get(cur)) if (best === null || better(k, best)) best = k;\n    cur = best[0];\n    path.push(cur);\n  }\n  const services = [];\n  for (const id of path) { const svc = byId.get(id)[2]; if (services[services.length - 1] !== svc) services.push(svc); }\n  const depthOf = (id) => 1 + Math.max(0, ...(kids.get(id) || []).map((k) => depthOf(k[0])));\n  return { root, path, services, depth: depthOf(root), orphans: orphans.sort() };\n}\n",
+      "python": "def analyze_trace(spans):\n    by_id = {s[0]: s for s in spans}\n    kids, orphans, root = {}, [], None\n    for s in spans:\n        sid, parent = s[0], s[1]\n        if parent is None:\n            root = sid\n        elif parent not in by_id:\n            orphans.append(sid)\n        else:\n            kids.setdefault(parent, []).append(s)\n    path, cur = [root], root\n    while kids.get(cur):\n        best = min(kids[cur], key=lambda k: (-k[4], k[3], k[0]))\n        cur = best[0]\n        path.append(cur)\n    services = []\n    for sid in path:\n        svc = by_id[sid][2]\n        if not services or services[-1] != svc:\n            services.append(svc)\n\n    def depth_of(sid):\n        return 1 + max((depth_of(k[0]) for k in kids.get(sid, [])), default=0)\n\n    return {\"root\": root, \"path\": path, \"services\": services, \"depth\": depth_of(root), \"orphans\": sorted(orphans)}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "a",
+              null,
+              "gateway",
+              0,
+              120
+            ],
+            [
+              "b",
+              "a",
+              "orders",
+              5,
+              60
+            ],
+            [
+              "c",
+              "a",
+              "users",
+              5,
+              30
+            ],
+            [
+              "d",
+              "b",
+              "db",
+              10,
+              55
+            ],
+            [
+              "e",
+              "a",
+              "payments",
+              62,
+              118
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 3,
+          "orphans": [],
+          "path": [
+            "a",
+            "e"
+          ],
+          "root": "a",
+          "services": [
+            "gateway",
+            "payments"
+          ]
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "r",
+              null,
+              "web",
+              0,
+              10
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 1,
+          "orphans": [],
+          "path": [
+            "r"
+          ],
+          "root": "r",
+          "services": [
+            "web"
+          ]
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "r",
+              null,
+              "gw",
+              0,
+              100
+            ],
+            [
+              "x",
+              "r",
+              "svc",
+              0,
+              50
+            ],
+            [
+              "y",
+              "r",
+              "svc",
+              10,
+              50
+            ],
+            [
+              "z",
+              "zz",
+              "lost",
+              0,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 2,
+          "orphans": [
+            "z"
+          ],
+          "path": [
+            "r",
+            "x"
+          ],
+          "root": "r",
+          "services": [
+            "gw",
+            "svc"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "r",
+              null,
+              "gw",
+              0,
+              100
+            ],
+            [
+              "b",
+              "r",
+              "s",
+              0,
+              50
+            ],
+            [
+              "a",
+              "r",
+              "s",
+              0,
+              50
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 2,
+          "orphans": [],
+          "path": [
+            "r",
+            "a"
+          ],
+          "root": "r",
+          "services": [
+            "gw",
+            "s"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "1",
+              null,
+              "gw",
+              0,
+              90
+            ],
+            [
+              "2",
+              "1",
+              "orders",
+              1,
+              89
+            ],
+            [
+              "3",
+              "2",
+              "orders",
+              2,
+              88
+            ],
+            [
+              "4",
+              "3",
+              "db",
+              3,
+              40
+            ],
+            [
+              "5",
+              "3",
+              "cache",
+              41,
+              42
+            ],
+            [
+              "6",
+              "missing",
+              "x",
+              0,
+              1
+            ],
+            [
+              "7",
+              "6",
+              "y",
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 4,
+          "orphans": [
+            "6"
+          ],
+          "path": [
+            "1",
+            "2",
+            "3",
+            "5"
+          ],
+          "root": "1",
+          "services": [
+            "gw",
+            "orders",
+            "cache"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "c",
+              "a",
+              "s",
+              1,
+              2
+            ],
+            [
+              "a",
+              null,
+              "s",
+              0,
+              10
+            ],
+            [
+              "b",
+              "a",
+              "t",
+              2,
+              9
+            ],
+            [
+              "d",
+              "b",
+              "u",
+              3,
+              8
+            ],
+            [
+              "e",
+              "d",
+              "v",
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 4,
+          "orphans": [],
+          "path": [
+            "a",
+            "b",
+            "d",
+            "e"
+          ],
+          "root": "a",
+          "services": [
+            "s",
+            "t",
+            "u",
+            "v"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "root",
+              null,
+              "edge",
+              0,
+              300
+            ],
+            [
+              "auth",
+              "root",
+              "auth",
+              2,
+              20
+            ],
+            [
+              "cart",
+              "root",
+              "cart",
+              21,
+              150
+            ],
+            [
+              "price",
+              "cart",
+              "pricing",
+              25,
+              140
+            ],
+            [
+              "stock",
+              "cart",
+              "inventory",
+              25,
+              90
+            ],
+            [
+              "rec",
+              "root",
+              "recs",
+              21,
+              299
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 3,
+          "orphans": [],
+          "path": [
+            "root",
+            "rec"
+          ],
+          "root": "root",
+          "services": [
+            "edge",
+            "recs"
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              "q",
+              "nope",
+              "a",
+              0,
+              1
+            ],
+            [
+              "p",
+              null,
+              "b",
+              0,
+              1
+            ],
+            [
+              "o",
+              "gone",
+              "c",
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": {
+          "depth": 1,
+          "orphans": [
+            "o",
+            "q"
+          ],
+          "path": [
+            "p"
+          ],
+          "root": "p",
+          "services": [
+            "b"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "micro-19-error-rate-alert",
+    "lesson": "micro-19",
+    "title": "Sliding-window error-rate alert",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "errorRateAlerts",
+      "python": "error_rate_alerts"
+    },
+    "params": [
+      "logs",
+      "window",
+      "thresholdPct",
+      "minRequests"
+    ],
+    "statement": "Turn centralised request logs into an alert, the way a log-based metric rule in Datadog or Loki would.\n\n`logs` is a list of `[t, status]` (time in seconds, HTTP status), possibly out of order. Evaluate the rule at each distinct timestamp `t`, in increasing order, after all logs at `t` are counted. The window at time `t` holds the logs with `t - window < time <= t`. An error is a status of 500 or more.\n\nThe alert condition holds when the window has at least `minRequests` requests **and** `errors * 100 > thresholdPct * requests`. The alert starts resolved. Each time the condition starts holding, emit `[\"firing\", t]`; each time it stops holding while firing, emit `[\"resolved\", t]`. Return the list of transitions.",
+    "examples": [
+      {
+        "input": "logs = [[0, 200], [1, 500], [2, 503], [3, 200], [10, 200], [11, 200]], window = 5, thresholdPct = 25, minRequests = 3",
+        "output": "[[\"firing\", 2], [\"resolved\", 10]]"
+      },
+      {
+        "input": "logs = [[0, 500]], window = 60, thresholdPct = 1, minRequests = 5",
+        "output": "[]"
+      }
+    ],
+    "constraints": [
+      "0 <= logs.length <= 10^4",
+      "1 <= window <= 3600",
+      "0 <= thresholdPct <= 100"
+    ],
+    "hints": [
+      "Sort by time, then keep a left pointer (or a deque) for the window and running counts.",
+      "`minRequests` stops one failed request at 3 a.m. from paging anyone."
+    ],
+    "starter": {
+      "javascript": "function errorRateAlerts(logs, window, thresholdPct, minRequests) {\n  // your code\n  return [];\n}\n",
+      "python": "def error_rate_alerts(logs, window, threshold_pct, min_requests):\n    # your code\n    return []\n"
+    },
+    "solution": {
+      "javascript": "function errorRateAlerts(logs, window, thresholdPct, minRequests) {\n  const xs = logs.slice().sort((a, b) => a[0] - b[0]);\n  const out = [];\n  let lo = 0, hi = 0, total = 0, errs = 0, firing = false;\n  while (hi < xs.length) {\n    const t = xs[hi][0];\n    while (hi < xs.length && xs[hi][0] === t) { total++; if (xs[hi][1] >= 500) errs++; hi++; }\n    while (xs[lo][0] <= t - window) { total--; if (xs[lo][1] >= 500) errs--; lo++; }\n    const cond = total >= minRequests && errs * 100 > thresholdPct * total;\n    if (cond && !firing) { out.push([\"firing\", t]); firing = true; }\n    else if (!cond && firing) { out.push([\"resolved\", t]); firing = false; }\n  }\n  return out;\n}\n",
+      "python": "def error_rate_alerts(logs, window, threshold_pct, min_requests):\n    xs = sorted(logs, key=lambda r: r[0])\n    out = []\n    lo = hi = total = errs = 0\n    firing = False\n    while hi < len(xs):\n        t = xs[hi][0]\n        while hi < len(xs) and xs[hi][0] == t:\n            total += 1\n            errs += xs[hi][1] >= 500\n            hi += 1\n        while xs[lo][0] <= t - window:\n            total -= 1\n            errs -= xs[lo][1] >= 500\n            lo += 1\n        cond = total >= min_requests and errs * 100 > threshold_pct * total\n        if cond and not firing:\n            out.append([\"firing\", t])\n            firing = True\n        elif not cond and firing:\n            out.append([\"resolved\", t])\n            firing = False\n    return out\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              200
+            ],
+            [
+              1,
+              500
+            ],
+            [
+              2,
+              503
+            ],
+            [
+              3,
+              200
+            ],
+            [
+              10,
+              200
+            ],
+            [
+              11,
+              200
+            ]
+          ],
+          5,
+          25,
+          3
+        ],
+        "expected": [
+          [
+            "firing",
+            2
+          ],
+          [
+            "resolved",
+            10
+          ]
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              500
+            ]
+          ],
+          60,
+          1,
+          5
+        ],
+        "expected": [],
+        "sample": true
+      },
+      {
+        "args": [
+          [],
+          60,
+          5,
+          1
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              5,
+              500
+            ],
+            [
+              1,
+              200
+            ],
+            [
+              3,
+              500
+            ],
+            [
+              2,
+              200
+            ]
+          ],
+          10,
+          49,
+          1
+        ],
+        "expected": [
+          [
+            "firing",
+            5
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              200
+            ],
+            [
+              0,
+              500
+            ],
+            [
+              1,
+              200
+            ],
+            [
+              1,
+              200
+            ]
+          ],
+          10,
+          50,
+          2
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              500
+            ],
+            [
+              1,
+              500
+            ],
+            [
+              2,
+              200
+            ],
+            [
+              3,
+              200
+            ],
+            [
+              4,
+              200
+            ],
+            [
+              5,
+              200
+            ],
+            [
+              6,
+              200
+            ]
+          ],
+          3,
+          30,
+          1
+        ],
+        "expected": [
+          [
+            "firing",
+            0
+          ],
+          [
+            "resolved",
+            4
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              404
+            ],
+            [
+              1,
+              404
+            ],
+            [
+              2,
+              429
+            ],
+            [
+              3,
+              499
+            ]
+          ],
+          10,
+          0,
+          1
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              500
+            ],
+            [
+              100,
+              500
+            ],
+            [
+              200,
+              200
+            ],
+            [
+              201,
+              502
+            ],
+            [
+              202,
+              502
+            ]
+          ],
+          50,
+          50,
+          2
+        ],
+        "expected": [
+          [
+            "firing",
+            202
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "micro-20-canary-analysis",
+    "lesson": "micro-20",
+    "title": "Automated canary analysis",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "canaryDecision",
+      "python": "canary_decision"
+    },
+    "params": [
+      "steps",
+      "weights",
+      "minRequests",
+      "maxErrorRatio",
+      "maxLatencyRatio"
+    ],
+    "statement": "A progressive delivery controller (Argo Rollouts, Flagger, Spinnaker's Kayenta) shifts traffic to a canary in steps and compares it with the baseline at each step.\n\n`weights` is the traffic schedule, e.g. `[5, 25, 50, 100]`; the canary starts at `weights[0]`. `steps` is a list of observations, each `[canaryReq, canaryErr, canaryP99, baseReq, baseErr, baseP99]`, evaluated in order:\n- If `canaryReq < minRequests` the sample is too small: wait (stay at the same weight).\n- Otherwise compute the rates. The baseline error rate is `baseErr / baseReq` (0 if `baseReq` is 0), with a floor of `0.01` so a perfect baseline does not make any single error fatal. Roll back with reason `\"error-rate\"` if `canaryErr / canaryReq > max(baselineRate, 0.01) * maxErrorRatio`.\n- Else roll back with reason `\"latency\"` if `canaryP99 > baseP99 * maxLatencyRatio`.\n- Else the step passes: advance to the next weight. Passing at the last weight promotes the canary.\n\nReturn `{\"decision\", \"weight\", \"reason\", \"step\"}`: on rollback, the weight at which it failed, the reason and the 0-based step index; on promote, the last weight, reason `null` and the step index; if the observations run out first, decision `\"pending\"` with the current weight, reason `null` and step `null`.",
+    "examples": [
+      {
+        "input": "steps = [[200, 1, 120, 4000, 20, 110], [1000, 4, 115, 3000, 15, 112], [2000, 9, 118, 2000, 10, 116], [4000, 20, 119, 0, 0, 117]], weights = [5, 25, 50, 100], minRequests = 100, maxErrorRatio = 2, maxLatencyRatio = 1.2",
+        "output": "{\"decision\": \"promote\", \"reason\": null, \"step\": 3, \"weight\": 100}"
+      },
+      {
+        "input": "steps = [[200, 1, 120, 4000, 20, 110], [1000, 40, 115, 3000, 15, 112]], weights = [5, 25, 50, 100], minRequests = 100, maxErrorRatio = 2, maxLatencyRatio = 1.2",
+        "output": "{\"decision\": \"rollback\", \"reason\": \"error-rate\", \"step\": 1, \"weight\": 25}"
+      }
+    ],
+    "constraints": [
+      "1 <= weights.length <= 10",
+      "0 <= steps.length <= 50",
+      "maxErrorRatio, maxLatencyRatio >= 1"
+    ],
+    "hints": [
+      "Check error rate before latency so the reason is deterministic.",
+      "Keep an index into `weights`; only passing steps move it."
+    ],
+    "starter": {
+      "javascript": "function canaryDecision(steps, weights, minRequests, maxErrorRatio, maxLatencyRatio) {\n  // your code\n  return { decision: \"promote\", weight: 100, reason: null, step: null };\n}\n",
+      "python": "def canary_decision(steps, weights, min_requests, max_error_ratio, max_latency_ratio):\n    # your code\n    return {\"decision\": \"promote\", \"weight\": 100, \"reason\": None, \"step\": None}\n"
+    },
+    "solution": {
+      "javascript": "function canaryDecision(steps, weights, minRequests, maxErrorRatio, maxLatencyRatio) {\n  let idx = 0;\n  for (let i = 0; i < steps.length; i++) {\n    const [cReq, cErr, cP99, bReq, bErr, bP99] = steps[i];\n    if (cReq < minRequests) continue;\n    const bRate = bReq > 0 ? bErr / bReq : 0;\n    if (cErr / cReq > Math.max(bRate, 0.01) * maxErrorRatio) return { decision: \"rollback\", weight: weights[idx], reason: \"error-rate\", step: i };\n    if (cP99 > bP99 * maxLatencyRatio) return { decision: \"rollback\", weight: weights[idx], reason: \"latency\", step: i };\n    idx++;\n    if (idx === weights.length) return { decision: \"promote\", weight: weights[weights.length - 1], reason: null, step: i };\n  }\n  return { decision: \"pending\", weight: weights[idx], reason: null, step: null };\n}\n",
+      "python": "def canary_decision(steps, weights, min_requests, max_error_ratio, max_latency_ratio):\n    idx = 0\n    for i, (c_req, c_err, c_p99, b_req, b_err, b_p99) in enumerate(steps):\n        if c_req < min_requests:\n            continue\n        b_rate = b_err / b_req if b_req > 0 else 0\n        if c_err / c_req > max(b_rate, 0.01) * max_error_ratio:\n            return {\"decision\": \"rollback\", \"weight\": weights[idx], \"reason\": \"error-rate\", \"step\": i}\n        if c_p99 > b_p99 * max_latency_ratio:\n            return {\"decision\": \"rollback\", \"weight\": weights[idx], \"reason\": \"latency\", \"step\": i}\n        idx += 1\n        if idx == len(weights):\n            return {\"decision\": \"promote\", \"weight\": weights[-1], \"reason\": None, \"step\": i}\n    return {\"decision\": \"pending\", \"weight\": weights[idx], \"reason\": None, \"step\": None}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              200,
+              1,
+              120,
+              4000,
+              20,
+              110
+            ],
+            [
+              1000,
+              4,
+              115,
+              3000,
+              15,
+              112
+            ],
+            [
+              2000,
+              9,
+              118,
+              2000,
+              10,
+              116
+            ],
+            [
+              4000,
+              20,
+              119,
+              0,
+              0,
+              117
+            ]
+          ],
+          [
+            5,
+            25,
+            50,
+            100
+          ],
+          100,
+          2,
+          1.2
+        ],
+        "expected": {
+          "decision": "promote",
+          "reason": null,
+          "step": 3,
+          "weight": 100
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              200,
+              1,
+              120,
+              4000,
+              20,
+              110
+            ],
+            [
+              1000,
+              40,
+              115,
+              3000,
+              15,
+              112
+            ]
+          ],
+          [
+            5,
+            25,
+            50,
+            100
+          ],
+          100,
+          2,
+          1.2
+        ],
+        "expected": {
+          "decision": "rollback",
+          "reason": "error-rate",
+          "step": 1,
+          "weight": 25
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              50,
+              0,
+              100,
+              1000,
+              0,
+              100
+            ],
+            [
+              80,
+              0,
+              100,
+              1000,
+              0,
+              100
+            ]
+          ],
+          [
+            10,
+            100
+          ],
+          100,
+          2,
+          1.5
+        ],
+        "expected": {
+          "decision": "pending",
+          "reason": null,
+          "step": null,
+          "weight": 10
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              500,
+              0,
+              200,
+              5000,
+              0,
+              100
+            ]
+          ],
+          [
+            10,
+            50,
+            100
+          ],
+          100,
+          2,
+          1.5
+        ],
+        "expected": {
+          "decision": "rollback",
+          "reason": "latency",
+          "step": 0,
+          "weight": 10
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              100,
+              2,
+              100,
+              1000,
+              0,
+              100
+            ]
+          ],
+          [
+            10,
+            100
+          ],
+          100,
+          2,
+          1.5
+        ],
+        "expected": {
+          "decision": "pending",
+          "reason": null,
+          "step": null,
+          "weight": 100
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              100,
+              3,
+              100,
+              1000,
+              0,
+              100
+            ]
+          ],
+          [
+            10,
+            100
+          ],
+          100,
+          2,
+          1.5
+        ],
+        "expected": {
+          "decision": "rollback",
+          "reason": "error-rate",
+          "step": 0,
+          "weight": 10
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              100,
+              0,
+              150,
+              1000,
+              0,
+              100
+            ],
+            [
+              100,
+              0,
+              151,
+              1000,
+              0,
+              100
+            ]
+          ],
+          [
+            10,
+            100
+          ],
+          100,
+          2,
+          1.5
+        ],
+        "expected": {
+          "decision": "rollback",
+          "reason": "latency",
+          "step": 1,
+          "weight": 100
+        }
+      },
+      {
+        "args": [
+          [],
+          [
+            1,
+            100
+          ],
+          10,
+          2,
+          1.2
+        ],
+        "expected": {
+          "decision": "pending",
+          "reason": null,
+          "step": null,
+          "weight": 1
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              10,
+              0,
+              1,
+              10,
+              0,
+              1
+            ],
+            [
+              5,
+              5,
+              999,
+              10,
+              0,
+              1
+            ],
+            [
+              10,
+              0,
+              1,
+              10,
+              0,
+              1
+            ]
+          ],
+          [
+            20,
+            100
+          ],
+          10,
+          1,
+          1
+        ],
+        "expected": {
+          "decision": "promote",
+          "reason": null,
+          "step": 2,
+          "weight": 100
+        }
+      }
+    ]
+  }
+]

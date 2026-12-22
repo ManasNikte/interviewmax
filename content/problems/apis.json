@@ -1,0 +1,5890 @@
+[
+  {
+    "id": "apis-01-contract-check",
+    "lesson": "apis-01",
+    "title": "Validate a request against its contract",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "validateRequest",
+      "python": "validate_request"
+    },
+    "params": [
+      "contract",
+      "request"
+    ],
+    "statement": "An API is a contract: the server promises a behaviour if the client sends a request of an agreed shape. Before any business logic runs, a good server checks the request against that contract and reports **every** violation at once, so the client can fix them in one round trip.\n\nWrite `validateRequest(contract, request)` returning a list of error strings, in this order:\n\n- `method: expected <METHOD>` if `request.method` (compared case-insensitively) differs from `contract.method` (always uppercase).\n- `path: expected <path>` if `request.path` is not exactly `contract.path`.\n- `missing: <field>` for each name in `contract.required` (in that order) that is not a key of `request.body`.\n- `type: <field> should be <type>` for each entry of `contract.types` (in key order) whose field is present in the body but has the wrong type. Types are `string`, `number` (any JSON number, not a boolean), `boolean`, `array`, `object` (a JSON object, not an array or null).\n\n`request.body` may be `null` (treat it as `{}`); `required` and `types` may be absent. Return `[]` if the request conforms.",
+    "examples": [
+      {
+        "input": "contract = {\"method\": \"POST\", \"path\": \"/orders\", \"required\": [\"sku\", \"qty\"], \"types\": {\"sku\": \"string\", \"qty\": \"number\"}}, request = {\"method\": \"post\", \"path\": \"/orders\", \"body\": {\"sku\": \"A-1\", \"qty\": 2}}",
+        "output": "[]",
+        "explain": "Method matches case-insensitively and every field is present with the right type."
+      },
+      {
+        "input": "contract = {\"method\": \"POST\", \"path\": \"/orders\", \"required\": [\"sku\", \"qty\"], \"types\": {\"sku\": \"string\", \"qty\": \"number\"}}, request = {\"method\": \"PUT\", \"path\": \"/order\", \"body\": {\"qty\": \"2\"}}",
+        "output": "[\"method: expected POST\", \"path: expected /orders\", \"missing: sku\", \"type: qty should be number\"]"
+      }
+    ],
+    "constraints": [
+      "Field names are plain ASCII strings",
+      "The body is a JSON object or null"
+    ],
+    "hints": [
+      "Do the four checks in order and append to one list; never stop at the first error.",
+      "In Python, `True` is an `int`: exclude booleans explicitly from `number`."
+    ],
+    "starter": {
+      "javascript": "function validateRequest(contract, request) {\n  // your code\n}\n",
+      "python": "def validate_request(contract, request):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function validateRequest(contract, request) {\n  const errs = [];\n  const isType = (v, t) => {\n    if (t === \"string\") return typeof v === \"string\";\n    if (t === \"number\") return typeof v === \"number\";\n    if (t === \"boolean\") return typeof v === \"boolean\";\n    if (t === \"array\") return Array.isArray(v);\n    if (t === \"object\") return v !== null && typeof v === \"object\" && !Array.isArray(v);\n    return false;\n  };\n  if (String(request.method).toUpperCase() !== contract.method) errs.push(`method: expected ${contract.method}`);\n  if (request.path !== contract.path) errs.push(`path: expected ${contract.path}`);\n  const body = request.body || {};\n  const has = (k) => Object.prototype.hasOwnProperty.call(body, k);\n  for (const f of contract.required || []) if (!has(f)) errs.push(`missing: ${f}`);\n  for (const [f, t] of Object.entries(contract.types || {})) if (has(f) && !isType(body[f], t)) errs.push(`type: ${f} should be ${t}`);\n  return errs;\n}\n",
+      "python": "def validate_request(contract, request):\n    def is_type(v, t):\n        if t == \"string\":\n            return isinstance(v, str)\n        if t == \"number\":\n            return isinstance(v, (int, float)) and not isinstance(v, bool)\n        if t == \"boolean\":\n            return isinstance(v, bool)\n        if t == \"array\":\n            return isinstance(v, list)\n        if t == \"object\":\n            return isinstance(v, dict)\n        return False\n\n    errs = []\n    if str(request[\"method\"]).upper() != contract[\"method\"]:\n        errs.append(f\"method: expected {contract['method']}\")\n    if request[\"path\"] != contract[\"path\"]:\n        errs.append(f\"path: expected {contract['path']}\")\n    body = request.get(\"body\") or {}\n    for f in contract.get(\"required\", []):\n        if f not in body:\n            errs.append(f\"missing: {f}\")\n    for f, t in contract.get(\"types\", {}).items():\n        if f in body and not is_type(body[f], t):\n            errs.append(f\"type: {f} should be {t}\")\n    return errs\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "method": "POST",
+            "path": "/orders",
+            "required": [
+              "sku",
+              "qty"
+            ],
+            "types": {
+              "sku": "string",
+              "qty": "number"
+            }
+          },
+          {
+            "method": "post",
+            "path": "/orders",
+            "body": {
+              "sku": "A-1",
+              "qty": 2
+            }
+          }
+        ],
+        "expected": [],
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "method": "POST",
+            "path": "/orders",
+            "required": [
+              "sku",
+              "qty"
+            ],
+            "types": {
+              "sku": "string",
+              "qty": "number"
+            }
+          },
+          {
+            "method": "PUT",
+            "path": "/order",
+            "body": {
+              "qty": "2"
+            }
+          }
+        ],
+        "expected": [
+          "method: expected POST",
+          "path: expected /orders",
+          "missing: sku",
+          "type: qty should be number"
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "method": "GET",
+            "path": "/health"
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "body": null
+          }
+        ],
+        "expected": [],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "POST",
+            "path": "/users",
+            "required": [
+              "email"
+            ],
+            "types": {
+              "email": "string"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/users",
+            "body": null
+          }
+        ],
+        "expected": [
+          "missing: email"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "PATCH",
+            "path": "/users/7",
+            "types": {
+              "active": "boolean",
+              "age": "number"
+            }
+          },
+          {
+            "method": "PATCH",
+            "path": "/users/7",
+            "body": {
+              "active": 1,
+              "age": true
+            }
+          }
+        ],
+        "expected": [
+          "type: active should be boolean",
+          "type: age should be number"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "POST",
+            "path": "/tags",
+            "required": [
+              "tags",
+              "meta"
+            ],
+            "types": {
+              "tags": "array",
+              "meta": "object"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/tags",
+            "body": {
+              "tags": {
+                "a": 1
+              },
+              "meta": []
+            }
+          }
+        ],
+        "expected": [
+          "type: tags should be array",
+          "type: meta should be object"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "POST",
+            "path": "/tags",
+            "required": [
+              "tags",
+              "meta"
+            ],
+            "types": {
+              "tags": "array",
+              "meta": "object"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/tags",
+            "body": {
+              "tags": [],
+              "meta": null
+            }
+          }
+        ],
+        "expected": [
+          "type: meta should be object"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "DELETE",
+            "path": "/items/1",
+            "required": [
+              "reason"
+            ]
+          },
+          {
+            "method": "delete",
+            "path": "/items/1",
+            "body": {
+              "reason": null
+            }
+          }
+        ],
+        "expected": [],
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-02-parse-http",
+    "lesson": "apis-02",
+    "title": "Parse a raw HTTP/1.1 request",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "parseRequest",
+      "python": "parse_request"
+    },
+    "params": [
+      "raw"
+    ],
+    "statement": "Every API call eventually reaches a server as bytes. An HTTP/1.1 request is a request line, header lines, an empty line, then an optional body, all separated by `\\r\\n`.\n\nWrite `parseRequest(raw)` that returns an object with keys `method`, `path`, `query`, `version`, `headers`, `body`:\n\n- The request line is `METHOD SP target SP VERSION`. Split the target at the first `?`: before is `path`; after is the query string.\n- `query` maps each `key=value` pair (split on `&`) to its value. A pair with no `=` maps to `\"\"`. Empty pairs are ignored; if a key repeats, the last one wins. Do not percent-decode.\n- Each header line is `Name: value`. Split at the first `:`, lowercase the name and trim both parts. If a header appears more than once, join the values with `\", \"` in order.\n- The head ends at the first `\\r\\n\\r\\n`; everything after it is `body` (`\"\"` if there is none).",
+    "examples": [
+      {
+        "input": "raw = \"GET /users?page=2&limit=10 HTTP/1.1\\r\\nHost: api.example.com\\r\\nAccept: application/json\\r\\n\\r\\n\"",
+        "output": "{\"body\": \"\", \"headers\": {\"accept\": \"application/json\", \"host\": \"api.example.com\"}, \"method\": \"GET\", \"path\": \"/users\", \"query\": {\"limit\": \"10\", \"page\": \"2\"}, \"version\": \"HTTP/1.1\"}"
+      },
+      {
+        "input": "raw = \"POST /orders HTTP/1.1\\r\\nHost: api.example.com\\r\\nContent-Type: application/json\\r\\nContent-Length: 13\\r\\n\\r\\n{\\\"qty\\\": 2}\"",
+        "output": "{\"body\": \"{\\\"qty\\\": 2}\", \"headers\": {\"content-length\": \"13\", \"content-type\": \"application/json\", \"host\": \"api.example.com\"}, \"method\": \"POST\", \"path\": \"/orders\", \"query\": {}, \"version\": \"HTTP/1.1\"}"
+      }
+    ],
+    "constraints": [
+      "The request line always has exactly three space-separated parts",
+      "Header names are ASCII"
+    ],
+    "hints": [
+      "Split head from body first, at the first blank line, so a body containing `:` or `\\r\\n` is left intact.",
+      "Use split-at-first (`indexOf` / `partition`) for `?`, `=` and `:`, because values may contain them too."
+    ],
+    "starter": {
+      "javascript": "function parseRequest(raw) {\n  // your code\n}\n",
+      "python": "def parse_request(raw):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function parseRequest(raw) {\n  const cut = raw.indexOf(\"\\r\\n\\r\\n\");\n  const head = cut < 0 ? raw : raw.slice(0, cut);\n  const body = cut < 0 ? \"\" : raw.slice(cut + 4);\n  const lines = head.split(\"\\r\\n\");\n  const [method, target, version] = lines[0].split(\" \");\n  const qi = target.indexOf(\"?\");\n  const path = qi < 0 ? target : target.slice(0, qi);\n  const qs = qi < 0 ? \"\" : target.slice(qi + 1);\n  const query = {};\n  for (const pair of qs.split(\"&\")) {\n    if (!pair) continue;\n    const e = pair.indexOf(\"=\");\n    if (e < 0) query[pair] = \"\";\n    else query[pair.slice(0, e)] = pair.slice(e + 1);\n  }\n  const headers = {};\n  for (const line of lines.slice(1)) {\n    if (!line) continue;\n    const c = line.indexOf(\":\");\n    const name = (c < 0 ? line : line.slice(0, c)).trim().toLowerCase();\n    const value = c < 0 ? \"\" : line.slice(c + 1).trim();\n    headers[name] = Object.prototype.hasOwnProperty.call(headers, name) ? headers[name] + \", \" + value : value;\n  }\n  return { method, path, query, version, headers, body };\n}\n",
+      "python": "def parse_request(raw):\n    head, sep, body = raw.partition(\"\\r\\n\\r\\n\")\n    lines = head.split(\"\\r\\n\")\n    method, target, version = lines[0].split(\" \")\n    path, _, qs = target.partition(\"?\")\n    query = {}\n    for pair in qs.split(\"&\"):\n        if not pair:\n            continue\n        k, _, v = pair.partition(\"=\")\n        query[k] = v\n    headers = {}\n    for line in lines[1:]:\n        if not line:\n            continue\n        name, _, value = line.partition(\":\")\n        name, value = name.strip().lower(), value.strip()\n        headers[name] = headers[name] + \", \" + value if name in headers else value\n    return {\"method\": method, \"path\": path, \"query\": query, \"version\": version, \"headers\": headers, \"body\": body}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          "GET /users?page=2&limit=10 HTTP/1.1\r\nHost: api.example.com\r\nAccept: application/json\r\n\r\n"
+        ],
+        "expected": {
+          "body": "",
+          "headers": {
+            "accept": "application/json",
+            "host": "api.example.com"
+          },
+          "method": "GET",
+          "path": "/users",
+          "query": {
+            "limit": "10",
+            "page": "2"
+          },
+          "version": "HTTP/1.1"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          "POST /orders HTTP/1.1\r\nHost: api.example.com\r\nContent-Type: application/json\r\nContent-Length: 13\r\n\r\n{\"qty\": 2}"
+        ],
+        "expected": {
+          "body": "{\"qty\": 2}",
+          "headers": {
+            "content-length": "13",
+            "content-type": "application/json",
+            "host": "api.example.com"
+          },
+          "method": "POST",
+          "path": "/orders",
+          "query": {},
+          "version": "HTTP/1.1"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          "GET / HTTP/1.1\r\nHost: x\r\n\r\n"
+        ],
+        "expected": {
+          "body": "",
+          "headers": {
+            "host": "x"
+          },
+          "method": "GET",
+          "path": "/",
+          "query": {},
+          "version": "HTTP/1.1"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "GET /search?q=a=b&flag&&q2= HTTP/1.1\r\nHost: x\r\n\r\n"
+        ],
+        "expected": {
+          "body": "",
+          "headers": {
+            "host": "x"
+          },
+          "method": "GET",
+          "path": "/search",
+          "query": {
+            "flag": "",
+            "q": "a=b",
+            "q2": ""
+          },
+          "version": "HTTP/1.1"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "GET /a?x=1&x=2 HTTP/1.1\r\nCache-Control: no-cache\r\ncache-control: no-store\r\nACCEPT:   text/html  \r\n\r\n"
+        ],
+        "expected": {
+          "body": "",
+          "headers": {
+            "accept": "text/html",
+            "cache-control": "no-cache, no-store"
+          },
+          "method": "GET",
+          "path": "/a",
+          "query": {
+            "x": "2"
+          },
+          "version": "HTTP/1.1"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "PUT /files/1 HTTP/1.1\r\nHost: x\r\n\r\nline1\r\n\r\nline2: not a header"
+        ],
+        "expected": {
+          "body": "line1\r\n\r\nline2: not a header",
+          "headers": {
+            "host": "x"
+          },
+          "method": "PUT",
+          "path": "/files/1",
+          "query": {},
+          "version": "HTTP/1.1"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "DELETE /items/9 HTTP/2\r\nAuthorization: Bearer a:b:c\r\n\r\n"
+        ],
+        "expected": {
+          "body": "",
+          "headers": {
+            "authorization": "Bearer a:b:c"
+          },
+          "method": "DELETE",
+          "path": "/items/9",
+          "query": {},
+          "version": "HTTP/2"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "OPTIONS * HTTP/1.1\r\nHost: x"
+        ],
+        "expected": {
+          "body": "",
+          "headers": {
+            "host": "x"
+          },
+          "method": "OPTIONS",
+          "path": "*",
+          "query": {},
+          "version": "HTTP/1.1"
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-03-method-semantics",
+    "lesson": "apis-03",
+    "title": "Safe and idempotent methods",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "classifyMethods",
+      "python": "classify_methods"
+    },
+    "params": [
+      "methods"
+    ],
+    "statement": "HTTP method semantics drive caching, retries and proxies. A **safe** method has no intended side effects (a crawler may call it freely). An **idempotent** method has the same effect on the server whether it is sent once or many times, so a client may retry it after a timeout.\n\nWrite `classifyMethods(methods)` that sorts method names into four buckets and returns `{safe, idempotent, neither, unknown}`:\n\n- `safe`: GET, HEAD, OPTIONS, TRACE (all safe methods are also idempotent).\n- `idempotent`: idempotent but **not** safe: PUT, DELETE.\n- `neither`: POST, PATCH, CONNECT.\n- `unknown`: anything else.\n\nNormalise each name to uppercase before classifying. Keep the input order inside each bucket and drop repeats (after normalising).",
+    "examples": [
+      {
+        "input": "methods = [\"GET\", \"POST\", \"PUT\", \"DELETE\", \"PATCH\"]",
+        "output": "{\"idempotent\": [\"PUT\", \"DELETE\"], \"neither\": [\"POST\", \"PATCH\"], \"safe\": [\"GET\"], \"unknown\": []}"
+      },
+      {
+        "input": "methods = [\"get\", \"Get\", \"HEAD\", \"purge\"]",
+        "output": "{\"idempotent\": [], \"neither\": [], \"safe\": [\"GET\", \"HEAD\"], \"unknown\": [\"PURGE\"]}"
+      }
+    ],
+    "constraints": [
+      "0 <= methods.length <= 20"
+    ],
+    "hints": [
+      "Two sets (safe, idempotent-not-safe, neither) and a `seen` set are all you need."
+    ],
+    "starter": {
+      "javascript": "function classifyMethods(methods) {\n  // your code\n}\n",
+      "python": "def classify_methods(methods):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function classifyMethods(methods) {\n  const SAFE = new Set([\"GET\", \"HEAD\", \"OPTIONS\", \"TRACE\"]);\n  const IDEM = new Set([\"PUT\", \"DELETE\"]);\n  const NEITHER = new Set([\"POST\", \"PATCH\", \"CONNECT\"]);\n  const out = { safe: [], idempotent: [], neither: [], unknown: [] };\n  const seen = new Set();\n  for (const m of methods) {\n    const u = m.toUpperCase();\n    if (seen.has(u)) continue;\n    seen.add(u);\n    if (SAFE.has(u)) out.safe.push(u);\n    else if (IDEM.has(u)) out.idempotent.push(u);\n    else if (NEITHER.has(u)) out.neither.push(u);\n    else out.unknown.push(u);\n  }\n  return out;\n}\n",
+      "python": "def classify_methods(methods):\n    safe = {\"GET\", \"HEAD\", \"OPTIONS\", \"TRACE\"}\n    idem = {\"PUT\", \"DELETE\"}\n    neither = {\"POST\", \"PATCH\", \"CONNECT\"}\n    out = {\"safe\": [], \"idempotent\": [], \"neither\": [], \"unknown\": []}\n    seen = set()\n    for m in methods:\n        u = m.upper()\n        if u in seen:\n            continue\n        seen.add(u)\n        if u in safe:\n            out[\"safe\"].append(u)\n        elif u in idem:\n            out[\"idempotent\"].append(u)\n        elif u in neither:\n            out[\"neither\"].append(u)\n        else:\n            out[\"unknown\"].append(u)\n    return out\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "PATCH"
+          ]
+        ],
+        "expected": {
+          "idempotent": [
+            "PUT",
+            "DELETE"
+          ],
+          "neither": [
+            "POST",
+            "PATCH"
+          ],
+          "safe": [
+            "GET"
+          ],
+          "unknown": []
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            "get",
+            "Get",
+            "HEAD",
+            "purge"
+          ]
+        ],
+        "expected": {
+          "idempotent": [],
+          "neither": [],
+          "safe": [
+            "GET",
+            "HEAD"
+          ],
+          "unknown": [
+            "PURGE"
+          ]
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "idempotent": [],
+          "neither": [],
+          "safe": [],
+          "unknown": []
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "OPTIONS",
+            "TRACE",
+            "CONNECT",
+            "LINK"
+          ]
+        ],
+        "expected": {
+          "idempotent": [],
+          "neither": [
+            "CONNECT"
+          ],
+          "safe": [
+            "OPTIONS",
+            "TRACE"
+          ],
+          "unknown": [
+            "LINK"
+          ]
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "delete",
+            "put",
+            "post",
+            "patch",
+            "head"
+          ]
+        ],
+        "expected": {
+          "idempotent": [
+            "DELETE",
+            "PUT"
+          ],
+          "neither": [
+            "POST",
+            "PATCH"
+          ],
+          "safe": [
+            "HEAD"
+          ],
+          "unknown": []
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "PATCH",
+            "patch",
+            "PATCH"
+          ]
+        ],
+        "expected": {
+          "idempotent": [],
+          "neither": [
+            "PATCH"
+          ],
+          "safe": [],
+          "unknown": []
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "FETCH",
+            "QUERY",
+            "get"
+          ]
+        ],
+        "expected": {
+          "idempotent": [],
+          "neither": [],
+          "safe": [
+            "GET"
+          ],
+          "unknown": [
+            "FETCH",
+            "QUERY"
+          ]
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-04-pick-status",
+    "lesson": "apis-04",
+    "title": "Pick the right status code",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "pickStatus",
+      "python": "pick_status"
+    },
+    "params": [
+      "s"
+    ],
+    "statement": "Status codes are the first thing every client, proxy and dashboard reads. Write `pickStatus(s)` that maps a scenario object to the single best status code. Check the rules **in this order** and return the first that applies:\n\n- `rateLimited` is true → `429`\n- `malformedBody` is true (unparseable JSON) → `400`\n- `authenticated` is false (no or bad credentials) → `401`\n- `authorized` is false (known caller, not allowed) → `403`\n- `found` is false → `404`\n- `methodAllowed` is false → `405`\n- `conflict` is true (version or state conflict) → `409`\n- `invalid` is true (well-formed but fails validation) → `422`\n\nOtherwise the request succeeded:\n\n- `async` is true (work queued, not done) → `202`\n- `method` is `POST` and `created` is true → `201`\n- `method` is `DELETE`, or `noContent` is true → `204`\n- otherwise → `200`\n\nMissing boolean keys take their \"happy\" default: `authenticated`, `authorized`, `found`, `methodAllowed` default to true; the others to false.",
+    "examples": [
+      {
+        "input": "s = {\"method\": \"POST\", \"created\": true}",
+        "output": "201",
+        "explain": "A POST that created a resource: 201 Created (with a Location header in real life)."
+      },
+      {
+        "input": "s = {\"method\": \"GET\", \"authenticated\": true, \"authorized\": false}",
+        "output": "403",
+        "explain": "Authenticated but not permitted: 403, not 401."
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Write the rules as an ordered list of (condition, code) and return on the first hit.",
+      "Be careful with defaults: a missing `authenticated` means true, not false."
+    ],
+    "starter": {
+      "javascript": "function pickStatus(s) {\n  // your code\n}\n",
+      "python": "def pick_status(s):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function pickStatus(s) {\n  if (s.rateLimited === true) return 429;\n  if (s.malformedBody === true) return 400;\n  if (s.authenticated === false) return 401;\n  if (s.authorized === false) return 403;\n  if (s.found === false) return 404;\n  if (s.methodAllowed === false) return 405;\n  if (s.conflict === true) return 409;\n  if (s.invalid === true) return 422;\n  if (s.async === true) return 202;\n  if (s.method === \"POST\" && s.created === true) return 201;\n  if (s.method === \"DELETE\" || s.noContent === true) return 204;\n  return 200;\n}\n",
+      "python": "def pick_status(s):\n    if s.get(\"rateLimited\") is True:\n        return 429\n    if s.get(\"malformedBody\") is True:\n        return 400\n    if s.get(\"authenticated\") is False:\n        return 401\n    if s.get(\"authorized\") is False:\n        return 403\n    if s.get(\"found\") is False:\n        return 404\n    if s.get(\"methodAllowed\") is False:\n        return 405\n    if s.get(\"conflict\") is True:\n        return 409\n    if s.get(\"invalid\") is True:\n        return 422\n    if s.get(\"async\") is True:\n        return 202\n    if s.get(\"method\") == \"POST\" and s.get(\"created\") is True:\n        return 201\n    if s.get(\"method\") == \"DELETE\" or s.get(\"noContent\") is True:\n        return 204\n    return 200\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "method": "POST",
+            "created": true
+          }
+        ],
+        "expected": 201,
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "method": "GET",
+            "authenticated": true,
+            "authorized": false
+          }
+        ],
+        "expected": 403,
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "method": "GET"
+          }
+        ],
+        "expected": 200,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "POST",
+            "authenticated": false,
+            "malformedBody": true
+          }
+        ],
+        "expected": 400,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "DELETE"
+          }
+        ],
+        "expected": 204,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "PUT",
+            "conflict": true,
+            "invalid": true
+          }
+        ],
+        "expected": 409,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "POST",
+            "invalid": true
+          }
+        ],
+        "expected": 422,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "POST",
+            "async": true,
+            "created": true
+          }
+        ],
+        "expected": 202,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "GET",
+            "found": false,
+            "authorized": false
+          }
+        ],
+        "expected": 403,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "PATCH",
+            "methodAllowed": false
+          }
+        ],
+        "expected": 405,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "GET",
+            "rateLimited": true,
+            "authenticated": false
+          }
+        ],
+        "expected": 429,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "method": "PUT",
+            "noContent": true
+          }
+        ],
+        "expected": 204,
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-05-content-negotiation",
+    "lesson": "apis-05",
+    "title": "Content negotiation with Accept",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "negotiate",
+      "python": "negotiate"
+    },
+    "params": [
+      "headers",
+      "available"
+    ],
+    "statement": "Header names are case-insensitive and a header may be sent more than once. The `Accept` header lists media ranges the client can handle, each with an optional quality `q` (default 1).\n\nWrite `negotiate(headers, available)` where `headers` is a list of `[name, value]` pairs and `available` is the server's list of media types in preference order. Return the type to send, or `null` (the server then answers `406 Not Acceptable`).\n\n- Combine all `Accept` headers (any case) by joining their values with `\",\"`. If there is none, return `available[0]` (or `null` if `available` is empty).\n- Split on `,`; each range is `type/subtype` followed by `;`-separated parameters. Compare types case-insensitively. A `q` that is not a number counts as 0.\n- For each available type, use the `q` of the **most specific** range that matches it: exact `type/subtype` beats `type/*`, which beats `*/*`. If two ranges are equally specific, the first one wins.\n- Return the available type with the highest `q` that is greater than 0; ties go to the earlier type in `available`. Return it spelled exactly as in `available`.",
+    "examples": [
+      {
+        "input": "headers = [[\"Accept\", \"text/html;q=0.5, application/json\"]], available = [\"text/html\", \"application/json\"]",
+        "output": "\"application/json\"",
+        "explain": "json has q=1, html q=0.5."
+      },
+      {
+        "input": "headers = [[\"Host\", \"x\"]], available = [\"application/json\", \"text/csv\"]",
+        "output": "\"application/json\"",
+        "explain": "No Accept header: the server's first choice."
+      }
+    ],
+    "constraints": [
+      "q values are decimal numbers between 0 and 1 when valid"
+    ],
+    "hints": [
+      "Parse the ranges once into (range, q) pairs, then score each available type.",
+      "Specificity is 2 for exact, 1 for `type/*`, 0 for `*/*`; keep the q of the highest specificity seen.",
+      "`text/html;q=0` explicitly refuses html even if `*/*` is present, because the exact range is more specific."
+    ],
+    "starter": {
+      "javascript": "function negotiate(headers, available) {\n  // your code\n}\n",
+      "python": "def negotiate(headers, available):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function negotiate(headers, available) {\n  const accept = headers.filter(([n]) => n.toLowerCase() === \"accept\").map(([, v]) => v);\n  if (accept.length === 0) return available.length ? available[0] : null;\n  const ranges = [];\n  for (let part of accept.join(\",\").split(\",\")) {\n    part = part.trim();\n    if (!part) continue;\n    const bits = part.split(\";\").map((b) => b.trim());\n    let q = 1;\n    for (const b of bits.slice(1)) {\n      const e = b.indexOf(\"=\");\n      const k = (e < 0 ? b : b.slice(0, e)).trim().toLowerCase();\n      if (k === \"q\") {\n        const v = e < 0 ? \"\" : b.slice(e + 1).trim();\n        const n = v === \"\" ? NaN : Number(v);\n        q = Number.isNaN(n) ? 0 : n;\n      }\n    }\n    ranges.push([bits[0].toLowerCase(), q]);\n  }\n  let best = null, bestQ = 0;\n  for (const t of available) {\n    const lt = t.toLowerCase();\n    const tt = lt.split(\"/\")[0];\n    let spec = -1, q = 0;\n    for (const [mt, rq] of ranges) {\n      const slash = mt.indexOf(\"/\");\n      const rt = slash < 0 ? mt : mt.slice(0, slash), rs = slash < 0 ? \"\" : mt.slice(slash + 1);\n      let s;\n      if (mt === lt) s = 2;\n      else if (rs === \"*\" && rt === tt) s = 1;\n      else if (mt === \"*/*\") s = 0;\n      else continue;\n      if (s > spec) { spec = s; q = rq; }\n    }\n    if (q > bestQ) { best = t; bestQ = q; }\n  }\n  return best;\n}\n",
+      "python": "def negotiate(headers, available):\n    accept = [v for n, v in headers if n.lower() == \"accept\"]\n    if not accept:\n        return available[0] if available else None\n    ranges = []\n    for part in \",\".join(accept).split(\",\"):\n        part = part.strip()\n        if not part:\n            continue\n        bits = [b.strip() for b in part.split(\";\")]\n        q = 1.0\n        for b in bits[1:]:\n            k, _, v = b.partition(\"=\")\n            if k.strip().lower() == \"q\":\n                try:\n                    q = float(v.strip())\n                except ValueError:\n                    q = 0.0\n        ranges.append((bits[0].lower(), q))\n    best, best_q = None, 0.0\n    for t in available:\n        lt = t.lower()\n        tt = lt.split(\"/\")[0]\n        spec, q = -1, 0.0\n        for mt, rq in ranges:\n            rt, _, rs = mt.partition(\"/\")\n            if mt == lt:\n                s = 2\n            elif rs == \"*\" and rt == tt:\n                s = 1\n            elif mt == \"*/*\":\n                s = 0\n            else:\n                continue\n            if s > spec:\n                spec, q = s, rq\n        if q > best_q:\n            best, best_q = t, q\n    return best\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "Accept",
+              "text/html;q=0.5, application/json"
+            ]
+          ],
+          [
+            "text/html",
+            "application/json"
+          ]
+        ],
+        "expected": "application/json",
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "Host",
+              "x"
+            ]
+          ],
+          [
+            "application/json",
+            "text/csv"
+          ]
+        ],
+        "expected": "application/json",
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "accept",
+              "image/png"
+            ]
+          ],
+          [
+            "application/json",
+            "text/html"
+          ]
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "ACCEPT",
+              "*/*;q=0.1"
+            ],
+            [
+              "Accept",
+              "text/*;q=0.8"
+            ]
+          ],
+          [
+            "application/json",
+            "text/csv"
+          ]
+        ],
+        "expected": "text/csv",
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "Accept",
+              "*/*, text/html;q=0"
+            ]
+          ],
+          [
+            "text/html",
+            "application/xml"
+          ]
+        ],
+        "expected": "application/xml",
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "Accept",
+              "application/json;q=0.9, application/xml;q=0.9"
+            ]
+          ],
+          [
+            "application/xml",
+            "application/json"
+          ]
+        ],
+        "expected": "application/xml",
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "Accept",
+              "Application/JSON"
+            ]
+          ],
+          [
+            "application/json"
+          ]
+        ],
+        "expected": "application/json",
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "Accept",
+              "text/csv;q=abc, text/plain;q=0.3"
+            ]
+          ],
+          [
+            "text/csv",
+            "text/plain"
+          ]
+        ],
+        "expected": "text/plain",
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "Accept",
+              "application/json"
+            ]
+          ],
+          []
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "Accept",
+              "text/html;level=1;q=0.7, */*;q=0.2"
+            ]
+          ],
+          [
+            "application/json",
+            "text/html"
+          ]
+        ],
+        "expected": "text/html",
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-06-route-matcher",
+    "lesson": "apis-06",
+    "title": "REST route matcher with 404 vs 405",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "matchRoute",
+      "python": "match_route"
+    },
+    "params": [
+      "routes",
+      "method",
+      "path"
+    ],
+    "statement": "REST models the API as resources addressed by URIs, with the method saying what to do. A router turns `(method, path)` into a handler and must distinguish two failure modes: no resource at that URI (`404 Not Found`) and a resource that exists but does not support that method (`405 Method Not Allowed`, which must list the allowed methods).\n\nWrite `matchRoute(routes, method, path)`. `routes` is a list of `[METHOD, pattern, name]`; a pattern segment starting with `:` captures that path segment as a parameter.\n\n- Ignore anything after `?` in `path`, and ignore empty segments (so `/users/` equals `/users` and `//a` equals `/a`).\n- A pattern matches when it has the same number of segments and every literal segment is equal (case-sensitive).\n- Routes are tried in order; the first route whose pattern matches **and** whose method equals the request method (uppercased) wins: return `{status: 200, route: name, params}`.\n- If some patterns matched but none with that method, return `{status: 405, allow: [...]}` with the distinct allowed methods sorted alphabetically.\n- Otherwise return `{status: 404}`.",
+    "examples": [
+      {
+        "input": "routes = [[\"GET\", \"/users\", \"listUsers\"], [\"POST\", \"/users\", \"createUser\"], [\"GET\", \"/users/:id\", \"getUser\"]], method = \"GET\", path = \"/users/42\"",
+        "output": "{\"params\": {\"id\": \"42\"}, \"route\": \"getUser\", \"status\": 200}"
+      },
+      {
+        "input": "routes = [[\"GET\", \"/users\", \"listUsers\"], [\"POST\", \"/users\", \"createUser\"], [\"GET\", \"/users/:id\", \"getUser\"]], method = \"DELETE\", path = \"/users\"",
+        "output": "{\"allow\": [\"GET\", \"POST\"], \"status\": 405}"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Split both into non-empty segments, then compare segment by segment.",
+      "Collect methods of path-matching routes in a set while you scan; only use it if no route fully matches."
+    ],
+    "starter": {
+      "javascript": "function matchRoute(routes, method, path) {\n  // your code\n}\n",
+      "python": "def match_route(routes, method, path):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function matchRoute(routes, method, path) {\n  const segs = path.split(\"?\")[0].split(\"/\").filter(Boolean);\n  const want = method.toUpperCase();\n  const allow = new Set();\n  for (const [m, pattern, name] of routes) {\n    const ps = pattern.split(\"/\").filter(Boolean);\n    if (ps.length !== segs.length) continue;\n    const params = {};\n    let ok = true;\n    for (let i = 0; i < ps.length; i++) {\n      if (ps[i].startsWith(\":\")) params[ps[i].slice(1)] = segs[i];\n      else if (ps[i] !== segs[i]) { ok = false; break; }\n    }\n    if (!ok) continue;\n    if (m === want) return { status: 200, route: name, params };\n    allow.add(m);\n  }\n  if (allow.size) return { status: 405, allow: [...allow].sort() };\n  return { status: 404 };\n}\n",
+      "python": "def match_route(routes, method, path):\n    segs = [s for s in path.split(\"?\")[0].split(\"/\") if s]\n    want = method.upper()\n    allow = set()\n    for m, pattern, name in routes:\n        ps = [s for s in pattern.split(\"/\") if s]\n        if len(ps) != len(segs):\n            continue\n        params = {}\n        ok = True\n        for p, s in zip(ps, segs):\n            if p.startswith(\":\"):\n                params[p[1:]] = s\n            elif p != s:\n                ok = False\n                break\n        if not ok:\n            continue\n        if m == want:\n            return {\"status\": 200, \"route\": name, \"params\": params}\n        allow.add(m)\n    if allow:\n        return {\"status\": 405, \"allow\": sorted(allow)}\n    return {\"status\": 404}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users",
+              "listUsers"
+            ],
+            [
+              "POST",
+              "/users",
+              "createUser"
+            ],
+            [
+              "GET",
+              "/users/:id",
+              "getUser"
+            ]
+          ],
+          "GET",
+          "/users/42"
+        ],
+        "expected": {
+          "params": {
+            "id": "42"
+          },
+          "route": "getUser",
+          "status": 200
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users",
+              "listUsers"
+            ],
+            [
+              "POST",
+              "/users",
+              "createUser"
+            ],
+            [
+              "GET",
+              "/users/:id",
+              "getUser"
+            ]
+          ],
+          "DELETE",
+          "/users"
+        ],
+        "expected": {
+          "allow": [
+            "GET",
+            "POST"
+          ],
+          "status": 405
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users",
+              "listUsers"
+            ]
+          ],
+          "GET",
+          "/orders"
+        ],
+        "expected": {
+          "status": 404
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users/:uid/orders/:oid",
+              "getOrder"
+            ]
+          ],
+          "get",
+          "/users/7/orders/99?expand=items"
+        ],
+        "expected": {
+          "params": {
+            "oid": "99",
+            "uid": "7"
+          },
+          "route": "getOrder",
+          "status": 200
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users/me",
+              "me"
+            ],
+            [
+              "GET",
+              "/users/:id",
+              "getUser"
+            ]
+          ],
+          "GET",
+          "/users/me"
+        ],
+        "expected": {
+          "params": {},
+          "route": "me",
+          "status": 200
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/users/:id",
+              "getUser"
+            ],
+            [
+              "GET",
+              "/users/me",
+              "me"
+            ]
+          ],
+          "GET",
+          "/users/me/"
+        ],
+        "expected": {
+          "params": {
+            "id": "me"
+          },
+          "route": "getUser",
+          "status": 200
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "PUT",
+              "/items/:id",
+              "put"
+            ],
+            [
+              "PATCH",
+              "/items/:id",
+              "patch"
+            ],
+            [
+              "DELETE",
+              "/items/:id",
+              "del"
+            ],
+            [
+              "PUT",
+              "/items/:id",
+              "put2"
+            ]
+          ],
+          "POST",
+          "/items/3"
+        ],
+        "expected": {
+          "allow": [
+            "DELETE",
+            "PATCH",
+            "PUT"
+          ],
+          "status": 405
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/",
+              "root"
+            ]
+          ],
+          "GET",
+          "/"
+        ],
+        "expected": {
+          "params": {},
+          "route": "root",
+          "status": 200
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/Users",
+              "upper"
+            ]
+          ],
+          "GET",
+          "/users"
+        ],
+        "expected": {
+          "status": 404
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            [
+              "GET",
+              "/a/:x",
+              "ax"
+            ],
+            [
+              "POST",
+              "/a/b",
+              "ab"
+            ]
+          ],
+          "POST",
+          "//a//b"
+        ],
+        "expected": {
+          "params": {},
+          "route": "ab",
+          "status": 200
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-07-idempotency-store",
+    "lesson": "apis-07",
+    "title": "Idempotency-Key store",
+    "difficulty": "Medium",
+    "kind": "class",
+    "class": {
+      "javascript": "IdempotencyStore",
+      "python": "IdempotencyStore"
+    },
+    "statement": "POST is not idempotent, yet a client whose request timed out needs to retry it without charging a card twice. The standard fix (used by Stripe and in the IETF `Idempotency-Key` draft) is: the client sends a unique key with the request; the server stores the response under that key and **replays** it for any retry.\n\nImplement class `IdempotencyStore`:\n\n- `new IdempotencyStore(ttl)`: keys are remembered for `ttl` seconds.\n- `handle(key, payload, t)` processes a \"create\" request at time `t` (seconds, non-decreasing) and returns a response object:\n  - If `key` is `null`, always create: return `{status: 201, id, replayed: false}`. Ids are 1, 2, 3, … across the whole store.\n  - If `key` was stored at time `t0` with `t - t0 < ttl`: if `payload` equals the stored payload, replay `{status: 201, id: <same id>, replayed: true}`; if it differs, return `{status: 422, error: \"key reused with different payload\"}` (nothing is created).\n  - Otherwise (new or expired key) create a resource and store `(t, payload, id)` under the key.\n\nPayloads are strings (think: a hash of the body).",
+    "examples": [
+      {
+        "input": "IdempotencyStore(60) → handle(\"k1\", \"pay $10\", 0) → handle(\"k1\", \"pay $10\", 5) → handle(\"k2\", \"pay $10\", 6)",
+        "output": "[null, {\"id\": 1, \"replayed\": false, \"status\": 201}, {\"id\": 1, \"replayed\": true, \"status\": 201}, {\"id\": 2, \"replayed\": false, \"status\": 201}]"
+      },
+      {
+        "input": "IdempotencyStore(60) → handle(\"k1\", \"pay $10\", 0) → handle(\"k1\", \"pay $99\", 1) → handle(\"k1\", \"pay $10\", 2)",
+        "output": "[null, {\"id\": 1, \"replayed\": false, \"status\": 201}, {\"error\": \"key reused with different payload\", \"status\": 422}, {\"id\": 1, \"replayed\": true, \"status\": 201}]"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "A map from key to {t, payload, id} plus a single counter is enough.",
+      "Only successful creations are stored; a 422 does not refresh the key's timestamp."
+    ],
+    "starter": {
+      "javascript": "class IdempotencyStore {\n  constructor(ttl) {\n    // your code\n  }\n  handle(key, payload, t) {\n    // your code\n  }\n}\n",
+      "python": "class IdempotencyStore:\n    def __init__(self, ttl):\n        # your code\n        pass\n\n    def handle(self, key, payload, t):\n        # your code\n        pass\n"
+    },
+    "solution": {
+      "javascript": "class IdempotencyStore {\n  constructor(ttl) { this.ttl = ttl; this.saved = new Map(); this.nextId = 1; }\n  handle(key, payload, t) {\n    if (key !== null && key !== undefined) {\n      const hit = this.saved.get(key);\n      if (hit && t - hit.t < this.ttl) {\n        if (hit.payload !== payload) return { status: 422, error: \"key reused with different payload\" };\n        return { status: 201, id: hit.id, replayed: true };\n      }\n    }\n    const id = this.nextId++;\n    if (key !== null && key !== undefined) this.saved.set(key, { t, payload, id });\n    return { status: 201, id, replayed: false };\n  }\n}\n",
+      "python": "class IdempotencyStore:\n    def __init__(self, ttl):\n        self.ttl = ttl\n        self.saved = {}\n        self.next_id = 1\n\n    def handle(self, key, payload, t):\n        if key is not None:\n            hit = self.saved.get(key)\n            if hit and t - hit[\"t\"] < self.ttl:\n                if hit[\"payload\"] != payload:\n                    return {\"status\": 422, \"error\": \"key reused with different payload\"}\n                return {\"status\": 201, \"id\": hit[\"id\"], \"replayed\": True}\n        rid = self.next_id\n        self.next_id += 1\n        if key is not None:\n            self.saved[key] = {\"t\": t, \"payload\": payload, \"id\": rid}\n        return {\"status\": 201, \"id\": rid, \"replayed\": False}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "ops": [
+          [
+            "IdempotencyStore",
+            60
+          ],
+          [
+            "handle",
+            "k1",
+            "pay $10",
+            0
+          ],
+          [
+            "handle",
+            "k1",
+            "pay $10",
+            5
+          ],
+          [
+            "handle",
+            "k2",
+            "pay $10",
+            6
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "id": 1,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 1,
+            "replayed": true,
+            "status": 201
+          },
+          {
+            "id": 2,
+            "replayed": false,
+            "status": 201
+          }
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "IdempotencyStore",
+            60
+          ],
+          [
+            "handle",
+            "k1",
+            "pay $10",
+            0
+          ],
+          [
+            "handle",
+            "k1",
+            "pay $99",
+            1
+          ],
+          [
+            "handle",
+            "k1",
+            "pay $10",
+            2
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "id": 1,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "error": "key reused with different payload",
+            "status": 422
+          },
+          {
+            "id": 1,
+            "replayed": true,
+            "status": 201
+          }
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "IdempotencyStore",
+            10
+          ],
+          [
+            "handle",
+            null,
+            "a",
+            0
+          ],
+          [
+            "handle",
+            null,
+            "a",
+            0
+          ],
+          [
+            "handle",
+            null,
+            "a",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "id": 1,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 2,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 3,
+            "replayed": false,
+            "status": 201
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "IdempotencyStore",
+            10
+          ],
+          [
+            "handle",
+            "k",
+            "a",
+            0
+          ],
+          [
+            "handle",
+            "k",
+            "a",
+            9
+          ],
+          [
+            "handle",
+            "k",
+            "a",
+            10
+          ],
+          [
+            "handle",
+            "k",
+            "a",
+            15
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "id": 1,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 1,
+            "replayed": true,
+            "status": 201
+          },
+          {
+            "id": 2,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 2,
+            "replayed": true,
+            "status": 201
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "IdempotencyStore",
+            30
+          ],
+          [
+            "handle",
+            "a",
+            "x",
+            0
+          ],
+          [
+            "handle",
+            "b",
+            "y",
+            1
+          ],
+          [
+            "handle",
+            "a",
+            "x",
+            2
+          ],
+          [
+            "handle",
+            "b",
+            "x",
+            3
+          ],
+          [
+            "handle",
+            null,
+            "x",
+            4
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "id": 1,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 2,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 1,
+            "replayed": true,
+            "status": 201
+          },
+          {
+            "error": "key reused with different payload",
+            "status": 422
+          },
+          {
+            "id": 3,
+            "replayed": false,
+            "status": 201
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "IdempotencyStore",
+            5
+          ],
+          [
+            "handle",
+            "k",
+            "p",
+            0
+          ],
+          [
+            "handle",
+            "k",
+            "q",
+            6
+          ],
+          [
+            "handle",
+            "k",
+            "p",
+            7
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "id": 1,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 2,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "error": "key reused with different payload",
+            "status": 422
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "IdempotencyStore",
+            1
+          ],
+          [
+            "handle",
+            "z",
+            "p",
+            100
+          ],
+          [
+            "handle",
+            "z",
+            "p",
+            100
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "id": 1,
+            "replayed": false,
+            "status": 201
+          },
+          {
+            "id": 1,
+            "replayed": true,
+            "status": 201
+          }
+        ],
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-08-stateless-token",
+    "lesson": "apis-08",
+    "title": "Verify a stateless signed token",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "verifyToken",
+      "python": "verify_token"
+    },
+    "params": [
+      "token",
+      "secret",
+      "now"
+    ],
+    "statement": "A stateless server keeps no session table: every request carries everything needed to authenticate it. Signed tokens (JWT is the famous one) make that safe: the server can verify the token with a secret and trust the claims inside without a database lookup.\n\nOur toy token is `user|role|exp.sig`:\n\n- `payload` is `user|role|exp`, where `exp` is a Unix time (digits only).\n- `sig` is the decimal string of `checksum(payload + \".\" + secret)`, where `checksum(s)` is the sum over every character of `(index + 1) * charCode`, taken modulo `1000003`. (Real systems use HMAC-SHA256; the protocol is the same.)\n\nWrite `verifyToken(token, secret, now)` returning:\n\n- `{valid: false, reason: \"malformed\"}` if the token has no `.`, the part before the **last** `.` does not split on `|` into exactly 3 parts, or `exp` or `sig` is not a non-empty string of digits `0-9`.\n- `{valid: false, reason: \"bad signature\"}` if the signature does not match. Check this **before** expiry: never trust a claim you have not verified.\n- `{valid: false, reason: \"expired\"}` if `now >= exp`.\n- otherwise `{valid: true, user, role}`.",
+    "examples": [
+      {
+        "input": "token = \"alice|admin|2000.24376\", secret = \"s3cret\", now = 1500",
+        "output": "{\"role\": \"admin\", \"user\": \"alice\", \"valid\": true}",
+        "explain": "Signature checks out and now < exp."
+      },
+      {
+        "input": "token = \"alice|admin|2000.24376\", secret = \"s3cret\", now = 2000",
+        "output": "{\"reason\": \"expired\", \"valid\": false}",
+        "explain": "Expiry is exclusive: at `now == exp` the token is dead."
+      }
+    ],
+    "constraints": [
+      "Tokens and secrets are ASCII",
+      "0 <= now < 10^10"
+    ],
+    "hints": [
+      "Split at the last `.` (`lastIndexOf` / `rpartition`): the user name may contain dots.",
+      "Compare the signature as a number or as a canonical string, consistently; `0042` is not the same as `42` if you compare strings."
+    ],
+    "starter": {
+      "javascript": "function verifyToken(token, secret, now) {\n  // your code\n}\n",
+      "python": "def verify_token(token, secret, now):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function verifyToken(token, secret, now) {\n  const checksum = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h + (i + 1) * s.charCodeAt(i)) % 1000003; return h; };\n  const bad = (reason) => ({ valid: false, reason });\n  const dot = token.lastIndexOf(\".\");\n  if (dot < 0) return bad(\"malformed\");\n  const payload = token.slice(0, dot), sig = token.slice(dot + 1);\n  const parts = payload.split(\"|\");\n  const digits = /^[0-9]+$/;\n  if (parts.length !== 3 || !digits.test(parts[2]) || !digits.test(sig)) return bad(\"malformed\");\n  if (String(checksum(payload + \".\" + secret)) !== sig) return bad(\"bad signature\");\n  if (now >= Number(parts[2])) return bad(\"expired\");\n  return { valid: true, user: parts[0], role: parts[1] };\n}\n",
+      "python": "import re\n\n\ndef verify_token(token, secret, now):\n    def checksum(s):\n        h = 0\n        for i, ch in enumerate(s):\n            h = (h + (i + 1) * ord(ch)) % 1000003\n        return h\n\n    def bad(reason):\n        return {\"valid\": False, \"reason\": reason}\n\n    payload, dot, sig = token.rpartition(\".\")\n    if not dot:\n        return bad(\"malformed\")\n    parts = payload.split(\"|\")\n    digits = re.compile(r\"[0-9]+\")\n    if len(parts) != 3 or not digits.fullmatch(parts[2]) or not digits.fullmatch(sig):\n        return bad(\"malformed\")\n    if str(checksum(payload + \".\" + secret)) != sig:\n        return bad(\"bad signature\")\n    if now >= int(parts[2]):\n        return bad(\"expired\")\n    return {\"valid\": True, \"user\": parts[0], \"role\": parts[1]}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          "alice|admin|2000.24376",
+          "s3cret",
+          1500
+        ],
+        "expected": {
+          "role": "admin",
+          "user": "alice",
+          "valid": true
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          "alice|admin|2000.24376",
+          "s3cret",
+          2000
+        ],
+        "expected": {
+          "reason": "expired",
+          "valid": false
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          "alice|root|2000.24376",
+          "s3cret",
+          1500
+        ],
+        "expected": {
+          "reason": "bad signature",
+          "valid": false
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "bob|viewer|99.19986",
+          "wrong-secret",
+          10
+        ],
+        "expected": {
+          "reason": "bad signature",
+          "valid": false
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "no-dot-here",
+          "s3cret",
+          0
+        ],
+        "expected": {
+          "reason": "malformed",
+          "valid": false
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "a|b.123",
+          "s3cret",
+          0
+        ],
+        "expected": {
+          "reason": "malformed",
+          "valid": false
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "a|b|12x.5",
+          "s3cret",
+          0
+        ],
+        "expected": {
+          "reason": "malformed",
+          "valid": false
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "j.doe|editor|1700000000.36582",
+          "s3cret",
+          1699999999
+        ],
+        "expected": {
+          "role": "editor",
+          "user": "j.doe",
+          "valid": true
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "carol|admin|50.217330",
+          "s3cret",
+          1
+        ],
+        "expected": {
+          "reason": "bad signature",
+          "valid": false
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "a|b|5.",
+          "s3cret",
+          1
+        ],
+        "expected": {
+          "reason": "malformed",
+          "valid": false
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "dave||10.11092",
+          "s3cret",
+          9
+        ],
+        "expected": {
+          "role": "",
+          "user": "dave",
+          "valid": true
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-09-schema-lite",
+    "lesson": "apis-09",
+    "title": "JSON schema-lite validator",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "validateJson",
+      "python": "validate_json"
+    },
+    "params": [
+      "schema",
+      "value"
+    ],
+    "statement": "JSON has six value types, and a serialised payload is only useful if both sides agree on its shape. Write `validateJson(schema, value)` implementing a small subset of JSON Schema and return a list of error strings (empty if valid).\n\nSchema keywords:\n\n- `type`: one of `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`. `number` is any number (not a boolean); `integer` is a whole number (JSON values like `3.5` are not integers).\n- `enum`: a list of allowed values (strings or numbers).\n- `required` (objects): list of keys that must be present.\n- `properties` (objects): map from key to sub-schema, applied to keys that are present.\n- `additionalProperties: false` (objects): keys not listed in `properties` are errors.\n- `items` (arrays): sub-schema applied to every element.\n\nPaths start at `$`; object keys append `.key`, array indexes append `[i]`. Errors, in this order for each node:\n\n- `<path>: expected <type>` if the type is wrong; then stop checking this node.\n- `<path>: not in enum` if `enum` is given and the value is not in it.\n- objects: `<path>.<key>: required` for each missing required key (in `required` order); then, for each key of `properties` in order that is present, the errors of that child; then `<path>.<key>: not allowed` for each extra key, in the value's key order (only if `additionalProperties` is `false`).\n- arrays: the errors of each element, in index order.\n\nA schema with no `type` accepts any type but still applies the other keywords that fit the value.",
+    "examples": [
+      {
+        "input": "schema = {\"type\": \"object\", \"required\": [\"id\", \"email\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"email\": {\"type\": \"string\"}}}, value = {\"id\": 7, \"email\": \"a@b.co\"}",
+        "output": "[]",
+        "explain": "Valid payload: no errors."
+      },
+      {
+        "input": "schema = {\"type\": \"object\", \"required\": [\"id\", \"email\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"email\": {\"type\": \"string\"}}}, value = {\"id\": 7.5}",
+        "output": "[\"$.email: required\", \"$.id: expected integer\"]",
+        "explain": "`7.5` is not an integer, and `email` is missing (required errors come first)."
+      }
+    ],
+    "constraints": [
+      "Depth <= 6",
+      "Object keys are non-numeric ASCII strings"
+    ],
+    "hints": [
+      "Write a recursive `walk(schema, value, path, errors)`.",
+      "Decide the value's JSON type once (`array` vs `object` vs `null` need care in JS; `bool` vs `int` in Python).",
+      "Only descend into `properties` / `items` when the value really is an object / array."
+    ],
+    "starter": {
+      "javascript": "function validateJson(schema, value) {\n  // your code\n}\n",
+      "python": "def validate_json(schema, value):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function validateJson(schema, value) {\n  const errors = [];\n  const isObj = (v) => v !== null && typeof v === \"object\" && !Array.isArray(v);\n  const ok = (t, v) => {\n    switch (t) {\n      case \"object\": return isObj(v);\n      case \"array\": return Array.isArray(v);\n      case \"string\": return typeof v === \"string\";\n      case \"number\": return typeof v === \"number\";\n      case \"integer\": return typeof v === \"number\" && Number.isInteger(v);\n      case \"boolean\": return typeof v === \"boolean\";\n      case \"null\": return v === null;\n      default: return false;\n    }\n  };\n  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);\n  function walk(s, v, path) {\n    if (s.type !== undefined && !ok(s.type, v)) { errors.push(`${path}: expected ${s.type}`); return; }\n    if (Array.isArray(s.enum) && !s.enum.includes(v)) errors.push(`${path}: not in enum`);\n    if (isObj(v)) {\n      for (const k of s.required || []) if (!has(v, k)) errors.push(`${path}.${k}: required`);\n      const props = s.properties || {};\n      for (const k of Object.keys(props)) if (has(v, k)) walk(props[k], v[k], `${path}.${k}`);\n      if (s.additionalProperties === false) for (const k of Object.keys(v)) if (!has(props, k)) errors.push(`${path}.${k}: not allowed`);\n    } else if (Array.isArray(v) && s.items) {\n      v.forEach((x, i) => walk(s.items, x, `${path}[${i}]`));\n    }\n  }\n  walk(schema, value, \"$\");\n  return errors;\n}\n",
+      "python": "def validate_json(schema, value):\n    errors = []\n\n    def ok(t, v):\n        if t == \"object\":\n            return isinstance(v, dict)\n        if t == \"array\":\n            return isinstance(v, list)\n        if t == \"string\":\n            return isinstance(v, str)\n        if t == \"number\":\n            return isinstance(v, (int, float)) and not isinstance(v, bool)\n        if t == \"integer\":\n            return (isinstance(v, int) and not isinstance(v, bool)) or (isinstance(v, float) and v.is_integer())\n        if t == \"boolean\":\n            return isinstance(v, bool)\n        if t == \"null\":\n            return v is None\n        return False\n\n    def walk(s, v, path):\n        if \"type\" in s and not ok(s[\"type\"], v):\n            errors.append(f\"{path}: expected {s['type']}\")\n            return\n        if isinstance(s.get(\"enum\"), list) and not any(v == e and type(v) is type(e) for e in s[\"enum\"]):\n            errors.append(f\"{path}: not in enum\")\n        if isinstance(v, dict):\n            for k in s.get(\"required\", []):\n                if k not in v:\n                    errors.append(f\"{path}.{k}: required\")\n            props = s.get(\"properties\", {})\n            for k in props:\n                if k in v:\n                    walk(props[k], v[k], f\"{path}.{k}\")\n            if s.get(\"additionalProperties\") is False:\n                for k in v:\n                    if k not in props:\n                        errors.append(f\"{path}.{k}: not allowed\")\n        elif isinstance(v, list) and \"items\" in s:\n            for i, x in enumerate(v):\n                walk(s[\"items\"], x, f\"{path}[{i}]\")\n\n    walk(schema, value, \"$\")\n    return errors\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "email"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "id": 7,
+            "email": "a@b.co"
+          }
+        ],
+        "expected": [],
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "email"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "id": 7.5
+          }
+        ],
+        "expected": [
+          "$.email: required",
+          "$.id: expected integer"
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          [
+            "a",
+            1,
+            "c",
+            null
+          ]
+        ],
+        "expected": [
+          "$[1]: expected string",
+          "$[3]: expected string"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "type": "object",
+            "properties": {
+              "user": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "age": {
+                    "type": "integer"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "a",
+                        "b"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "user": {
+              "age": "9",
+              "tags": [
+                "a",
+                "z",
+                "b",
+                "q"
+              ]
+            }
+          }
+        ],
+        "expected": [
+          "$.user.name: required",
+          "$.user.age: expected integer",
+          "$.user.tags[1]: not in enum",
+          "$.user.tags[3]: not in enum"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "type": "number"
+              }
+            }
+          },
+          {
+            "b": 1,
+            "a": true,
+            "c": 2
+          }
+        ],
+        "expected": [
+          "$.a: expected number",
+          "$.b: not allowed",
+          "$.c: not allowed"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "enum": [
+              "draft",
+              "live"
+            ]
+          },
+          "archived"
+        ],
+        "expected": [
+          "$: not in enum"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "type": "null"
+          },
+          null
+        ],
+        "expected": [],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "type": "boolean"
+          },
+          0
+        ],
+        "expected": [
+          "$: expected boolean"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          4
+        ],
+        "expected": [
+          "$: not in enum"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "type": "object",
+            "required": [
+              "x"
+            ]
+          },
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          "$: expected object"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              "4"
+            ],
+            [],
+            [
+              5.5
+            ]
+          ]
+        ],
+        "expected": [
+          "$[1][1]: expected integer",
+          "$[3][0]: expected integer"
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {},
+          {
+            "anything": [
+              1,
+              {
+                "goes": null
+              }
+            ]
+          }
+        ],
+        "expected": [],
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-10-authorization-header",
+    "lesson": "apis-10",
+    "title": "Parse the Authorization header",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "parseAuthorization",
+      "python": "parse_authorization"
+    },
+    "params": [
+      "header"
+    ],
+    "statement": "Most APIs authenticate through the `Authorization` header: `Authorization: <scheme> <credentials>`. Two schemes dominate: `Basic` (base64 of `user:password`, only safe over TLS) and `Bearer` (an opaque or signed token, as in OAuth 2.0).\n\nWrite `parseAuthorization(header)`:\n\n- `null`, empty or all-whitespace → `{error: \"missing\"}`.\n- Trim the header, then split at the first space into scheme and credentials; trim the credentials. The scheme is case-insensitive.\n- `Bearer`: credentials must be non-empty and contain no spaces → `{scheme: \"bearer\", token}`; otherwise `{error: \"malformed\"}`.\n- `Basic`: credentials must be non-empty, match `[A-Za-z0-9+/]*={0,2}` and have a length that is a multiple of 4; decode the base64; the result must contain a `:`. Split at the **first** `:` (passwords may contain colons) → `{scheme: \"basic\", user, password}`. Any failure → `{error: \"malformed\"}`.\n- Any other scheme → `{error: \"unsupported scheme\"}`.\n\nYou may use `atob` (JavaScript) or the `base64` module (Python). Test credentials are ASCII.",
+    "examples": [
+      {
+        "input": "header = \"Basic YWxpY2U6czNjcmV0\"",
+        "output": "{\"password\": \"s3cret\", \"scheme\": \"basic\", \"user\": \"alice\"}",
+        "explain": "`YWxpY2U6czNjcmV0` decodes to `alice:s3cret`."
+      },
+      {
+        "input": "header = \"Bearer eyJhbGciOi.abc.def\"",
+        "output": "{\"scheme\": \"bearer\", \"token\": \"eyJhbGciOi.abc.def\"}"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Validate the base64 alphabet and length yourself first; decoders differ in how forgiving they are.",
+      "`'a:b:c'` → user `a`, password `b:c`."
+    ],
+    "starter": {
+      "javascript": "function parseAuthorization(header) {\n  // your code\n}\n",
+      "python": "def parse_authorization(header):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function parseAuthorization(header) {\n  if (header === null || header === undefined || header.trim() === \"\") return { error: \"missing\" };\n  const h = header.trim();\n  const sp = h.indexOf(\" \");\n  const scheme = (sp < 0 ? h : h.slice(0, sp)).toLowerCase();\n  const cred = sp < 0 ? \"\" : h.slice(sp + 1).trim();\n  if (scheme === \"bearer\") {\n    if (!cred || cred.includes(\" \")) return { error: \"malformed\" };\n    return { scheme: \"bearer\", token: cred };\n  }\n  if (scheme === \"basic\") {\n    if (!cred || !/^[A-Za-z0-9+/]*={0,2}$/.test(cred) || cred.length % 4 !== 0) return { error: \"malformed\" };\n    let decoded;\n    try { decoded = atob(cred); } catch (e) { return { error: \"malformed\" }; }\n    const c = decoded.indexOf(\":\");\n    if (c < 0) return { error: \"malformed\" };\n    return { scheme: \"basic\", user: decoded.slice(0, c), password: decoded.slice(c + 1) };\n  }\n  return { error: \"unsupported scheme\" };\n}\n",
+      "python": "import base64\nimport re\n\n\ndef parse_authorization(header):\n    if header is None or header.strip() == \"\":\n        return {\"error\": \"missing\"}\n    scheme, _, cred = header.strip().partition(\" \")\n    scheme, cred = scheme.lower(), cred.strip()\n    if scheme == \"bearer\":\n        if not cred or \" \" in cred:\n            return {\"error\": \"malformed\"}\n        return {\"scheme\": \"bearer\", \"token\": cred}\n    if scheme == \"basic\":\n        if not cred or not re.fullmatch(r\"[A-Za-z0-9+/]*={0,2}\", cred) or len(cred) % 4:\n            return {\"error\": \"malformed\"}\n        try:\n            decoded = base64.b64decode(cred, validate=True).decode(\"latin-1\")\n        except Exception:\n            return {\"error\": \"malformed\"}\n        if \":\" not in decoded:\n            return {\"error\": \"malformed\"}\n        user, _, password = decoded.partition(\":\")\n        return {\"scheme\": \"basic\", \"user\": user, \"password\": password}\n    return {\"error\": \"unsupported scheme\"}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          "Basic YWxpY2U6czNjcmV0"
+        ],
+        "expected": {
+          "password": "s3cret",
+          "scheme": "basic",
+          "user": "alice"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          "Bearer eyJhbGciOi.abc.def"
+        ],
+        "expected": {
+          "scheme": "bearer",
+          "token": "eyJhbGciOi.abc.def"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          null
+        ],
+        "expected": {
+          "error": "missing"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "   "
+        ],
+        "expected": {
+          "error": "missing"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "bearer    tok123   "
+        ],
+        "expected": {
+          "scheme": "bearer",
+          "token": "tok123"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "Bearer"
+        ],
+        "expected": {
+          "error": "malformed"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "Bearer a b"
+        ],
+        "expected": {
+          "error": "malformed"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "BASIC dXNlcjpwYTpzczp3b3Jk"
+        ],
+        "expected": {
+          "password": "pa:ss:word",
+          "scheme": "basic",
+          "user": "user"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "Basic !!!!"
+        ],
+        "expected": {
+          "error": "malformed"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "Basic YWJj"
+        ],
+        "expected": {
+          "error": "malformed"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "Digest username=alice"
+        ],
+        "expected": {
+          "error": "unsupported scheme"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "Basic OnNlY3JldA=="
+        ],
+        "expected": {
+          "password": "secret",
+          "scheme": "basic",
+          "user": ""
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-11-scope-check",
+    "lesson": "apis-11",
+    "title": "OAuth scope check",
+    "difficulty": "Easy",
+    "kind": "function",
+    "function": {
+      "javascript": "checkScopes",
+      "python": "check_scopes"
+    },
+    "params": [
+      "granted",
+      "required"
+    ],
+    "statement": "Authentication says **who** is calling; authorisation says **what they may do**. In OAuth 2.0 an access token carries a space-separated `scope` string, and each endpoint declares the scopes it needs.\n\nOur scopes are hierarchical with `:` — a granted scope `S` satisfies a required scope `R` if `R == S` or `R` starts with `S + \":\"`. So `repo` covers `repo:read` and `repo:write:hooks`, but `repo:read` does not cover `repo`, and `rep` does not cover `repo:read`.\n\nWrite `checkScopes(granted, required)`:\n\n- `granted` is `null` (no valid token) → `{status: 401, error: \"invalid_token\"}`.\n- If any required scopes are not satisfied → `{status: 403, error: \"insufficient_scope\", missing: [...]}` listing them in `required` order.\n- Otherwise `{status: 200}`.\n\n`granted` may contain extra spaces between scopes.",
+    "examples": [
+      {
+        "input": "granted = \"repo user:email\", required = [\"repo:read\", \"user:email\"]",
+        "output": "{\"status\": 200}"
+      },
+      {
+        "input": "granted = \"repo:read\", required = [\"repo:write\", \"repo:read\"]",
+        "output": "{\"error\": \"insufficient_scope\", \"missing\": [\"repo:write\"], \"status\": 403}"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Split on whitespace and drop empty strings.",
+      "Use the `S + \":\"` prefix rule so `rep` does not satisfy `repo`."
+    ],
+    "starter": {
+      "javascript": "function checkScopes(granted, required) {\n  // your code\n}\n",
+      "python": "def check_scopes(granted, required):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function checkScopes(granted, required) {\n  if (granted === null || granted === undefined) return { status: 401, error: \"invalid_token\" };\n  const have = granted.split(/\\s+/).filter(Boolean);\n  const missing = required.filter((r) => !have.some((g) => r === g || r.startsWith(g + \":\")));\n  if (missing.length) return { status: 403, error: \"insufficient_scope\", missing };\n  return { status: 200 };\n}\n",
+      "python": "def check_scopes(granted, required):\n    if granted is None:\n        return {\"status\": 401, \"error\": \"invalid_token\"}\n    have = granted.split()\n    missing = [r for r in required if not any(r == g or r.startswith(g + \":\") for g in have)]\n    if missing:\n        return {\"status\": 403, \"error\": \"insufficient_scope\", \"missing\": missing}\n    return {\"status\": 200}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          "repo user:email",
+          [
+            "repo:read",
+            "user:email"
+          ]
+        ],
+        "expected": {
+          "status": 200
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          "repo:read",
+          [
+            "repo:write",
+            "repo:read"
+          ]
+        ],
+        "expected": {
+          "error": "insufficient_scope",
+          "missing": [
+            "repo:write"
+          ],
+          "status": 403
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          null,
+          [
+            "repo"
+          ]
+        ],
+        "expected": {
+          "error": "invalid_token",
+          "status": 401
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "",
+          []
+        ],
+        "expected": {
+          "status": 200
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "",
+          [
+            "profile"
+          ]
+        ],
+        "expected": {
+          "error": "insufficient_scope",
+          "missing": [
+            "profile"
+          ],
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "rep  repo:read ",
+          [
+            "repo",
+            "repo:read:issues"
+          ]
+        ],
+        "expected": {
+          "error": "insufficient_scope",
+          "missing": [
+            "repo"
+          ],
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "admin",
+          [
+            "admin:org:write",
+            "billing"
+          ]
+        ],
+        "expected": {
+          "error": "insufficient_scope",
+          "missing": [
+            "billing"
+          ],
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          "orders:read orders:write",
+          [
+            "orders:read",
+            "orders:write",
+            "orders"
+          ]
+        ],
+        "expected": {
+          "error": "insufficient_scope",
+          "missing": [
+            "orders"
+          ],
+          "status": 403
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-12-cert-hostname",
+    "lesson": "apis-12",
+    "title": "TLS certificate hostname match",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "matchCertificate",
+      "python": "match_certificate"
+    },
+    "params": [
+      "names",
+      "host"
+    ],
+    "statement": "During the TLS handshake the client checks that the server's certificate was issued for the host it dialled; without this check, encryption protects you only from everyone *except* the attacker in the middle. Certificates list DNS names (Subject Alternative Names), possibly with a wildcard.\n\nWrite `matchCertificate(names, host)` that returns the first name in `names` that covers `host`, spelled as given, or `null`. Rules (a simplified RFC 6125):\n\n- Comparison is case-insensitive, and trailing dots are ignored on both sides.\n- A name without `*` matches only the identical host.\n- A wildcard is allowed only as the **entire left-most label** (`*.example.com`). It matches exactly one non-empty label: `a.example.com` yes; `example.com` and `a.b.example.com` no.\n- A wildcard name needs at least two labels after the `*` (`*.com` matches nothing).\n- Any other use of `*` (e.g. `f*.example.com`, `a.*.example.com`) never matches.",
+    "examples": [
+      {
+        "input": "names = [\"example.com\", \"*.example.com\"], host = \"api.example.com\"",
+        "output": "\"*.example.com\""
+      },
+      {
+        "input": "names = [\"*.example.com\"], host = \"example.com\"",
+        "output": "null"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Normalise first (lowercase, strip trailing dots), then compare label arrays.",
+      "For a wildcard, the host must have the same number of labels and all labels but the first must be equal."
+    ],
+    "starter": {
+      "javascript": "function matchCertificate(names, host) {\n  // your code\n}\n",
+      "python": "def match_certificate(names, host):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function matchCertificate(names, host) {\n  const norm = (s) => s.toLowerCase().replace(/\\.+$/, \"\");\n  const h = norm(host);\n  const hl = h.split(\".\");\n  for (const n of names) {\n    const p = norm(n);\n    if (!p.includes(\"*\")) { if (p === h) return n; continue; }\n    const pl = p.split(\".\");\n    const rest = pl.slice(1);\n    if (pl[0] !== \"*\" || rest.some((l) => l.includes(\"*\")) || rest.length < 2) continue;\n    if (hl.length === pl.length && hl[0] !== \"\" && rest.every((l, i) => l === hl[i + 1])) return n;\n  }\n  return null;\n}\n",
+      "python": "def match_certificate(names, host):\n    def norm(s):\n        return s.lower().rstrip(\".\")\n\n    h = norm(host)\n    hl = h.split(\".\")\n    for n in names:\n        p = norm(n)\n        if \"*\" not in p:\n            if p == h:\n                return n\n            continue\n        pl = p.split(\".\")\n        rest = pl[1:]\n        if pl[0] != \"*\" or any(\"*\" in l for l in rest) or len(rest) < 2:\n            continue\n        if len(hl) == len(pl) and hl[0] != \"\" and hl[1:] == rest:\n            return n\n    return None\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            "example.com",
+            "*.example.com"
+          ],
+          "api.example.com"
+        ],
+        "expected": "*.example.com",
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            "*.example.com"
+          ],
+          "example.com"
+        ],
+        "expected": null,
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            "*.example.com"
+          ],
+          "a.b.example.com"
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "API.Example.COM."
+          ],
+          "api.example.com"
+        ],
+        "expected": "API.Example.COM.",
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "*.com"
+          ],
+          "example.com"
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "f*.example.com",
+            "a.*.example.com"
+          ],
+          "foo.example.com"
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "www.example.com",
+            "*.example.com"
+          ],
+          "WWW.example.com."
+        ],
+        "expected": "www.example.com",
+        "sample": false
+      },
+      {
+        "args": [
+          [],
+          "x.com"
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "*.example.com"
+          ],
+          ".example.com"
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            "*.api.example.co.uk",
+            "api.example.co.uk"
+          ],
+          "eu.api.example.co.uk"
+        ],
+        "expected": "*.api.example.co.uk",
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-13-cors-preflight",
+    "lesson": "apis-13",
+    "title": "CORS preflight decision",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "preflight",
+      "python": "preflight"
+    },
+    "params": [
+      "config",
+      "req"
+    ],
+    "statement": "Browsers enforce the same-origin policy. Before a cross-origin request with a non-simple method or custom headers, the browser sends a preflight `OPTIONS` request with `Origin`, `Access-Control-Request-Method` and `Access-Control-Request-Headers`; the server's answer decides whether the real request is sent.\n\nWrite `preflight(config, req)`. `config` has `origins` (list; `\"*\"` means any), `methods`, `headers` (allowed request headers), optional `credentials` (bool) and optional `maxAge` (seconds). `req` has `origin`, `method`, and `headers` (list of requested header names).\n\nReject with `{status: 403}` if `origin` is missing/empty, the origin is not allowed (exact string match, or `\"*\"` in `origins`), the method is not in `methods` (exact), or any requested header is not in `headers` (case-insensitive).\n\nOtherwise return `{status: 204, headers: {...}}` with:\n\n- `Access-Control-Allow-Origin`: `\"*\"` only if `origins` contains `\"*\"` and credentials are off; otherwise echo the request origin and also set `Vary: \"Origin\"` (so caches do not serve one origin's answer to another). Browsers reject `*` with credentials.\n- `Access-Control-Allow-Methods`: `config.methods` joined with `\", \"`.\n- `Access-Control-Allow-Headers`: the requested headers, trimmed and lowercased, joined with `\", \"` (omit if none were requested).\n- `Access-Control-Allow-Credentials: \"true\"` only if credentials are on.\n- `Access-Control-Max-Age`: `maxAge` as a string, only if given.",
+    "examples": [
+      {
+        "input": "config = {\"origins\": [\"https://app.example.com\"], \"methods\": [\"GET\", \"PUT\"], \"headers\": [\"Content-Type\", \"Authorization\"], \"credentials\": true, \"maxAge\": 600}, req = {\"origin\": \"https://app.example.com\", \"method\": \"PUT\", \"headers\": [\"content-type\"]}",
+        "output": "{\"headers\": {\"Access-Control-Allow-Credentials\": \"true\", \"Access-Control-Allow-Headers\": \"content-type\", \"Access-Control-Allow-Methods\": \"GET, PUT\", \"Access-Control-Allow-Origin\": \"https://app.example.com\", \"Access-Control-Max-Age\": \"600\", \"Vary\": \"Origin\"}, \"status\": 204}",
+        "explain": "Specific origin with credentials: echo it, add Vary, allow credentials, cache 600s."
+      },
+      {
+        "input": "config = {\"origins\": [\"https://app.example.com\"], \"methods\": [\"GET\"], \"headers\": []}, req = {\"origin\": \"https://evil.example\", \"method\": \"GET\", \"headers\": []}",
+        "output": "{\"status\": 403}"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Do all four rejection checks first; build the header object only for an accepted preflight.",
+      "The `*` + credentials rule is the classic CORS bug: echo the origin and add `Vary: Origin` instead."
+    ],
+    "starter": {
+      "javascript": "function preflight(config, req) {\n  // your code\n}\n",
+      "python": "def preflight(config, req):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function preflight(config, req) {\n  const origin = req.origin;\n  if (!origin) return { status: 403 };\n  const any = config.origins.includes(\"*\");\n  if (!any && !config.origins.includes(origin)) return { status: 403 };\n  if (!config.methods.includes(req.method)) return { status: 403 };\n  const allowedH = config.headers.map((h) => h.toLowerCase());\n  const reqH = (req.headers || []).map((h) => h.trim().toLowerCase());\n  if (reqH.some((h) => !allowedH.includes(h))) return { status: 403 };\n  const creds = config.credentials === true;\n  const headers = {};\n  if (any && !creds) headers[\"Access-Control-Allow-Origin\"] = \"*\";\n  else { headers[\"Access-Control-Allow-Origin\"] = origin; headers[\"Vary\"] = \"Origin\"; }\n  headers[\"Access-Control-Allow-Methods\"] = config.methods.join(\", \");\n  if (reqH.length) headers[\"Access-Control-Allow-Headers\"] = reqH.join(\", \");\n  if (creds) headers[\"Access-Control-Allow-Credentials\"] = \"true\";\n  if (config.maxAge !== undefined && config.maxAge !== null) headers[\"Access-Control-Max-Age\"] = String(config.maxAge);\n  return { status: 204, headers };\n}\n",
+      "python": "def preflight(config, req):\n    origin = req.get(\"origin\")\n    if not origin:\n        return {\"status\": 403}\n    any_origin = \"*\" in config[\"origins\"]\n    if not any_origin and origin not in config[\"origins\"]:\n        return {\"status\": 403}\n    if req.get(\"method\") not in config[\"methods\"]:\n        return {\"status\": 403}\n    allowed_h = [h.lower() for h in config[\"headers\"]]\n    req_h = [h.strip().lower() for h in req.get(\"headers\") or []]\n    if any(h not in allowed_h for h in req_h):\n        return {\"status\": 403}\n    creds = config.get(\"credentials\") is True\n    headers = {}\n    if any_origin and not creds:\n        headers[\"Access-Control-Allow-Origin\"] = \"*\"\n    else:\n        headers[\"Access-Control-Allow-Origin\"] = origin\n        headers[\"Vary\"] = \"Origin\"\n    headers[\"Access-Control-Allow-Methods\"] = \", \".join(config[\"methods\"])\n    if req_h:\n        headers[\"Access-Control-Allow-Headers\"] = \", \".join(req_h)\n    if creds:\n        headers[\"Access-Control-Allow-Credentials\"] = \"true\"\n    if config.get(\"maxAge\") is not None:\n        headers[\"Access-Control-Max-Age\"] = str(config[\"maxAge\"])\n    return {\"status\": 204, \"headers\": headers}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "origins": [
+              "https://app.example.com"
+            ],
+            "methods": [
+              "GET",
+              "PUT"
+            ],
+            "headers": [
+              "Content-Type",
+              "Authorization"
+            ],
+            "credentials": true,
+            "maxAge": 600
+          },
+          {
+            "origin": "https://app.example.com",
+            "method": "PUT",
+            "headers": [
+              "content-type"
+            ]
+          }
+        ],
+        "expected": {
+          "headers": {
+            "Access-Control-Allow-Credentials": "true",
+            "Access-Control-Allow-Headers": "content-type",
+            "Access-Control-Allow-Methods": "GET, PUT",
+            "Access-Control-Allow-Origin": "https://app.example.com",
+            "Access-Control-Max-Age": "600",
+            "Vary": "Origin"
+          },
+          "status": 204
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "https://app.example.com"
+            ],
+            "methods": [
+              "GET"
+            ],
+            "headers": []
+          },
+          {
+            "origin": "https://evil.example",
+            "method": "GET",
+            "headers": []
+          }
+        ],
+        "expected": {
+          "status": 403
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "*"
+            ],
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "headers": [
+              "X-Trace-Id"
+            ]
+          },
+          {
+            "origin": "https://anyone.dev",
+            "method": "POST",
+            "headers": [
+              " X-Trace-Id "
+            ]
+          }
+        ],
+        "expected": {
+          "headers": {
+            "Access-Control-Allow-Headers": "x-trace-id",
+            "Access-Control-Allow-Methods": "GET, POST",
+            "Access-Control-Allow-Origin": "*"
+          },
+          "status": 204
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "*"
+            ],
+            "methods": [
+              "GET"
+            ],
+            "headers": [],
+            "credentials": true
+          },
+          {
+            "origin": "https://a.dev",
+            "method": "GET",
+            "headers": []
+          }
+        ],
+        "expected": {
+          "headers": {
+            "Access-Control-Allow-Credentials": "true",
+            "Access-Control-Allow-Methods": "GET",
+            "Access-Control-Allow-Origin": "https://a.dev",
+            "Vary": "Origin"
+          },
+          "status": 204
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "*"
+            ],
+            "methods": [
+              "GET"
+            ],
+            "headers": []
+          },
+          {
+            "origin": "",
+            "method": "GET",
+            "headers": []
+          }
+        ],
+        "expected": {
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "*"
+            ],
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "headers": []
+          },
+          {
+            "origin": "https://a.dev",
+            "method": "DELETE",
+            "headers": []
+          }
+        ],
+        "expected": {
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "*"
+            ],
+            "methods": [
+              "GET"
+            ],
+            "headers": [
+              "X-A"
+            ]
+          },
+          {
+            "origin": "https://a.dev",
+            "method": "GET",
+            "headers": [
+              "x-a",
+              "x-b"
+            ]
+          }
+        ],
+        "expected": {
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "https://a.dev",
+              "https://b.dev"
+            ],
+            "methods": [
+              "PATCH"
+            ],
+            "headers": [
+              "If-Match"
+            ],
+            "maxAge": 0
+          },
+          {
+            "origin": "https://b.dev",
+            "method": "PATCH",
+            "headers": [
+              "If-Match"
+            ]
+          }
+        ],
+        "expected": {
+          "headers": {
+            "Access-Control-Allow-Headers": "if-match",
+            "Access-Control-Allow-Methods": "PATCH",
+            "Access-Control-Allow-Origin": "https://b.dev",
+            "Access-Control-Max-Age": "0",
+            "Vary": "Origin"
+          },
+          "status": 204
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "origins": [
+              "https://a.dev"
+            ],
+            "methods": [
+              "GET"
+            ],
+            "headers": []
+          },
+          {
+            "origin": "https://A.dev",
+            "method": "GET",
+            "headers": []
+          }
+        ],
+        "expected": {
+          "status": 403
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-14-cursor-pagination",
+    "lesson": "apis-14",
+    "title": "Keyset cursor pagination",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "paginate",
+      "python": "paginate"
+    },
+    "params": [
+      "items",
+      "limit",
+      "cursor"
+    ],
+    "statement": "Offset pagination (`?page=500`) gets slower as the offset grows and skips or repeats rows when items are inserted between requests. Cursor (keyset) pagination instead says \"give me the next `limit` items **after this one**\", which is stable and uses an index.\n\n`items` is a feed sorted newest first: by `created_at` descending, ties broken by `id` descending (`id` is unique). Write `paginate(items, limit, cursor)` returning `{ids, next_cursor}`:\n\n- Clamp `limit` into `[1, 100]`.\n- `cursor` is `null` for the first page, or the string `\"<created_at>_<id>\"` of the last item already seen. The page starts at the first item that sorts strictly **after** the cursor position: `created_at < c`, or `created_at == c` and `id < cid`. The cursor item itself may have been deleted since; that must not matter.\n- `ids` are the ids of the page's items, in feed order.\n- `next_cursor` is the cursor of the page's last item if more items follow it, else `null`.",
+    "examples": [
+      {
+        "input": "items = [{\"id\": 9, \"created_at\": 100}, {\"id\": 8, \"created_at\": 100}, {\"id\": 5, \"created_at\": 100}, {\"id\": 7, \"created_at\": 95}, {\"id\": 6, \"created_at\": 90}, {\"id\": 4, \"created_at\": 90}, {\"id\": 3, \"created_at\": 80}, {\"id\": 2, \"created_at\": 70}], limit = 3, cursor = null",
+        "output": "{\"ids\": [9, 8, 5], \"next_cursor\": \"100_5\"}",
+        "explain": "First page: three newest, and a cursor pointing at the third."
+      },
+      {
+        "input": "items = [{\"id\": 9, \"created_at\": 100}, {\"id\": 8, \"created_at\": 100}, {\"id\": 5, \"created_at\": 100}, {\"id\": 7, \"created_at\": 95}, {\"id\": 6, \"created_at\": 90}, {\"id\": 4, \"created_at\": 90}, {\"id\": 3, \"created_at\": 80}, {\"id\": 2, \"created_at\": 70}], limit = 3, cursor = \"100_8\"",
+        "output": "{\"ids\": [5, 7, 6], \"next_cursor\": \"90_6\"}",
+        "explain": "Continue after (100, 8): id 5 shares the timestamp but sorts after it."
+      }
+    ],
+    "constraints": [
+      "0 <= items.length <= 200",
+      "created_at and id are non-negative integers"
+    ],
+    "hints": [
+      "Compare the tuple (created_at, id) against the cursor tuple; never search for the cursor item by id.",
+      "There are more items exactly when the remaining list is longer than the page."
+    ],
+    "starter": {
+      "javascript": "function paginate(items, limit, cursor) {\n  // your code\n}\n",
+      "python": "def paginate(items, limit, cursor):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function paginate(items, limit, cursor) {\n  limit = Math.max(1, Math.min(100, limit));\n  let rest = items;\n  if (cursor !== null && cursor !== undefined) {\n    const [c, cid] = cursor.split(\"_\").map(Number);\n    rest = items.filter((x) => x.created_at < c || (x.created_at === c && x.id < cid));\n  }\n  const page = rest.slice(0, limit);\n  const last = page[page.length - 1];\n  return { ids: page.map((x) => x.id), next_cursor: rest.length > limit ? `${last.created_at}_${last.id}` : null };\n}\n",
+      "python": "def paginate(items, limit, cursor):\n    limit = max(1, min(100, limit))\n    rest = items\n    if cursor is not None:\n        c, cid = (int(x) for x in cursor.split(\"_\"))\n        rest = [x for x in items if x[\"created_at\"] < c or (x[\"created_at\"] == c and x[\"id\"] < cid)]\n    page = rest[:limit]\n    nxt = None\n    if len(rest) > limit:\n        nxt = f\"{page[-1]['created_at']}_{page[-1]['id']}\"\n    return {\"ids\": [x[\"id\"] for x in page], \"next_cursor\": nxt}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          3,
+          null
+        ],
+        "expected": {
+          "ids": [
+            9,
+            8,
+            5
+          ],
+          "next_cursor": "100_5"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          3,
+          "100_8"
+        ],
+        "expected": {
+          "ids": [
+            5,
+            7,
+            6
+          ],
+          "next_cursor": "90_6"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          3,
+          "90_4"
+        ],
+        "expected": {
+          "ids": [
+            3,
+            2
+          ],
+          "next_cursor": null
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          10,
+          null
+        ],
+        "expected": {
+          "ids": [
+            9,
+            8,
+            5,
+            7,
+            6,
+            4,
+            3,
+            2
+          ],
+          "next_cursor": null
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [],
+          5,
+          null
+        ],
+        "expected": {
+          "ids": [],
+          "next_cursor": null
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          0,
+          null
+        ],
+        "expected": {
+          "ids": [
+            9
+          ],
+          "next_cursor": "100_9"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          2,
+          "100_7"
+        ],
+        "expected": {
+          "ids": [
+            5,
+            7
+          ],
+          "next_cursor": "95_7"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          500,
+          "95_1"
+        ],
+        "expected": {
+          "ids": [
+            6,
+            4,
+            3,
+            2
+          ],
+          "next_cursor": null
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 9,
+              "created_at": 100
+            },
+            {
+              "id": 8,
+              "created_at": 100
+            },
+            {
+              "id": 5,
+              "created_at": 100
+            },
+            {
+              "id": 7,
+              "created_at": 95
+            },
+            {
+              "id": 6,
+              "created_at": 90
+            },
+            {
+              "id": 4,
+              "created_at": 90
+            },
+            {
+              "id": 3,
+              "created_at": 80
+            },
+            {
+              "id": 2,
+              "created_at": 70
+            }
+          ],
+          2,
+          "50_1"
+        ],
+        "expected": {
+          "ids": [],
+          "next_cursor": null
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "created_at": 5
+            }
+          ],
+          1,
+          null
+        ],
+        "expected": {
+          "ids": [
+            1
+          ],
+          "next_cursor": null
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-15-query-filters",
+    "lesson": "apis-15",
+    "title": "Apply filter, sort and search",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "applyQuery",
+      "python": "apply_query"
+    },
+    "params": [
+      "items",
+      "query"
+    ],
+    "statement": "Collection endpoints usually accept a query string such as `?status=active&min_price=10&sort=-price,name&q=lap`. Write `applyQuery(items, query)` that applies one to a list of flat objects (values are strings or integers, every item has an integer `id` and a string `name`) and returns the resulting `id`s.\n\nParse `query` by splitting on `&` (skip empty parts) and each part at the first `=` (no `=` means the value is `\"\"`). Do not percent-decode. Then, in the order the parameters appear:\n\n- `q=<text>`: keep items whose `name` contains `text`, case-insensitively.\n- `min_<field>=<n>` / `max_<field>=<n>`: keep items whose `field` is a number `>= n` / `<= n` (items without a numeric value are dropped).\n- `sort=<spec>`: comma-separated fields, each optionally prefixed with `-` for descending. Sorting is applied **after** all filters, regardless of where `sort` appears; it is stable, and earlier fields take priority. Strings compare by character code, numbers numerically. Every item has every sort field. If `sort` repeats, the last wins.\n- any other `<field>=<value>`: keep items that have `field` and whose value, converted to a string, equals `value` exactly.\n\nWithout `sort`, keep the input order.",
+    "examples": [
+      {
+        "input": "items = [{\"id\": 1, \"name\": \"Laptop Pro\", \"price\": 1500, \"brand\": \"acme\", \"status\": \"active\", \"stock\": 3}, {\"id\": 2, \"name\": \"Lap desk\", \"price\": 40, \"brand\": \"zen\", \"status\": \"active\", \"stock\": 0}, {\"id\": 3, \"name\": \"USB cable\", \"price\": 9, \"brand\": \"acme\", \"status\": \"archived\", \"stock\": 120}, {\"id\": 4, \"name\": \"laptop Air\", \"price\": 999, \"brand\": \"acme\", \"status\": \"active\", \"stock\": 0}, {\"id\": 5, \"name\": \"Mouse\", \"price\": 25, \"brand\": \"zen\", \"status\": \"draft\", \"stock\": 50}, {\"id\": 6, \"name\": \"Monitor\", \"price\": 300, \"brand\": \"acme\", \"status\": \"active\", \"stock\": 3}], query = \"status=active&sort=-price\"",
+        "output": "[1, 4, 6, 2]",
+        "explain": "Active items, most expensive first."
+      },
+      {
+        "input": "items = [{\"id\": 1, \"name\": \"Laptop Pro\", \"price\": 1500, \"brand\": \"acme\", \"status\": \"active\", \"stock\": 3}, {\"id\": 2, \"name\": \"Lap desk\", \"price\": 40, \"brand\": \"zen\", \"status\": \"active\", \"stock\": 0}, {\"id\": 3, \"name\": \"USB cable\", \"price\": 9, \"brand\": \"acme\", \"status\": \"archived\", \"stock\": 120}, {\"id\": 4, \"name\": \"laptop Air\", \"price\": 999, \"brand\": \"acme\", \"status\": \"active\", \"stock\": 0}, {\"id\": 5, \"name\": \"Mouse\", \"price\": 25, \"brand\": \"zen\", \"status\": \"draft\", \"stock\": 50}, {\"id\": 6, \"name\": \"Monitor\", \"price\": 300, \"brand\": \"acme\", \"status\": \"active\", \"stock\": 3}], query = \"q=LAP&min_price=500\"",
+        "output": "[1, 4]",
+        "explain": "Case-insensitive search, then a numeric lower bound."
+      }
+    ],
+    "constraints": [
+      "0 <= items.length <= 100",
+      "Numbers in the query are integers"
+    ],
+    "hints": [
+      "Filters first, in order; remember the sort spec and apply it at the end.",
+      "Multi-key stable sort: sort by the last key first, then the one before, … (or one comparator that walks the keys)."
+    ],
+    "starter": {
+      "javascript": "function applyQuery(items, query) {\n  // your code\n}\n",
+      "python": "def apply_query(items, query):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function applyQuery(items, query) {\n  let rows = items.slice();\n  let sortSpec = null;\n  for (const part of query.split(\"&\")) {\n    if (!part) continue;\n    const e = part.indexOf(\"=\");\n    const k = e < 0 ? part : part.slice(0, e);\n    const v = e < 0 ? \"\" : part.slice(e + 1);\n    if (k === \"q\") {\n      const needle = v.toLowerCase();\n      rows = rows.filter((r) => String(r.name).toLowerCase().includes(needle));\n    } else if (k === \"sort\") {\n      sortSpec = v.split(\",\").filter(Boolean);\n    } else if (k.startsWith(\"min_\") || k.startsWith(\"max_\")) {\n      const f = k.slice(4), b = Number(v), isMin = k.startsWith(\"min_\");\n      rows = rows.filter((r) => typeof r[f] === \"number\" && (isMin ? r[f] >= b : r[f] <= b));\n    } else {\n      rows = rows.filter((r) => Object.prototype.hasOwnProperty.call(r, k) && String(r[k]) === v);\n    }\n  }\n  if (sortSpec) {\n    rows.sort((a, b) => {\n      for (const key of sortSpec) {\n        const desc = key.startsWith(\"-\");\n        const f = desc ? key.slice(1) : key;\n        if (a[f] < b[f]) return desc ? 1 : -1;\n        if (a[f] > b[f]) return desc ? -1 : 1;\n      }\n      return 0;\n    });\n  }\n  return rows.map((r) => r.id);\n}\n",
+      "python": "def apply_query(items, query):\n    rows = list(items)\n    sort_spec = None\n    for part in query.split(\"&\"):\n        if not part:\n            continue\n        k, _, v = part.partition(\"=\")\n        if k == \"q\":\n            needle = v.lower()\n            rows = [r for r in rows if needle in str(r.get(\"name\", \"\")).lower()]\n        elif k == \"sort\":\n            sort_spec = [s for s in v.split(\",\") if s]\n        elif k.startswith(\"min_\") or k.startswith(\"max_\"):\n            f, b, is_min = k[4:], float(v), k.startswith(\"min_\")\n            rows = [r for r in rows\n                    if isinstance(r.get(f), (int, float)) and not isinstance(r.get(f), bool)\n                    and (r[f] >= b if is_min else r[f] <= b)]\n        else:\n            rows = [r for r in rows if k in r and str(r[k]) == v]\n    if sort_spec:\n        for key in reversed(sort_spec):\n            desc = key.startswith(\"-\")\n            f = key[1:] if desc else key\n            rows.sort(key=lambda r: r[f], reverse=desc)\n    return [r[\"id\"] for r in rows]\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "status=active&sort=-price"
+        ],
+        "expected": [
+          1,
+          4,
+          6,
+          2
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "q=LAP&min_price=500"
+        ],
+        "expected": [
+          1,
+          4
+        ],
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          ""
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "sort=brand,-price,name"
+        ],
+        "expected": [
+          1,
+          4,
+          6,
+          3,
+          2,
+          5
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "sort=name&status=active&sort=price"
+        ],
+        "expected": [
+          2,
+          6,
+          4,
+          1
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "max_price=99&min_price=20&sort=id"
+        ],
+        "expected": [
+          2,
+          5
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "brand=acme&status=archived"
+        ],
+        "expected": [
+          3
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "stock=0"
+        ],
+        "expected": [
+          2,
+          4
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "color=red"
+        ],
+        "expected": [],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "q=&&sort=-stock,id"
+        ],
+        "expected": [
+          3,
+          5,
+          1,
+          6,
+          2,
+          4
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Laptop Pro",
+              "price": 1500,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            },
+            {
+              "id": 2,
+              "name": "Lap desk",
+              "price": 40,
+              "brand": "zen",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 3,
+              "name": "USB cable",
+              "price": 9,
+              "brand": "acme",
+              "status": "archived",
+              "stock": 120
+            },
+            {
+              "id": 4,
+              "name": "laptop Air",
+              "price": 999,
+              "brand": "acme",
+              "status": "active",
+              "stock": 0
+            },
+            {
+              "id": 5,
+              "name": "Mouse",
+              "price": 25,
+              "brand": "zen",
+              "status": "draft",
+              "stock": 50
+            },
+            {
+              "id": 6,
+              "name": "Monitor",
+              "price": 300,
+              "brand": "acme",
+              "status": "active",
+              "stock": 3
+            }
+          ],
+          "min_brand=1"
+        ],
+        "expected": [],
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-16-version-resolution",
+    "lesson": "apis-16",
+    "title": "Resolve the API version",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "resolveVersion",
+      "python": "resolve_version"
+    },
+    "params": [
+      "request",
+      "supported",
+      "deprecated",
+      "fallback"
+    ],
+    "statement": "APIs evolve, and clients pin a version in one of several places. Write `resolveVersion(request, supported, deprecated, fallback)` that picks the version for a request. `request` has `path`, `headers` (object; header names in any case) and `query` (object).\n\nLook in this order and use the **first source present**:\n\n1. `path`: the path starts with `/v<digits>` followed by `/` or the end (e.g. `/v2/users`). Source `\"path\"`.\n2. header `api-version` (any case). Source `\"header\"`.\n3. header `accept` (any case) containing `application/vnd.acme.v<digits>+json`. Source `\"accept\"`.\n4. query parameter `version`. Source `\"query\"`.\n5. none of these → `fallback`, source `\"default\"`.\n\nFor sources 2 and 4 the value must match `v?<digits>` (e.g. `3` or `v3`); otherwise return `{status: 400, error: \"invalid version\"}`. If the version is not in `supported`, return `{status: 400, error: \"unsupported version <n>\"}`. Otherwise return `{version: n, source, deprecated: <n is in deprecated>}` (a real server would then add `Deprecation` and `Sunset` headers).",
+    "examples": [
+      {
+        "input": "request = {\"path\": \"/v2/users\", \"headers\": {}, \"query\": {}}, supported = [1, 2, 3], deprecated = [1], fallback = 3",
+        "output": "{\"deprecated\": false, \"source\": \"path\", \"version\": 2}",
+        "explain": "The URL wins over everything else."
+      },
+      {
+        "input": "request = {\"path\": \"/users\", \"headers\": {\"API-Version\": \"v1\"}, \"query\": {\"version\": \"3\"}}, supported = [1, 2, 3], deprecated = [1], fallback = 3",
+        "output": "{\"deprecated\": true, \"source\": \"header\", \"version\": 1}",
+        "explain": "Header beats query; v1 is still served but deprecated."
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "Lowercase the header names into a new object first.",
+      "Regexes: `^/v(\\d+)(/|$)`, `^v?(\\d+)$`, `application/vnd\\.acme\\.v(\\d+)\\+json`."
+    ],
+    "starter": {
+      "javascript": "function resolveVersion(request, supported, deprecated, fallback) {\n  // your code\n}\n",
+      "python": "def resolve_version(request, supported, deprecated, fallback):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function resolveVersion(request, supported, deprecated, fallback) {\n  const headers = {};\n  for (const [k, v] of Object.entries(request.headers || {})) headers[k.toLowerCase()] = v;\n  const query = request.query || {};\n  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);\n  let v, source;\n  const pm = /^\\/v(\\d+)(\\/|$)/.exec(request.path || \"\");\n  const am = has(headers, \"accept\") ? /application\\/vnd\\.acme\\.v(\\d+)\\+json/.exec(headers[\"accept\"]) : null;\n  if (pm) { v = Number(pm[1]); source = \"path\"; }\n  else if (has(headers, \"api-version\") || (!am && has(query, \"version\"))) {\n    const isHeader = has(headers, \"api-version\");\n    const raw = String(isHeader ? headers[\"api-version\"] : query.version);\n    const m = /^v?(\\d+)$/.exec(raw);\n    if (!m) return { status: 400, error: \"invalid version\" };\n    v = Number(m[1]); source = isHeader ? \"header\" : \"query\";\n  } else if (am) { v = Number(am[1]); source = \"accept\"; }\n  else { v = fallback; source = \"default\"; }\n  if (!supported.includes(v)) return { status: 400, error: `unsupported version ${v}` };\n  return { version: v, source, deprecated: deprecated.includes(v) };\n}\n",
+      "python": "import re\n\n\ndef resolve_version(request, supported, deprecated, fallback):\n    headers = {k.lower(): v for k, v in (request.get(\"headers\") or {}).items()}\n    query = request.get(\"query\") or {}\n    pm = re.match(r\"/v(\\d+)(/|$)\", request.get(\"path\") or \"\")\n    am = re.search(r\"application/vnd\\.acme\\.v(\\d+)\\+json\", headers[\"accept\"]) if \"accept\" in headers else None\n\n    def parse(raw):\n        m = re.fullmatch(r\"v?(\\d+)\", str(raw))\n        return int(m.group(1)) if m else None\n\n    if pm:\n        v, source = int(pm.group(1)), \"path\"\n    elif \"api-version\" in headers:\n        v, source = parse(headers[\"api-version\"]), \"header\"\n    elif am:\n        v, source = int(am.group(1)), \"accept\"\n    elif \"version\" in query:\n        v, source = parse(query[\"version\"]), \"query\"\n    else:\n        v, source = fallback, \"default\"\n    if v is None:\n        return {\"status\": 400, \"error\": \"invalid version\"}\n    if v not in supported:\n        return {\"status\": 400, \"error\": f\"unsupported version {v}\"}\n    return {\"version\": v, \"source\": source, \"deprecated\": v in deprecated}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "path": "/v2/users",
+            "headers": {},
+            "query": {}
+          },
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1
+          ],
+          3
+        ],
+        "expected": {
+          "deprecated": false,
+          "source": "path",
+          "version": 2
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "path": "/users",
+            "headers": {
+              "API-Version": "v1"
+            },
+            "query": {
+              "version": "3"
+            }
+          },
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1
+          ],
+          3
+        ],
+        "expected": {
+          "deprecated": true,
+          "source": "header",
+          "version": 1
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "path": "/users",
+            "headers": {},
+            "query": {}
+          },
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1
+          ],
+          3
+        ],
+        "expected": {
+          "deprecated": false,
+          "source": "default",
+          "version": 3
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/users",
+            "headers": {
+              "Accept": "application/vnd.acme.v2+json"
+            },
+            "query": {
+              "version": "1"
+            }
+          },
+          [
+            1,
+            2,
+            3
+          ],
+          [],
+          3
+        ],
+        "expected": {
+          "deprecated": false,
+          "source": "accept",
+          "version": 2
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/users",
+            "headers": {
+              "accept": "application/json"
+            },
+            "query": {
+              "version": "v1"
+            }
+          },
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1
+          ],
+          3
+        ],
+        "expected": {
+          "deprecated": true,
+          "source": "query",
+          "version": 1
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/v9/users",
+            "headers": {},
+            "query": {}
+          },
+          [
+            1,
+            2,
+            3
+          ],
+          [],
+          3
+        ],
+        "expected": {
+          "error": "unsupported version 9",
+          "status": 400
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/users",
+            "headers": {
+              "Api-Version": "latest"
+            },
+            "query": {}
+          },
+          [
+            1,
+            2
+          ],
+          [],
+          2
+        ],
+        "expected": {
+          "error": "invalid version",
+          "status": 400
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/v2",
+            "headers": {
+              "api-version": "1"
+            },
+            "query": {}
+          },
+          [
+            1,
+            2
+          ],
+          [],
+          1
+        ],
+        "expected": {
+          "deprecated": false,
+          "source": "path",
+          "version": 2
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/v2beta/users",
+            "headers": {},
+            "query": {
+              "version": "2"
+            }
+          },
+          [
+            1,
+            2
+          ],
+          [
+            2
+          ],
+          1
+        ],
+        "expected": {
+          "deprecated": true,
+          "source": "query",
+          "version": 2
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/users",
+            "headers": {},
+            "query": {
+              "version": "two"
+            }
+          },
+          [
+            1,
+            2
+          ],
+          [],
+          1
+        ],
+        "expected": {
+          "error": "invalid version",
+          "status": 400
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "path": "/users",
+            "headers": {},
+            "query": {}
+          },
+          [
+            2,
+            3
+          ],
+          [],
+          1
+        ],
+        "expected": {
+          "error": "unsupported version 1",
+          "status": 400
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-17-sliding-window",
+    "lesson": "apis-17",
+    "title": "Sliding-window rate limiter",
+    "difficulty": "Hard",
+    "kind": "class",
+    "class": {
+      "javascript": "SlidingWindowLimiter",
+      "python": "SlidingWindowLimiter"
+    },
+    "statement": "A rate limiter protects an API from abuse and noisy neighbours. The **sliding-window log** algorithm is exact: remember the timestamps of each client's accepted requests and allow a new one only if fewer than `limit` of them fall inside the last `window` seconds.\n\nImplement class `SlidingWindowLimiter`:\n\n- `new SlidingWindowLimiter(limit, window)`.\n- `allow(client, t)` at integer time `t` (non-decreasing per client):\n  - Discard that client's timestamps `<= t - window` (they have left the window).\n  - If fewer than `limit` remain, record `t` and return `{allowed: true, remaining: limit - count}` where `count` includes this request.\n  - Otherwise return `{allowed: false, retry_after: oldest + window - t}`: the seconds until the oldest request leaves the window (send it as the `Retry-After` header with `429 Too Many Requests`). Rejected requests are not recorded.\n\nClients are independent.",
+    "examples": [
+      {
+        "input": "SlidingWindowLimiter(3, 10) → allow(\"a\", 0) → allow(\"a\", 1) → allow(\"a\", 2) → allow(\"a\", 3) → allow(\"a\", 10) → allow(\"a\", 11)",
+        "output": "[null, {\"allowed\": true, \"remaining\": 2}, {\"allowed\": true, \"remaining\": 1}, {\"allowed\": true, \"remaining\": 0}, {\"allowed\": false, \"retry_after\": 7}, {\"allowed\": true, \"remaining\": 0}, {\"allowed\": true, \"remaining\": 0}]",
+        "explain": "Three allowed, the fourth waits until t=10 when the request from t=0 expires."
+      },
+      {
+        "input": "SlidingWindowLimiter(1, 5) → allow(\"a\", 0) → allow(\"b\", 0) → allow(\"a\", 4) → allow(\"a\", 5)",
+        "output": "[null, {\"allowed\": true, \"remaining\": 0}, {\"allowed\": true, \"remaining\": 0}, {\"allowed\": false, \"retry_after\": 1}, {\"allowed\": true, \"remaining\": 0}]"
+      }
+    ],
+    "constraints": [
+      "1 <= limit <= 100",
+      "1 <= window <= 3600"
+    ],
+    "hints": [
+      "Keep a queue (deque) of timestamps per client; evict from the front.",
+      "A timestamp equal to `t - window` is already outside the window."
+    ],
+    "starter": {
+      "javascript": "class SlidingWindowLimiter {\n  constructor(limit, window) {\n    // your code\n  }\n  allow(client, t) {\n    // your code\n  }\n}\n",
+      "python": "class SlidingWindowLimiter:\n    def __init__(self, limit, window):\n        # your code\n        pass\n\n    def allow(self, client, t):\n        # your code\n        pass\n"
+    },
+    "solution": {
+      "javascript": "class SlidingWindowLimiter {\n  constructor(limit, window) { this.limit = limit; this.window = window; this.logs = new Map(); }\n  allow(client, t) {\n    if (!this.logs.has(client)) this.logs.set(client, []);\n    const log = this.logs.get(client);\n    while (log.length && log[0] <= t - this.window) log.shift();\n    if (log.length < this.limit) {\n      log.push(t);\n      return { allowed: true, remaining: this.limit - log.length };\n    }\n    return { allowed: false, retry_after: log[0] + this.window - t };\n  }\n}\n",
+      "python": "from collections import deque\n\n\nclass SlidingWindowLimiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self.logs = {}\n\n    def allow(self, client, t):\n        log = self.logs.setdefault(client, deque())\n        while log and log[0] <= t - self.window:\n            log.popleft()\n        if len(log) < self.limit:\n            log.append(t)\n            return {\"allowed\": True, \"remaining\": self.limit - len(log)}\n        return {\"allowed\": False, \"retry_after\": log[0] + self.window - t}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "ops": [
+          [
+            "SlidingWindowLimiter",
+            3,
+            10
+          ],
+          [
+            "allow",
+            "a",
+            0
+          ],
+          [
+            "allow",
+            "a",
+            1
+          ],
+          [
+            "allow",
+            "a",
+            2
+          ],
+          [
+            "allow",
+            "a",
+            3
+          ],
+          [
+            "allow",
+            "a",
+            10
+          ],
+          [
+            "allow",
+            "a",
+            11
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "allowed": true,
+            "remaining": 2
+          },
+          {
+            "allowed": true,
+            "remaining": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 7
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          }
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "SlidingWindowLimiter",
+            1,
+            5
+          ],
+          [
+            "allow",
+            "a",
+            0
+          ],
+          [
+            "allow",
+            "b",
+            0
+          ],
+          [
+            "allow",
+            "a",
+            4
+          ],
+          [
+            "allow",
+            "a",
+            5
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          }
+        ],
+        "sample": true
+      },
+      {
+        "ops": [
+          [
+            "SlidingWindowLimiter",
+            2,
+            60
+          ],
+          [
+            "allow",
+            "x",
+            0
+          ],
+          [
+            "allow",
+            "x",
+            30
+          ],
+          [
+            "allow",
+            "x",
+            59
+          ],
+          [
+            "allow",
+            "x",
+            60
+          ],
+          [
+            "allow",
+            "x",
+            61
+          ],
+          [
+            "allow",
+            "x",
+            89
+          ],
+          [
+            "allow",
+            "x",
+            90
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "allowed": true,
+            "remaining": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 29
+          },
+          {
+            "allowed": false,
+            "retry_after": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "SlidingWindowLimiter",
+            5,
+            1
+          ],
+          [
+            "allow",
+            "c",
+            7
+          ],
+          [
+            "allow",
+            "c",
+            7
+          ],
+          [
+            "allow",
+            "c",
+            7
+          ],
+          [
+            "allow",
+            "c",
+            7
+          ],
+          [
+            "allow",
+            "c",
+            7
+          ],
+          [
+            "allow",
+            "c",
+            7
+          ],
+          [
+            "allow",
+            "c",
+            8
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "allowed": true,
+            "remaining": 4
+          },
+          {
+            "allowed": true,
+            "remaining": 3
+          },
+          {
+            "allowed": true,
+            "remaining": 2
+          },
+          {
+            "allowed": true,
+            "remaining": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 4
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "SlidingWindowLimiter",
+            2,
+            10
+          ],
+          [
+            "allow",
+            "a",
+            0
+          ],
+          [
+            "allow",
+            "a",
+            5
+          ],
+          [
+            "allow",
+            "a",
+            6
+          ],
+          [
+            "allow",
+            "a",
+            7
+          ],
+          [
+            "allow",
+            "a",
+            10
+          ],
+          [
+            "allow",
+            "a",
+            14
+          ],
+          [
+            "allow",
+            "a",
+            15
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "allowed": true,
+            "remaining": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 4
+          },
+          {
+            "allowed": false,
+            "retry_after": 3
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "SlidingWindowLimiter",
+            1,
+            100
+          ],
+          [
+            "allow",
+            "k",
+            1000
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "allowed": true,
+            "remaining": 0
+          }
+        ],
+        "sample": false
+      },
+      {
+        "ops": [
+          [
+            "SlidingWindowLimiter",
+            3,
+            10
+          ],
+          [
+            "allow",
+            "a",
+            0
+          ],
+          [
+            "allow",
+            "b",
+            1
+          ],
+          [
+            "allow",
+            "a",
+            2
+          ],
+          [
+            "allow",
+            "a",
+            3
+          ],
+          [
+            "allow",
+            "a",
+            4
+          ],
+          [
+            "allow",
+            "b",
+            4
+          ],
+          [
+            "allow",
+            "a",
+            12
+          ]
+        ],
+        "expected": [
+          null,
+          {
+            "allowed": true,
+            "remaining": 2
+          },
+          {
+            "allowed": true,
+            "remaining": 2
+          },
+          {
+            "allowed": true,
+            "remaining": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 0
+          },
+          {
+            "allowed": false,
+            "retry_after": 6
+          },
+          {
+            "allowed": true,
+            "remaining": 1
+          },
+          {
+            "allowed": true,
+            "remaining": 1
+          }
+        ],
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-18-field-projection",
+    "lesson": "apis-18",
+    "title": "GraphQL-style field projection",
+    "difficulty": "Hard",
+    "kind": "function",
+    "function": {
+      "javascript": "project",
+      "python": "project"
+    },
+    "params": [
+      "data",
+      "selection"
+    ],
+    "statement": "REST endpoints return fixed shapes, which leads to over-fetching. GraphQL lets the client name exactly the fields it wants. Write `project(data, selection)` that applies a GraphQL-like selection set to nested JSON.\n\nSelection grammar: `{ field field { subfield ... } alias: field ... }`. Tokens are `{`, `}`, `:` and names (`[A-Za-z_][A-Za-z0-9_]*`); whitespace and commas are ignored. A field may be written `alias: name`, which reads `name` but outputs it under `alias`. A field followed by `{ ... }` has a sub-selection.\n\nApplying a selection to a value:\n\n- `null` → `null`.\n- a list → the selection applied to each element.\n- an object → a new object with exactly the selected output keys, in selection order. A missing field is `null`. A field with a sub-selection is projected recursively; a field without one is copied as is.\n- any other value (number, string, boolean) → returned unchanged.",
+    "examples": [
+      {
+        "input": "data = {\"id\": 1, \"name\": \"Ada\", \"email\": \"ada@example.com\", \"manager\": null, \"address\": {\"city\": \"London\", \"zip\": \"N1\", \"geo\": {\"lat\": 51, \"lng\": 0}}, \"posts\": [{\"id\": 10, \"title\": \"Engines\", \"comments\": [{\"by\": \"Bo\", \"text\": \"nice\"}]}, {\"id\": 11, \"title\": \"Notes\", \"comments\": []}]}, selection = \"{ id name }\"",
+        "output": "{\"id\": 1, \"name\": \"Ada\"}",
+        "explain": "Only the two requested fields come back."
+      },
+      {
+        "input": "data = {\"id\": 1, \"name\": \"Ada\", \"email\": \"ada@example.com\", \"manager\": null, \"address\": {\"city\": \"London\", \"zip\": \"N1\", \"geo\": {\"lat\": 51, \"lng\": 0}}, \"posts\": [{\"id\": 10, \"title\": \"Engines\", \"comments\": [{\"by\": \"Bo\", \"text\": \"nice\"}]}, {\"id\": 11, \"title\": \"Notes\", \"comments\": []}]}, selection = \"{ name posts { title } }\"",
+        "output": "{\"name\": \"Ada\", \"posts\": [{\"title\": \"Engines\"}, {\"title\": \"Notes\"}]}",
+        "explain": "The sub-selection is applied to every post in the list."
+      }
+    ],
+    "constraints": [
+      "Selections are well-formed",
+      "Depth <= 6"
+    ],
+    "hints": [
+      "Tokenise with one regex, then write a recursive-descent `parseSet()` that returns a list of (outKey, field, sub).",
+      "After reading a name, peek: `:` means it was an alias; `{` means a sub-selection follows."
+    ],
+    "starter": {
+      "javascript": "function project(data, selection) {\n  // your code\n}\n",
+      "python": "def project(data, selection):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function project(data, selection) {\n  const tokens = selection.match(/[{}:]|[A-Za-z_][A-Za-z0-9_]*/g) || [];\n  let pos = 0;\n  function parseSet() {\n    pos++; // skip \"{\"\n    const fields = [];\n    while (tokens[pos] !== \"}\") {\n      let out = tokens[pos++], name = out;\n      if (tokens[pos] === \":\") { pos++; name = tokens[pos++]; }\n      let sub = null;\n      if (tokens[pos] === \"{\") sub = parseSet();\n      fields.push([out, name, sub]);\n    }\n    pos++; // skip \"}\"\n    return fields;\n  }\n  const tree = parseSet();\n  function apply(v, fields) {\n    if (v === null || v === undefined) return null;\n    if (Array.isArray(v)) return v.map((x) => apply(x, fields));\n    if (typeof v !== \"object\") return v;\n    const o = {};\n    for (const [out, name, sub] of fields) {\n      const x = Object.prototype.hasOwnProperty.call(v, name) ? v[name] : null;\n      o[out] = sub ? apply(x, sub) : x;\n    }\n    return o;\n  }\n  return apply(data, tree);\n}\n",
+      "python": "import re\n\n\ndef project(data, selection):\n    tokens = re.findall(r\"[{}:]|[A-Za-z_][A-Za-z0-9_]*\", selection)\n    pos = 0\n\n    def parse_set():\n        nonlocal pos\n        pos += 1  # skip \"{\"\n        fields = []\n        while tokens[pos] != \"}\":\n            out = name = tokens[pos]\n            pos += 1\n            if pos < len(tokens) and tokens[pos] == \":\":\n                name = tokens[pos + 1]\n                pos += 2\n            sub = None\n            if pos < len(tokens) and tokens[pos] == \"{\":\n                sub = parse_set()\n            fields.append((out, name, sub))\n        pos += 1  # skip \"}\"\n        return fields\n\n    tree = parse_set()\n\n    def apply(v, fields):\n        if v is None:\n            return None\n        if isinstance(v, list):\n            return [apply(x, fields) for x in v]\n        if not isinstance(v, dict):\n            return v\n        o = {}\n        for out, name, sub in fields:\n            x = v.get(name)\n            o[out] = apply(x, sub) if sub is not None else x\n        return o\n\n    return apply(data, tree)\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "email": "ada@example.com",
+            "manager": null,
+            "address": {
+              "city": "London",
+              "zip": "N1",
+              "geo": {
+                "lat": 51,
+                "lng": 0
+              }
+            },
+            "posts": [
+              {
+                "id": 10,
+                "title": "Engines",
+                "comments": [
+                  {
+                    "by": "Bo",
+                    "text": "nice"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "title": "Notes",
+                "comments": []
+              }
+            ]
+          },
+          "{ id name }"
+        ],
+        "expected": {
+          "id": 1,
+          "name": "Ada"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "email": "ada@example.com",
+            "manager": null,
+            "address": {
+              "city": "London",
+              "zip": "N1",
+              "geo": {
+                "lat": 51,
+                "lng": 0
+              }
+            },
+            "posts": [
+              {
+                "id": 10,
+                "title": "Engines",
+                "comments": [
+                  {
+                    "by": "Bo",
+                    "text": "nice"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "title": "Notes",
+                "comments": []
+              }
+            ]
+          },
+          "{ name posts { title } }"
+        ],
+        "expected": {
+          "name": "Ada",
+          "posts": [
+            {
+              "title": "Engines"
+            },
+            {
+              "title": "Notes"
+            }
+          ]
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "email": "ada@example.com",
+            "manager": null,
+            "address": {
+              "city": "London",
+              "zip": "N1",
+              "geo": {
+                "lat": 51,
+                "lng": 0
+              }
+            },
+            "posts": [
+              {
+                "id": 10,
+                "title": "Engines",
+                "comments": [
+                  {
+                    "by": "Bo",
+                    "text": "nice"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "title": "Notes",
+                "comments": []
+              }
+            ]
+          },
+          "{ handle: name, posts { headline: title comments { by } } }"
+        ],
+        "expected": {
+          "handle": "Ada",
+          "posts": [
+            {
+              "comments": [
+                {
+                  "by": "Bo"
+                }
+              ],
+              "headline": "Engines"
+            },
+            {
+              "comments": [],
+              "headline": "Notes"
+            }
+          ]
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "email": "ada@example.com",
+            "manager": null,
+            "address": {
+              "city": "London",
+              "zip": "N1",
+              "geo": {
+                "lat": 51,
+                "lng": 0
+              }
+            },
+            "posts": [
+              {
+                "id": 10,
+                "title": "Engines",
+                "comments": [
+                  {
+                    "by": "Bo",
+                    "text": "nice"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "title": "Notes",
+                "comments": []
+              }
+            ]
+          },
+          "{ id email manager { name } }"
+        ],
+        "expected": {
+          "email": "ada@example.com",
+          "id": 1,
+          "manager": null
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "Ada",
+              "email": "ada@example.com",
+              "manager": null,
+              "address": {
+                "city": "London",
+                "zip": "N1",
+                "geo": {
+                  "lat": 51,
+                  "lng": 0
+                }
+              },
+              "posts": [
+                {
+                  "id": 10,
+                  "title": "Engines",
+                  "comments": [
+                    {
+                      "by": "Bo",
+                      "text": "nice"
+                    }
+                  ]
+                },
+                {
+                  "id": 11,
+                  "title": "Notes",
+                  "comments": []
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "name": "Bo",
+              "posts": []
+            }
+          ],
+          "{ id posts { id } }"
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "posts": [
+              {
+                "id": 10
+              },
+              {
+                "id": 11
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "posts": []
+          }
+        ],
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "email": "ada@example.com",
+            "manager": null,
+            "address": {
+              "city": "London",
+              "zip": "N1",
+              "geo": {
+                "lat": 51,
+                "lng": 0
+              }
+            },
+            "posts": [
+              {
+                "id": 10,
+                "title": "Engines",
+                "comments": [
+                  {
+                    "by": "Bo",
+                    "text": "nice"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "title": "Notes",
+                "comments": []
+              }
+            ]
+          },
+          "{ address { city geo { lat } } }"
+        ],
+        "expected": {
+          "address": {
+            "city": "London",
+            "geo": {
+              "lat": 51
+            }
+          }
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          null,
+          "{ id }"
+        ],
+        "expected": null,
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "email": "ada@example.com",
+            "manager": null,
+            "address": {
+              "city": "London",
+              "zip": "N1",
+              "geo": {
+                "lat": 51,
+                "lng": 0
+              }
+            },
+            "posts": [
+              {
+                "id": 10,
+                "title": "Engines",
+                "comments": [
+                  {
+                    "by": "Bo",
+                    "text": "nice"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "title": "Notes",
+                "comments": []
+              }
+            ]
+          },
+          "{ id { x } name }"
+        ],
+        "expected": {
+          "id": 1,
+          "name": "Ada"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          {
+            "id": 1,
+            "name": "Ada",
+            "email": "ada@example.com",
+            "manager": null,
+            "address": {
+              "city": "London",
+              "zip": "N1",
+              "geo": {
+                "lat": 51,
+                "lng": 0
+              }
+            },
+            "posts": [
+              {
+                "id": 10,
+                "title": "Engines",
+                "comments": [
+                  {
+                    "by": "Bo",
+                    "text": "nice"
+                  }
+                ]
+              },
+              {
+                "id": 11,
+                "title": "Notes",
+                "comments": []
+              }
+            ]
+          },
+          "{a:id,b:id}"
+        ],
+        "expected": {
+          "a": 1,
+          "b": 1
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-19-webhook-retries",
+    "lesson": "apis-19",
+    "title": "Webhook retry schedule",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "deliveryPlan",
+      "python": "delivery_plan"
+    },
+    "params": [
+      "statuses",
+      "base",
+      "cap",
+      "maxAttempts"
+    ],
+    "statement": "A webhook is an HTTP callback: when an event happens, your server POSTs it to the subscriber's URL. Networks and receivers fail, so delivery is **at-least-once** with exponential backoff, and the response code decides what to do next.\n\nWrite `deliveryPlan(statuses, base, cap, maxAttempts)` that simulates delivery of one event. Attempt `n` (0-based) happens at time `times[n]`; the first attempt is at `0`. `statuses[n]` is the receiver's answer to attempt `n` (`0` means timeout/connection error); if `statuses` runs out, treat further answers as `503`.\n\nAfter each attempt:\n\n- `2xx` → stop, outcome `\"delivered\"`.\n- `410 Gone` → stop, outcome `\"unsubscribed\"` (the receiver asked to remove the endpoint).\n- any other `4xx` except `408` and `429` → stop, outcome `\"failed\"` (a permanent error; retrying will not help).\n- anything else (`0`, `408`, `429`, `5xx`, …) → retry after `min(cap, base * 2^n)` seconds.\n\nStop after `maxAttempts` attempts with outcome `\"exhausted\"`. Return `{attempts: times, outcome}`.",
+    "examples": [
+      {
+        "input": "statuses = [500, 0, 200], base = 10, cap = 3600, maxAttempts = 8",
+        "output": "{\"attempts\": [0, 10, 30], \"outcome\": \"delivered\"}",
+        "explain": "Retries after 10s then 20s; the third attempt succeeds."
+      },
+      {
+        "input": "statuses = [], base = 1, cap = 4, maxAttempts = 5",
+        "output": "{\"attempts\": [0, 1, 3, 7, 11], \"outcome\": \"exhausted\"}",
+        "explain": "Backoff 1, 2, 4, then capped at 4."
+      }
+    ],
+    "constraints": [
+      "1 <= maxAttempts <= 20",
+      "1 <= base <= cap <= 86400"
+    ],
+    "hints": [
+      "Loop `n` from 0 to maxAttempts-1, record the time, classify the status, then add the backoff."
+    ],
+    "starter": {
+      "javascript": "function deliveryPlan(statuses, base, cap, maxAttempts) {\n  // your code\n}\n",
+      "python": "def delivery_plan(statuses, base, cap, maxAttempts):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function deliveryPlan(statuses, base, cap, maxAttempts) {\n  const times = [];\n  let t = 0;\n  for (let n = 0; n < maxAttempts; n++) {\n    times.push(t);\n    const s = n < statuses.length ? statuses[n] : 503;\n    if (s >= 200 && s < 300) return { attempts: times, outcome: \"delivered\" };\n    if (s === 410) return { attempts: times, outcome: \"unsubscribed\" };\n    if (s >= 400 && s < 500 && s !== 408 && s !== 429) return { attempts: times, outcome: \"failed\" };\n    t += Math.min(cap, base * 2 ** n);\n  }\n  return { attempts: times, outcome: \"exhausted\" };\n}\n",
+      "python": "def delivery_plan(statuses, base, cap, max_attempts):\n    times = []\n    t = 0\n    for n in range(max_attempts):\n        times.append(t)\n        s = statuses[n] if n < len(statuses) else 503\n        if 200 <= s < 300:\n            return {\"attempts\": times, \"outcome\": \"delivered\"}\n        if s == 410:\n            return {\"attempts\": times, \"outcome\": \"unsubscribed\"}\n        if 400 <= s < 500 and s not in (408, 429):\n            return {\"attempts\": times, \"outcome\": \"failed\"}\n        t += min(cap, base * 2 ** n)\n    return {\"attempts\": times, \"outcome\": \"exhausted\"}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            500,
+            0,
+            200
+          ],
+          10,
+          3600,
+          8
+        ],
+        "expected": {
+          "attempts": [
+            0,
+            10,
+            30
+          ],
+          "outcome": "delivered"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [],
+          1,
+          4,
+          5
+        ],
+        "expected": {
+          "attempts": [
+            0,
+            1,
+            3,
+            7,
+            11
+          ],
+          "outcome": "exhausted"
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            204
+          ],
+          30,
+          60,
+          3
+        ],
+        "expected": {
+          "attempts": [
+            0
+          ],
+          "outcome": "delivered"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            503,
+            410,
+            200
+          ],
+          5,
+          100,
+          5
+        ],
+        "expected": {
+          "attempts": [
+            0,
+            5
+          ],
+          "outcome": "unsubscribed"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            429,
+            408,
+            404
+          ],
+          2,
+          100,
+          10
+        ],
+        "expected": {
+          "attempts": [
+            0,
+            2,
+            6
+          ],
+          "outcome": "failed"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            500,
+            500,
+            500,
+            500,
+            500,
+            500,
+            500,
+            500,
+            500,
+            500
+          ],
+          60,
+          3600,
+          10
+        ],
+        "expected": {
+          "attempts": [
+            0,
+            60,
+            180,
+            420,
+            900,
+            1860,
+            3780,
+            7380,
+            10980,
+            14580
+          ],
+          "outcome": "exhausted"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            401
+          ],
+          1,
+          1,
+          1
+        ],
+        "expected": {
+          "attempts": [
+            0
+          ],
+          "outcome": "failed"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            502,
+            299
+          ],
+          7,
+          7,
+          2
+        ],
+        "expected": {
+          "attempts": [
+            0,
+            7
+          ],
+          "outcome": "delivered"
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            0
+          ],
+          3,
+          1000,
+          1
+        ],
+        "expected": {
+          "attempts": [
+            0
+          ],
+          "outcome": "exhausted"
+        },
+        "sample": false
+      }
+    ]
+  },
+  {
+    "id": "apis-20-error-envelope",
+    "lesson": "apis-20",
+    "title": "Consistent error envelope",
+    "difficulty": "Medium",
+    "kind": "function",
+    "function": {
+      "javascript": "errorEnvelope",
+      "python": "error_envelope"
+    },
+    "params": [
+      "errors",
+      "requestId"
+    ],
+    "statement": "Good APIs return every error in one predictable shape (RFC 9457 \"Problem Details\" is the standard), with a stable machine-readable `code`, a human `detail`, and a request id to quote to support.\n\nDifferent layers of a request report raw errors: `{kind, ...}` with kind `validation` (`field`, `message`), `unauthenticated`, `forbidden`, `not_found` (`resource`, `id`), `conflict` (`message`) or `internal` (`message`). An unknown kind counts as `internal`.\n\nWrite `errorEnvelope(errors, requestId)` (`errors` is non-empty). Pick the winning kind by priority `internal > unauthenticated > forbidden > not_found > conflict > validation`, then return `{status, body}` where `body` has:\n\n- `type`: `\"https://errors.example.com/\" + code`; `title`, `status`, `code`:\n  - internal → 500, `Internal Server Error`, `internal_error`\n  - unauthenticated → 401, `Unauthorized`, `unauthenticated`\n  - forbidden → 403, `Forbidden`, `forbidden`\n  - not_found → 404, `Not Found`, `not_found`\n  - conflict → 409, `Conflict`, `conflict`\n  - validation → 422, `Unprocessable Content`, `validation_failed`\n- `detail`:\n  - internal: always `\"An unexpected error occurred\"` (never leak internal messages)\n  - not_found: `\"<resource> <id> was not found\"` from the first not_found error\n  - validation: `\"<n> validation error\"` or `\"<n> validation errors\"` (n = number of validation errors; singular when n is 1)\n  - others: the first error of that kind's `message`, or the title if it has none\n- `request_id`: `requestId`\n- for validation only, `errors`: `[{field, message}]` for every validation error, sorted by field then message.",
+    "examples": [
+      {
+        "input": "errors = [{\"kind\": \"validation\", \"field\": \"email\", \"message\": \"must be an email\"}, {\"kind\": \"validation\", \"field\": \"age\", \"message\": \"must be >= 18\"}], requestId = \"req_1\"",
+        "output": "{\"body\": {\"code\": \"validation_failed\", \"detail\": \"2 validation errors\", \"errors\": [{\"field\": \"age\", \"message\": \"must be >= 18\"}, {\"field\": \"email\", \"message\": \"must be an email\"}], \"request_id\": \"req_1\", \"status\": 422, \"title\": \"Unprocessable Content\", \"type\": \"https://errors.example.com/validation_failed\"}, \"status\": 422}",
+        "explain": "Two validation errors, sorted by field."
+      },
+      {
+        "input": "errors = [{\"kind\": \"not_found\", \"resource\": \"order\", \"id\": \"42\"}, {\"kind\": \"validation\", \"field\": \"x\", \"message\": \"bad\"}], requestId = \"req_2\"",
+        "output": "{\"body\": {\"code\": \"not_found\", \"detail\": \"order 42 was not found\", \"request_id\": \"req_2\", \"status\": 404, \"title\": \"Not Found\", \"type\": \"https://errors.example.com/not_found\"}, \"status\": 404}"
+      }
+    ],
+    "constraints": [],
+    "hints": [
+      "A table from kind to (status, title, code) plus a priority list keeps this short.",
+      "Normalise unknown kinds to `internal` before choosing the winner."
+    ],
+    "starter": {
+      "javascript": "function errorEnvelope(errors, requestId) {\n  // your code\n}\n",
+      "python": "def error_envelope(errors, requestId):\n    # your code\n    pass\n"
+    },
+    "solution": {
+      "javascript": "function errorEnvelope(errors, requestId) {\n  const META = {\n    internal: [500, \"Internal Server Error\", \"internal_error\"],\n    unauthenticated: [401, \"Unauthorized\", \"unauthenticated\"],\n    forbidden: [403, \"Forbidden\", \"forbidden\"],\n    not_found: [404, \"Not Found\", \"not_found\"],\n    conflict: [409, \"Conflict\", \"conflict\"],\n    validation: [422, \"Unprocessable Content\", \"validation_failed\"],\n  };\n  const ORDER = [\"internal\", \"unauthenticated\", \"forbidden\", \"not_found\", \"conflict\", \"validation\"];\n  const norm = errors.map((e) => ({ ...e, kind: Object.prototype.hasOwnProperty.call(META, e.kind) ? e.kind : \"internal\" }));\n  const kind = ORDER.find((k) => norm.some((e) => e.kind === k));\n  const [status, title, code] = META[kind];\n  const mine = norm.filter((e) => e.kind === kind);\n  let detail;\n  if (kind === \"internal\") detail = \"An unexpected error occurred\";\n  else if (kind === \"not_found\") detail = `${mine[0].resource} ${mine[0].id} was not found`;\n  else if (kind === \"validation\") detail = `${mine.length} validation error${mine.length === 1 ? \"\" : \"s\"}`;\n  else detail = typeof mine[0].message === \"string\" ? mine[0].message : title;\n  const body = { type: \"https://errors.example.com/\" + code, title, status, code, detail, request_id: requestId };\n  if (kind === \"validation\") {\n    body.errors = mine.map((e) => ({ field: e.field, message: e.message }))\n      .sort((a, b) => (a.field < b.field ? -1 : a.field > b.field ? 1 : a.message < b.message ? -1 : a.message > b.message ? 1 : 0));\n  }\n  return { status, body };\n}\n",
+      "python": "def error_envelope(errors, request_id):\n    meta = {\n        \"internal\": (500, \"Internal Server Error\", \"internal_error\"),\n        \"unauthenticated\": (401, \"Unauthorized\", \"unauthenticated\"),\n        \"forbidden\": (403, \"Forbidden\", \"forbidden\"),\n        \"not_found\": (404, \"Not Found\", \"not_found\"),\n        \"conflict\": (409, \"Conflict\", \"conflict\"),\n        \"validation\": (422, \"Unprocessable Content\", \"validation_failed\"),\n    }\n    order = [\"internal\", \"unauthenticated\", \"forbidden\", \"not_found\", \"conflict\", \"validation\"]\n    norm = [dict(e, kind=e.get(\"kind\") if e.get(\"kind\") in meta else \"internal\") for e in errors]\n    kind = next(k for k in order if any(e[\"kind\"] == k for e in norm))\n    status, title, code = meta[kind]\n    mine = [e for e in norm if e[\"kind\"] == kind]\n    if kind == \"internal\":\n        detail = \"An unexpected error occurred\"\n    elif kind == \"not_found\":\n        detail = f\"{mine[0]['resource']} {mine[0]['id']} was not found\"\n    elif kind == \"validation\":\n        detail = f\"{len(mine)} validation error{'' if len(mine) == 1 else 's'}\"\n    else:\n        detail = mine[0][\"message\"] if isinstance(mine[0].get(\"message\"), str) else title\n    body = {\"type\": \"https://errors.example.com/\" + code, \"title\": title, \"status\": status, \"code\": code,\n            \"detail\": detail, \"request_id\": request_id}\n    if kind == \"validation\":\n        body[\"errors\"] = sorted(({\"field\": e[\"field\"], \"message\": e[\"message\"]} for e in mine),\n                                key=lambda x: (x[\"field\"], x[\"message\"]))\n    return {\"status\": status, \"body\": body}\n"
+    },
+    "compare": "exact",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "kind": "validation",
+              "field": "email",
+              "message": "must be an email"
+            },
+            {
+              "kind": "validation",
+              "field": "age",
+              "message": "must be >= 18"
+            }
+          ],
+          "req_1"
+        ],
+        "expected": {
+          "body": {
+            "code": "validation_failed",
+            "detail": "2 validation errors",
+            "errors": [
+              {
+                "field": "age",
+                "message": "must be >= 18"
+              },
+              {
+                "field": "email",
+                "message": "must be an email"
+              }
+            ],
+            "request_id": "req_1",
+            "status": 422,
+            "title": "Unprocessable Content",
+            "type": "https://errors.example.com/validation_failed"
+          },
+          "status": 422
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "not_found",
+              "resource": "order",
+              "id": "42"
+            },
+            {
+              "kind": "validation",
+              "field": "x",
+              "message": "bad"
+            }
+          ],
+          "req_2"
+        ],
+        "expected": {
+          "body": {
+            "code": "not_found",
+            "detail": "order 42 was not found",
+            "request_id": "req_2",
+            "status": 404,
+            "title": "Not Found",
+            "type": "https://errors.example.com/not_found"
+          },
+          "status": 404
+        },
+        "sample": true
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "validation",
+              "field": "a",
+              "message": "m"
+            },
+            {
+              "kind": "internal",
+              "message": "NullPointerException at Db.java:42"
+            }
+          ],
+          "req_3"
+        ],
+        "expected": {
+          "body": {
+            "code": "internal_error",
+            "detail": "An unexpected error occurred",
+            "request_id": "req_3",
+            "status": 500,
+            "title": "Internal Server Error",
+            "type": "https://errors.example.com/internal_error"
+          },
+          "status": 500
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "forbidden"
+            }
+          ],
+          "req_4"
+        ],
+        "expected": {
+          "body": {
+            "code": "forbidden",
+            "detail": "Forbidden",
+            "request_id": "req_4",
+            "status": 403,
+            "title": "Forbidden",
+            "type": "https://errors.example.com/forbidden"
+          },
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "conflict",
+              "message": "version mismatch: expected 3, got 2"
+            },
+            {
+              "kind": "forbidden",
+              "message": "not your order"
+            }
+          ],
+          "req_5"
+        ],
+        "expected": {
+          "body": {
+            "code": "forbidden",
+            "detail": "not your order",
+            "request_id": "req_5",
+            "status": 403,
+            "title": "Forbidden",
+            "type": "https://errors.example.com/forbidden"
+          },
+          "status": 403
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "validation",
+              "field": "name",
+              "message": "too long"
+            }
+          ],
+          "req_6"
+        ],
+        "expected": {
+          "body": {
+            "code": "validation_failed",
+            "detail": "1 validation error",
+            "errors": [
+              {
+                "field": "name",
+                "message": "too long"
+              }
+            ],
+            "request_id": "req_6",
+            "status": 422,
+            "title": "Unprocessable Content",
+            "type": "https://errors.example.com/validation_failed"
+          },
+          "status": 422
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "teapot",
+              "message": "secret stack"
+            }
+          ],
+          "req_7"
+        ],
+        "expected": {
+          "body": {
+            "code": "internal_error",
+            "detail": "An unexpected error occurred",
+            "request_id": "req_7",
+            "status": 500,
+            "title": "Internal Server Error",
+            "type": "https://errors.example.com/internal_error"
+          },
+          "status": 500
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "unauthenticated",
+              "message": "token expired"
+            },
+            {
+              "kind": "not_found",
+              "resource": "user",
+              "id": "7"
+            }
+          ],
+          "req_8"
+        ],
+        "expected": {
+          "body": {
+            "code": "unauthenticated",
+            "detail": "token expired",
+            "request_id": "req_8",
+            "status": 401,
+            "title": "Unauthorized",
+            "type": "https://errors.example.com/unauthenticated"
+          },
+          "status": 401
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "validation",
+              "field": "b",
+              "message": "z"
+            },
+            {
+              "kind": "validation",
+              "field": "a",
+              "message": "y"
+            },
+            {
+              "kind": "validation",
+              "field": "b",
+              "message": "a"
+            }
+          ],
+          "req_9"
+        ],
+        "expected": {
+          "body": {
+            "code": "validation_failed",
+            "detail": "3 validation errors",
+            "errors": [
+              {
+                "field": "a",
+                "message": "y"
+              },
+              {
+                "field": "b",
+                "message": "a"
+              },
+              {
+                "field": "b",
+                "message": "z"
+              }
+            ],
+            "request_id": "req_9",
+            "status": 422,
+            "title": "Unprocessable Content",
+            "type": "https://errors.example.com/validation_failed"
+          },
+          "status": 422
+        },
+        "sample": false
+      },
+      {
+        "args": [
+          [
+            {
+              "kind": "conflict"
+            }
+          ],
+          "req_10"
+        ],
+        "expected": {
+          "body": {
+            "code": "conflict",
+            "detail": "Conflict",
+            "request_id": "req_10",
+            "status": 409,
+            "title": "Conflict",
+            "type": "https://errors.example.com/conflict"
+          },
+          "status": 409
+        },
+        "sample": false
+      }
+    ]
+  }
+]
