@@ -30,26 +30,27 @@ const friendly = (e) => {
   if (/Invalid login/i.test(m)) return "That email and password don't match.";
   if (/rate limit|too many|429/i.test(m) || e?.status === 429) return "Too many attempts from this network. Wait a few minutes and try again.";
   if (/weak|password should|characters/i.test(m)) return "That password is too weak. Use at least 10 characters with lowercase, uppercase and a number.";
+  if (/captcha/i.test(m)) return "The bot check didn't pass. Wait a moment and try again.";
   if (/Email not confirmed/i.test(m)) return "Confirm your email first: open the link we sent you, then sign in.";
   if (/already registered|already exists/i.test(m)) return "Couldn't create that account. If you already have one, sign in instead.";
   return m;
 };
 
 // ---------- auth ----------
-export async function signUp(email, password, name) {
+export async function signUp(email, password, name, captchaToken) {
   const c = await client();
-  const { data, error } = await c.auth.signUp({ email, password, options: { data: { display_name: name || "" }, emailRedirectTo: redirect() } });
+  const { data, error } = await c.auth.signUp({ email, password, options: { data: { display_name: name || "" }, emailRedirectTo: redirect(), captchaToken } });
   if (error) throw new Error(friendly(error));
   return { needsConfirm: !data.session };
 }
-export async function signIn(email, password) {
+export async function signIn(email, password, captchaToken) {
   const c = await client();
-  const { error } = await c.auth.signInWithPassword({ email, password });
+  const { error } = await c.auth.signInWithPassword({ email, password, options: { captchaToken } });
   if (error) throw new Error(friendly(error));
 }
-export async function magicLink(email) {
+export async function magicLink(email, captchaToken) {
   const c = await client();
-  const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect() } });
+  const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect(), captchaToken } });
   if (error) throw new Error(friendly(error));
 }
 // push what is pending, then sign out; resolves to true when everything reached the server

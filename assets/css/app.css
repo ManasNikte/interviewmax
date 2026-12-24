@@ -826,6 +826,8 @@ textarea.fallback { background: var(--ed-bg); color: var(--ed-text); border: 0; 
 .avatar { width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line-2); font-size: 13px; font-weight: 500; flex: none; }
 .sb-signin { width: 100%; }
 .auth-form { display: grid; gap: 16px; margin-top: 16px; }
+.captcha { display: flex; justify-content: center; }
+.captcha:empty { display: none; }
 .auth-msg { min-height: 20px; margin: 0; color: var(--text-2); }
 .pw-rules { list-style: none; margin: -6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; color: var(--text-2); }
 .pw-rules li { display: flex; align-items: center; gap: 6px; }

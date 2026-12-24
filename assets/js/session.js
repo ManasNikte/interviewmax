@@ -7,6 +7,7 @@
 import { esc, icon, modal, toast } from "./ui.js";
 import { openRecord, closeRecord, peekRecord, LEGACY_KEY, state, save, replaceState, summary } from "./store.js";
 import * as cloud from "./cloud.js";
+import { mountCaptcha } from "./captcha.js";
 
 const IDX = "im.profiles", CUR = "im.profile", MAX_PROFILES = 12;
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
@@ -314,6 +315,7 @@ function authScreen(tab = "in", note = "") {
       <label class="field">Email<input id="au-email" type="email" autocomplete="email" required autofocus></label>
       <label class="field"><span>Password</span><input id="au-pw" type="password" autocomplete="${up ? "new-password" : "current-password"}" ${up ? `minlength="${PW_MIN}" maxlength="72" aria-describedby="au-rules"` : ""} required></label>
       ${up ? `<ul class="pw-rules small" id="au-rules" aria-live="polite">${PW_RULES.map((r) => `<li data-rule="${r.id}">${esc(r.label)}</li>`).join("")}</ul>` : ""}
+      <div class="captcha" id="au-cap"></div>
       <p class="auth-msg small" id="au-msg" role="alert"></p>
       <button class="btn primary lg" type="submit">${up ? "Create account" : "Sign in"}</button>
       ${up ? "" : `<div class="gate-or"><span>or</span></div><button class="btn lg" type="button" id="au-link">${icon("bolt", "ic sm")} Email me a sign-in link</button>`}
@@ -322,12 +324,13 @@ function authScreen(tab = "in", note = "") {
   const f = gate.querySelector("#au-f"), msg = gate.querySelector("#au-msg");
   const val = (id) => gate.querySelector(id)?.value.trim() || "";
   const busy = (b) => f.querySelectorAll("button").forEach((x) => { x.disabled = b; });
+  const cap = mountCaptcha(gate.querySelector("#au-cap"));
   gate.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => authScreen(b.dataset.tab)));
   const pw = gate.querySelector("#au-pw");
   if (up) pw.addEventListener("input", () => PW_RULES.forEach((r) => gate.querySelector(`[data-rule="${r.id}"]`)?.classList.toggle("ok", r.test(pw.value))));
   gate.querySelector("#au-link")?.addEventListener("click", async () => {
     if (!/^\S+@\S+\.\S+$/.test(val("#au-email"))) { msg.textContent = "Enter your email first."; gate.querySelector("#au-email").focus(); return; }
-    busy(true); try { await cloud.magicLink(val("#au-email")); msg.textContent = "Check your inbox: the link signs you in on this browser."; } catch (e) { msg.textContent = e.message; } busy(false);
+    busy(true); try { await cloud.magicLink(val("#au-email"), await cap.token()); msg.textContent = "Check your inbox: the link signs you in on this browser."; } catch (e) { msg.textContent = e.message; } cap.reset(); busy(false);
   });
   f.onsubmit = async (e) => {
     e.preventDefault(); msg.textContent = "";
@@ -336,10 +339,10 @@ function authScreen(tab = "in", note = "") {
     busy(true);
     try {
       if (up) {
-        const r = await cloud.signUp(val("#au-email"), gate.querySelector("#au-pw").value, val("#au-name"));
+        const r = await cloud.signUp(val("#au-email"), gate.querySelector("#au-pw").value, val("#au-name"), await cap.token());
         if (r.needsConfirm) { authScreen("in", "Account created. Open the confirmation link we emailed you, then sign in."); return; }
-      } else await cloud.signIn(val("#au-email"), gate.querySelector("#au-pw").value);
+      } else await cloud.signIn(val("#au-email"), gate.querySelector("#au-pw").value, await cap.token());
       // the auth event opens the account (enterCloud); nothing else to do here
-    } catch (err) { msg.textContent = err.message; busy(false); }
+    } catch (err) { msg.textContent = err.message; cap.reset(); busy(false); }
   };
 }

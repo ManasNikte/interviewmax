@@ -156,6 +156,9 @@ password, or a magic link), and each account's progress is stored in its own row
 - **Accounts:** email + password (10+ characters with lowercase, uppercase and a number, enforced by Supabase and
   checked live on the sign-up form) or a magic link; email confirmation on; changing the email needs confirming on
   both addresses; changing the password needs the current one and a recent sign-in; magic links expire after 15 min.
+- **Bot check:** Cloudflare Turnstile on sign-in, sign-up and magic links (`assets/js/captcha.js`, site key in
+  `config.js`), verified by Supabase (Authentication → Attack Protection, with the Turnstile secret key; the secret
+  never goes in the repo). Most people never see it; it asks for a click only when it is unsure.
 - **Abuse limits:** 30 sign-in attempts per 5 minutes per IP, 30 sign-ups / magic links / resets per 5 minutes per
   IP; reused refresh tokens are detected and the session revoked. **Sign out everywhere** (Settings) ends every
   session of the account.

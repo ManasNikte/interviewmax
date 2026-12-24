@@ -9,6 +9,11 @@
 export const SUPABASE_URL = "https://jcptyvztkmrpkwudajtf.supabase.co";
 export const SUPABASE_ANON_KEY = "sb_publishable_xDUNZO-ixNVIazcBwsxajw_i-k_E9aY";
 
+// ---------- bot check (optional) ----------
+// Cloudflare Turnstile site key (public by design). Its secret key goes only into Supabase: Authentication ->
+// Attack Protection -> Enable Captcha protection -> Turnstile. Empty: no bot check (and it must then be off in Supabase).
+export const TURNSTILE_SITE_KEY = "0x4AAAAAAG_-7LveRrlOO0nG";
+
 // ---------- lesson videos ----------
 // One video per lesson, <lesson-id>.mp4. On the live site they stream from a GitHub release; local development
 // (localhost / 127.0.0.1) uses the copies tools/build_catalog.py puts in videos/lessons/ (not in git), and falls back

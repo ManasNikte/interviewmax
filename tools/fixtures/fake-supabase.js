@@ -27,19 +27,23 @@ function q(table) {
   }
   return b;
 }
+// like Supabase with Captcha protection on: sign-in and sign-up need a Turnstile token (counted for the test)
+const needCaptcha = (o) => { const ok = typeof o?.captchaToken === "string" && o.captchaToken.length > 10; if (ok) localStorage.setItem("fake.captchas", String(+(localStorage.getItem("fake.captchas") || 0) + 1)); return ok; };
 export function createClient() {
   return {
     from: q,
     auth: {
       async getSession() { return { data: { session: session() } }; },
       onAuthStateChange(f) { listeners.add(f); setTimeout(() => f("INITIAL_SESSION", session()), 0); return { data: { subscription: { unsubscribe() { listeners.delete(f); } } } }; },
-      async signInWithPassword({ email, password }) {
+      async signInWithPassword({ email, password, options }) {
+        if (!needCaptcha(options)) return { error: { message: "captcha verification process failed" } };
         const u = db().users.find((x) => x.email === email && x.password === password);
         if (!u) return { error: { message: "Invalid login credentials" } };
         const s = { user: { id: u.id, email, user_metadata: { display_name: u.name } } };
         localStorage.setItem("fake.session", JSON.stringify(s)); emit("SIGNED_IN", s); return { data: { session: s }, error: null };
       },
       async signUp({ email, password, options }) {
+        if (!needCaptcha(options)) return { error: { message: "captcha verification process failed" } };
         const d = db(); const id = "u-" + Math.random().toString(36).slice(2, 8);
         d.users.push({ id, email, password, name: options?.data?.display_name }); d.profiles.push({ id, display_name: options?.data?.display_name }); put(d);
         const s = { user: { id, email, user_metadata: { display_name: options?.data?.display_name } } };
