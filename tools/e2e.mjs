@@ -28,6 +28,15 @@ const fail = (m) => { failures++; console.log("✗ " + m); };
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
+  // These checks run in local-profiles mode: serve config.js with the Supabase values blanked, whatever they are.
+  await page.setRequestInterception(true);
+  page.on("request", (r) => {
+    if (r.url().endsWith("/assets/js/config.js")) {
+      const src = fs.readFileSync(path.join(ROOT, "assets/js/config.js"), "utf8").replace(/SUPABASE_URL = "[^"]*"/, 'SUPABASE_URL = ""').replace(/SUPABASE_ANON_KEY = "[^"]*"/, 'SUPABASE_ANON_KEY = ""');
+      return r.respond({ status: 200, contentType: "text/javascript", body: src });
+    }
+    r.continue();
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });

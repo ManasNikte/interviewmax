@@ -51,6 +51,13 @@ create table if not exists public.app_state (
   constraint app_state_size check (pg_column_size(state) < 2000000)
 );
 
+-- Signed-in learners may use these tables (row-level security below still limits them to their own rows);
+-- signed-out visitors get nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.enrollments, public.lesson_progress, public.app_state
+  to authenticated;
+revoke all on public.profiles, public.enrollments, public.lesson_progress, public.app_state from anon;
+
 alter table public.profiles        enable row level security;
 alter table public.enrollments     enable row level security;
 alter table public.lesson_progress enable row level security;

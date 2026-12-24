@@ -10,7 +10,7 @@
 production engineering and AI engineering. 140 lessons, each with its **own 2.5 to 3 minute narrated 3D video**,
 followed by **exercises**, a hands-on **assignment** and a **LeetCode-style coding problem** with hidden tests, all on
 a **weekly plan** that tells you whether you're on track. Several people can learn on one browser, each with their own
-progress (local profiles), or sign in with an account when cloud sync is set up.
+progress, with accounts: sign in with email and password (or a magic link) and your progress follows you to any device.
 
 > 🌐 **Open it: [manasnikte.github.io/interviewmax](https://manasnikte.github.io/interviewmax/)**. Pick or create a
 > profile on the "Who's learning?" screen; your progress stays in your browser.
@@ -139,8 +139,8 @@ person makes a profile (a name, optionally a 4-digit PIN) and gets their own pro
 A PIN only stops someone opening a profile by accident; it is not security (anyone with the browser can read its
 storage). Progress from before profiles (the old `lap.v1` record) becomes the first profile automatically.
 
-**Accounts (optional, free).** With a Supabase project the site opens on a sign-in screen instead (email and
-password, or a magic link), and each account's progress is stored in its own rows and synced across devices:
+**Accounts (on for the live site).** The live site uses a free Supabase project (`jcptyvztkmrpkwudajtf`), so it opens on a sign-in screen instead (email and
+password, or a magic link), and each account's progress is stored in its own rows and synced across devices. To point a fork at your own project:
 1. Create a free project at [supabase.com](https://supabase.com). Open **SQL editor**, paste
    [`docs/supabase.sql`](docs/supabase.sql) and **Run** it (tables for profiles, enrolments, per-lesson progress and the
    app state, each with row-level security so a user can only read and write their own rows).
@@ -149,7 +149,7 @@ password, or a magic link), and each account's progress is stored in its own row
 3. **Authentication → URL configuration**: set **Site URL** to `https://manasnikte.github.io/interviewmax/` and add
    it to **Redirect URLs**, plus `http://127.0.0.1:8080/` and `http://localhost:8080/` for local use. Magic links and
    confirmation links only go to these addresses.
-4. **Project settings → API**: copy the **Project URL** and the **anon public** key into `SUPABASE_URL` and
+4. **Project settings → API keys**: copy the **Project URL** and the **publishable** key (or the legacy **anon** key) into `SUPABASE_URL` and
    `SUPABASE_ANON_KEY` in [`assets/js/config.js`](assets/js/config.js), commit and push.
 
 The anon key is public by design: row-level security is what protects the data. **Never put the `service_role`

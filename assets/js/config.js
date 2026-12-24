@@ -6,8 +6,8 @@
 // learner's rows private. NEVER put the service_role key here (or anywhere in this repo).
 // Empty: the app runs fully offline with local profiles ("Who's learning?") saved in this browser only.
 // Filled: the app opens on a sign-in screen and each account's progress is saved to its own rows.
-export const SUPABASE_URL = "";
-export const SUPABASE_ANON_KEY = "";
+export const SUPABASE_URL = "https://jcptyvztkmrpkwudajtf.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_xDUNZO-ixNVIazcBwsxajw_i-k_E9aY";
 
 // ---------- lesson videos ----------
 // One video per lesson, <lesson-id>.mp4. On the live site they stream from a GitHub release; local development

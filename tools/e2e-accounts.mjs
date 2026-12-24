@@ -23,7 +23,7 @@ const fake = fs.readFileSync(path.join(ROOT, "tools/fixtures/fake-supabase.js"),
 page.on("request", (r) => {
   if (r.url().includes("cdn.jsdelivr.net/npm/@supabase")) return r.respond({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: fake });
   if (r.url().endsWith("/assets/js/config.js")) {
-    const src = fs.readFileSync(path.join(ROOT, "assets/js/config.js"), "utf8").replace('SUPABASE_URL = ""', 'SUPABASE_URL = "https://fake.supabase.test"').replace('SUPABASE_ANON_KEY = ""', 'SUPABASE_ANON_KEY = "fake-anon"');
+    const src = fs.readFileSync(path.join(ROOT, "assets/js/config.js"), "utf8").replace(/SUPABASE_URL = "[^"]*"/, 'SUPABASE_URL = "https://fake.supabase.test"').replace(/SUPABASE_ANON_KEY = "[^"]*"/, 'SUPABASE_ANON_KEY = "fake-anon"');
     return r.respond({ status: 200, contentType: "text/javascript", body: src });
   }
   r.continue();
