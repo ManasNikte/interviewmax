@@ -1,0 +1,229 @@
+{
+ "total": 188.21,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.536
+  },
+  {
+   "n": 1,
+   "start": 16.536,
+   "end": 43.232
+  },
+  {
+   "n": 2,
+   "start": 43.232,
+   "end": 86.047
+  },
+  {
+   "n": 3,
+   "start": 86.047,
+   "end": 127.278
+  },
+  {
+   "n": 4,
+   "start": 127.278,
+   "end": 160.457
+  },
+  {
+   "n": 5,
+   "start": 160.457,
+   "end": 188.21
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson three. / Database per service.",
+   "cap": "Lesson 3: Database per service.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.3
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / owning data, / ranking shared tables, / queries without joins, / and leaving a shared database.",
+   "cap": "In this lesson: owning data, ranking shared tables, queries without joins, and leaving a shared database.",
+   "hold": 1,
+   "start": 5.85,
+   "end": 13.836
+  },
+  {
+   "scene": 1,
+   "say": "Database per service. / Each service owns its data, and nobody else touches its tables.",
+   "cap": "Database per service. Each service owns its data, and nobody else touches its tables.",
+   "hold": 0,
+   "start": 17.836,
+   "end": 24.01
+  },
+  {
+   "scene": 1,
+   "say": "A shared database couples everyone: / one schema change can break five teams.",
+   "cap": "A shared database couples everyone: one schema change can break five teams.",
+   "hold": 1,
+   "start": 24.56,
+   "end": 29.691
+  },
+  {
+   "scene": 1,
+   "say": "Need another service's data? / Ask its A P I, or listen to its events.",
+   "cap": "Need another service's data? Ask its API, or listen to its events.",
+   "hold": 0,
+   "start": 31.241,
+   "end": 36.284
+  },
+  {
+   "scene": 1,
+   "say": "The cost: no joins across services, / and no single transaction.",
+   "cap": "The cost: no joins across services, and no single transaction.",
+   "hold": 0,
+   "start": 36.834,
+   "end": 41.532
+  },
+  {
+   "scene": 2,
+   "say": "Ranking shared tables. / List who reads and who writes each table.",
+   "cap": "Ranking shared tables. List who reads and who writes each table.",
+   "hold": 0.5,
+   "start": 44.532,
+   "end": 48.967
+  },
+  {
+   "scene": 2,
+   "say": "A service that both reads and writes a table / counts as a writer.",
+   "cap": "A service that both reads and writes a table counts as a writer.",
+   "hold": 0,
+   "start": 50.017,
+   "end": 54.363
+  },
+  {
+   "scene": 2,
+   "say": "Customers is written by orders and by billing. / Write write: / nobody owns its rules, / so every change needs both teams. / Fix it first.",
+   "cap": "customers: orders AND billing write it \u2192 write-write. No one owns its rules; every change needs both teams. Fix it first.",
+   "hold": 0.5,
+   "start": 54.913,
+   "end": 64.994
+  },
+  {
+   "scene": 2,
+   "say": "The orders table has one writer and one reader. / Read write: / the writer is the owner, / and the reader moves to its A P I or events.",
+   "cap": "orders: one writer, one reader \u2192 read-write. The writer is the owner; the reader moves to its API or events.",
+   "hold": 0.5,
+   "start": 66.044,
+   "end": 75.052
+  },
+  {
+   "scene": 2,
+   "say": "Currencies is only read. / Read only, / and even that couples you: / the owner can't change its schema freely.",
+   "cap": "currencies: only read \u2192 read-only. Even that couples you: the owner can't change its schema freely.",
+   "hold": 1,
+   "start": 76.102,
+   "end": 83.347
+  },
+  {
+   "scene": 3,
+   "say": "Queries without joins. / A report needs orders with customer names, / from two services.",
+   "cap": "Queries without joins. A report needs orders with customer names, from two services.",
+   "hold": 0,
+   "start": 87.347,
+   "end": 93.597
+  },
+  {
+   "scene": 3,
+   "say": "Option one: / A P I composition. / Call both services and join the results in memory.",
+   "cap": "Option one: API composition. Call both services and join the results in memory.",
+   "hold": 1,
+   "start": 94.147,
+   "end": 100.518
+  },
+  {
+   "scene": 3,
+   "say": "Option two: / a read model. / Consume order and customer events, / and keep your own joined table up to date.",
+   "cap": "Option two: a read model. Consume order and customer events, and keep your own joined table up to date.",
+   "hold": 1,
+   "start": 102.068,
+   "end": 109.739
+  },
+  {
+   "scene": 3,
+   "say": "Shared reference data, like currencies, / is published as events and cached locally.",
+   "cap": "Shared reference data, like currencies, is published as events and cached locally.",
+   "hold": 0.5,
+   "start": 111.289,
+   "end": 116.797
+  },
+  {
+   "scene": 3,
+   "say": "What you lose: / joins and one transaction across services. / Each database is still acid on its own.",
+   "cap": "What you lose: joins and one transaction across services. Each database is still ACID on its own.",
+   "hold": 0.5,
+   "start": 117.847,
+   "end": 125.078
+  },
+  {
+   "scene": 4,
+   "say": "Owning data means owning the schema: / orders renames a column, and nobody breaks.",
+   "cap": "Owning data means owning the schema: orders renames a column, and nobody breaks.",
+   "hold": 0.5,
+   "start": 128.578,
+   "end": 134.107
+  },
+  {
+   "scene": 4,
+   "say": "Each service picks its own store: / Postgres, Redis, or Elasticsearch.",
+   "cap": "Each service picks its own store: Postgres, Redis, or Elasticsearch.",
+   "hold": 1,
+   "start": 135.157,
+   "end": 139.677
+  },
+  {
+   "scene": 4,
+   "say": "To leave a shared database, / give every table one owner, / and an A P I or event feed for everyone else.",
+   "cap": "To leave a shared database, give every table one owner, and an API or event feed for everyone else.",
+   "hold": 0.5,
+   "start": 141.227,
+   "end": 148.275
+  },
+  {
+   "scene": 4,
+   "say": "Backfill a copy, / move readers over one at a time, / then revoke direct access. / No step may lose or double a write.",
+   "cap": "Backfill a copy, move readers over one at a time, then revoke direct access. No step may lose or double a write.",
+   "hold": 1,
+   "start": 149.325,
+   "end": 157.757
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / A service's tables are private, / even for reads.",
+   "cap": "Recap. A service's tables are private, even for reads.",
+   "hold": 0,
+   "start": 161.757,
+   "end": 166.159
+  },
+  {
+   "scene": 5,
+   "say": "Fix write write tables first, / then read write, / then read only.",
+   "cap": "Fix write-write tables first, then read-write, then read-only.",
+   "hold": 0,
+   "start": 166.709,
+   "end": 171.514
+  },
+  {
+   "scene": 5,
+   "say": "Replace joins with A P I composition, / or a read model fed by events.",
+   "cap": "Replace joins with API composition, or a read model fed by events.",
+   "hold": 0,
+   "start": 172.064,
+   "end": 177.128
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 177.678,
+   "end": 181.71
+  }
+ ]
+}

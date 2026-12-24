@@ -1,0 +1,202 @@
+{
+ "total": 178.265,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.876
+  },
+  {
+   "n": 1,
+   "start": 16.876,
+   "end": 44.776
+  },
+  {
+   "n": 2,
+   "start": 44.776,
+   "end": 74.429
+  },
+  {
+   "n": 3,
+   "start": 74.429,
+   "end": 93.435
+  },
+  {
+   "n": 4,
+   "start": 93.435,
+   "end": 120.747
+  },
+  {
+   "n": 5,
+   "start": 120.747,
+   "end": 150.462
+  },
+  {
+   "n": 6,
+   "start": 150.462,
+   "end": 178.265
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson ten. / The inner join.",
+   "cap": "Lesson 10: INNER JOIN.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.76
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / matching rows, / keys that never match, / one to many, / double counting, / and indexing the join key.",
+   "cap": "In this lesson: matching rows, keys that never match, one-to-many, double counting, and indexing the join key.",
+   "hold": 1,
+   "start": 5.31,
+   "end": 14.176
+  },
+  {
+   "scene": 1,
+   "say": "Inner join. / Combine rows from two tables where a key matches.",
+   "cap": "INNER JOIN. Combine rows from two tables where a key matches.",
+   "hold": 0,
+   "start": 18.176,
+   "end": 22.567
+  },
+  {
+   "scene": 1,
+   "say": "Join departments on employee department I D equals department I D.",
+   "cap": "SELECT e.name, d.name FROM employees e JOIN departments d ON e.dept_id = d.id;",
+   "hold": 0,
+   "start": 23.117,
+   "end": 28.515
+  },
+  {
+   "scene": 1,
+   "say": "Each employee is wired to its department, / and the two halves fuse into one wider row.",
+   "cap": "Each employee is wired to its department, and the two halves fuse into one wider row.",
+   "hold": 2,
+   "start": 29.065,
+   "end": 34.583
+  },
+  {
+   "scene": 1,
+   "say": "Rows without a match on either side are dropped. / Legal has no employees, so it vanishes.",
+   "cap": "Rows without a match on either side are dropped. Legal has no employees, so it vanishes.",
+   "hold": 0,
+   "start": 37.133,
+   "end": 43.076
+  },
+  {
+   "scene": 2,
+   "say": "Keys that never match. / Jay's department I D is null. / Null equals anything is never true, so Jay is dropped.",
+   "cap": "Keys that never match. Jay's dept_id is NULL. NULL = anything is never TRUE, so Jay is dropped.",
+   "hold": 1,
+   "start": 46.076,
+   "end": 53.976
+  },
+  {
+   "scene": 2,
+   "say": "Kim's department I D is nine, / and there is no department nine. / No match, so Kim is dropped too.",
+   "cap": "Kim's dept_id is 9, and there is no department 9. No match, so Kim is dropped too.",
+   "hold": 1.5,
+   "start": 55.526,
+   "end": 62.055
+  },
+  {
+   "scene": 2,
+   "say": "For an inner join, / a condition in on or in where gives the same rows. / For outer joins, it does not.",
+   "cap": "For an INNER JOIN, a condition in ON or in WHERE gives the same rows. For outer joins, it does not.",
+   "hold": 1.5,
+   "start": 64.105,
+   "end": 71.229
+  },
+  {
+   "scene": 3,
+   "say": "One to many. / Join employees to orders, / and each employee appears once per order.",
+   "cap": "One-to-many: join employees to orders, and each employee appears once per order.",
+   "hold": 0,
+   "start": 75.729,
+   "end": 81.577
+  },
+  {
+   "scene": 3,
+   "say": "Ten employees, / eight orders from three people. / The join returns eight rows: / one per matching pair.",
+   "cap": "10 employees, 8 orders from 3 people: the join returns 8 rows, one per matching pair.",
+   "hold": 2.5,
+   "start": 82.127,
+   "end": 89.235
+  },
+  {
+   "scene": 4,
+   "say": "Double counting. / Sum the salaries after that join, / and Ada's one fifty is counted three times.",
+   "cap": "Double counting: SUM(e.salary) after that join counts Ada's 150 three times.",
+   "hold": 1.5,
+   "start": 94.735,
+   "end": 101.384
+  },
+  {
+   "scene": 4,
+   "say": "The total says a thousand. / The real payroll for those three is three sixty five.",
+   "cap": "The total says 1000. The real payroll for those three is 365.",
+   "hold": 1.5,
+   "start": 103.434,
+   "end": 108.688
+  },
+  {
+   "scene": 4,
+   "say": "Aggregate the orders per employee first, / then join. / One row each, and nothing repeats.",
+   "cap": "Aggregate orders per employee first (subquery or CTE), then join: one row each, nothing repeats.",
+   "hold": 2,
+   "start": 110.737,
+   "end": 117.047
+  },
+  {
+   "scene": 5,
+   "say": "Index the join key. / Department I D is the primary key of departments, / so it is indexed already.",
+   "cap": "Index the join key. departments.id is the PRIMARY KEY, so it is indexed already.",
+   "hold": 0,
+   "start": 122.047,
+   "end": 129.332
+  },
+  {
+   "scene": 5,
+   "say": "Add an index on the employees' department I D. / Find Sales by name, / then jump straight to its employees, / in log n steps.",
+   "cap": "CREATE INDEX ON employees (dept_id): find Sales by name, then jump straight to its employees, in O(log n).",
+   "hold": 1.5,
+   "start": 129.882,
+   "end": 138.787
+  },
+  {
+   "scene": 5,
+   "say": "Without it, every employee row is scanned. / The same index keeps deleting a department fast.",
+   "cap": "Without it, every employee row is scanned. The same index keeps deletes on departments fast.",
+   "hold": 2,
+   "start": 140.837,
+   "end": 146.762
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Inner join keeps matching pairs only. / Null and dangling keys drop out.",
+   "cap": "Recap. INNER JOIN keeps matching pairs only. NULL and dangling keys drop out.",
+   "hold": 0,
+   "start": 151.762,
+   "end": 157.506
+  },
+  {
+   "scene": 6,
+   "say": "One to many multiplies rows, / so aggregate before you join.",
+   "cap": "One-to-many multiplies rows, so aggregate before you join.",
+   "hold": 0,
+   "start": 158.056,
+   "end": 162.429
+  },
+  {
+   "scene": 6,
+   "say": "Index the foreign key, and qualify every column with its alias. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Index the foreign key, and qualify every column with its alias. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 162.979,
+   "end": 171.765
+  }
+ ]
+}

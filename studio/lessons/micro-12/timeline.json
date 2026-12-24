@@ -1,0 +1,229 @@
+{
+ "total": 188.517,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.349
+  },
+  {
+   "n": 1,
+   "start": 16.349,
+   "end": 44.466
+  },
+  {
+   "n": 2,
+   "start": 44.466,
+   "end": 90.01
+  },
+  {
+   "n": 3,
+   "start": 90.01,
+   "end": 120.065
+  },
+  {
+   "n": 4,
+   "start": 120.065,
+   "end": 157.741
+  },
+  {
+   "n": 5,
+   "start": 157.741,
+   "end": 188.517
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson twelve. / Event sourcing.",
+   "cap": "Lesson 12: Event sourcing.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.836
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / events instead of state, / state as a fold, / replaying a messy log, / and snapshots and versions.",
+   "cap": "In this lesson: events instead of state, state as a fold, replaying a messy log, and snapshots and versions.",
+   "hold": 1,
+   "start": 5.386,
+   "end": 13.649
+  },
+  {
+   "scene": 1,
+   "say": "Event sourcing. / Instead of storing the current state, / store every change as an event.",
+   "cap": "Event sourcing. Instead of storing the current state, store every change as an event.",
+   "hold": 0,
+   "start": 17.649,
+   "end": 23.284
+  },
+  {
+   "scene": 1,
+   "say": "Account opened. Deposited one hundred. / Withdrew thirty. Deposited fifty.",
+   "cap": "Account opened. Deposited 100. Withdrew 30. Deposited 50.",
+   "hold": 0,
+   "start": 23.834,
+   "end": 29.283
+  },
+  {
+   "scene": 1,
+   "say": "Replay the events in order / to rebuild the state: / a balance of one hundred and twenty.",
+   "cap": "Replay the events in order to rebuild the state: a balance of 120.",
+   "hold": 1,
+   "start": 29.833,
+   "end": 35.563
+  },
+  {
+   "scene": 1,
+   "say": "You get a full audit trail and time travel, / but you need snapshots, and schemas that evolve.",
+   "cap": "You get a full audit trail and time travel, but you need snapshots, and schemas that evolve.",
+   "hold": 0,
+   "start": 37.113,
+   "end": 42.766
+  },
+  {
+   "scene": 2,
+   "say": "State is a fold. / The log is the source of truth. / Each event updates the state, one at a time.",
+   "cap": "State is a fold. The log is the source of truth. state = apply(state, event), one event at a time.",
+   "hold": 0,
+   "start": 45.766,
+   "end": 52.502
+  },
+  {
+   "scene": 2,
+   "say": "Opened: balance zero. / Deposited one hundred: one hundred. / Withdrawn thirty: seventy. / Three events applied, so version three.",
+   "cap": "Opened: balance 0. Deposited 100: 100. Withdrawn 30: 70. Three events applied, so version 3.",
+   "hold": 1,
+   "start": 53.052,
+   "end": 62.231
+  },
+  {
+   "scene": 2,
+   "say": "Stop the replay after event two, / and you see the balance back then: one hundred. / That settles a dispute from months ago.",
+   "cap": "Stop the replay after event 2 (upTo = 2), and you see the balance back then: 100. That settles a dispute from months ago.",
+   "hold": 1,
+   "start": 63.781,
+   "end": 71.51
+  },
+  {
+   "scene": 2,
+   "say": "A plain table row keeps only the latest value. / The history is gone.",
+   "cap": "A plain table row keeps only the latest value. The history is gone.",
+   "hold": 0.5,
+   "start": 73.06,
+   "end": 78.113
+  },
+  {
+   "scene": 2,
+   "say": "Events are facts in the past tense. / Never edit or delete one. / A wrong deposit gets a new event: deposit corrected.",
+   "cap": "Events are facts in the past tense. Never edit or delete one. A wrong deposit gets a new event: DepositCorrected.",
+   "hold": 1,
+   "start": 79.163,
+   "end": 87.31
+  },
+  {
+   "scene": 3,
+   "say": "Replaying a messy log. / Delivery is at least once, / so events can arrive out of order, or twice.",
+   "cap": "Replaying a messy log. Delivery is at-least-once, so events can arrive out of order, or twice.",
+   "hold": 0,
+   "start": 91.31,
+   "end": 98.1
+  },
+  {
+   "scene": 3,
+   "say": "Sort by sequence number, / and apply each number only once. / The duplicate deposit is skipped.",
+   "cap": "Sort by sequence number (seq), and apply each seq only once. The duplicate deposit is skipped.",
+   "hold": 1,
+   "start": 98.65,
+   "end": 104.996
+  },
+  {
+   "scene": 3,
+   "say": "Then check the rules. / Withdrawing more than the balance? Skip it. / A deposit to an account never opened? Skip it.",
+   "cap": "Then check the rules. Withdrawing more than the balance? Skip it. A deposit to an account never opened? Skip it.",
+   "hold": 1,
+   "start": 106.546,
+   "end": 113.741
+  },
+  {
+   "scene": 3,
+   "say": "The version counts only the events applied.",
+   "cap": "The version counts only the events applied.",
+   "hold": 0.5,
+   "start": 115.291,
+   "end": 117.865
+  },
+  {
+   "scene": 4,
+   "say": "Snapshots and versions. / Two million events are too slow to replay each time.",
+   "cap": "Snapshots and versions. 2 million events are too slow to replay each time.",
+   "hold": 0,
+   "start": 121.365,
+   "end": 126.57
+  },
+  {
+   "scene": 4,
+   "say": "Save a snapshot of the state at some version, / then replay only the events after it. / The log stays complete.",
+   "cap": "Save a snapshot of the state at some version, then replay only the events after it. The log stays complete.",
+   "hold": 1,
+   "start": 127.12,
+   "end": 134.18
+  },
+  {
+   "scene": 4,
+   "say": "Two writers load version seven, / and both append, expecting version seven.",
+   "cap": "Two writers load version 7, and both append, expecting version 7.",
+   "hold": 0.5,
+   "start": 135.73,
+   "end": 140.858
+  },
+  {
+   "scene": 4,
+   "say": "The first wins: the stream is now at eight. / The second is rejected, reloads, and retries.",
+   "cap": "The first wins: the stream is now at 8. The second is rejected, reloads, and retries. No update is lost.",
+   "hold": 1,
+   "start": 141.908,
+   "end": 148.295
+  },
+  {
+   "scene": 4,
+   "say": "When an event's shape changes, / an upcaster converts old versions as they are read.",
+   "cap": "When an event's shape changes, an upcaster converts old versions as they are read.",
+   "hold": 1,
+   "start": 149.845,
+   "end": 155.041
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / The event log is the truth, / and state is a fold over it.",
+   "cap": "Recap. The event log is the truth, and state is a fold over it.",
+   "hold": 0,
+   "start": 159.041,
+   "end": 163.984
+  },
+  {
+   "scene": 5,
+   "say": "Events are immutable facts; / corrections are new events.",
+   "cap": "Events are immutable facts; corrections are new events.",
+   "hold": 0,
+   "start": 164.534,
+   "end": 168.35
+  },
+  {
+   "scene": 5,
+   "say": "Replay in order, once each, skipping invalid events.",
+   "cap": "Replay in seq order, once each, skipping invalid events; stop early to see the past.",
+   "hold": 0,
+   "start": 168.9,
+   "end": 172.375
+  },
+  {
+   "scene": 5,
+   "say": "Snapshots cut replay time, / and expected versions stop lost updates. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Snapshots cut replay time, and expected versions stop lost updates. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 172.925,
+   "end": 182.017
+  }
+ ]
+}

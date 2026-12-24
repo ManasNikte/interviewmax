@@ -1,8 +1,8 @@
-// Course catalogue and one course's page (cover header + its lessons as a learning path), and the full-film view.
+// Course catalogue, one course's page (cover header + its lessons as a learning path), and Play all (its lesson videos as a playlist).
 import { esc, icon, pct, fmtTime, fmtMin, miniRing, toast } from "../ui.js";
 import { state, save, lessonDone, stepDone, stepsDone, markStep, STEPS } from "../store.js";
-import { filmPlayer } from "../player.js";
-import { COURSES, course, db, lesson } from "../data.js";
+import { lessonPlayer } from "../player.js";
+import { COURSES, course, db, withVideo } from "../data.js";
 import { firstOpenStep, footer, img, STEP_NAMES, cmark } from "./home.js";
 import { hairline } from "../hairline.js";
 
@@ -14,7 +14,8 @@ const courseStats = (c) => {
   const qs = ls.map((l) => S.lessons[l.id]?.quiz).filter((q) => q && q.of);
   const acc = qs.length ? Math.round((qs.reduce((a, q) => a + (q.first ?? q.best), 0) / qs.reduce((a, q) => a + q.of, 0)) * 100) : null;
   const started = ls.some((l) => stepsDone(l.id));
-  return { done, n: ls.length, solved, nprobs: probs.length, acc, started, filmMin: c.film ? Math.round(c.film.duration / 60) : 0 };
+  const vids = withVideo(c);
+  return { done, n: ls.length, solved, nprobs: probs.length, acc, started, videos: vids.length, videoSec: vids.reduce((a, l) => a + l.duration, 0) };
 };
 const words = (n) => ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n] || String(n);
 const mosaic = (c, n, from = 0) => (c.lessons || []).slice(from, from + n).map((l) => img(l.poster)).join("");
@@ -22,7 +23,7 @@ const mosaic = (c, n, from = 0) => (c.lessons || []).slice(from, from + n).map((
 export function courses() {
   const totalDone = COURSES.reduce((a, c) => a + courseStats(c).done, 0), totalN = COURSES.reduce((a, c) => a + (c.lessons || []).length, 0);
   const html = `
-  <header class="page-head"><div><h1>Courses</h1><p class="sub" style="max-width:65ch">${words(COURSES.length)} courses, ${COURSES.reduce((a, c) => a + (c.lessons || []).length, 0)} lessons. Every lesson is a narrated 3D film scene, four exercises, a hands-on assignment and a tested coding problem.</p></div>
+  <header class="page-head"><div><h1>Courses</h1><p class="sub" style="max-width:65ch">${words(COURSES.length)} courses, ${COURSES.reduce((a, c) => a + (c.lessons || []).length, 0)} lessons. Every lesson is a 2 to 3 minute narrated 3D video, four exercises, a hands-on assignment and a tested coding problem.</p></div>
     <div class="head-stat">${miniRing(totalDone, totalN, "var(--accent)", 44, `${totalDone} of ${totalN} lessons`)}<div><b>${totalDone}/${totalN}</b><span class="muted small">lessons complete</span></div></div></header>
   <div class="ccards">${COURSES.map((c, i) => {
     const s = courseStats(c);
@@ -35,7 +36,7 @@ export function courses() {
         <h2>${esc(c.title)}</h2>
         <p class="sub">${esc(c.blurb)}</p>
         <ul class="ccard-topics">${(c.lessons || []).slice(0, nTopics).map((l) => `<li>${esc(l.title)}</li>`).join("")}${s.n > nTopics ? `<li class="more">and ${s.n - nTopics} more</li>` : ""}</ul>
-        <dl class="meta"><div><dt>Film</dt><dd>${s.filmMin} min</dd></div><div><dt>Problems</dt><dd>${s.nprobs}</dd></div>${s.acc !== null ? `<div><dt>First-try quiz</dt><dd>${s.acc}%</dd></div>` : ""}</dl>
+        <dl class="meta"><div><dt>Videos</dt><dd>${s.videos}/${s.n}</dd></div><div><dt>Problems</dt><dd>${s.nprobs}</dd></div>${s.acc !== null ? `<div><dt>First-try quiz</dt><dd>${s.acc}%</dd></div>` : ""}</dl>
         <div class="ccard-foot"><span class="pbar"><i style="width:${pct(s.done, s.n)}%"></i></span><span class="tnum muted small">${s.done}/${s.n}</span></div>
         <span class="ccard-cta">${s.n && s.done === s.n ? "Review the course" : s.started ? `Continue: ${esc(next?.title || "")}` : "Start the course"}</span>
       </div></a>`;
@@ -49,15 +50,14 @@ export function coursePage(id) {
   if (!c.lessons.length) return { html: `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${icon("chevR", "ic xs")}<span>${esc(c.short)}</span></nav><div class="empty-state">${hairline("box")}<h2>${esc(c.title)}</h2><p>This course is being prepared.</p></div>`, title: c.title };
   const s = courseStats(c);
   const next = c.lessons.find((l) => !lessonDone(l.id)) || c.lessons[0];
-  const total = c.lessons.reduce((a, l) => a + (l.end - l.start), 0);
-  const parts = [0, 5, 10, 15];
+    const parts = [0, 5, 10, 15];
   const node = (l) => {
     const done = lessonDone(l.id), n = stepsDone(l.id), cur = l.id === next.id && !done;
     const stateLabel = done ? "Done" : cur ? (n ? "In progress" : "Up next") : n ? "In progress" : "";
     return `<li class="pnode${done ? " done" : ""}${cur ? " cur" : ""}${n && !done ? " started" : ""}">
       <span class="pdot" aria-hidden="true">${done ? icon("check") : l.n}</span>
       <a class="pcard" href="#/lesson/${l.id}/${firstOpenStep(l.id)}">
-        <span class="pthumb">${img(l.poster)}<span class="pdur">${fmtTime(l.end - l.start)}</span>${cur ? `<span class="pplay">${icon("play")}</span>` : ""}</span>
+        <span class="pthumb">${img(l.poster)}<span class="pdur">${l.duration ? fmtTime(l.duration) : "Soon"}</span>${cur ? `<span class="pplay">${icon("play")}</span>` : ""}</span>
         <span class="pmain"><span class="pk"><span>Lesson ${l.n}</span>${stateLabel ? `<span class="ps ${done ? "ok" : cur ? "cur" : ""}">${stateLabel}</span>` : ""}</span>
           <span class="pt">${esc(l.title)}</span><span class="psum">${esc(l.summary || "")}</span>
           <span class="psteps">${STEPS.map((st) => `<span class="${stepDone(l.id, st) ? "on" : ""}">${icon(stepDone(l.id, st) ? "check" : "dot", "ic sm")}${STEP_NAMES[st]}<span class="sr">${stepDone(l.id, st) ? " done" : " to do"}</span></span>`).join("")}</span></span>
@@ -68,18 +68,18 @@ export function coursePage(id) {
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${icon("chevR", "ic xs")}<span aria-current="page">${esc(c.short)}</span></nav>
   <section class="cover" style="--cc:${c.color}">
     <div class="cover-in">
-      <p class="kicker">${cmark(c)}<span>${esc(c.unit)}</span><span>${fmtMin(total)} of film</span></p>
+      <p class="kicker">${cmark(c)}<span>${esc(c.unit)}</span><span>${s.videos ? `${fmtMin(s.videoSec)} of video` : "Videos coming soon"}</span></p>
       <h1>${esc(c.title)}</h1>
       <p class="cover-blurb">${esc(c.blurb)}</p>
       <div class="row cover-cta">
         <a class="btn primary lg" href="#/lesson/${next.id}/${firstOpenStep(next.id)}">${icon("play")} ${s.done === s.n ? "Start again" : s.started ? "Continue" : "Start"}: ${esc(next.title)}</a>
-        ${c.film ? `<a class="btn lg" href="#/course/${c.id}/film">${icon("film")} Full film</a>` : ""}
+        ${s.videos ? `<a class="btn lg" href="#/course/${c.id}/play">${icon("video")} Play all${s.videos < s.n ? ` (${s.videos})` : ""}</a>` : ""}
       </div>
       <dl class="cover-stats">
         <div><dt>Lessons</dt><dd>${s.done}/${s.n}</dd></div>
         <div><dt>Problems solved</dt><dd>${s.solved}/${s.nprobs}</dd></div>
         <div><dt>First-try quiz</dt><dd>${s.acc === null ? "None yet" : s.acc + "%"}</dd></div>
-        <div><dt>Film</dt><dd>${s.filmMin} min</dd></div>
+        <div><dt>Videos ready</dt><dd>${s.videos}/${s.n}</dd></div>
       </dl>
       <span class="pbar cover-bar"><i style="width:${pct(s.done, s.n)}%"></i></span>
     </div>
@@ -97,44 +97,46 @@ export function coursePage(id) {
   return { html, title: c.title };
 }
 
-// The whole course film with a chapter list; resumes where you left off.
-export function courseFilm(id) {
+// Play all: the course's lesson videos one after another, as a playlist. Each video still counts toward its own
+// lesson (80% watched) and resumes where it stopped; with "Play all: go on to the next video" on, the next video
+// starts after a short countdown.
+export function playAll(id, startId) {
   const c = course(id);
-  if (!c || !c.film) return { html: `<div class="empty-state">${hairline("box")}<h2>No film for “${esc(id)}” yet</h2><a class="btn primary" href="#/courses">See all courses</a></div>` };
-  const S = state();
-  const resume = +S.film[c.id] || 0;
-  const fp = filmPlayer(c, { startAt: resume > 1 && resume < c.film.duration - 2 ? resume : 0,
-    onWatched: (lid) => { if (!stepDone(lid, "video")) { markStep(lid, "video"); toast(`Lesson ${lesson(lid).n} marked as watched`); } },
-    onTime: (t, force) => { if (force || Math.abs(t - (S.film[c.id] || 0)) > 5) { S.film[c.id] = Math.round(t * 10) / 10; save(); } },
-  });
-  const chapters = [
-    { t: c.film.intro?.start ?? 0, label: "Introduction", n: "", d: (c.film.intro?.end ?? c.lessons[0].start) - (c.film.intro?.start ?? 0) },
-    ...c.lessons.map((l) => ({ t: l.start, label: l.title, n: l.n, d: l.end - l.start, id: l.id })),
-    ...(c.film.recap ? [{ t: c.film.recap.start, label: "Recap", n: "", d: c.film.recap.end - c.film.recap.start }] : []),
-  ];
+  const vids = c ? withVideo(c) : [];
+  if (!c || !vids.length) return { html: `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${c ? `${icon("chevR", "ic xs")}<a href="#/course/${c.id}">${esc(c.short)}</a>` : ""}</nav><div class="empty-state">${hairline("box")}<h2>No videos to play yet</h2><p>${c ? "This course's lesson videos are still being made." : "There is no course with that name."}</p><a class="btn primary" href="${c ? `#/course/${c.id}` : "#/courses"}">${c ? "Back to the course" : "See all courses"}</a></div>`, title: c ? `${c.short}: play all` : "Play all" };
+  const firstOpen = vids.find((l) => !stepDone(l.id, "video")) || vids[0];
+  const l = vids.find((x) => x.id === startId) || firstOpen;
+  const k = vids.indexOf(l), nx = vids[k + 1] || null;
+  const total = vids.reduce((a, x) => a + x.duration, 0);
+  const overlay = `<div class="over-in"><p class="over-h">${nx ? `Up next: lesson ${nx.n}` : "That was the last video"}</p><p class="over-s">${nx ? esc(nx.title) : `${esc(c.short)}: ${vids.length} video${vids.length === 1 ? "" : "s"} so far`}</p>
+    <div class="row" style="justify-content:center">${nx ? `<button class="btn on-media" type="button" data-o="cancel" hidden>Stay here</button><a class="btn primary" href="#/course/${c.id}/play/${nx.id}" data-o="next">${icon("play", "ic sm")} Play next</a>` : `<a class="btn primary" href="#/course/${c.id}">Back to the course</a>`}<a class="btn on-media" href="#/lesson/${l.id}/quiz">Exercises for this lesson</a></div></div>`;
+  const fp = lessonPlayer(l, { color: c.color, overlay, autoplay: !!startId,
+    onWatched: (lid) => { if (!stepDone(lid, "video")) { markStep(lid, "video"); toast(`Lesson ${l.n} marked as watched`); const it = document.querySelector(`.ch[data-id="${lid}"]`); it?.querySelector(".ch-w")?.removeAttribute("hidden"); } } });
   const html = `
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${icon("chevR", "ic xs")}<a href="#/course/${c.id}">${esc(c.short)}</a>${icon("chevR", "ic xs")}<span aria-current="page">Full film</span></nav>
-  <header class="page-head"><div><p class="kicker">${cmark(c)}<span>${Math.round(c.film.duration / 60)} min</span></p><h1>${esc(c.title)}: the full film</h1></div></header>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${icon("chevR", "ic xs")}<a href="#/course/${c.id}">${esc(c.short)}</a>${icon("chevR", "ic xs")}<span aria-current="page">Play all</span></nav>
+  <header class="page-head"><div><p class="kicker">${cmark(c)}<span>${vids.length} of ${c.lessons.length} videos ready</span><span>${fmtMin(total)}</span></p><h1>Lesson ${l.n}: ${esc(l.title)}</h1></div>
+    <div class="row"><a class="btn" href="#/lesson/${l.id}/${firstOpenStep(l.id)}">Open the lesson</a></div></header>
   <div class="film-layout">
     <div>${fp.html}</div>
-    <section class="card chapters" aria-labelledby="ch-h"><div class="card-head"><h2 id="ch-h">Chapters</h2><span class="spacer"></span><span class="muted small">${resume > 1 ? `Resumed at ${fmtTime(resume)}` : ""}</span></div>
-      <ol class="chlist">${chapters.map((x, i) => `<li><button type="button" class="ch" data-t="${x.t}" data-i="${i}"><span class="ch-n tnum">${x.n}</span><span class="ch-t">${esc(x.label)}</span>${x.id && stepDone(x.id, "video") ? `${icon("check", "ic sm")}<span class="sr">watched</span>` : ""}<span class="ch-d tnum">${fmtTime(x.t)}</span></button></li>`).join("")}</ol>
+    <section class="card chapters" aria-labelledby="ch-h"><div class="card-head"><h2 id="ch-h">Playlist</h2><span class="spacer"></span><span class="muted small">${k + 1} of ${vids.length}</span></div>
+      <ol class="chlist">${vids.map((x) => `<li><a class="ch${x.id === l.id ? " on" : ""}" data-id="${x.id}" href="#/course/${c.id}/play/${x.id}"${x.id === l.id ? ' aria-current="true"' : ""}><span class="ch-n tnum">${x.n}</span><span class="ch-t">${esc(x.title)}</span><span class="ch-w"${stepDone(x.id, "video") ? "" : " hidden"}>${icon("check", "ic sm")}<span class="sr">watched</span></span><span class="ch-d tnum">${fmtTime(x.duration)}</span></a></li>`).join("")}</ol>
+      ${vids.length < c.lessons.length ? `<p class="muted small ch-foot">${c.lessons.length - vids.length} more lesson video${c.lessons.length - vids.length === 1 ? " is" : "s are"} on the way.</p>` : ""}
     </section>
   </div>
   ${footer()}`;
-  return { html, title: `${c.short} full film`, mount(root) {
-    let cur = -1;
-    const items = [...root.querySelectorAll(".ch")];
+  return { html, title: `${c.short}: play all`, mount(root) {
     const pl = fp.mount(root);
-    const mark = (t) => {
-      let i = 0; chapters.forEach((x, k) => { if (t >= x.t - 0.05) i = k; });
-      if (i === cur) return; cur = i;
-      items.forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-    };
-    pl.video.addEventListener("timeupdate", () => mark(pl.video.currentTime));
-    pl.video.addEventListener("loadedmetadata", () => mark(pl.video.currentTime));
-    mark(resume);
-    root.querySelector(".chlist").addEventListener("click", (e) => { const b = e.target.closest(".ch"); if (b) pl.seekTo(+b.dataset.t + (b.dataset.i === "0" ? 0 : 0.6), true); });
-    return () => { S.film[c.id] = Math.round(pl.video.currentTime * 10) / 10; save(); pl.destroy(); };
+    let timer = 0;
+    const nextA = root.querySelector('[data-o="next"]'), cancel = root.querySelector('[data-o="cancel"]');
+    pl.video.addEventListener("ended", () => {
+      if (!nx || !state().profile.autoNext || !nextA) return;
+      let n = 5; cancel.hidden = false;
+      const tick = () => { nextA.innerHTML = `${icon("play", "ic sm")} Next in ${n}`; if (n-- <= 0) location.hash = `#/course/${c.id}/play/${nx.id}`; else timer = setTimeout(tick, 1000); };
+      tick();
+    });
+    cancel?.addEventListener("click", () => { clearTimeout(timer); cancel.hidden = true; nextA.innerHTML = `${icon("play", "ic sm")} Play next`; });
+    pl.video.addEventListener("play", () => { clearTimeout(timer); if (cancel) cancel.hidden = true; if (nextA) nextA.innerHTML = `${icon("play", "ic sm")} Play next`; });
+    root.querySelector(".ch.on")?.scrollIntoView({ block: "nearest" });
+    return () => { clearTimeout(timer); pl.destroy(); };
   } };
 }

@@ -1,9 +1,11 @@
-// Optional cloud sync through Supabase: an account per learner, and their profile, courses and progress in Postgres.
-// The browser keeps working offline from localStorage ("lap.v1"); when signed in, every change is pushed a moment
-// later and the newest copy is pulled when the tab regains focus. Two devices never overwrite each other's progress:
-// records are merged (a step done on either device stays done). Tables and security rules: docs/supabase.sql.
+// Accounts through Supabase (only when assets/js/config.js has SUPABASE_URL and SUPABASE_ANON_KEY): email + password
+// or a magic link, and each account's progress in its own rows (row-level security: docs/supabase.sql).
+// The signed-in account's record is cached in this browser under "im.u.<user id>" (assets/js/session.js opens it);
+// every change is pushed a moment later and the newest copy is pulled when the tab regains focus. Two devices of the
+// same account never overwrite each other's progress: records are merged (a step done on either stays done).
+// Every pull and push checks that the open record belongs to the signed-in user, so accounts never mix.
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-import { state, onChange, replaceState, save } from "./store.js";
+import { state, onChange, replaceState, recordKey, mergeRanges } from "./store.js";
 
 export const configured = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
@@ -13,6 +15,8 @@ const listeners = new Set();
 export const onStatus = (f) => { listeners.add(f); return () => listeners.delete(f); };
 const setStatus = (s, err = "") => { status = s; lastError = err; listeners.forEach((f) => f()); };
 export const info = () => ({ configured: configured(), user, status, error: lastError });
+export const keyFor = (u) => `im.u.${u.id}`;
+const mine = () => !!user && recordKey() === keyFor(user);
 
 async function client() {
   if (!configured()) throw new Error("Cloud sync is not set up.");
@@ -44,9 +48,15 @@ export async function magicLink(email) {
   const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect() } });
   if (error) throw new Error(friendly(error));
 }
+// push what is pending, then sign out; resolves to true when everything reached the server
 export async function signOut() {
-  const c = await client(); await c.auth.signOut();
-  user = null; rev = 0; lastRows.clear(); setStatus("signed-out");
+  const c = await client();
+  clearTimeout(pushT);
+  if (mine()) await push();
+  const flushed = status !== "error";
+  await c.auth.signOut().catch(() => {});
+  detach(); setStatus("signed-out");
+  return flushed;
 }
 export async function saveProfile(displayName) {
   if (!user) return;
@@ -87,17 +97,20 @@ export function merge(local, remote) {
     problems: mergeMap(local.problems, remote.problems, mergeProblem),
     activity: mergeMap(local.activity, remote.activity, Math.max),
     reviews: mergeMap(local.reviews, remote.reviews, (x) => x),
-    film: mergeMap(local.film, remote.film, Math.max),
+    pos: newer === local ? { ...(remote.pos || {}), ...(local.pos || {}) } : { ...(local.pos || {}), ...(remote.pos || {}) },
+    seen: mergeMap(local.seen, remote.seen, (a, b) => mergeRanges([...a, ...b])),
     savedAt: Math.max(local.savedAt || 0, remote.savedAt || 0) };
 }
 
 // ---------- pull / push ----------
 async function pull() {
-  if (!user || pulling) return; pulling = true;
+  if (!mine() || pulling) return; pulling = true;
+  const me = user;
   try {
     const c = await client();
-    const { data, error } = await c.from("app_state").select("state, rev").eq("user_id", user.id).maybeSingle();
+    const { data, error } = await c.from("app_state").select("state, rev").eq("user_id", me.id).maybeSingle();
     if (error) throw error;
+    if (user !== me || !mine()) return;           // signed out or switched account while this was in flight
     if (data && data.rev !== rev) {
       const merged = merge(state(), data.state);
       rev = data.rev;
@@ -110,58 +123,73 @@ async function pull() {
     if (!data || JSON.stringify({ ...state(), savedAt: 0 }) !== JSON.stringify({ ...data.state, savedAt: 0 })) schedulePush(50);
   } catch (e) { setStatus("error", friendly(e)); } finally { pulling = false; }
 }
-function rowsFrom(S) {
+function rowsFrom(S, me) {
   const lessons = [], courses = new Set();
   for (const [id, l] of Object.entries(S.lessons || {})) {
     if (!/^[a-z0-9-]{1,40}$/.test(id)) continue;
     const steps = { video: !!l.video, quiz: !!l.quiz?.passedAt, assignment: !!l.assignment?.doneAt, code: !!l.code };
     if (!Object.values(steps).some(Boolean)) continue;
     courses.add(id.split("-")[0]);
-    lessons.push({ user_id: user.id, lesson_id: id, steps, completed_at: l.completedAt ? new Date(l.completedAt).toISOString() : null });
+    lessons.push({ user_id: me.id, lesson_id: id, steps, completed_at: l.completedAt ? new Date(l.completedAt).toISOString() : null });
   }
   return { lessons, courses: [...courses] };
 }
 async function push() {
-  if (!user || pulling) return;
+  if (!mine() || pulling) return;
+  const me = user, S = state();                  // this user's record, captured before any await
+  const still = () => user === me && mine();
   setStatus("syncing");
   try {
-    const c = await client(); const S = state();
+    const c = await client();
     if (rev === 0) {
-      const { data, error } = await c.from("app_state").insert({ user_id: user.id, state: S, rev: 1 }).select("rev").maybeSingle();
+      const { data, error } = await c.from("app_state").insert({ user_id: me.id, state: S, rev: 1 }).select("rev").maybeSingle();
       if (error && error.code === "23505") { await pull(); return; }   // another device created it first: merge, then retry
-      if (error) throw error; rev = data.rev;
+      if (error) throw error; if (!still()) return; rev = data.rev;
     } else {
-      const { data, error } = await c.from("app_state").update({ state: S, rev: rev + 1 }).eq("user_id", user.id).eq("rev", rev).select("rev");
+      const { data, error } = await c.from("app_state").update({ state: S, rev: rev + 1 }).eq("user_id", me.id).eq("rev", rev).select("rev");
       if (error) throw error;
+      if (!still()) return;
       if (!data.length) { await pull(); return; }                       // someone else saved in between: merge first
       rev = data[0].rev;
     }
     // the queryable tables: courses taken and per-lesson progress (only rows that changed)
-    const { lessons, courses } = rowsFrom(S);
+    const { lessons, courses } = rowsFrom(S, me);
     const changed = lessons.filter((r) => lastRows.get(r.lesson_id) !== JSON.stringify(r));
     if (changed.length) { const { error } = await c.from("lesson_progress").upsert(changed); if (error) throw error; changed.forEach((r) => lastRows.set(r.lesson_id, JSON.stringify(r))); }
-    if (courses.length) { const { error } = await c.from("enrollments").upsert(courses.map((course_id) => ({ user_id: user.id, course_id })), { ignoreDuplicates: true }); if (error) throw error; }
-    setStatus("synced");
-  } catch (e) { setStatus("error", friendly(e)); }
+    if (courses.length) { const { error } = await c.from("enrollments").upsert(courses.map((course_id) => ({ user_id: me.id, course_id })), { ignoreDuplicates: true }); if (error) throw error; }
+    if (still()) setStatus("synced");
+  } catch (e) { if (still()) setStatus("error", friendly(e)); }
 }
 function schedulePush(ms = 1500) { clearTimeout(pushT); pushT = setTimeout(push, ms); }
-export const syncNow = () => (user ? pull().then(() => push()) : Promise.resolve());
+export const syncNow = () => (mine() ? pull().then(() => push()) : Promise.resolve());
 
-// ---------- start ----------
-export async function start() {
-  if (!configured()) { setStatus("off"); return; }
-  onChange(() => { if (!applying && user) schedulePush(); });
-  try {
-    const c = await client();
-    const { data } = await c.auth.getSession();
-    user = data.session?.user || null; setStatus(user ? "syncing" : "signed-out");
-    if (user) await pull();
+// ---------- session ----------
+let authCb = () => {}, started = false;
+// start the client and report the current session's user (or null); later sign-ins and sign-outs (this tab, another
+// tab, a magic link) call onAuth(user)
+export async function init(onAuth) {
+  authCb = onAuth || authCb;
+  if (!configured()) { setStatus("off"); return null; }
+  const c = await client();
+  if (!started) {
+    started = true;
+    onChange(() => { if (!applying && mine()) schedulePush(); });
     c.auth.onAuthStateChange((ev, session) => {
       const u = session?.user || null;
-      if (u && (!user || u.id !== user.id)) { user = u; rev = 0; lastRows.clear(); setStatus("syncing"); pull().then(() => { const n = u.user_metadata?.display_name; if (n && state().profile.name === "Manas" && n !== "Manas") { state().profile.name = n; save(); } }); }
-      if (!u && user) { user = null; rev = 0; setStatus("signed-out"); }
+      if ((u?.id || null) !== (user?.id || null) && !(ev === "INITIAL_SESSION")) setTimeout(() => authCb(u), 0);
     });
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user) pull(); });
-    window.addEventListener("online", () => user && syncNow());
-  } catch (e) { setStatus("error", friendly(e)); }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && mine()) pull(); });
+    window.addEventListener("online", () => mine() && syncNow());
+  }
+  const { data } = await c.auth.getSession();
+  const u = data.session?.user || null;
+  setStatus(u ? "syncing" : "signed-out");
+  return u;
 }
+// the record for u is open (session.js): start syncing it
+export async function attach(u) {
+  user = u; rev = 0; lastRows.clear(); setStatus("syncing");
+  await pull();
+}
+export function detach() { clearTimeout(pushT); user = null; rev = 0; lastRows.clear(); }
+export const displayName = (u) => u?.user_metadata?.display_name || (u?.email || "").split("@")[0] || "there";

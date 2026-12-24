@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eleven. / Tree breadth first search.",
+  "cap": "Lesson 11: Tree BFS.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / level by level, / one level per round, / zigzag and the right view, / the shallowest leaf, / and the queue's cost.",
+  "cap": "In this lesson: level by level, one level per round, zigzag and the right view, the shallowest leaf, and the queue's cost.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Breadth first search on a tree. / The cue: level by level, or the shortest path.",
+  "cap": "Breadth first search on a tree. The cue: level by level, or the shortest path.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Use a queue. / Take from the front, add the children to the back.",
+  "cap": "Use a queue. Take from the front, add the children to the back.",
+  "hold": 2
+ },
+ {
+  "scene": 1,
+  "say": "The nodes come out one level at a time.",
+  "cap": "The nodes come out one level at a time.",
+  "hold": 2
+ },
+ {
+  "scene": 1,
+  "say": "Every node is visited once: / O of n.",
+  "cap": "Every node is visited once: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "One level per round. / Where does one level end, and the next begin?",
+  "cap": "One level per round. Where does one level end, and the next begin?",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The tree arrives as a level order list. / Null means no child.",
+  "cap": "The tree arrives as a level-order list: [3, 9, 20, null, null, 15, 7]. null = no child.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "At the start of each round, record the queue's size. / Now it is one.",
+  "cap": "At the start of each round, record size = len(queue). Now it is 1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Pop exactly that many, / and push their children. / Now the size is two.",
+  "cap": "Pop exactly that many and push their children. Now the size is 2: 9 and 20.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Pop two, push two. / A round always starts with exactly one level in the queue.",
+  "cap": "Pop 2, push 2. A round always starts with exactly one level in the queue: no marker needed.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Same rounds, different answers. / Zigzag is the code problem.",
+  "cap": "Same rounds, different answers. Zigzag is the code problem.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Reverse every second level: / three; / twenty, then nine; / fifteen, then seven.",
+  "cap": "Zigzag: reverse every second level \u2192 [[3], [20, 9], [15, 7]].",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Right side view: / the last node of each round.",
+  "cap": "Right-side view: the last node of each round \u2192 [3, 20, 7].",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Level averages: / each round's sum, over its size.",
+  "cap": "Level averages: each round's sum / its size \u2192 [3, 14.5, 11].",
+  "hold": 2
+ },
+ {
+  "scene": 4,
+  "say": "The shallowest leaf: / the minimum depth.",
+  "cap": "The shallowest leaf: the minimum depth.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Here one leaf is at depth two, / the other at depth five.",
+  "cap": "Here one leaf is at depth 2, the other at depth 5.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Depth first search may dive down the long branch first, / and must check every path.",
+  "cap": "Depth first search may dive down the long branch first, and must check every path.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Breadth first search goes in order of depth. / The first leaf it pops is the answer: depth two.",
+  "cap": "BFS goes in order of depth: the first leaf it pops is the answer, depth 2. It stops there.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "The cost. / Time is O of n: every node goes in and out once.",
+  "cap": "The cost. Time is O(n): every node goes in and out once.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Space is the widest level. / A full tree of fifteen nodes / holds eight in the queue at once: about n over two.",
+  "cap": "Space is O(w), the widest level. A full tree of 15 nodes holds 8 in the queue at once: about n/2.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Depth first search there keeps one path: O of log n. / A skewed tree flips it: its queue holds one node.",
+  "cap": "DFS on that tree keeps one path: O(log n). A skewed tree flips it: its queue holds 1 node.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "In Python, use a deque. / A list's pop zero shifts every element: / the search becomes O of n squared.",
+  "cap": "In Python use collections.deque: popleft() is O(1). list.pop(0) shifts every element: BFS becomes O(n\u00b2).",
+  "hold": 1.5
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / A queue gives level order. / Snapshot its size to handle one level per round.",
+  "cap": "Recap. A FIFO queue gives level order. Snapshot its size to handle one level per round.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Reverse alternate levels for zigzag, / take the last node for the right view, / and stop at the first leaf for the minimum depth.",
+  "cap": "Reverse alternate levels for zigzag, take the last node for the right view, stop at the first leaf for min depth.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Memory is the widest level: use a deque. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Memory is the widest level: use a deque. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

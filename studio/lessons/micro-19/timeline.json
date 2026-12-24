@@ -1,0 +1,221 @@
+{
+ "total": 189.649,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 19.851
+  },
+  {
+   "n": 1,
+   "start": 19.851,
+   "end": 47.464
+  },
+  {
+   "n": 2,
+   "start": 47.464,
+   "end": 86.033
+  },
+  {
+   "n": 3,
+   "start": 86.033,
+   "end": 125.569
+  },
+  {
+   "n": 4,
+   "start": 125.569,
+   "end": 160.518
+  },
+  {
+   "n": 5,
+   "start": 160.518,
+   "end": 189.649
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nineteen. / Centralised logging and monitoring.",
+   "cap": "Lesson 19: Centralised logging and monitoring.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 6.035
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / shipping logs and metrics to one place, / three signals joined by I Ds, / alerts that don't cry wolf, / and labels and S L Os.",
+   "cap": "In this lesson: shipping logs and metrics to one place, three signals joined by IDs, alerts that don't cry wolf, and labels and SLOs.",
+   "hold": 1,
+   "start": 6.585,
+   "end": 17.151
+  },
+  {
+   "scene": 1,
+   "say": "Centralised logging and monitoring. / You can't log in to fifty containers one by one.",
+   "cap": "Centralised logging and monitoring. You can't log in to fifty containers one by one.",
+   "hold": 0,
+   "start": 21.151,
+   "end": 26.715
+  },
+  {
+   "scene": 1,
+   "say": "Ship every log to one place: / the E L K stack, / searchable by trace I D.",
+   "cap": "Ship every log to one place: the ELK stack, searchable by trace ID.",
+   "hold": 0,
+   "start": 27.265,
+   "end": 33.148
+  },
+  {
+   "scene": 1,
+   "say": "Prometheus scrapes metrics, / Grafana graphs them, / and alerts fire on error rate and latency.",
+   "cap": "Prometheus scrapes metrics, Grafana graphs them, and alerts fire on error rate and latency.",
+   "hold": 1,
+   "start": 33.698,
+   "end": 39.912
+  },
+  {
+   "scene": 1,
+   "say": "Health checks tell the platform / which instances are alive, and ready.",
+   "cap": "Health checks tell the platform which instances are alive, and ready.",
+   "hold": 0,
+   "start": 41.462,
+   "end": 45.764
+  },
+  {
+   "scene": 2,
+   "say": "Three signals, joined. / Write logs as structured jason: / time, level, service, trace I D, request I D.",
+   "cap": "Three signals, joined. Write logs as structured JSON: time, level, service, trace_id, request_id.",
+   "hold": 0.5,
+   "start": 48.764,
+   "end": 56.279
+  },
+  {
+   "scene": 2,
+   "say": "Metrics are cheap counts and timings. / Logs are detailed events. / Traces are request paths. / You need all three.",
+   "cap": "Metrics are cheap counts and timings. Logs are detailed events. Traces are request paths. You need all three.",
+   "hold": 0.5,
+   "start": 57.33,
+   "end": 65.171
+  },
+  {
+   "scene": 2,
+   "say": "The trace I D in every log line / lets you jump from one error / to every line of that request, in every service.",
+   "cap": "The trace_id in every log line lets you jump from one error to every line of that request, in every service.",
+   "hold": 1,
+   "start": 66.221,
+   "end": 73.717
+  },
+  {
+   "scene": 2,
+   "say": "For services, watch red: / rate, errors, duration. / For resources, use: / utilisation, saturation, errors.",
+   "cap": "For services, watch RED: rate, errors, duration. For resources, USE: utilisation, saturation, errors.",
+   "hold": 1,
+   "start": 75.267,
+   "end": 83.333
+  },
+  {
+   "scene": 3,
+   "say": "Alerts that don't cry wolf. / Rule: over twenty five percent errors, / in a five second window, / with at least three requests.",
+   "cap": "Alerts that don't cry wolf. Rule: errors > 25% in a 5 s window, with at least 3 requests (minRequests = 3).",
+   "hold": 0,
+   "start": 87.333,
+   "end": 95.43
+  },
+  {
+   "scene": 3,
+   "say": "At time one: one error out of two requests. / Too few requests, so no alert.",
+   "cap": "t = 1: 1 error out of 2 requests. Too few requests, so no alert.",
+   "hold": 1,
+   "start": 95.98,
+   "end": 101.269
+  },
+  {
+   "scene": 3,
+   "say": "At time two: two of three failed. / Firing.",
+   "cap": "t = 2: 2 of 3 failed (66%). [\"firing\", 2].",
+   "hold": 1,
+   "start": 102.819,
+   "end": 106.128
+  },
+  {
+   "scene": 3,
+   "say": "At time ten, the window holds one request. / Below the minimum, so it resolves.",
+   "cap": "t = 10: the window holds 1 request. Below the minimum: [\"resolved\", 10].",
+   "hold": 1,
+   "start": 107.678,
+   "end": 113.121
+  },
+  {
+   "scene": 3,
+   "say": "Page people on symptoms users feel, / like checkout errors for five minutes. / High C P U is a cause: / put it on a dashboard.",
+   "cap": "Page people on symptoms users feel, like checkout errors for 5 minutes. High CPU is a cause: put it on a dashboard.",
+   "hold": 0.5,
+   "start": 114.671,
+   "end": 123.369
+  },
+  {
+   "scene": 4,
+   "say": "Labels and S L Os. / Every label value makes a new time series.",
+   "cap": "Labels and SLOs. Every label value makes a new time series.",
+   "hold": 0,
+   "start": 126.869,
+   "end": 131.857
+  },
+  {
+   "scene": 4,
+   "say": "Add user I D as a label, / and a million users make a million series. / Prometheus runs out of memory. / Put user I Ds in logs and traces.",
+   "cap": "Add user_id as a label, and a million users make a million series. Prometheus runs out of memory. Put user IDs in logs and traces.",
+   "hold": 1,
+   "start": 132.407,
+   "end": 142.917
+  },
+  {
+   "scene": 4,
+   "say": "An S L O sets the target: / ninety nine point nine percent of checkouts succeed over thirty days. / The other point one percent is your error budget.",
+   "cap": "An SLO sets the target: 99.9% of checkouts succeed over 30 days. The other 0.1% is your error budget.",
+   "hold": 1,
+   "start": 144.467,
+   "end": 154.326
+  },
+  {
+   "scene": 4,
+   "say": "Alert when that budget burns too fast.",
+   "cap": "Alert when that budget burns too fast.",
+   "hold": 0.5,
+   "start": 155.876,
+   "end": 158.318
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Ship structured logs and metrics to one place, / joined by trace I D.",
+   "cap": "Recap. Ship structured logs and metrics to one place, joined by trace_id.",
+   "hold": 0,
+   "start": 161.818,
+   "end": 167.646
+  },
+  {
+   "scene": 5,
+   "say": "Red for services, use for resources.",
+   "cap": "RED for services, USE for resources.",
+   "hold": 0,
+   "start": 168.196,
+   "end": 170.924
+  },
+  {
+   "scene": 5,
+   "say": "Alert on symptoms, with a minimum volume and duration, / and keep unbounded values out of labels.",
+   "cap": "Alert on symptoms, with a minimum volume and duration, and keep unbounded values out of labels.",
+   "hold": 0,
+   "start": 171.474,
+   "end": 178.567
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 179.117,
+   "end": 183.149
+  }
+ ]
+}

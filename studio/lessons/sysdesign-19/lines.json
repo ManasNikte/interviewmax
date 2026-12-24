@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson nineteen. / Back of the envelope estimation.",
+  "cap": "Lesson 19: Back-of-the-envelope estimation.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / a worked estimate, / requests per second, / storage with replicas, / and the latency numbers to know.",
+  "cap": "In this lesson: a worked estimate, requests per second, storage with replicas, and the latency numbers to know.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Back of the envelope estimation. / State your assumptions, then multiply.",
+  "cap": "Back of the envelope estimation. State your assumptions, then multiply.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A U R L shortener: / one hundred million new links a month.",
+  "cap": "A URL shortener: 100 million new links a month.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Times twelve months, / times five years, / times five hundred bytes each.",
+  "cap": "\u00d7 12 months \u00d7 5 years \u00d7 500 bytes each.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "About three terabytes. / And forty writes a second.",
+  "cap": "About 3 TB. And about 40 writes a second.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Requests per second. / A day has eighty six thousand four hundred seconds. / Call it ten to the fifth.",
+  "cap": "Requests per second. A day has 86,400 seconds. Call it 10\u2075.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "So a million requests a day / is about twelve a second.",
+  "cap": "So 1 million requests a day is about 12 a second.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Ten million daily users, / ten requests each: / ten to the eighth a day, / about a thousand a second.",
+  "cap": "10 million daily users \u00d7 10 requests = 10\u2078 a day \u2248 1,000 a second.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A hundred million users, posting twice a day: / about twenty three hundred writes a second. / At a hundred reads per write, / two hundred thirty thousand reads.",
+  "cap": "100 million users posting twice a day: about 2,300 writes a second. At 100 reads per write, 230,000 reads a second.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Traffic is not flat across the day. / Size for the peak: / often two to five times the average.",
+  "cap": "Traffic is not flat across the day. Size for the peak: often two to five times the average.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Storage. / Writes per day, / times bytes each, / times days kept, / times copies.",
+  "cap": "Storage = writes per day \u00d7 bytes each \u00d7 days kept \u00d7 copies.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A hundred million records a day, / a kilobyte each: / a hundred gigabytes a day.",
+  "cap": "100 million records a day \u00d7 1 KB = 100 GB a day.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Keep them five years, / about eighteen hundred days: / roughly a hundred eighty terabytes.",
+  "cap": "Keep them 5 years (1,825 days): roughly 180 TB.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "With three replicas: / about five hundred fifty terabytes.",
+  "cap": "With 3 replicas: about 550 TB.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Carry the units through every step, / round to powers of ten, / and sanity check the result.",
+  "cap": "Carry the units through every step, round to powers of ten, and sanity check the result.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Latency numbers worth knowing, / by order of magnitude.",
+  "cap": "Latency numbers worth knowing, by order of magnitude.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Reading memory: / about a hundred nanoseconds.",
+  "cap": "Reading memory: about 100 ns.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A random read from an S S D: / about a hundred microseconds. / A thousand times slower.",
+  "cap": "A random read from an SSD: about 100 \u00b5s. A thousand times slower.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A round trip inside one region: / about half a millisecond.",
+  "cap": "A round trip inside one region: about 0.5 ms.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Across a continent: / about a hundred milliseconds. / Mumbai to California is nearer two hundred.",
+  "cap": "Across a continent: about 100 ms. Mumbai to California is nearer 200 ms.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "A design that crosses an ocean on every request / has spent its latency budget before it starts.",
+  "cap": "A design that crosses an ocean on every request has spent its latency budget before it starts.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / A day is about ten to the fifth seconds, / so a million a day is twelve a second.",
+  "cap": "Recap. A day \u2248 10\u2075 seconds, so a million a day \u2248 12 a second.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Q P S is users times actions over a day, / times a peak factor.",
+  "cap": "QPS = users \u00d7 actions \u00f7 86,400, times a peak factor.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Storage is writes, times bytes, times retention, times replicas.",
+  "cap": "Storage = writes \u00d7 bytes \u00d7 retention \u00d7 replicas.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Round boldly, and show your units. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Round boldly, and show your units. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

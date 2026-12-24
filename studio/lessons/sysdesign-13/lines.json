@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson thirteen. / Message queues.",
+  "cap": "Lesson 13: Message queues.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / turning a spike into a backlog, / acks and visibility timeouts, / idempotency and dead letters, / and how to watch and scale a queue.",
+  "cap": "In this lesson: spike to backlog, acks and timeouts, idempotency and dead letters, and watching a queue.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Message queues. / A sudden spike of work hits your servers.",
+  "cap": "Message queues. A sudden spike of work hits your servers.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Put a queue in between. / Producers drop messages in, / workers take them out at their own pace.",
+  "cap": "Put a queue in between. Producers drop messages in, workers take them out at their own pace.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Kafka, Rabbit M Q, S Q S. / The spike becomes a backlog, not an outage.",
+  "cap": "Kafka, RabbitMQ, SQS. The spike becomes a backlog, not an outage.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "The cost: / ordering, retries, / and messages that arrive twice.",
+  "cap": "The cost: ordering, retries, and messages that arrive twice.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Acks and visibility timeouts. / Receiving a message does not delete it.",
+  "cap": "Acks and visibility timeouts. Receiving a message does not delete it.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A worker takes message seven at second zero. / It is in flight: / hidden from other workers for thirty seconds.",
+  "cap": "A worker takes message seven at second zero. It is in flight: hidden from other workers for thirty seconds.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "It finishes, and acks before second thirty. / Only then is the message deleted.",
+  "cap": "It finishes, and acks before second thirty. Only then is the message deleted.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "But message eight takes sixty seconds. / At second thirty its lease runs out. / It is visible again, / and a second worker takes it too.",
+  "cap": "But message 8 takes 60 seconds. At second 30 its lease runs out: it is visible again, and a second worker takes it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Now it runs twice. / Set the timeout above your slowest job, / or extend the lease while you work.",
+  "cap": "Now it runs twice. Set the timeout above your slowest job, or extend the lease while you work.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "At least once, and dead letters. / Most queues deliver at least once, / so some messages arrive twice.",
+  "cap": "At least once, and dead letters. Most queues deliver at least once, so some messages arrive twice.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "A worker charges a card, / then crashes before it acks. / The message comes back.",
+  "cap": "A worker charges a card, then crashes before it acks. The message comes back.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "The next worker checks the idempotency key, / sees the charge already made, / and just acks.",
+  "cap": "The next worker checks the idempotency key, sees the charge already made, and just acks.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Now a malformed message crashes every worker that reads it.",
+  "cap": "Now a malformed message crashes every worker that reads it.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "After three failed receives, / it moves to a dead letter queue for a person to inspect, / and the rest of the queue flows again.",
+  "cap": "After 3 failed receives it moves to a dead-letter queue for a person to inspect, and the rest flows again.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Watch the queue: / its depth, / and the age of its oldest message.",
+  "cap": "Watch the queue: its depth, and the age of its oldest message.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Five hundred jobs a second, / at two seconds each, / keep about a thousand workers busy.",
+  "cap": "500 jobs a second, at 2 seconds each, keep about 1,000 workers busy.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "With only five hundred workers, / the backlog grows by two fifty a second, / and the oldest message ages.",
+  "cap": "With only 500 workers, the backlog grows by 250 a second, and the oldest message ages.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Autoscale the workers on depth or age, / and the backlog drains.",
+  "cap": "Autoscale the workers on depth or age, and the backlog drains.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Order holds per partition, or FIFO group, / not across the queue. / Key by order I D to keep each order in sequence.",
+  "cap": "Order holds per partition or FIFO group, not across the queue. Key by order ID to keep each order in sequence.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / A queue turns a spike into a backlog, / and workers scale on their own.",
+  "cap": "Recap. A queue turns a spike into a backlog, and workers scale on their own.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Unacked messages return after the visibility timeout: / make it longer than your slowest job.",
+  "cap": "Unacked messages return after the visibility timeout: make it longer than your slowest job.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Delivery is at least once: / make handlers idempotent, / and park poison messages in a dead letter queue.",
+  "cap": "Delivery is at least once: make handlers idempotent, and park poison messages in a dead letter queue.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Scale on depth and oldest age. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Scale on depth and oldest age. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

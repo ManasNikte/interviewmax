@@ -1,0 +1,202 @@
+{
+ "total": 182.964,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.185
+  },
+  {
+   "n": 1,
+   "start": 16.185,
+   "end": 46.492
+  },
+  {
+   "n": 2,
+   "start": 46.492,
+   "end": 78.164
+  },
+  {
+   "n": 3,
+   "start": 78.164,
+   "end": 109.775
+  },
+  {
+   "n": 4,
+   "start": 109.775,
+   "end": 136.781
+  },
+  {
+   "n": 5,
+   "start": 136.781,
+   "end": 155.493
+  },
+  {
+   "n": 6,
+   "start": 155.493,
+   "end": 182.964
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson fifteen. / Docker images.",
+   "cap": "Lesson 15: Docker images.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.092
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / layers, / the cache order, / why deleting doesn't shrink, / multi stage builds, / and shipping safely.",
+   "cap": "In this lesson: layers, the cache order, why deleting doesn't shrink, multi-stage builds, and shipping safely.",
+   "hold": 0,
+   "start": 5.642,
+   "end": 14.485
+  },
+  {
+   "scene": 1,
+   "say": "Docker images. / Each Dockerfile instruction adds a layer.",
+   "cap": "Docker images. Each Dockerfile instruction adds a layer.",
+   "hold": 0.5,
+   "start": 17.485,
+   "end": 21.718
+  },
+  {
+   "scene": 1,
+   "say": "Install dependencies before copying code, / so a code change rebuilds only the top layer.",
+   "cap": "Install dependencies before copying code, so a code change rebuilds only the top layer.",
+   "hold": 1,
+   "start": 22.768,
+   "end": 29.221
+  },
+  {
+   "scene": 1,
+   "say": "An image is a read only template. / A container runs it, / with a thin writable layer.",
+   "cap": "An image is a read-only template. A container runs it, with a thin writable layer.",
+   "hold": 0.5,
+   "start": 30.772,
+   "end": 36.741
+  },
+  {
+   "scene": 1,
+   "say": "Keep images small: / a slim base, / and a multi stage build that leaves compilers behind.",
+   "cap": "Keep images small: a slim base, and a multi-stage build that leaves compilers behind.",
+   "hold": 0.5,
+   "start": 37.791,
+   "end": 44.292
+  },
+  {
+   "scene": 2,
+   "say": "Docker reuses each cached layer / until its instruction or its inputs change. / Change step three, and step three onward rebuilds.",
+   "cap": "Docker reuses each cached layer until its instruction or its inputs change. Change step 3, and step 3 onward rebuilds.",
+   "hold": 1,
+   "start": 47.792,
+   "end": 56.641
+  },
+  {
+   "scene": 2,
+   "say": "Copy everything, then run n p m c i, / and every code edit reinstalls every dependency.",
+   "cap": "COPY . . then RUN npm ci, and every code edit reinstalls every dependency.",
+   "hold": 1,
+   "start": 58.191,
+   "end": 64.749
+  },
+  {
+   "scene": 2,
+   "say": "Copy package dot json and the lock file first, / install, / then copy the rest. / Now an edit rebuilds only the last layer.",
+   "cap": "COPY package.json and package-lock.json first, RUN npm ci, then COPY the rest. Now an edit rebuilds only the last layer.",
+   "hold": 1,
+   "start": 66.299,
+   "end": 75.464
+  },
+  {
+   "scene": 3,
+   "say": "A base of eighty megabytes. / One run adds a forty megabyte apt cache, / and a hundred and twenty megabyte compiler. / Then five megabytes of code.",
+   "cap": "A base of 80 MB. One RUN adds a 40 MB apt cache and a 120 MB compiler. Then 5 MB of code.",
+   "hold": 0.5,
+   "start": 79.464,
+   "end": 89.757
+  },
+  {
+   "scene": 3,
+   "say": "A later run deletes the cache. / That only hides it. / The image is still two forty five megabytes, / and forty are wasted.",
+   "cap": "A later RUN deletes the cache. That only hides it. The image is still 245 MB, and 40 are wasted.",
+   "hold": 1,
+   "start": 90.807,
+   "end": 99.143
+  },
+  {
+   "scene": 3,
+   "say": "Install, use and delete in the same run, / and the layer keeps only what survives: / two oh five.",
+   "cap": "Install, use and delete in the same RUN, and the layer keeps only what survives: 205 MB.",
+   "hold": 1,
+   "start": 100.693,
+   "end": 107.075
+  },
+  {
+   "scene": 4,
+   "say": "Multi stage builds. / A builder on a nine hundred megabyte base / installs three hundred megabytes of modules, / and builds a two megabyte app.",
+   "cap": "Multi-stage builds. A builder on a 900 MB base installs 300 MB of modules, and builds a 2 MB app.",
+   "hold": 0.5,
+   "start": 111.075,
+   "end": 120.808
+  },
+  {
+   "scene": 4,
+   "say": "A fresh stage, on a fifty megabyte base, / copies only that file: / fifty two megabytes.",
+   "cap": "A fresh stage, on a 50 MB base, copies only that file (COPY --from=build): 52 MB.",
+   "hold": 1.5,
+   "start": 121.858,
+   "end": 128.397
+  },
+  {
+   "scene": 4,
+   "say": "Add a slim or distroless base, / and a dot docker ignore file.",
+   "cap": "Add a slim or distroless base, and a .dockerignore file.",
+   "hold": 0.5,
+   "start": 130.447,
+   "end": 134.581
+  },
+  {
+   "scene": 5,
+   "say": "You ship the image. / Delete a container, / and only its writable layer goes.",
+   "cap": "You ship the image. Delete a container, and only its writable layer goes.",
+   "hold": 1,
+   "start": 138.081,
+   "end": 143.426
+  },
+  {
+   "scene": 5,
+   "say": "Pin the base by tag or digest, / run as a non root user, / and keep secrets out of layers and build args.",
+   "cap": "Pin the base by tag or digest, run as a non-root user, and keep secrets out of layers and build args.",
+   "hold": 1.5,
+   "start": 144.976,
+   "end": 152.293
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Layers stack, and the cache breaks at the first change: / dependencies before code.",
+   "cap": "Recap. Layers stack, and the cache breaks at the first change: dependencies before code.",
+   "hold": 0,
+   "start": 156.793,
+   "end": 163.232
+  },
+  {
+   "scene": 6,
+   "say": "Deleting later doesn't shrink; / clean up in the same run, or use a second stage.",
+   "cap": "Deleting later doesn't shrink; clean up in the same RUN, or use a second stage.",
+   "hold": 0,
+   "start": 163.782,
+   "end": 169.052
+  },
+  {
+   "scene": 6,
+   "say": "Pin, run as non root, no secrets. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Pin, run as non-root, no secrets. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 169.602,
+   "end": 176.464
+  }
+ ]
+}

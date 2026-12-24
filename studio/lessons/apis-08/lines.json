@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eight. / Statelessness.",
+  "cap": "Lesson 8: Statelessness.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / sticky versus stateless, / where state lives, / signed tokens, / and revoking them.",
+  "cap": "In this lesson: sticky versus stateless, where state lives, signed tokens, and revoking them.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Statelessness. / What if the server remembered you between requests?",
+  "cap": "Statelessness. What if the server remembered you between requests?",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Then every request would have to go back to that one machine.",
+  "cap": "Then every request would have to go back to that one machine.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Instead, each request carries everything it needs: / who you are, and what you want.",
+  "cap": "Instead, each request carries everything it needs: who you are, and what you want.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "So any server can answer it, / and you scale by simply adding more servers.",
+  "cap": "So any server can answer it, and you scale by simply adding more servers.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Where does state live? / Sticky sessions keep it in one server's memory.",
+  "cap": "Where does state live? Sticky sessions keep it in one server's memory.",
+  "hold": 0.3
+ },
+ {
+  "scene": 2,
+  "say": "That server gets uneven load. / If it crashes, its sessions vanish, / and every deploy logs users out.",
+  "cap": "That server gets uneven load. If it crashes, its sessions vanish, and every deploy logs users out.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Move each piece out. / Identity goes into a signed token. / The cart goes to a shared store, like Redis, / keyed by user I D.",
+  "cap": "Move each piece out. Identity \u2192 a signed token. The cart \u2192 a shared store like Redis, keyed by user id.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The client carries the rest: / page cursors, / and idempotency keys.",
+  "cap": "The client carries the rest: page cursors and idempotency keys.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Now any instance can serve any request, / and restarting one affects no one.",
+  "cap": "Now any instance can serve any request, and restarting one affects no one.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Signed tokens. / Ours reads: / user, role, expiry, / then a signature.",
+  "cap": "Signed tokens. Ours reads user|role|exp, then a signature: bob|user|2000.18507",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The server recomputes the signature, / from the payload and its secret. / If they match, / it trusts the claims, / with no database lookup.",
+  "cap": "The server recomputes the signature from the payload and its secret. If they match, it trusts the claims, with no database lookup.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Edit the role to admin, / and the signature no longer matches. / Rejected.",
+  "cap": "Edit the role to admin, and the signature no longer matches. Rejected.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Check in order. / Well formed? / Signature right? / Only then, expired? / At the expiry second, / it's already dead.",
+  "cap": "Check in order: well-formed? Signature right? Only then: expired? At now = exp it's already dead.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Split at the last dot, / and compare signatures in constant time.",
+  "cap": "Split at the last dot, and compare signatures in constant time.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "The catch: / there's no session to delete. / A stolen token works until it expires.",
+  "cap": "The catch: there's no session to delete. A stolen token works until it expires.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "So keep access tokens short, / say fifteen minutes, / and renew them with a refresh token.",
+  "cap": "So keep access tokens short, say 15 minutes, and renew them with a refresh token.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Logout deletes the refresh token. / To cut a token off right now, / keep a deny list of its I D until it expires. / That's a little state, on purpose.",
+  "cap": "Logout deletes the refresh token. To cut a token off right now, keep a denylist of its id until it expires: a little state, on purpose.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Every request carries what it needs: / token, I Ds, cursor, key.",
+  "cap": "Recap. Every request carries what it needs: token, ids, cursor, key.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Shared state goes in a shared store, / so any server can answer.",
+  "cap": "Shared state goes in a shared store, so any server can answer.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Verify the signature before you read a claim, / and keep tokens short-lived. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Verify the signature before you read a claim, and keep tokens short-lived. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

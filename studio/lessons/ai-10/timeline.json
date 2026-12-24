@@ -1,0 +1,218 @@
+{
+ "total": 193.361,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.668
+  },
+  {
+   "n": 1,
+   "start": 16.668,
+   "end": 46.292
+  },
+  {
+   "n": 2,
+   "start": 46.292,
+   "end": 91.997
+  },
+  {
+   "n": 3,
+   "start": 91.997,
+   "end": 121.482
+  },
+  {
+   "n": 4,
+   "start": 121.482,
+   "end": 150.047
+  },
+  {
+   "n": 5,
+   "start": 150.047,
+   "end": 167.777
+  },
+  {
+   "n": 6,
+   "start": 167.777,
+   "end": 193.361
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson ten. / Evaluating rag.",
+   "cap": "Lesson 10: Evaluating RAG.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.915
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / two halves, scored, / recall, M R R, and hit rate, / faithful and correct, / the test set, / and checking the judge.",
+   "cap": "In this lesson: two halves scored, recall, MRR and hit rate, faithful and correct, the test set, and checking the judge.",
+   "hold": 0,
+   "start": 5.465,
+   "end": 14.968
+  },
+  {
+   "scene": 1,
+   "say": "Evaluating rag. / Build a fixed test set: / questions, and the chunks that answer them.",
+   "cap": "Evaluating RAG. Build a fixed test set: questions, and the chunks that answer them.",
+   "hold": 0,
+   "start": 17.968,
+   "end": 23.483
+  },
+  {
+   "scene": 1,
+   "say": "Retrieval: / recall at five. / Of the three right chunks, two made the top five. / That's sixty seven percent.",
+   "cap": "Retrieval: recall@5. Of the 3 right chunks, 2 made the top 5. That's 67%.",
+   "hold": 1,
+   "start": 24.033,
+   "end": 31.692
+  },
+  {
+   "scene": 1,
+   "say": "Generation: / faithfulness. / Is every claim in the answer supported by a source?",
+   "cap": "Generation: faithfulness. Is every claim in the answer supported by a source?",
+   "hold": 1.5,
+   "start": 33.242,
+   "end": 38.851
+  },
+  {
+   "scene": 1,
+   "say": "Score the two halves separately, / so you know which one to fix.",
+   "cap": "Score the two halves separately, so you know which one to fix.",
+   "hold": 0,
+   "start": 40.901,
+   "end": 44.592
+  },
+  {
+   "scene": 2,
+   "say": "Recall, M R R, and hit rate. / Cut each result list to its top k first.",
+   "cap": "Recall, MRR and hit rate. Cut each result list to its top k first.",
+   "hold": 0,
+   "start": 47.592,
+   "end": 52.722
+  },
+  {
+   "scene": 2,
+   "say": "Recall: / the share of relevant I Ds found, / each counted once. / Reciprocal rank: / one over the first relevant position, / or zero. / Hit: / one, if anything relevant made it.",
+   "cap": "Recall: share of relevant IDs found. Reciprocal rank: 1 / first relevant position (or 0). Hit: 1 if any relevant made it.",
+   "hold": 0.3,
+   "start": 53.272,
+   "end": 66.576
+  },
+  {
+   "scene": 2,
+   "say": "First relevant at rank four? / Zero point two five.",
+   "cap": "First relevant at rank 4? 0.25.",
+   "hold": 0.3,
+   "start": 67.426,
+   "end": 71.07
+  },
+  {
+   "scene": 2,
+   "say": "Query one finds b at rank two. / Query two finds nothing. / Averages: / recall zero point five, / M R R zero point two five, / hit rate zero point five.",
+   "cap": "Query 1 finds b at rank 2. Query 2 finds nothing. Averages: recall 0.5, MRR 0.25, hit rate 0.5.",
+   "hold": 0.3,
+   "start": 71.92,
+   "end": 83.967
+  },
+  {
+   "scene": 2,
+   "say": "Skip queries with no relevant I Ds. / If none remain, report zeros.",
+   "cap": "Skip queries with no relevant IDs. If none remain, report zeros.",
+   "hold": 0.3,
+   "start": 84.817,
+   "end": 89.997
+  },
+  {
+   "scene": 3,
+   "say": "Faithful, and correct. / Faithfulness: / is every claim supported by the sources?",
+   "cap": "Faithful and correct. Faithfulness: is every claim supported by the sources?",
+   "hold": 0,
+   "start": 93.297,
+   "end": 98.726
+  },
+  {
+   "scene": 3,
+   "say": "Correctness: / does it match the reference? / Citation accuracy: / does each cited source back its claim?",
+   "cap": "Correctness: does it match the reference? Citation accuracy: does each cited source back its claim?",
+   "hold": 0.3,
+   "start": 99.276,
+   "end": 106.337
+  },
+  {
+   "scene": 3,
+   "say": "Recall at five, zero point nine five, / but faithfulness, zero point six? / The evidence arrives, / and the model strays. / Fix the prompt or the model, / not retrieval.",
+   "cap": "recall@5 0.95, but faithfulness 0.6? The evidence arrives, and the model strays. Fix the prompt or the model, not retrieval.",
+   "hold": 0.3,
+   "start": 107.187,
+   "end": 119.482
+  },
+  {
+   "scene": 4,
+   "say": "Build the test set. / Real user questions, / with their relevant chunk I Ds, / and reference answers.",
+   "cap": "Build the test set. Real user questions, with their relevant chunk IDs and reference answers.",
+   "hold": 0,
+   "start": 122.782,
+   "end": 130.005
+  },
+  {
+   "scene": 4,
+   "say": "Mix one chunk, / two chunk, / ambiguous, / and unanswerable questions, / where the right reply is, I don't know.",
+   "cap": "Mix one-chunk, two-chunk, ambiguous and unanswerable questions, where the right reply is \"I don't know\".",
+   "hold": 0.3,
+   "start": 130.555,
+   "end": 138.633
+  },
+  {
+   "scene": 4,
+   "say": "Freeze and version it, / run it on every change, / and gate releases: / say, recall at five may not drop more than two points.",
+   "cap": "Freeze and version it, run it on every change, and gate releases: e.g. recall@5 may not drop more than 0.02.",
+   "hold": 0.3,
+   "start": 139.483,
+   "end": 148.047
+  },
+  {
+   "scene": 5,
+   "say": "Check the judge. / A model can grade faithfulness at scale, / but it's a model too.",
+   "cap": "Check the judge. A model can grade faithfulness at scale (LLM-as-judge), but it's a model too.",
+   "hold": 0,
+   "start": 151.347,
+   "end": 156.805
+  },
+  {
+   "scene": 5,
+   "say": "Have people label fifty answers. / Agreement on forty six is ninety two percent. / Re check whenever the judge changes.",
+   "cap": "Have people label 50 answers. Agreement on 46 is 92%. Re-check whenever the judge changes.",
+   "hold": 0.5,
+   "start": 157.355,
+   "end": 165.577
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Score retrieval and generation separately.",
+   "cap": "Recap. Score retrieval and generation separately.",
+   "hold": 0,
+   "start": 169.077,
+   "end": 172.929
+  },
+  {
+   "scene": 6,
+   "say": "Recall, M R R, and hit rate on the top k. / Faithfulness on the answer.",
+   "cap": "recall, MRR and hit rate on the top k. Faithfulness on the answer.",
+   "hold": 0,
+   "start": 173.479,
+   "end": 178.649
+  },
+  {
+   "scene": 6,
+   "say": "A frozen set, / and a judge checked against people. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "A frozen set, and a judge checked against people. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 179.199,
+   "end": 186.861
+  }
+ ]
+}

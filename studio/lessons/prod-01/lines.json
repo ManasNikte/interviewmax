@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson one. / Authentication.",
+  "cap": "Lesson 1: Authentication.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / hashes and sessions, / why slow matters, / checking a password, / one error for all, / and cookies and tokens.",
+  "cap": "In this lesson: hashes and sessions, why slow matters, checking a password, one error, cookies and tokens.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Authentication. / Proving who someone is.",
+  "cap": "Authentication. Proving who someone is.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Never store the password. / Store a slow, salted hash, / like bee crypt or argon two.",
+  "cap": "Never store the password. Store a slow, salted hash, like bcrypt or Argon2.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "A salt per user makes equal passwords hash differently. / Slowness makes guessing expensive.",
+  "cap": "A salt per user makes equal passwords hash differently. Slowness makes guessing expensive.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Then keep a session the server looks up, / or issue a signed token it only verifies.",
+  "cap": "Then keep a session the server looks up, or issue a signed token it only verifies.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Sessions revoke at once. / Tokens skip the lookup, / but live until they expire.",
+  "cap": "Sessions revoke at once. Tokens skip the lookup, but live until they expire.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Why slow? / S H A two fifty six and M D five are built for speed.",
+  "cap": "Why slow? SHA-256 and MD5 are built for speed.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Against a stolen table, / a G P U tries billions of guesses a second, / salt or no salt.",
+  "cap": "Against a stolen table, a GPU tries billions of guesses a second, salt or no salt.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Argon two I D, tuned to a hundred milliseconds, / allows ten guesses a second, per core.",
+  "cap": "Argon2id, tuned to 100 ms a hash, allows 10 guesses a second, per core.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "The salt has another job: / it defeats rainbow tables, / lists of hashes computed in advance.",
+  "cap": "The salt has another job: it defeats rainbow tables, lists of hashes computed in advance.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Checking a password. / The record: / scheme, iterations, salt, and hash.",
+  "cap": "Checking a password. The record: scheme, iterations, salt and hash.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Validate it first, / then hash the salt and the attempt, / a hundred times over.",
+  "cap": "Validate it first, then hash salt + \":\" + attempt, 100 times over.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Compare in constant time: / every character. / An early exit leaks how much matched.",
+  "cap": "Compare in constant time: every character. An early exit at the first mismatch leaks how much matched.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Right password, but too few iterations? / Re-hash it now, while you hold the password.",
+  "cap": "Right password, but fewer iterations than today's minimum? Re-hash it now, while you hold the password.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "One error for all. / Unknown email, or wrong password: / the same error.",
+  "cap": "One error for all. Unknown email or wrong password: the same error.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "And the same time. / If unknown emails fail in two milliseconds, / the speed tells which accounts exist.",
+  "cap": "And the same time. If unknown emails fail in 2 ms, the speed tells which accounts exist.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Hashing protects the database, not the form. / Rate limit login attempts, / and offer a second factor.",
+  "cap": "Hashing protects the database, not the form. Rate-limit login attempts, and offer a second factor (MFA).",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Cookies and tokens. / A session cookie holds only a random I D.",
+  "cap": "Cookies and tokens. A session cookie holds only a random ID.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Http only: scripts can't read it. / Secure: H T T P S only. / Same site: other sites can't send it.",
+  "cap": "HttpOnly: scripts can't read it. Secure: HTTPS only. SameSite: other sites can't send it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Rotate the I D at login, / so a planted I D is useless.",
+  "cap": "Rotate the ID at login, so a planted ID is useless.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Tokens suit many services. / Keep them short lived, fifteen minutes, / renew with a refresh token, / and keep a deny list for emergencies.",
+  "cap": "Tokens suit many services: short-lived (say 15 min), renewed by a refresh token, plus a deny-list for emergencies.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Store a slow, salted hash, / and re-hash when you raise the cost.",
+  "cap": "Recap. Store a slow, salted hash, and re-hash when you raise the cost.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Compare in constant time, / fail the same way at the same speed, / and rate limit the form.",
+  "cap": "Compare in constant time, fail the same way at the same speed, and rate-limit the form.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Sessions for your own app, tokens for many services. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Sessions for your own app, tokens for many services. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson two. / Authorization.",
+  "cap": "Lesson 2: Authorization.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / checking every request, / checking every object, / roles and inheritance, / and rules that need data.",
+  "cap": "In this lesson: checking every request, checking every object, roles and inheritance, and rules that need data.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Authorization. / What you may do.",
+  "cap": "Authorization. What you may do.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Check on the server, on every request. / Hiding a button protects nothing.",
+  "cap": "Check on the server, on every request. Hiding a button protects nothing.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Role based: editors may edit. / Attribute based: / you may edit only your own post.",
+  "cap": "Role-based: editors may edit. Attribute-based: you may edit only your own post.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Grant the least privilege. / No identity: four oh one. / Not allowed: four oh three.",
+  "cap": "Grant the least privilege. No identity: 401. Not allowed: 403.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Check every object. / Alice opens order one thousand and one. / It's hers.",
+  "cap": "Check every object. Alice opens /orders/1001. It's hers.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "She edits the U R L to one thousand and two, / and sees a stranger's order.",
+  "cap": "She edits the URL to /orders/1002, and sees a stranger's order.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "She is logged in, / but nobody checked that order one thousand and two is hers. / This bug tops the O W A S P A P I list.",
+  "cap": "Logged in, but nobody checked that 1002 is hers: broken object-level authorization, #1 in the OWASP API Top 10.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "So load the object, / and check its owner and tenant, on every route. / Some A P I s answer four oh four, / to hide that it exists.",
+  "cap": "Load the object; check its owner and tenant, on every route. Some APIs answer 404, to hide that it exists.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Roles and inheritance. / Users get roles. / Roles carry permissions, like invoices, read.",
+  "cap": "Roles and inheritance. Users get roles; roles carry permissions, like invoices:read.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "An editor inherits viewer, / so Ann, an editor, can read and write.",
+  "cap": "An editor inherits viewer, so Ann, an editor, can read and write.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Wildcards: / invoices star covers every invoice action. / Star alone covers everything.",
+  "cap": "Wildcards: invoices:* covers every invoice action. * alone covers everything.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Walk the inheritance with a seen set, / so a cycle can't loop forever.",
+  "cap": "Walk the inheritance with a seen set, so a cycle can't loop forever.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Deny by default. / No user: four oh one. / A known user without the grant: four oh three.",
+  "cap": "Deny by default. No user: 401. A known user without the grant: 403. Undefined roles grant nothing.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Rules that need data. / Managers may approve expenses under five thousand, / in their own department.",
+  "cap": "Rules that need data. Managers may approve expenses under 5,000, in their own department.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "With roles alone, / you need a role per department and limit: / role explosion.",
+  "cap": "With roles alone, you need a role per department and limit: role explosion.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Attribute based rules read the facts directly: / same department, / and an amount under five thousand.",
+  "cap": "Attribute-based rules read the facts directly: same department, and an amount under 5,000.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Policy engines, like O P A or Cedar, / keep such rules as code, / tested for every role and action.",
+  "cap": "Policy engines, like OPA or Cedar, keep such rules as code, tested for every role and action.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Check on the server, on every request, / for every object.",
+  "cap": "Recap. Check on the server, on every request, for every object.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Roles grant permissions, inherited and wildcarded. / Everything else is denied.",
+  "cap": "Roles grant permissions, inherited and wildcarded. Everything else is denied.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "When rules depend on data, use attributes, / and test the policy.",
+  "cap": "When rules depend on data, use attributes, and test the policy.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Four oh one: who are you? / Four oh three: not allowed. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "401: who are you? 403: not allowed. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

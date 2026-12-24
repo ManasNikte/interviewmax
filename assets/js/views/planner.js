@@ -12,7 +12,7 @@ export function planner() {
   const perSession = Math.ceil(P.perWeek / Math.max(1, P.days.length));
   const html = `
   <header class="page-head"><div><h1>Weekly plan</h1>
-    <p class="sub" style="max-width:68ch">Learning Auto Pilot spreads every lesson over weeks so you always know what “on track” means. DSA and SQL run side by side first, then APIs, system design, microservices, production engineering and AI engineering. Each Monday it asks how last week went.</p></div>
+    <p class="sub" style="max-width:68ch">InterviewMax spreads every lesson over weeks so you always know what “on track” means. DSA and SQL run side by side first, then APIs, system design, microservices, production engineering and AI engineering. Each Monday it asks how last week went.</p></div>
     <div class="head-stat">${icon("week")}<div><b>${pl.weeks.length} weeks</b><span class="muted small">finishes ${fmt(pl.weeks.at(-1).to)}</span></div></div></header>
   <div class="plan-top">
     <section class="card">
@@ -32,7 +32,7 @@ export function planner() {
       <div class="card-head"><h2>Stay on track</h2></div>
       <div class="track-status ${pl.overdue.length ? "bad" : "ok"}">${icon(pl.overdue.length ? "alert" : "check")}<div><b>${pl.beforeStart ? `Your plan begins ${fmt(pl.weeks[0].from)}` : pl.finished ? "The plan's last week is over" : `Week ${pl.cur + 1}: ${pl.weekDone} of ${pl.week.lessons.length} lessons done`}</b><span>${pl.overdue.length ? `${pl.overdue.length} lesson${pl.overdue.length > 1 ? "s" : ""} overdue from earlier weeks.` : "Nothing overdue."}</span></div></div>
       <ul class="facts">
-        <li>${icon("clock", "ic sm")}<span>Each study session is <b>${Math.round(+P.minutes)} minutes</b>. A lesson (film, exercises, assignment, code) takes about 45 to 75 minutes.</span></li>
+        <li>${icon("clock", "ic sm")}<span>Each study session is <b>${Math.round(+P.minutes)} minutes</b>. A lesson (video, exercises, assignment, code) takes about 45 to 75 minutes.</span></li>
         <li>${icon("week", "ic sm")}<span>At <b>${P.perWeek} lessons a week</b> on ${P.days.length} study day${P.days.length === 1 ? "" : "s"}, that is about ${perSession} lesson${perSession > 1 ? "s" : ""} a session.</span></li>
         <li>${icon("review", "ic sm")}<span>Lessons you finish come back for review after 3, 7 and 21 days.</span></li>
       </ul>
@@ -84,13 +84,13 @@ function downloadIcs(pl) {
   const utc = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
   const BY = { 0: "SU", 1: "MO", 2: "TU", 3: "WE", 4: "TH", 5: "FR", 6: "SA" };
   const url = location.href.split("#")[0];
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Learning Auto Pilot//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-    `UID:lap-${Date.now()}@learning-autopilot`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${loc(first)}`, `DTEND:${loc(end)}`,
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//InterviewMax//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    `UID:im-${Date.now()}@interviewmax`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${loc(first)}`, `DTEND:${loc(end)}`,
     `RRULE:FREQ=WEEKLY;BYDAY=${days.map((d) => BY[d]).join(",")};UNTIL=${loc(until)}`,   // floating DTSTART → floating UNTIL (RFC 5545 3.3.10)
-    "SUMMARY:Learning Auto Pilot: study session", fold(`DESCRIPTION:Open your dashboard and do the next lesson: ${icsText(url)}`),
+    "SUMMARY:InterviewMax: study session", fold(`DESCRIPTION:Open your dashboard and do the next lesson: ${icsText(url)}`),
     "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:Study session in 10 minutes", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "learning-autopilot-study-sessions.ics";
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "interviewmax-study-sessions.ics";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast("Calendar file downloaded");
 }

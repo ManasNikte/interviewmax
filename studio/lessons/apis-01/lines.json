@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson one. / What is an A P I?",
+  "cap": "Lesson 1: What an API is.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the contract, / what can change, / checking requests, / and outside-in design.",
+  "cap": "In this lesson: the contract, what can change, checking requests, and outside-in design.",
+  "hold": 0.2
+ },
+ {
+  "scene": 1,
+  "say": "What an A P I is. / Two programs need to talk, / without knowing each other's insides.",
+  "cap": "What an API is. Two programs need to talk, without knowing each other's insides.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "An A P I is a contract: / what you can ask for, / in what format, / and what comes back.",
+  "cap": "An API is a contract: what you can ask for, in what format, and what comes back.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Ask the weather service for London, / and you get back the temperature, / in a shape you can rely on.",
+  "cap": "Ask the weather service for London, and you get back the temperature, in a shape you can rely on.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The rule: / the contract is the product. / Change the inside, / keep the promise.",
+  "cap": "The rule: the contract is the product. Change the inside, keep the promise.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "What is in the contract? / Everything a client sees: / paths, fields, headers, / status codes and errors.",
+  "cap": "What is in the contract? Everything a client sees: paths, methods, fields, headers, status codes and errors.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Rewrite the order service from Python to Go, / and keep all of that the same. / The clients notice nothing.",
+  "cap": "Rewrite the order service from Python to Go, and keep all of that the same. The clients notice nothing.",
+  "hold": 0.6
+ },
+ {
+  "scene": 2,
+  "say": "The database table is not in the contract. / Leak its name, / and every refactor breaks a client.",
+  "cap": "The database table is not in the contract. Leak its name, and every refactor breaks a client.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Rename one field, / total, to amount, / and every client breaks at once.",
+  "cap": "Rename one field, total \u2192 amount, and every client breaks at once.",
+  "hold": 0.6
+ },
+ {
+  "scene": 2,
+  "say": "Web A P Is are usually H T T P and Jason, / but libraries, system calls and queues are A P Is too.",
+  "cap": "Web APIs are usually HTTP + JSON, but libraries, system calls and message queues are APIs too.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Check requests at the door, / before any business logic runs.",
+  "cap": "Check requests at the door, before any business logic runs.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "The contract: / post, slash orders, / a string S K U, / and a number Q T Y.",
+  "cap": "The contract: POST /orders, with a string sku and a number qty.",
+  "hold": 0.3
+ },
+ {
+  "scene": 3,
+  "say": "This request sends put, / to slash order, / with no S K U, / and Q T Y as the text two.",
+  "cap": "This request sends PUT to /order, with no sku, and qty as the text \"2\".",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Collect every problem in one list, / and reply four hundred, / with all four.",
+  "cap": "Collect every problem in one list, and reply 400 Bad Request with all four.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Stop at the first error, / and the client needs four round trips / to fix them one by one.",
+  "cap": "Stop at the first error, and the client needs four round trips to fix them one by one.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Traps: / the method ignores case, / true is not a number, / and a null body has no fields.",
+  "cap": "Traps: the method ignores case, true/false is not a number, and a null body has no fields.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Design from the outside in. / Start from what the client needs, / not from your tables.",
+  "cap": "Design outside-in. Start from what the client needs, not from your tables.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A library app shows a member's loans: / each book's title, and its due date.",
+  "cap": "A library app shows a member's loans: each book's title and its due date.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "One endpoint per table means / one call for the loans, / then one per book. / Four round trips, tied to your schema.",
+  "cap": "One endpoint per table means one call for the loans, then one per book. 4 round trips, tied to your schema.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Design for the screen instead. / Get, slash me, slash loans, / returns exactly that, in one call.",
+  "cap": "Design for the screen instead: GET /me/loans returns exactly that, in one call.",
+  "hold": 0.8
+ },
+ {
+  "scene": 4,
+  "say": "Name the failures too: / a hold on a missing book is four oh four, / holding it twice is four oh nine.",
+  "cap": "Name the failures too: a hold on a missing book is 404 Not Found; holding it twice is 409 Conflict.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Every A P I is a contract: / what you may ask, / and what you get back.",
+  "cap": "Recap. An API is a contract: what you may ask, how, and what you get back.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Change the inside freely, / validate at the door, / and report every problem at once.",
+  "cap": "Change the inside freely, validate at the door, and report every problem at once.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Design from the client's use cases. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Design from the client's use cases. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

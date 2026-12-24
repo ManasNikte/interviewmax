@@ -1,0 +1,234 @@
+{
+ "total": 194.693,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 14.367
+  },
+  {
+   "n": 1,
+   "start": 14.367,
+   "end": 39.765
+  },
+  {
+   "n": 2,
+   "start": 39.765,
+   "end": 69.596
+  },
+  {
+   "n": 3,
+   "start": 69.596,
+   "end": 108.072
+  },
+  {
+   "n": 4,
+   "start": 108.072,
+   "end": 136.025
+  },
+  {
+   "n": 5,
+   "start": 136.025,
+   "end": 165.942
+  },
+  {
+   "n": 6,
+   "start": 165.942,
+   "end": 194.693
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson five. / Headers.",
+   "cap": "Lesson 5: Headers.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.476
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / names and case, / choosing a format, / caching with E tags, / and safe concurrent edits.",
+   "cap": "In this lesson: names and case, choosing a format, caching with ETags, and safe concurrent edits.",
+   "hold": 0,
+   "start": 5.026,
+   "end": 12.667
+  },
+  {
+   "scene": 1,
+   "say": "Headers. / Data about the data, / riding on the outside of the envelope.",
+   "cap": "Headers. Data about the data, riding on the outside of the envelope.",
+   "hold": 0,
+   "start": 15.667,
+   "end": 20.731
+  },
+  {
+   "scene": 1,
+   "say": "Content type says what the body is. / Authorization carries your credentials.",
+   "cap": "Content-Type says what the body is. Authorization carries your credentials.",
+   "hold": 1,
+   "start": 21.281,
+   "end": 26.069
+  },
+  {
+   "scene": 1,
+   "say": "Accept says what you'd like back. / Cache control says how long it stays fresh.",
+   "cap": "Accept says what you'd like back. Cache-Control says how long it stays fresh.",
+   "hold": 1,
+   "start": 27.619,
+   "end": 32.261
+  },
+  {
+   "scene": 1,
+   "say": "Forget the content type, / and the server may not even read your body.",
+   "cap": "Forget Content-Type, and the server may not even read your body.",
+   "hold": 0,
+   "start": 33.811,
+   "end": 38.065
+  },
+  {
+   "scene": 2,
+   "say": "Names and case. / The names of headers ignore case.",
+   "cap": "Names and case. Header names ignore case: Content-Type, content-type and CONTENT-TYPE are one header.",
+   "hold": 0.5,
+   "start": 41.065,
+   "end": 44.45
+  },
+  {
+   "scene": 2,
+   "say": "H T T P two and three send names in lower case, / so a lookup for capital C, Content-Type, finds nothing.",
+   "cap": "HTTP/2 and HTTP/3 send names in lowercase, so headers['Content-Type'] finds nothing.",
+   "hold": 1,
+   "start": 45.5,
+   "end": 53.289
+  },
+  {
+   "scene": 2,
+   "say": "Lower-case names once, when you parse. / Repeated headers, like two accept lines, / join into one list.",
+   "cap": "Lower-case names once, when you parse. Repeated headers, like two Accept lines, join into one list.",
+   "hold": 1,
+   "start": 54.839,
+   "end": 61.645
+  },
+  {
+   "scene": 2,
+   "say": "Prefer standard headers. / The X dash prefix is deprecated.",
+   "cap": "Prefer standard headers: the X- prefix is deprecated for new headers (RFC 6648).",
+   "hold": 0.5,
+   "start": 63.195,
+   "end": 67.396
+  },
+  {
+   "scene": 3,
+   "say": "Choosing a format. / Content type describes the body you send. / Accept lists what you can take back.",
+   "cap": "Choosing a format. Content-Type describes the body you send. Accept lists what you can take back.",
+   "hold": 0.5,
+   "start": 70.896,
+   "end": 77.638
+  },
+  {
+   "scene": 3,
+   "say": "Say accept lists H T M L at q zero point five, / and Jason at the default, one. / The server sends Jason.",
+   "cap": "Accept: text/html;q=0.5, application/json (q defaults to 1). The server can make both, so it sends JSON.",
+   "hold": 0.5,
+   "start": 78.688,
+   "end": 86.444
+  },
+  {
+   "scene": 3,
+   "say": "The most specific range wins. / H T M L at q zero refuses H T M L, / even with star slash star.",
+   "cap": "The most specific range wins: text/html;q=0 refuses HTML, even when */* allows everything.",
+   "hold": 0.5,
+   "start": 87.494,
+   "end": 95.615
+  },
+  {
+   "scene": 3,
+   "say": "No accept header? / Your first choice. / Nothing acceptable? / Four oh six. / An unreadable request body? / Four fifteen.",
+   "cap": "No Accept header? Send your first choice. Nothing acceptable? 406. A request body you can't read? 415.",
+   "hold": 0.5,
+   "start": 96.665,
+   "end": 105.872
+  },
+  {
+   "scene": 4,
+   "say": "Caching with E tags. / The first get returns the document, / with an E tag: / a version label, v seven.",
+   "cap": "Caching with ETags. The first GET returns the document with an ETag, a version label: \"v7\".",
+   "hold": 0.5,
+   "start": 109.372,
+   "end": 116.838
+  },
+  {
+   "scene": 4,
+   "say": "Next time it sends, if none match, v seven. / Unchanged, / so: three oh four, not modified, / with no body.",
+   "cap": "Next time the client sends If-None-Match: \"v7\". Unchanged, so the server answers 304 Not Modified, with no body.",
+   "hold": 0.5,
+   "start": 117.888,
+   "end": 125.718
+  },
+  {
+   "scene": 4,
+   "say": "Cache control says how long to skip asking. / Last modified and if modified since use dates instead.",
+   "cap": "Cache-Control says how long to skip asking at all. Last-Modified + If-Modified-Since do the same job with dates.",
+   "hold": 0.5,
+   "start": 126.768,
+   "end": 133.825
+  },
+  {
+   "scene": 5,
+   "say": "Safe concurrent edits. / Ana and Ben both read the document at v seven.",
+   "cap": "Safe concurrent edits. Ana and Ben both read the document at v7.",
+   "hold": 0.5,
+   "start": 137.325,
+   "end": 142.478
+  },
+  {
+   "scene": 5,
+   "say": "First, Ana saves with, if match, v seven. / It matches, so it saves, / and becomes v eight.",
+   "cap": "Ana saves with If-Match: \"v7\". It matches, so the save goes through, and the document becomes v8.",
+   "hold": 0.5,
+   "start": 143.528,
+   "end": 149.611
+  },
+  {
+   "scene": 5,
+   "say": "Ben saves with, if match, v seven. / No longer a match: / four twelve, precondition failed.",
+   "cap": "Ben saves with If-Match: \"v7\". No longer a match: 412 Precondition Failed. Ana's work is safe.",
+   "hold": 0.5,
+   "start": 150.661,
+   "end": 156.981
+  },
+  {
+   "scene": 5,
+   "say": "Ben re-reads v eight, / merges, / and saves again. / No locks on the server.",
+   "cap": "Ben re-reads v8, merges, and saves again. No locks on the server.",
+   "hold": 0.4,
+   "start": 158.031,
+   "end": 163.842
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Lower-case header names before you look them up.",
+   "cap": "Recap. Lower-case header names before you look them up.",
+   "hold": 0,
+   "start": 167.242,
+   "end": 171.014
+  },
+  {
+   "scene": 6,
+   "say": "Content type is what you send. / The accept header is what you want. / Four oh six if nothing fits.",
+   "cap": "Content-Type is what you send, Accept is what you want. The most specific range wins; 406 if nothing fits.",
+   "hold": 0,
+   "start": 171.564,
+   "end": 177.711
+  },
+  {
+   "scene": 6,
+   "say": "If none match earns a cheap three oh four, / if match turns a lost update into a four twelve. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "If-None-Match earns a cheap 304. If-Match turns a lost update into a 412. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.261,
+   "end": 188.193
+  }
+ ]
+}

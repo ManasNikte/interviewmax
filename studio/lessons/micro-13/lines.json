@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson thirteen. / C Q R S.",
+  "cap": "Lesson 13: CQRS.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / separate write and read models, / projections, / lag and reading your own writes, / and one read model per screen.",
+  "cap": "In this lesson: separate write and read models, projections, lag and reading your own writes, and one read model per screen.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "C Q R S. / Command query responsibility segregation.",
+  "cap": "CQRS. Command Query Responsibility Segregation.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Writes go to a model built for rules and consistency.",
+  "cap": "Writes go to a model built for rules and consistency.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Changes flow to a separate read model, / shaped for fast queries and scaled on its own.",
+  "cap": "Changes flow to a separate read model, shaped for fast queries and scaled on its own.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Great when reads dwarf writes, / but the read side lags slightly behind.",
+  "cap": "Great when reads dwarf writes, but the read side lags slightly behind.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Projections. / A command changes state and returns little. / A query returns data and changes nothing.",
+  "cap": "Projections. A command changes state and returns little. A query returns data and changes nothing.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A projector reads the write side's events, / and folds them into a ready-made table.",
+  "cap": "A projector reads the write side's events, and folds them into a ready-made table.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Order one, Ana, fifty. / Order two, Bo, eighty. / Order three, Ana, forty. / Then order two is cancelled.",
+  "cap": "OrderPlaced o1 ana 50 \u00b7 o2 bo 80 \u00b7 o3 ana 40 \u00b7 then OrderCancelled o2.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The table now says: / Ana, two active orders, ninety. / Bo has none, so Bo drops out.",
+  "cap": "The table now says: ana, 2 active orders, 90. Bo has none, so bo drops out.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "If order one arrives again, / the projector sees it already exists, and ignores it. / Projections must be idempotent.",
+  "cap": "If OrderPlaced o1 arrives again, the projector sees it already exists, and ignores it. Projections must be idempotent.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "So top ten customers, / over fifty million orders, / is a lookup, not a scan.",
+  "cap": "So 'top 10 customers' over 50 million orders is a lookup, not a scan.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Lag, and reading your own writes. / A user places an order, / and reloads at once.",
+  "cap": "Lag, and reading your own writes. A user places an order, and reloads at once.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "The event is still on its way, / so the order is missing from their list.",
+  "cap": "The event is still on its way, so the order is missing from their list.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Fix it in the design. / Return the new order from the command, / and show it right away.",
+  "cap": "Fix it in the design: return the new order from the command, and show it right away.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Or read that user's own writes from the write model. / Everyone else can wait a moment.",
+  "cap": "Or read that user's own writes from the write model. Everyone else can wait a moment.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "One read model per screen. / Each one answers its query without joins.",
+  "cap": "One read model per screen. Each answers its query without joins.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Order history in a document store, / search in Elasticsearch, / top customers in Redis.",
+  "cap": "Order history in a document store, search in Elasticsearch, top customers in Redis.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "A bug in a projection? / Drop that read model, / replay the event log into a new one, / then switch over. / Writes never stop.",
+  "cap": "A bug in a projection? Drop that read model, replay the event log into a new one, then switch over. Writes never stop.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "But a simple form, like editing a list of countries, / doesn't need C Q R S. / It's extra moving parts for no gain.",
+  "cap": "But a simple form, like editing a list of countries, doesn't need CQRS. It's extra moving parts for no gain.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Commands change state; / a query only reads.",
+  "cap": "Recap. Commands change state; queries only read.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Projections fold events into tables shaped for one query, / and ignore duplicates.",
+  "cap": "Projections fold events into tables shaped for one query, and ignore duplicates.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Reads lag, so return the result or read your own writes; / and rebuild read models from the log.",
+  "cap": "Reads lag, so return the result or read your own writes; and rebuild read models from the log.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Keep it for complex or high-scale parts. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Keep it for complex or high-scale parts. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

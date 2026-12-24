@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eighteen. / Fine tuning.",
+  "cap": "Lesson 18: Fine-tuning.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / when to fine tune, / behaviour, not facts, / counting Lora parameters, / and adapters and evaluation.",
+  "cap": "In this lesson: when to fine-tune, behaviour not facts, counting LoRA parameters, and adapters and evaluation.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Fine tuning. / Try prompting first, / and rag when the model needs your facts.",
+  "cap": "Fine-tuning. Try prompting first, and RAG when the model needs your facts.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Fine tune for a consistent style, format, or narrow skill, / when you have many good examples.",
+  "cap": "Fine-tune for a consistent style, format, or narrow skill, when you have many good examples.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Supervised fine tuning trains on pairs: / an input, and the ideal output.",
+  "cap": "Supervised fine-tuning (SFT) trains on pairs: an input, and the ideal output.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Lora freezes the original weights, / and trains two small adapter matrices beside them, / often under one percent as many parameters.",
+  "cap": "LoRA freezes the original weights, and trains two small adapter matrices beside them, often under 1% as many parameters.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Fine tuning changes behaviour: / format, tone, style, / or a narrow task.",
+  "cap": "Fine-tuning changes behaviour: format, tone, style, or a narrow task.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "It's a poor way to add facts that change. / Prices that change every week / belong in retrieval, or a tool, / looked up when the question comes in.",
+  "cap": "A poor way to add changing facts: weekly prices belong in retrieval or a tool, looked up at question time.",
+  "hold": 0.4
+ },
+ {
+  "scene": 2,
+  "say": "It pays off with thousands of consistent examples / of a format prompting can't hit reliably, / or for shorter prompts, / or a smaller model.",
+  "cap": "Worth it with thousands of consistent examples of a format prompting misses, or for shorter prompts or a smaller model.",
+  "hold": 0.4
+ },
+ {
+  "scene": 2,
+  "say": "Supervised fine tuning learns from pairs. / Preference methods, like D P O, / learn from comparisons: / this answer is better than that one.",
+  "cap": "SFT learns from pairs. Preference methods (DPO, RLHF) learn from comparisons: this answer beats that one.",
+  "hold": 0.4
+ },
+ {
+  "scene": 3,
+  "say": "Counting Lora parameters. / W stays frozen. / Lora learns an update: / B times A.",
+  "cap": "Counting LoRA parameters. W stays frozen. LoRA learns an update: \u0394W = B\u00b7A.",
+  "hold": 0.4
+ },
+ {
+  "scene": 3,
+  "say": "A is r by d in. / B is d out by r. / So each adapted matrix adds r, times, d in plus d out.",
+  "cap": "A is r \u00d7 d_in. B is d_out \u00d7 r. So each adapted matrix adds r \u00d7 (d_in + d_out).",
+  "hold": 0.4
+ },
+ {
+  "scene": 3,
+  "say": "Four thousand ninety six square, at rank eight, / adds sixty five thousand five hundred thirty six. / The full matrix has sixteen point eight million.",
+  "cap": "4096 \u00d7 4096 at rank 8: 8 \u00d7 (4096 + 4096) = 65,536. The full matrix has 16.8 million.",
+  "hold": 0.4
+ },
+ {
+  "scene": 3,
+  "say": "For a model, add up one layer's matrices, / times the layers. / The total counts every matrix, / adapted or not.",
+  "cap": "For a model: sum the matrices in one layer, times the layers. The total counts every matrix, adapted or not.",
+  "hold": 0.4
+ },
+ {
+  "scene": 3,
+  "say": "B starts at zero, / so B times A starts at zero, / and training begins exactly at the base model.",
+  "cap": "B starts at zero, so B\u00b7A starts at zero, and training begins exactly at the base model.",
+  "hold": 0.4
+ },
+ {
+  "scene": 4,
+  "say": "Adapters are small files. / Swap one in per task, / or merge it into the weights for serving.",
+  "cap": "Adapters are small files. Swap one in per task, or merge it into the weights for serving.",
+  "hold": 0.4
+ },
+ {
+  "scene": 4,
+  "say": "Before training, / measure the prompted baseline / on a held out eval set.",
+  "cap": "Before training, measure the prompted baseline on a held-out eval set.",
+  "hold": 0.4
+ },
+ {
+  "scene": 4,
+  "say": "After, compare on the same set. / Watch for overfitting: / great on the training examples, / worse on new ones.",
+  "cap": "After, compare on the same set. Watch for overfitting: great on the training examples, worse on new ones.",
+  "hold": 0.4
+ },
+ {
+  "scene": 4,
+  "say": "And check general ability, / which a narrow fine tune can erode.",
+  "cap": "And check general ability, which a narrow fine-tune can erode.",
+  "hold": 0.4
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Prompt first, / retrieve the facts, / and fine tune for behaviour, / with many consistent examples.",
+  "cap": "Recap. Prompt first, retrieve the facts, and fine-tune for behaviour, with many consistent examples.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Lora freezes W, / and trains r, times, d in plus d out, per matrix.",
+  "cap": "LoRA freezes W, and trains r \u00d7 (d_in + d_out) per matrix.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Compare against the prompted baseline, on held out cases. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Compare against the prompted baseline, on held-out cases. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

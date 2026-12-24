@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson three. / Caching.",
+  "cap": "Lesson 3: Caching.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / hit ratio, / cache aside, / L R U in code, / and the thundering herd.",
+  "cap": "In this lesson: hit ratio, cache-aside, LRU in code, and the thundering herd.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Caching. / The same hot data is read again and again.",
+  "cap": "Caching. The same hot data is read again and again.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Keep a copy in memory, / in Reddis or mem cached.",
+  "cap": "Keep a copy in memory, in Redis or Memcached.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A cache hit takes about one millisecond. / A miss goes to the database: / fifty.",
+  "cap": "A cache hit takes about 1 ms. A miss goes to the database: 50 ms.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "The cost: / stale data. / Knowing when to throw a copy away is the hard part.",
+  "cap": "The cost: stale data. Knowing when to throw a copy away is the hard part.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Hit ratio is the number to watch. / At ninety percent hits, / a hundred of every thousand reads reach the database.",
+  "cap": "Hit ratio is the number to watch. At 90% hits, 100 of every 1,000 reads reach the database.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "At ninety nine percent, / only ten. / Ten times fewer.",
+  "cap": "At 99%, only 10. Ten times fewer.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Twenty thousand reads a second, / and the database takes two thousand? / You need ninety percent hits, / and memory for the hot set.",
+  "cap": "20,000 reads/s, and the DB takes 2,000? You need \u2265 90% hits, and memory for the hot set, not everything.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Caching pays when reads repeat. / A write heavy log that is rarely read / just churns the cache.",
+  "cap": "Caching pays when reads repeat. A write-heavy log that is rarely read just churns the cache.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Cache aside is the default. / Read the cache. / On a miss, load from the database, / and store a copy.",
+  "cap": "Cache-aside is the default. Read the cache. On a miss, load from the database, and store a copy.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "On a write, / update the database, / then delete the key. / Don't overwrite it.",
+  "cap": "On a write, update the database, then delete the key. Don't overwrite it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Why? / Two writers race. / The newer one sets fifteen dollars, / then the older one lands last, / and twelve sticks.",
+  "cap": "Why? Two writers race. The newer one sets $15, then the older one lands last, and $12 sticks.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "With delete, / the next read reloads what's committed. / And a T T L bounds how stale a copy can get.",
+  "cap": "With delete, the next read reloads what's committed. And a TTL bounds how stale a copy can get.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "When the cache is full, evict. / L R U drops the least recently used. / L F U, the least frequently used.",
+  "cap": "When the cache is full, evict. LRU drops the least recently used; LFU, the least frequently used.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "An L R U of size two. / Put one, put two. / Get one: / a hit, and one becomes most recent.",
+  "cap": "An LRU of size 2: put(1), put(2). get(1): a hit, and 1 becomes most recent.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Put three. / It's full, so two, the least recent, is evicted. / Get two: / a miss, minus one.",
+  "cap": "put(3): it's full, so 2, the least recent, is evicted. get(2): a miss, -1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A hash map finds a key in O of one. / An ordered map moves it to the front in O of one. / Updating a key never evicts.",
+  "cap": "A hash map finds a key in O(1); an ordered map (or linked list) moves it to the front in O(1). Updates never evict.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "The thundering herd. / A celebrity's profile expires, / and fifty thousand requests miss at once.",
+  "cap": "The thundering herd. A celebrity's profile expires, and 50,000 requests miss at once.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Every one of them asks the database / for the same row.",
+  "cap": "Every one of them asks the database for the same row.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "The fix: / one request refills the key; / the rest wait, or get the stale copy. / Fifty thousand queries become one.",
+  "cap": "The fix: one request refills the key (lock or coalescing); the rest wait or get the stale copy. 50,000 queries \u2192 1.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Ninety to ninety nine percent hits / is ten times fewer database reads.",
+  "cap": "Recap. 90% \u2192 99% hits is 10\u00d7 fewer database reads.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Cache aside for reads, / delete the key on writes, / and a T T L bounds staleness.",
+  "cap": "Cache-aside for reads, delete the key on writes, and a TTL bounds staleness.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Evict with L R U, / and let one caller refill a hot key. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Evict with LRU, and let one caller refill a hot key. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

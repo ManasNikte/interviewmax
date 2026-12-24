@@ -1,0 +1,164 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson twelve. / Self join.",
+  "cap": "Lesson 12: Self join.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / two names, / beating your manager, / pairs, / direction, / and levels.",
+  "cap": "In this lesson: two names, beating your manager, pairs, join direction, and one level per join.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Self join. / Join a table to itself, under two names.",
+  "cap": "Self join. Join a table to itself, under two names.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Employees as E, join employees as M, / on E's manager I D equals M's I D.",
+  "cap": "FROM employees e JOIN employees m ON e.manager_id = m.id",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Every employee is wired up to their manager's row.",
+  "cap": "Every employee is wired up to their manager's row.",
+  "hold": 2
+ },
+ {
+  "scene": 1,
+  "say": "Ada has no manager, so an inner join drops her. / Use a left join to keep her.",
+  "cap": "Ada has no manager, so an INNER JOIN drops her. Use a LEFT JOIN to keep her.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Who earns more than their manager?",
+  "cap": "Who earns more than their manager?",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "After the self join, / each row holds the employee's salary, / and the manager's salary, side by side.",
+  "cap": "After the self join, each row holds e.salary and m.salary side by side.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Keep the rows where e dot salary is greater than m dot salary. / Cy earns one twenty, over Ben's ninety five. / Eve earns ninety, over Dee's seventy.",
+  "cap": "WHERE e.salary > m.salary. Cy earns 120, over Ben's 95. Eve earns 90, over Dee's 70.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Greater than is strict. / If Cy earned exactly ninety five, / a tie, / Cy would not count.",
+  "cap": "Greater than is strict. If Cy earned exactly 95, a tie with Ben, Cy would not count.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Pairs, without duplicates.",
+  "cap": "Pairs, without duplicates.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Join employees as A, to employees as B, / on the same department I D.",
+  "cap": "FROM employees a JOIN employees b ON a.dept_id = b.dept_id",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Engineering has Ada, Ben, and Cy: / nine pairs, / including Ada with Ada.",
+  "cap": "Engineering has Ada, Ben and Cy. The join pairs each with all three: 9 rows, including Ada with Ada.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Not equal removes the self pairs, / but keeps Ada, Ben, and Ben, Ada. / Six rows.",
+  "cap": "a.id <> b.id removes the self-pairs, but keeps (Ada, Ben) and (Ben, Ada). 6 rows.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Less than keeps one order of each pair. / Three rows, each pair once.",
+  "cap": "a.id < b.id keeps one order of each pair: 3 rows, each pair once.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Which way does the join point?",
+  "cap": "Which way does the join point?",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "On m dot I D equals e dot manager I D, / each row finds its manager. / Upward.",
+  "cap": "ON m.id = e.manager_id: each row finds its manager. Upward.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Flip it, / and m dot manager I D equals e dot I D / finds each person's reports instead. / Downward.",
+  "cap": "Flip it: ON m.manager_id = e.id finds each person's reports instead. Downward.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Group by manager, and count: / Ada has three direct reports, / the others one each.",
+  "cap": "GROUP BY manager, COUNT(*): Ada has 3 direct reports; Ben, Dee and Finn have 1 each.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Index manager I D, / so who reports to X is a quick lookup.",
+  "cap": "Index manager_id, so 'who reports to X' is a quick lookup, not a full scan.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "One level per join.",
+  "cap": "One level per join.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Gus reports to Finn, / and Finn reports to Ada. / One self join finds Finn.",
+  "cap": "Gus reports to Finn, and Finn reports to Ada. One self join finds Finn.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "A second self join, on the manager's manager, / finds the skip-level boss: Ada.",
+  "cap": "A second join, m2.id = m.manager_id, finds the skip-level manager: Ada.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Each join climbs one level. / For unknown depth, / use a recursive C T E, / in lesson seventeen.",
+  "cap": "Each join climbs exactly one level. For unknown depth, you need a recursive CTE (lesson 17).",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / A self join reads one table under two aliases. / Left join keeps people with no manager.",
+  "cap": "Recap. A self join reads one table under two aliases. LEFT JOIN keeps people with no manager.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Compare with a strict greater than, / list pairs with less than, / and add one join per level.",
+  "cap": "Compare with a strict >, list pairs with a.id < b.id, and add one join per level.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

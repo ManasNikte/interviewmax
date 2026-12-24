@@ -1,0 +1,242 @@
+{
+ "total": 182.794,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.886
+  },
+  {
+   "n": 1,
+   "start": 15.886,
+   "end": 41.563
+  },
+  {
+   "n": 2,
+   "start": 41.563,
+   "end": 64.908
+  },
+  {
+   "n": 3,
+   "start": 64.908,
+   "end": 96.701
+  },
+  {
+   "n": 4,
+   "start": 96.701,
+   "end": 125.994
+  },
+  {
+   "n": 5,
+   "start": 125.994,
+   "end": 154.348
+  },
+  {
+   "n": 6,
+   "start": 154.348,
+   "end": 182.794
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson two. / Sliding window.",
+   "cap": "Lesson 2: Sliding window.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.822
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / grow and shrink, / fixed windows, / last seen, / the shortest window, / and when windows break.",
+   "cap": "In this lesson: grow and shrink, fixed windows, last seen, the shortest window, and when windows break.",
+   "hold": 0.5,
+   "start": 5.372,
+   "end": 13.686
+  },
+  {
+   "scene": 1,
+   "say": "Sliding window. / The cue: the longest or shortest stretch that obeys a rule.",
+   "cap": "Sliding window. The cue: the longest or shortest stretch that obeys a rule.",
+   "hold": 0,
+   "start": 17.186,
+   "end": 22.268
+  },
+  {
+   "scene": 1,
+   "say": "Longest run of letters with no repeats. / Grow the window on the right.",
+   "cap": "Longest run of letters with no repeats. Grow the window on the right.",
+   "hold": 0,
+   "start": 22.818,
+   "end": 27.234
+  },
+  {
+   "scene": 1,
+   "say": "When a repeat gets in, / shrink from the left until the window is valid again.",
+   "cap": "When a repeat gets in, shrink from the left until the window is valid again.",
+   "hold": 3,
+   "start": 27.784,
+   "end": 32.722
+  },
+  {
+   "scene": 1,
+   "say": "Each letter enters once and leaves once: / O of n.",
+   "cap": "Each letter enters once and leaves once: O(n).",
+   "hold": 0,
+   "start": 36.272,
+   "end": 39.863
+  },
+  {
+   "scene": 2,
+   "say": "Fixed size window: / the sum of every run of three.",
+   "cap": "Fixed-size window: the sum of every run of 3.",
+   "hold": 0,
+   "start": 42.863,
+   "end": 46.354
+  },
+  {
+   "scene": 2,
+   "say": "Two, one, five, one, three, two. / The first window sums to eight.",
+   "cap": "[2, 1, 5, 1, 3, 2]. The first window: 2 + 1 + 5 = 8.",
+   "hold": 0,
+   "start": 46.904,
+   "end": 50.922
+  },
+  {
+   "scene": 2,
+   "say": "Slide: add the number entering, / subtract the one leaving. / Eight plus one, minus two: seven.",
+   "cap": "Slide: add the number entering, subtract the one leaving. 8 + 1 \u2212 2 = 7.",
+   "hold": 0.5,
+   "start": 51.472,
+   "end": 57.638
+  },
+  {
+   "scene": 2,
+   "say": "Then nine, then six. / Constant work per window: O of n.",
+   "cap": "Then 9, then 6. O(1) per window, n \u2212 k + 1 windows: O(n).",
+   "hold": 0.5,
+   "start": 58.688,
+   "end": 62.708
+  },
+  {
+   "scene": 3,
+   "say": "Jump with last seen: / remember where each letter last appeared.",
+   "cap": "Jump with last seen: remember where each letter last appeared.",
+   "hold": 0,
+   "start": 66.208,
+   "end": 70.112
+  },
+  {
+   "scene": 3,
+   "say": "In p, w, w, k, e, w, / the second w was last seen at one, / so low jumps to two.",
+   "cap": "In \"pwwkew\", the second w was last seen at index 1, so lo jumps to 2.",
+   "hold": 0.5,
+   "start": 70.662,
+   "end": 77.822
+  },
+  {
+   "scene": 3,
+   "say": "But in a, b, b, a, / low is already two when the last a arrives. / A was last seen at zero.",
+   "cap": "But in \"abba\", lo is already 2 when the last a arrives. a was last seen at 0.",
+   "hold": 0,
+   "start": 78.872,
+   "end": 85.208
+  },
+  {
+   "scene": 3,
+   "say": "Jump to one, and the window b, b, a repeats b: / you report three, not two. / Only jump when last seen is at or after low.",
+   "cap": "Jumping to 1 gives \"bba\", which repeats b: 3 instead of 2. Only jump when last[ch] >= lo.",
+   "hold": 1,
+   "start": 85.758,
+   "end": 94.001
+  },
+  {
+   "scene": 4,
+   "say": "The shortest window: / shrink while it is still valid.",
+   "cap": "The shortest window: shrink while it is still valid.",
+   "hold": 0,
+   "start": 98.001,
+   "end": 101.288
+  },
+  {
+   "scene": 4,
+   "say": "Shortest run summing to at least seven, / in two, three, one, two, four, three. / Grow until seven, / then shrink, and record each length.",
+   "cap": "Shortest run with sum \u2265 7 in [2, 3, 1, 2, 4, 3]. Grow until \u2265 7, then shrink while \u2265 7, recording each length.",
+   "hold": 3.5,
+   "start": 101.838,
+   "end": 110.429
+  },
+  {
+   "scene": 4,
+   "say": "Best: four plus three, length two.",
+   "cap": "Best: 4 + 3, length 2.",
+   "hold": 0,
+   "start": 114.479,
+   "end": 116.563
+  },
+  {
+   "scene": 4,
+   "say": "A while inside a for, / but low only moves forward: / at most two n moves. O of n.",
+   "cap": "A while inside a for, but lo only moves forward: hi n times, lo at most n. O(2n) = O(n).",
+   "hold": 1,
+   "start": 117.113,
+   "end": 123.294
+  },
+  {
+   "scene": 5,
+   "say": "When windows break. / Shrinking a valid window must keep it valid.",
+   "cap": "When windows break. Shrinking a valid window must keep it valid.",
+   "hold": 0,
+   "start": 127.294,
+   "end": 131.582
+  },
+  {
+   "scene": 5,
+   "say": "At most two distinct letters: / keep a count per letter, / and shrink while the map has three keys.",
+   "cap": "At most 2 distinct letters: keep a count per letter; shrink while the counts map has 3 keys.",
+   "hold": 1,
+   "start": 132.132,
+   "end": 137.945
+  },
+  {
+   "scene": 5,
+   "say": "Negatives break it. / In three, minus two, four, / growing the window lowered the sum.",
+   "cap": "Negatives break it: in [3, \u22122, 4], growing the window lowered the sum. Which edge moves?",
+   "hold": 0.5,
+   "start": 139.495,
+   "end": 144.873
+  },
+  {
+   "scene": 5,
+   "say": "For sums equal to k, use prefix sums, / with a hash map of earlier totals.",
+   "cap": "Sum equals k with negatives: prefix sums, plus a hash map counting earlier totals p \u2212 k.",
+   "hold": 1.5,
+   "start": 145.923,
+   "end": 151.148
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Fixed window: add the newcomer, / subtract the leaver.",
+   "cap": "Recap. Fixed window: add the newcomer, subtract the leaver.",
+   "hold": 0,
+   "start": 155.648,
+   "end": 160.282
+  },
+  {
+   "scene": 6,
+   "say": "Variable window: grow right, / shrink left until valid, / or while valid, for the shortest.",
+   "cap": "Variable window: grow right, shrink left until valid, or while valid for the shortest.",
+   "hold": 0,
+   "start": 160.832,
+   "end": 166.936
+  },
+  {
+   "scene": 6,
+   "say": "Jump with last seen, never backwards. / Negatives need prefix sums. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Jump with last seen, never backwards. Negatives need prefix sums. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 167.486,
+   "end": 176.294
+  }
+ ]
+}

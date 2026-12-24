@@ -1,0 +1,218 @@
+{
+ "total": 190.503,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.705
+  },
+  {
+   "n": 1,
+   "start": 17.705,
+   "end": 49.741
+  },
+  {
+   "n": 2,
+   "start": 49.741,
+   "end": 90.408
+  },
+  {
+   "n": 3,
+   "start": 90.408,
+   "end": 117.163
+  },
+  {
+   "n": 4,
+   "start": 117.163,
+   "end": 140.466
+  },
+  {
+   "n": 5,
+   "start": 140.466,
+   "end": 163.493
+  },
+  {
+   "n": 6,
+   "start": 163.493,
+   "end": 190.503
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eight. / Retrieval augmented generation.",
+   "cap": "Lesson 8: RAG (retrieval-augmented generation).",
+   "hold": 0,
+   "start": 2.4,
+   "end": 6.018
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / retrieve, then answer, / building the prompt, / citations and updates, / debugging retrieval, / and rewriting the query.",
+   "cap": "In this lesson: retrieve then answer, building the prompt, citations and updates, debugging retrieval, and rewriting the query.",
+   "hold": 0,
+   "start": 6.568,
+   "end": 16.005
+  },
+  {
+   "scene": 1,
+   "say": "Retrieval augmented generation, / or rag. / The model has never seen your company's documents.",
+   "cap": "Retrieval-augmented generation, or RAG. The model has never seen your company's documents.",
+   "hold": 0,
+   "start": 19.005,
+   "end": 25.88
+  },
+  {
+   "scene": 1,
+   "say": "So embed the question, / and retrieve the top k chunks: / say, the top five.",
+   "cap": "So embed the question, and retrieve the top k chunks: say, the top 5.",
+   "hold": 1.5,
+   "start": 26.43,
+   "end": 31.488
+  },
+  {
+   "scene": 1,
+   "say": "Put them in the prompt, / and ask the model to answer only from them, / citing each source.",
+   "cap": "Put them in the prompt, and ask the model to answer only from them, citing each source.",
+   "hold": 1.5,
+   "start": 33.538,
+   "end": 39.256
+  },
+  {
+   "scene": 1,
+   "say": "Grounded answers make things up less often. / But if retrieval misses, / the answer misses too.",
+   "cap": "Grounded answers make things up less often. But if retrieval misses, the answer misses too.",
+   "hold": 0.5,
+   "start": 41.306,
+   "end": 47.541
+  },
+  {
+   "scene": 2,
+   "say": "Build the prompt. / Rank chunks by score, / ties to the smaller I D. / Skip repeated text, / and take the top k.",
+   "cap": "Build the prompt. Rank chunks by score, ties to the smaller ID. Skip repeated text, and take the top k.",
+   "hold": 0.5,
+   "start": 51.041,
+   "end": 59.24
+  },
+  {
+   "scene": 2,
+   "say": "For the refund window, with k two: / chunk one, at zero point eight two, / and chunk three, at zero point seven seven. / Shipping is left out.",
+   "cap": "For the refund window, with k = 2: c1 (0.82) and c3 (0.77). Shipping is left out.",
+   "hold": 0.5,
+   "start": 60.29,
+   "end": 69.701
+  },
+  {
+   "scene": 2,
+   "say": "Number them, with sources, / and add lines while they fit the character budget. / Stop at the first that doesn't.",
+   "cap": "Number them [1], [2] with sources, and add lines while they fit the character budget. Stop at the first that doesn't.",
+   "hold": 0.5,
+   "start": 70.751,
+   "end": 77.444
+  },
+  {
+   "scene": 2,
+   "say": "On top: / answer only from these sources, / cite them, / and if they don't answer, say you don't know. / Nothing retrieved? / Sources: none.",
+   "cap": "On top: answer only from these sources, cite them, and if they don't answer, say you don't know. Nothing retrieved? Sources: (none).",
+   "hold": 0.5,
+   "start": 78.494,
+   "end": 88.208
+  },
+  {
+   "scene": 3,
+   "say": "Citations and updates. / Numbered sources let the answer cite them, / and the app link each one.",
+   "cap": "Citations and updates. Numbered sources let the answer cite [1], and the app link each one.",
+   "hold": 0,
+   "start": 91.708,
+   "end": 97.939
+  },
+  {
+   "scene": 3,
+   "say": "So users, / and automated checks, / can verify each claim against its chunk.",
+   "cap": "So users, and automated checks, can verify each claim against its chunk.",
+   "hold": 0.5,
+   "start": 98.489,
+   "end": 103.949
+  },
+  {
+   "scene": 3,
+   "say": "When the handbook changes, / re index only the changed chunks. / Rag suits changing facts, and cited answers. / Fine tuning suits behaviour and format.",
+   "cap": "Handbook changed? Re-index only the changed chunks. RAG: changing facts, cited answers. Fine-tuning: behaviour, format.",
+   "hold": 0.5,
+   "start": 104.999,
+   "end": 114.963
+  },
+  {
+   "scene": 4,
+   "say": "Debug retrieval first. / A confident, wrong answer, / and the right document exists.",
+   "cap": "Debug retrieval first. A confident, wrong answer, and the right document exists.",
+   "hold": 0,
+   "start": 118.463,
+   "end": 124.212
+  },
+  {
+   "scene": 4,
+   "say": "Log the retrieved chunks. / Was the right one there? / If not, the model never saw it.",
+   "cap": "Log the retrieved chunks. Was the right one there? If not, the model never saw it.",
+   "hold": 0.5,
+   "start": 124.762,
+   "end": 130.117
+  },
+  {
+   "scene": 4,
+   "say": "A bigger k adds tokens, cost, and distraction. / Retrieve more, / rerank, / and keep the best few.",
+   "cap": "A bigger k adds tokens, cost, and distraction. Retrieve more, rerank, and keep the best few.",
+   "hold": 0.5,
+   "start": 131.167,
+   "end": 138.266
+  },
+  {
+   "scene": 5,
+   "say": "Rewrite the query. / After a question about the Pro plan: / what about its price?",
+   "cap": "Rewrite the query. After a question about the Pro plan: \"What about its price?\"",
+   "hold": 0,
+   "start": 141.766,
+   "end": 147.004
+  },
+  {
+   "scene": 5,
+   "say": "Retrieval sees only that. / Its, means nothing there, / so nothing useful comes back.",
+   "cap": "Retrieval sees only that. \"its\" means nothing there, so nothing useful comes back.",
+   "hold": 0.5,
+   "start": 147.554,
+   "end": 153.084
+  },
+  {
+   "scene": 5,
+   "say": "Rewrite it from the history first: / what is the price of the Pro plan? / Expanding abbreviations helps too.",
+   "cap": "Rewrite it from the history first: \"What is the price of the Pro plan?\" Expanding abbreviations helps too.",
+   "hold": 1,
+   "start": 154.134,
+   "end": 160.793
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Rank, remove duplicates, take the top k, / number them, / and fit the budget.",
+   "cap": "Recap. Rank, dedupe, take k, number, and fit the budget.",
+   "hold": 0,
+   "start": 164.793,
+   "end": 171.232
+  },
+  {
+   "scene": 6,
+   "say": "Cite the sources, / and say, I don't know, when they're silent.",
+   "cap": "Cite the sources, and say \"I don't know\" when they're silent.",
+   "hold": 0,
+   "start": 171.781,
+   "end": 175.44
+  },
+  {
+   "scene": 6,
+   "say": "Check retrieval first, / and make follow ups self contained. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Check retrieval first, and make follow-ups self-contained. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 175.99,
+   "end": 184.003
+  }
+ ]
+}

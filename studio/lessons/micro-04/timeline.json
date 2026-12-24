@@ -1,0 +1,221 @@
+{
+ "total": 190.742,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.5
+  },
+  {
+   "n": 1,
+   "start": 17.5,
+   "end": 44.111
+  },
+  {
+   "n": 2,
+   "start": 44.111,
+   "end": 85.189
+  },
+  {
+   "n": 3,
+   "start": 85.189,
+   "end": 116.707
+  },
+  {
+   "n": 4,
+   "start": 116.707,
+   "end": 158.652
+  },
+  {
+   "n": 5,
+   "start": 158.652,
+   "end": 190.742
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson four. / Synchronous communication.",
+   "cap": "Lesson 4: Synchronous communication.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.304
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / call chains, / latency and availability math, / tail latency in fan out, / and deadlines and contracts.",
+   "cap": "In this lesson: call chains, latency and availability math, tail latency in fan-out, and deadlines and contracts.",
+   "hold": 1,
+   "start": 5.854,
+   "end": 14.8
+  },
+  {
+   "scene": 1,
+   "say": "Synchronous communication. / One service calls another and waits: rest or G R P C.",
+   "cap": "Synchronous communication. One service calls another and waits: REST or gRPC.",
+   "hold": 0,
+   "start": 18.8,
+   "end": 25.001
+  },
+  {
+   "scene": 1,
+   "say": "Orders calls payments, / and payments calls fraud check.",
+   "cap": "Orders calls payments, and payments calls fraud check.",
+   "hold": 0,
+   "start": 25.551,
+   "end": 29.07
+  },
+  {
+   "scene": 1,
+   "say": "If fraud check is down, / payments fails, and so does orders.",
+   "cap": "If fraud check is down, payments fails, and so does orders.",
+   "hold": 1.5,
+   "start": 29.62,
+   "end": 33.792
+  },
+  {
+   "scene": 1,
+   "say": "Simple to reason about, / but it couples availability: / the chain is only as up as its weakest link.",
+   "cap": "Simple to reason about, but it couples availability: the chain is only as up as its weakest link.",
+   "hold": 0,
+   "start": 35.842,
+   "end": 42.411
+  },
+  {
+   "scene": 2,
+   "say": "Doing the math. / Draw the request as stages.",
+   "cap": "Doing the math. Draw the request as stages.",
+   "hold": 0,
+   "start": 45.411,
+   "end": 48.529
+  },
+  {
+   "scene": 2,
+   "say": "Stage one calls three services in parallel: / forty, seventy, and fifty five milliseconds. / A parallel stage costs its slowest call: seventy.",
+   "cap": "Stage 1 calls three services in parallel: 40, 70 and 55 ms. A parallel stage costs its slowest call: 70 ms.",
+   "hold": 1,
+   "start": 49.079,
+   "end": 59.352
+  },
+  {
+   "scene": 2,
+   "say": "Stage two makes one more call: twenty. / Stages add up: / ninety milliseconds.",
+   "cap": "Stage 2 makes one more call: 20 ms. Stages add up: 90 ms.",
+   "hold": 0.5,
+   "start": 60.902,
+   "end": 66.864
+  },
+  {
+   "scene": 2,
+   "say": "Availability multiplies over every call, / parallel ones too. / Four calls at ninety nine point nine percent / give about ninety nine point six.",
+   "cap": "Availability multiplies over every call, parallel ones too: 0.999\u2074 \u2248 99.6%.",
+   "hold": 1,
+   "start": 67.914,
+   "end": 77.999
+  },
+  {
+   "scene": 2,
+   "say": "Parallel calls add failure chances, / but not latency.",
+   "cap": "Parallel calls add failure chances, but not latency.",
+   "hold": 0,
+   "start": 79.549,
+   "end": 83.489
+  },
+  {
+   "scene": 3,
+   "say": "Tail latency. / Say each backend is slow one time in a hundred: its p ninety nine. / Call one, and one request in a hundred is slow.",
+   "cap": "Tail latency. Say each backend is slow 1 time in 100: its p99. Call one, and 1 request in 100 is slow.",
+   "hold": 0.5,
+   "start": 86.489,
+   "end": 95.529
+  },
+  {
+   "scene": 3,
+   "say": "Fan out to a hundred backends, / and you wait for the slowest one. / Zero point nine nine to the power of a hundred is about thirty seven percent.",
+   "cap": "Fan out to 100 backends, and you wait for the slowest one. 0.99\u00b9\u2070\u2070 \u2248 37% of requests are all fast.",
+   "hold": 1,
+   "start": 96.579,
+   "end": 106.085
+  },
+  {
+   "scene": 3,
+   "say": "So sixty three percent of requests are slow. / With fan out, / the tail becomes the normal case.",
+   "cap": "So 63% of requests are slow. With fan-out, the tail becomes the normal case.",
+   "hold": 1,
+   "start": 107.635,
+   "end": 114.007
+  },
+  {
+   "scene": 4,
+   "say": "Deadlines and contracts. / Every call needs a timeout, / shorter than the caller's own deadline.",
+   "cap": "Deadlines and contracts. Every call needs a timeout, shorter than the caller's own deadline.",
+   "hold": 0,
+   "start": 118.007,
+   "end": 124.044
+  },
+  {
+   "scene": 4,
+   "say": "Without one, / a hung dependency holds a thread per request, / until the whole pool is stuck.",
+   "cap": "Without one, a hung dependency holds a thread per request, until the whole pool is stuck.",
+   "hold": 0.5,
+   "start": 124.594,
+   "end": 130.569
+  },
+  {
+   "scene": 4,
+   "say": "G R P C helps: / HTTP two, compact Protobuf contracts, / and deadlines that travel with the request, / so nobody works on an abandoned call.",
+   "cap": "gRPC helps: HTTP/2, compact Protobuf contracts, and deadlines that travel with the request: no work on abandoned calls.",
+   "hold": 1,
+   "start": 131.619,
+   "end": 142.446
+  },
+  {
+   "scene": 4,
+   "say": "Keep contracts backward compatible: / add optional fields, / never rename or remove one.",
+   "cap": "Keep contracts backward compatible: add optional fields, never rename or remove one.",
+   "hold": 1,
+   "start": 143.996,
+   "end": 150.034
+  },
+  {
+   "scene": 4,
+   "say": "Use sync calls for answers a user waits on, / and async for work that can happen later.",
+   "cap": "Use sync calls for answers a user waits on, and async for work that can happen later.",
+   "hold": 0,
+   "start": 151.584,
+   "end": 156.952
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / A sync caller is only as up and as fast as its chain.",
+   "cap": "Recap. A sync caller is only as up and as fast as its chain.",
+   "hold": 0,
+   "start": 159.952,
+   "end": 164.489
+  },
+  {
+   "scene": 5,
+   "say": "Latency adds across stages / and takes the max within one. / Availability multiplies over every call.",
+   "cap": "Latency adds across stages and takes the max within one. Availability multiplies over every call.",
+   "hold": 0,
+   "start": 165.039,
+   "end": 172.551
+  },
+  {
+   "scene": 5,
+   "say": "Fan out makes the tail common. / Put a deadline on every call, / and only add fields to a contract.",
+   "cap": "Fan out makes the tail common. Put a deadline on every call, and only add fields to a contract.",
+   "hold": 0,
+   "start": 173.101,
+   "end": 179.66
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 180.21,
+   "end": 184.242
+  }
+ ]
+}

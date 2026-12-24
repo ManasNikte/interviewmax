@@ -12,3 +12,6 @@ studio/films/*/video_only.mp4
 studio/films/*/check.log
 studio/films/*/build.log
 __pycache__/
+
+# lesson videos: local copies only (the live site streams them from the GitHub release lessons-v3)
+videos/

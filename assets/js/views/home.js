@@ -14,7 +14,7 @@ export function reviewDue(x) {
 export const firstOpenStep = (id) => STEPS.find((s) => !stepDone(id, s)) || "video";
 export const STEP_NAMES = { video: "Watch", quiz: "Exercises", assignment: "Assignment", code: "Code" };
 export const stepDots = (id) => `<span class="steps" role="img" aria-label="${stepsDone(id)} of 4 steps done" title="${STEPS.map((s) => `${STEP_NAMES[s]}: ${stepDone(id, s) ? "done" : "to do"}`).join(", ")}">${STEPS.map((s) => `<i class="${stepDone(id, s) ? "on" : ""}"></i>`).join("")}</span>`;
-export const footer = () => `<footer class="site"><span class="foot-brand"><img src="assets/favicon.svg" alt="" width="16" height="16"><span>Learning Auto Pilot</span><span>Built by <a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer">Manas Nikte</a></span></span><span class="foot-links"><a href="https://github.com/ManasNikte" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="#" data-shortcuts>Shortcuts <kbd>?</kbd></a></span></footer>`;
+export const footer = () => `<footer class="site"><span class="foot-brand"><img src="assets/favicon.svg" alt="" width="16" height="16"><span>InterviewMax</span><span>Built by <a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer">Manas Nikte</a></span></span><span class="foot-links"><a href="https://github.com/ManasNikte" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="#" data-shortcuts>Shortcuts <kbd>?</kbd></a></span></footer>`;
 export const img = (src, cls = "", alt = "") => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/poster-missing.svg'">`;
 // a course mark: small colour square + short name (identity, not decoration)
 export const cmark = (c) => `<span class="cmark" style="--cc:${c.color}"><i aria-hidden="true"></i>${esc(c.short)}</span>`;
@@ -66,7 +66,7 @@ export function home() {
     <a class="hero-art" href="#/lesson/${nx.id}/${firstOpenStep(nx.id)}" tabindex="-1" aria-hidden="true">
       ${img(nx.poster)}
       <span class="hero-play">${icon("play")}</span>
-      <span class="hero-dur">${fmtTime(nx.end - nx.start)}</span>
+      <span class="hero-dur">${nx.duration ? fmtTime(nx.duration) : "Video soon"}</span>
     </a>
     <div class="hero-body">
       <p class="kicker">${cmark(nc)}<span>lesson ${nx.n} of ${nc.lessons.length}</span></p>

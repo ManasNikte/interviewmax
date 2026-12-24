@@ -1,0 +1,128 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson four. / Cache strategies.",
+  "cap": "Lesson 4: Cache strategies.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the four strategies, / what a write costs, / a write policy simulator, / and matching the strategy to the data.",
+  "cap": "In this lesson: the four strategies, what a write costs, a write-policy simulator, and matching strategy to data.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Cache strategies. / Cache aside: / the app checks the cache, and on a miss, loads from the database.",
+  "cap": "Cache strategies. Cache-aside: the app checks the cache, and on a miss, loads from the database.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Write through: / every write goes to the cache and the database together.",
+  "cap": "Write-through: every write goes to the cache and the database together.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Write back: / write to the cache now, the database later. / Fast, but a crash loses data.",
+  "cap": "Write-back: write to the cache now, the database later. Fast, but a crash loses data.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "When it's full, evict: / L R U drops the least recently used, / L F U the least frequently used.",
+  "cap": "When it's full, evict: LRU drops the least recently used, LFU the least frequently used.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Who talks to the database? / With read through, the cache loads a miss itself. / The app only talks to the cache.",
+  "cap": "Who talks to the database? With read-through, the cache loads a miss itself. The app only talks to the cache.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Write through keeps both in sync, / so each write waits for both: / as slow as the slower one.",
+  "cap": "Write-through keeps both in sync, so each write waits for both: as slow as the slower one.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Write around skips the cache on writes. / Log files that are rarely read again / go straight to the database, / and don't push hot keys out.",
+  "cap": "Write-around skips the cache on writes. Rarely-read log files go straight to the database, and don't push hot keys out.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Now simulate it. / Write a equals one, / then a equals two, / then read a.",
+  "cap": "Now simulate it: write a = 1, then a = 2, then read a.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Write through: / two database writes, / and the read is a hit: two.",
+  "cap": "Write-through: 2 database writes, and the read is a hit: 2.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Write back: / zero database writes. / The key is only marked dirty. / Same hit.",
+  "cap": "Write-back: 0 database writes. The key is only marked dirty. Same hit.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Then the cache crashes. / Write through loses nothing: / the next read misses, and loads two from the database. / Write back loses the dirty key: / the read finds null.",
+  "cap": "The cache crashes. Write-through loses nothing: the next read loads 2 from the DB. Write-back loses the dirty key: null.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "A flush, / or evicting a dirty key, / writes it once, / however many times it changed.",
+  "cap": "A flush, or evicting a dirty key, writes it once, however many times it changed.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Match the strategy to the data. / A view counter changes a thousand times a second.",
+  "cap": "Match the strategy to the data. A view counter changes 1,000 times a second.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Write back coalesces those into one flush, / say every five seconds. / A crash loses at most five seconds of counts.",
+  "cap": "Write-back coalesces those into one flush, say every 5 s. A crash loses at most 5 s of counts.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Profiles are read far more than written: / cache aside, with delete on write.",
+  "cap": "Profiles are read far more than written: cache-aside, with delete on write.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A wallet balance is money. / Never write back. / Write through, with the database as the source of truth.",
+  "cap": "A wallet balance is money. Never write-back. Write-through, with the database as the source of truth.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Cache aside is the default. / Write through is safe, but every write waits for both.",
+  "cap": "Recap. Cache-aside is the default. Write-through is safe, but every write waits for both.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Write back is fastest and coalesces repeats, / but a crash loses dirty keys. / Write around keeps one-off data out.",
+  "cap": "Write-back is fastest and coalesces repeats, but a crash loses dirty keys. Write-around keeps one-off data out.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Counters tolerate write back; / money never does. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Counters tolerate write-back; money never does. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

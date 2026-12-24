@@ -1,0 +1,266 @@
+{
+ "total": 188.74,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.007
+  },
+  {
+   "n": 1,
+   "start": 16.007,
+   "end": 41.148
+  },
+  {
+   "n": 2,
+   "start": 41.148,
+   "end": 67.301
+  },
+  {
+   "n": 3,
+   "start": 67.301,
+   "end": 96.2
+  },
+  {
+   "n": 4,
+   "start": 96.2,
+   "end": 131.621
+  },
+  {
+   "n": 5,
+   "start": 131.621,
+   "end": 161.333
+  },
+  {
+   "n": 6,
+   "start": 161.333,
+   "end": 188.74
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eighteen. / Window functions.",
+   "cap": "Lesson 18: Window functions.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.097
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / keeping every row, / ranking ties, / top N per group, / lag, / and running totals.",
+   "cap": "In this lesson: keeping every row, ranking ties, top N per group, LAG, and running totals.",
+   "hold": 0.5,
+   "start": 5.647,
+   "end": 13.807
+  },
+  {
+   "scene": 1,
+   "say": "Window functions. / Compute across related rows, without collapsing them.",
+   "cap": "Window functions. Compute across related rows, without collapsing them.",
+   "hold": 0,
+   "start": 17.307,
+   "end": 22.378
+  },
+  {
+   "scene": 1,
+   "say": "Rank, over, partition by department, order by salary descending.",
+   "cap": "RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)",
+   "hold": 0,
+   "start": 22.928,
+   "end": 27.458
+  },
+  {
+   "scene": 1,
+   "say": "Every row stays, / and a new rank column appears inside each department.",
+   "cap": "Every row stays, and a new rank column appears inside each department.",
+   "hold": 2,
+   "start": 28.008,
+   "end": 32.673
+  },
+  {
+   "scene": 1,
+   "say": "Lag reads the previous row. / Sum over gives a running total.",
+   "cap": "LAG() reads the previous row. SUM() OVER (ORDER BY \u2026) gives a running total.",
+   "hold": 0,
+   "start": 35.223,
+   "end": 39.448
+  },
+  {
+   "scene": 2,
+   "say": "Three ways to rank a tie.",
+   "cap": "Three ways to rank a tie.",
+   "hold": 0,
+   "start": 42.448,
+   "end": 44.148
+  },
+  {
+   "scene": 2,
+   "say": "Salaries one fifty, one twenty, one twenty, ninety five, / in descending order.",
+   "cap": "Salaries 150, 120, 120, 95, ordered descending.",
+   "hold": 0.5,
+   "start": 44.698,
+   "end": 50.178
+  },
+  {
+   "scene": 2,
+   "say": "Row number never ties: / one, two, three, four.",
+   "cap": "ROW_NUMBER never ties: 1, 2, 3, 4.",
+   "hold": 0.5,
+   "start": 51.227,
+   "end": 54.471
+  },
+  {
+   "scene": 2,
+   "say": "Rank gives ties the same number, / then skips: / one, two, two, four.",
+   "cap": "RANK gives ties the same number, then skips: 1, 2, 2, 4.",
+   "hold": 0.5,
+   "start": 55.521,
+   "end": 60.339
+  },
+  {
+   "scene": 2,
+   "say": "Dense rank ties, without a gap: / one, two, two, three.",
+   "cap": "DENSE_RANK ties without a gap: 1, 2, 2, 3.",
+   "hold": 0.5,
+   "start": 61.389,
+   "end": 65.101
+  },
+  {
+   "scene": 3,
+   "say": "Top N per group.",
+   "cap": "Top N per group.",
+   "hold": 0,
+   "start": 68.601,
+   "end": 69.856
+  },
+  {
+   "scene": 3,
+   "say": "Top two earners per department: / number the rows in each department, / highest salary first.",
+   "cap": "Top 2 earners per department: ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn.",
+   "hold": 0.5,
+   "start": 70.406,
+   "end": 76.429
+  },
+  {
+   "scene": 3,
+   "say": "You can't filter r n in where: / windows are computed after where runs.",
+   "cap": "You can't write WHERE rn <= 2 here: windows are computed after WHERE has already run.",
+   "hold": 0.5,
+   "start": 77.479,
+   "end": 82.192
+  },
+  {
+   "scene": 3,
+   "say": "So compute them in a C T E, / then filter outside. / Ben, number three in Engineering, drops out.",
+   "cap": "So compute rn in a CTE, then filter outside: WHERE rn <= 2. Ben, number 3 in Eng, drops out.",
+   "hold": 0.5,
+   "start": 83.242,
+   "end": 90.117
+  },
+  {
+   "scene": 3,
+   "say": "If ties should all stay, / use dense rank instead.",
+   "cap": "If ties should all stay, use DENSE_RANK instead.",
+   "hold": 0,
+   "start": 91.167,
+   "end": 94.5
+  },
+  {
+   "scene": 4,
+   "say": "Lag, and month over month change.",
+   "cap": "LAG, and month-over-month change.",
+   "hold": 0,
+   "start": 97.5,
+   "end": 99.644
+  },
+  {
+   "scene": 4,
+   "say": "First, total orders per month, in a C T E: / January two thousand, / February thirty nine hundred, / then April and May.",
+   "cap": "First, SUM the orders per month in a CTE: Jan 2000, Feb 3900, then Apr and May.",
+   "hold": 0.5,
+   "start": 100.194,
+   "end": 108.989
+  },
+  {
+   "scene": 4,
+   "say": "Revenue minus lag of revenue, / is the change from the previous row.",
+   "cap": "revenue - LAG(revenue) OVER (ORDER BY month) is the change from the previous row.",
+   "hold": 0.5,
+   "start": 110.039,
+   "end": 114.513
+  },
+  {
+   "scene": 4,
+   "say": "January has no previous row, / so its change is null, not zero, / unless you give lag a default.",
+   "cap": "January has no previous row, so its change is NULL, not 0, unless you give a default: LAG(revenue, 1, 0).",
+   "hold": 0.5,
+   "start": 115.563,
+   "end": 122.333
+  },
+  {
+   "scene": 4,
+   "say": "March had no orders, / so April is compared with February: / minus nineteen hundred.",
+   "cap": "March had no orders, so April is compared with February: -1900.",
+   "hold": 0.5,
+   "start": 123.383,
+   "end": 129.421
+  },
+  {
+   "scene": 5,
+   "say": "Running totals, and frames.",
+   "cap": "Running totals, and frames.",
+   "hold": 0,
+   "start": 132.921,
+   "end": 134.557
+  },
+  {
+   "scene": 5,
+   "say": "Sum of revenue, over, order by month, / adds each month to all the months before it.",
+   "cap": "SUM(revenue) OVER (ORDER BY month) adds each month to all the months before it.",
+   "hold": 1,
+   "start": 135.107,
+   "end": 140.283
+  },
+  {
+   "scene": 5,
+   "say": "Careful with ties. / By default, rows with the same order by value / share one running total.",
+   "cap": "Careful with ties: the default RANGE frame includes every peer, so two orders on the same day share one total.",
+   "hold": 1,
+   "start": 141.833,
+   "end": 148.265
+  },
+  {
+   "scene": 5,
+   "say": "Rows between unbounded preceding and current row / adds strictly one row at a time. / Sequel lite has windows since three point two five.",
+   "cap": "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW adds one row at a time. SQLite has windows since 3.25.",
+   "hold": 1,
+   "start": 149.815,
+   "end": 158.633
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / A window computes across related rows, / and keeps every row. / The three rankings differ only on ties.",
+   "cap": "Recap. A window computes across related rows and keeps every row. The three rankings differ only on ties.",
+   "hold": 0,
+   "start": 162.633,
+   "end": 170.857
+  },
+  {
+   "scene": 6,
+   "say": "Filter windows in an outer query. / Lag starts with null, / and the default frame groups ties.",
+   "cap": "Filter windows in an outer query. LAG starts with NULL, and the default frame groups ties.",
+   "hold": 0,
+   "start": 171.407,
+   "end": 177.658
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.208,
+   "end": 182.24
+  }
+ ]
+}

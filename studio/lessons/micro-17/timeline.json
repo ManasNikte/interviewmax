@@ -1,0 +1,213 @@
+{
+ "total": 181.829,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.597
+  },
+  {
+   "n": 1,
+   "start": 17.597,
+   "end": 42.978
+  },
+  {
+   "n": 2,
+   "start": 42.978,
+   "end": 82.7
+  },
+  {
+   "n": 3,
+   "start": 82.7,
+   "end": 114.121
+  },
+  {
+   "n": 4,
+   "start": 114.121,
+   "end": 151.077
+  },
+  {
+   "n": 5,
+   "start": 151.077,
+   "end": 181.829
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson seventeen. / Configuration and secrets.",
+   "cap": "Lesson 17: Configuration and secrets.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.81
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / build once, configure everywhere, / layers and precedence, / validating at startup, / and handling secrets.",
+   "cap": "In this lesson: build once, configure everywhere, layers and precedence, validating at startup, and handling secrets.",
+   "hold": 1,
+   "start": 6.36,
+   "end": 14.897
+  },
+  {
+   "scene": 1,
+   "say": "Configuration and secrets. / Never bake settings into the code.",
+   "cap": "Configuration and secrets. Never bake settings into the code.",
+   "hold": 0,
+   "start": 18.897,
+   "end": 22.979
+  },
+  {
+   "scene": 1,
+   "say": "The same image gets different config / in each environment: / from environment variables or config maps.",
+   "cap": "The same image gets different config in each environment: from environment variables or config maps.",
+   "hold": 0,
+   "start": 23.529,
+   "end": 30.667
+  },
+  {
+   "scene": 1,
+   "say": "Passwords and keys live in a vault, / injected at runtime, rotated, / and never committed to git.",
+   "cap": "Passwords and keys live in a vault, injected at runtime, rotated, and never committed to git.",
+   "hold": 1,
+   "start": 31.217,
+   "end": 37.733
+  },
+  {
+   "scene": 1,
+   "say": "Build once, configure everywhere.",
+   "cap": "Build once, configure everywhere.",
+   "hold": 0,
+   "start": 39.283,
+   "end": 41.278
+  },
+  {
+   "scene": 2,
+   "say": "Layers and precedence. / Defaults, then a file, then environment variables, then flags. / Each layer overrides the one before.",
+   "cap": "Layers and precedence: defaults < file < env < flags. Each layer overrides the one before.",
+   "hold": 0,
+   "start": 44.278,
+   "end": 53.013
+  },
+  {
+   "scene": 2,
+   "say": "Port defaults to eighty eighty. / The file sets the database host. / The environment sets port nine thousand, / and the password.",
+   "cap": "port defaults to 8080. The file sets db.host. The env sets APP_PORT=9000 and APP_DB__PASSWORD.",
+   "hold": 1,
+   "start": 53.563,
+   "end": 61.859
+  },
+  {
+   "scene": 2,
+   "say": "Only variables starting with app count. / App D B, double underscore, host, / becomes D B dot host. / Home is ignored.",
+   "cap": "Only variables starting with APP_ count. APP_DB__HOST becomes db.host (lower-cased, __ \u2192 .). HOME is ignored.",
+   "hold": 1,
+   "start": 63.409,
+   "end": 72.083
+  },
+  {
+   "scene": 2,
+   "say": "The debug flag turns debug on. / Log which source won each key, / but never a secret's value.",
+   "cap": "The --debug flag turns debug on. Log which source won each key, but never a secret's value: db.password = ****.",
+   "hold": 1,
+   "start": 73.633,
+   "end": 80.0
+  },
+  {
+   "scene": 3,
+   "say": "Validate, and fail fast. / Environment values are strings, / so convert each to its default's type.",
+   "cap": "Validate, and fail fast. Env values are strings, so convert each to its default's type.",
+   "hold": 0,
+   "start": 84.0,
+   "end": 90.714
+  },
+  {
+   "scene": 3,
+   "say": "App port equals eighty, spelled out, / is not an integer. / Reject it, and name the key in the error.",
+   "cap": "APP_PORT=eighty is not an integer. Reject it, and name the key in the error: errors: [\"port\"].",
+   "hold": 1,
+   "start": 91.264,
+   "end": 97.737
+  },
+  {
+   "scene": 3,
+   "say": "Booleans must be true or false. / Unknown keys are reported, not silently used.",
+   "cap": "Booleans must be true or false. Unknown keys are reported, not silently used.",
+   "hold": 0.5,
+   "start": 99.287,
+   "end": 105.077
+  },
+  {
+   "scene": 3,
+   "say": "A bad value should stop the service at startup, / not cause a confusing failure an hour later.",
+   "cap": "A bad value should stop the service at startup, not cause a confusing failure an hour later.",
+   "hold": 0.5,
+   "start": 106.127,
+   "end": 111.921
+  },
+  {
+   "scene": 4,
+   "say": "Handling secrets. / Never put them in the image, the repo, or the logs. / Mask them in errors too.",
+   "cap": "Handling secrets. Never put them in the image, the repo, or the logs. Mask them in errors too.",
+   "hold": 0,
+   "start": 115.421,
+   "end": 122.067
+  },
+  {
+   "scene": 4,
+   "say": "A Kubernetes secret is only base sixty four encoded, / not encrypted. / Turn on encryption at rest, / and limit who can read it.",
+   "cap": "A Kubernetes Secret is only base64-encoded, not encrypted. Turn on encryption at rest, and limit who can read it (RBAC).",
+   "hold": 1,
+   "start": 122.617,
+   "end": 131.707
+  },
+  {
+   "scene": 4,
+   "say": "Pushed a key to a public repo, even for a minute? / Rotate it now. / History and forks still have it.",
+   "cap": "Pushed a key to a public repo, even for a minute? Rotate it now, then purge history. History and forks still have it.",
+   "hold": 1,
+   "start": 133.257,
+   "end": 139.876
+  },
+  {
+   "scene": 4,
+   "say": "Best of all: short lived credentials, / issued on demand and rotated automatically, / with no redeploy.",
+   "cap": "Best of all: short lived credentials, issued on demand and rotated automatically, with no redeploy.",
+   "hold": 0.5,
+   "start": 141.426,
+   "end": 148.877
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / One image; / config comes in layers: defaults, file, environment, flags.",
+   "cap": "Recap. One image; config comes in layers: defaults < file < env < flags.",
+   "hold": 0,
+   "start": 152.377,
+   "end": 159.028
+  },
+  {
+   "scene": 5,
+   "say": "Convert and validate at startup, and fail fast on bad values.",
+   "cap": "Convert and validate at startup, and fail fast on bad values.",
+   "hold": 0,
+   "start": 159.578,
+   "end": 164.041
+  },
+  {
+   "scene": 5,
+   "say": "Secrets live in a secrets manager, / delivered at runtime, masked in logs, and rotated.",
+   "cap": "Secrets live in a secrets manager, delivered at runtime, masked in logs, and rotated.",
+   "hold": 0,
+   "start": 164.591,
+   "end": 170.747
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 171.297,
+   "end": 175.329
+  }
+ ]
+}

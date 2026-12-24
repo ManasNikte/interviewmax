@@ -1,0 +1,197 @@
+{
+ "total": 173.137,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.586
+  },
+  {
+   "n": 1,
+   "start": 15.586,
+   "end": 40.279
+  },
+  {
+   "n": 2,
+   "start": 40.279,
+   "end": 67.252
+  },
+  {
+   "n": 3,
+   "start": 67.252,
+   "end": 107.725
+  },
+  {
+   "n": 4,
+   "start": 107.725,
+   "end": 144.963
+  },
+  {
+   "n": 5,
+   "start": 144.963,
+   "end": 173.137
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson six. / Update.",
+   "cap": "Lesson 6: UPDATE.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.501
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / changing rows, / preview then commit, / finding rows by name, / and how set reads the row.",
+   "cap": "In this lesson: changing rows, preview then commit, finding rows by name, and how SET reads the row.",
+   "hold": 1,
+   "start": 5.051,
+   "end": 12.886
+  },
+  {
+   "scene": 1,
+   "say": "Update. / Change values in rows that already exist.",
+   "cap": "UPDATE. Change values in rows that already exist.",
+   "hold": 0,
+   "start": 16.886,
+   "end": 20.772
+  },
+  {
+   "scene": 1,
+   "say": "Update employees, set salary to salary times one point one, / where department is ops.",
+   "cap": "UPDATE employees SET salary = salary * 1.1 WHERE dept_id = 3;",
+   "hold": 0,
+   "start": 21.322,
+   "end": 27.571
+  },
+  {
+   "scene": 1,
+   "say": "Only the two matching rows change. / The rest are untouched.",
+   "cap": "Only the two matching rows change. The rest are untouched.",
+   "hold": 2,
+   "start": 28.121,
+   "end": 32.02
+  },
+  {
+   "scene": 1,
+   "say": "Forget the where, / and every salary in the company changes.",
+   "cap": "Forget the WHERE, and every salary in the company changes.",
+   "hold": 0,
+   "start": 34.57,
+   "end": 38.579
+  },
+  {
+   "scene": 2,
+   "say": "Preview, then commit. / Run the same where as a select first, / and count the rows: two.",
+   "cap": "Preview, then commit. Run the same WHERE as a SELECT first, and count the rows: 2.",
+   "hold": 1.5,
+   "start": 41.579,
+   "end": 47.035
+  },
+  {
+   "scene": 2,
+   "say": "Then begin a transaction, and update. / Two rows changed, / matching the preview, so commit.",
+   "cap": "BEGIN; UPDATE \u2026;  \u2192 2 rows changed. It matches the preview, so COMMIT.",
+   "hold": 2,
+   "start": 49.085,
+   "end": 54.839
+  },
+  {
+   "scene": 2,
+   "say": "If it says seven, / the where went missing. / Roll back, and every old value returns.",
+   "cap": "If it says 7, the WHERE went missing. ROLLBACK, and every old value returns.",
+   "hold": 2.5,
+   "start": 57.389,
+   "end": 63.052
+  },
+  {
+   "scene": 3,
+   "say": "Find rows by name. / Raise Sales and Ops, for people hired before twenty twenty three.",
+   "cap": "Find rows by name: raise Sales and Ops staff hired before 2023.",
+   "hold": 0,
+   "start": 68.552,
+   "end": 74.749
+  },
+  {
+   "scene": 3,
+   "say": "Department I D in a sub query, / select I D from departments where name is Sales or Ops, / returns two and three, / and survives renumbering.",
+   "cap": "dept_id IN (SELECT id FROM departments WHERE name IN ('Sales', 'Ops')) returns 2 and 3, and survives renumbering.",
+   "hold": 1.5,
+   "start": 75.299,
+   "end": 84.778
+  },
+  {
+   "scene": 3,
+   "say": "Dates stored as year, month, day text / sort in date order, / so hired at before twenty twenty three, January first, is a correct text comparison.",
+   "cap": "ISO dates (YYYY-MM-DD) sort as text in date order, so hired_at < '2023-01-01' is a correct comparison.",
+   "hold": 1.5,
+   "start": 86.828,
+   "end": 97.191
+  },
+  {
+   "scene": 3,
+   "say": "Three people match: / Dee, Eve, and Finn. / Each gets times eleven, over ten.",
+   "cap": "Three people match: Dee, Eve and Finn. Each gets salary * 11 / 10.",
+   "hold": 1.5,
+   "start": 99.241,
+   "end": 104.525
+  },
+  {
+   "scene": 4,
+   "say": "Set reads the old row. / Every expression sees the values from before the update.",
+   "cap": "SET reads the old row. Every expression sees the values from before the update.",
+   "hold": 0,
+   "start": 109.025,
+   "end": 114.033
+  },
+  {
+   "scene": 4,
+   "say": "So set a to b, and b to a, / swaps them in sequel lite and Postgres. / My sequel goes left to right, and copies instead.",
+   "cap": "SET a = b, b = a swaps them in SQLite and PostgreSQL. MySQL goes left to right, and copies instead.",
+   "hold": 1.5,
+   "start": 114.583,
+   "end": 122.826
+  },
+  {
+   "scene": 4,
+   "say": "Keep salaries whole. / Ninety five times eleven, over ten, is one oh four. / Times one point one gives a float, with a rounding error.",
+   "cap": "Keep salaries whole: 95 * 11 / 10 = 104, an integer. 95 * 1.1 = 104.50000000000001, a float.",
+   "hold": 1.5,
+   "start": 124.876,
+   "end": 134.026
+  },
+  {
+   "scene": 4,
+   "say": "And changing an indexed column rewrites the index too. / Changing a primary key can cascade.",
+   "cap": "Changing an indexed column rewrites the index too. Changing a primary key can cascade to other tables.",
+   "hold": 1,
+   "start": 136.076,
+   "end": 142.263
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Preview the where as a select, / then update inside a transaction, ready to roll back.",
+   "cap": "Recap. Preview the WHERE as a SELECT, then UPDATE inside a transaction, ready to ROLLBACK.",
+   "hold": 0,
+   "start": 146.263,
+   "end": 152.78
+  },
+  {
+   "scene": 5,
+   "say": "Look ids up by name, / and compare I S O dates as text.",
+   "cap": "Look ids up by name, and compare ISO dates as text.",
+   "hold": 0,
+   "start": 153.33,
+   "end": 157.569
+  },
+  {
+   "scene": 5,
+   "say": "Set reads the old row, and times eleven over ten stays whole. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "SET reads the old row, and * 11 / 10 stays whole. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 158.118,
+   "end": 166.637
+  }
+ ]
+}

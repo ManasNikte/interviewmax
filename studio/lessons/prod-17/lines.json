@@ -1,0 +1,128 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson seventeen. / Kubernetes basics.",
+  "cap": "Lesson 17: Kubernetes basics.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / pods, deployments and services, / the control plane, / one reconcile pass, / and labels and selectors.",
+  "cap": "In this lesson: pods, deployments and services, the control plane, one reconcile pass, and labels and selectors.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Kubernetes. / A pod is one or more containers / sharing one network address.",
+  "cap": "Kubernetes. A pod is one or more containers sharing one network address.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A deployment declares the desired state: / three replicas.",
+  "cap": "A deployment declares the desired state: three replicas.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Controllers fix any gap between desired and actual. / Kill a pod, and a new one appears.",
+  "cap": "Controllers fix any gap between desired and actual. Kill a pod, and a new one appears.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "A service gives the pods one stable name, / and spreads traffic across the ready ones.",
+  "cap": "A service gives the pods one stable name, and spreads traffic across the ready ones.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "You don't run steps. / You submit Yaml: / three replicas of web, version one point four.",
+  "cap": "You don't run steps. You submit YAML: 3 replicas of web:1.4.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "The A P I server stores it in E T C D. / Controllers loop: observe, compare, act, repeat.",
+  "cap": "The API server stores it in etcd. Controllers loop: observe, compare, act, repeat.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The scheduler places each pod on a node, / and the kubelet on that node runs it.",
+  "cap": "The scheduler places each pod on a node, and the kubelet on that node runs it.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A deployment owns a replica set, which owns the pods. / Change the image, / and a new replica set takes over.",
+  "cap": "A Deployment owns a ReplicaSet, which owns the pods. Change the image, and a new ReplicaSet takes over.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "One reconcile pass. / Desired: three web pods. / Actual: web a running, web b failed.",
+  "cap": "One reconcile pass. Desired: 3 web pods (web:1.4). Actual: web-a Running, web-b Failed.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Delete the failed pod. / One good pod is left, so create two.",
+  "cap": "Delete the failed pod. One good pod is left, so create two.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Pods of an app no longer desired, / or with an old image, are deleted too. / Pending pods count as good, / or you'd overshoot.",
+  "cap": "Pods of an app no longer desired, or with an old image, are deleted too. Pending pods count as good, or you'd overshoot.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Too many? Keep running pods first, then by name, / and delete the rest.",
+  "cap": "Too many? Keep running pods first, then by name, and delete the rest.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Run it again on the result, and it returns nothing. / That's idempotent: / safe to repeat, and it recovers from missed events.",
+  "cap": "Run it again on the result, and it returns nothing. That's idempotent: safe to repeat, and it recovers from missed events.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Pods are replaced, and get new I P addresses. / So clients call a service: / a stable name, over the pods its selector matches.",
+  "cap": "Pods are replaced, and get new IP addresses. So clients call a Service: a stable name, over the pods its selector matches.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Cluster I P works inside the cluster. / Node port or load balancer expose it outside, / and an Ingress routes H T T P by path.",
+  "cap": "ClusterIP works inside the cluster. NodePort or LoadBalancer expose it outside, and an Ingress routes HTTP by path.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Selector app: web, but the pods say app: website? / No endpoints. / Both look healthy, but every call fails.",
+  "cap": "Selector app: web, but the pods say app: website? No endpoints. Both look healthy, but every call fails.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Declare the desired state; / controllers reconcile it, again and again.",
+  "cap": "Recap. Declare the desired state; controllers reconcile it, again and again.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Delete bad pods, count pending ones, / and create only the difference.",
+  "cap": "Delete bad pods, count pending ones, and create only the difference.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Call services, not pods, / and check endpoints when a selector misses. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Call Services, not pods, and check endpoints when a selector misses. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

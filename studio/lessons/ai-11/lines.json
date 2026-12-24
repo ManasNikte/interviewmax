@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eleven. / Tool use and function calling.",
+  "cap": "Lesson 11: Tool use and function calling.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / how a tool call works, / checking every call, / sending errors back, / and designing safe tools.",
+  "cap": "In this lesson: how a tool call works, checking every call, sending errors back, and designing safe tools.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Tool use, / or function calling. / You describe each tool: / a name, a description, and a Jason schema for its inputs.",
+  "cap": "Tool use, or function calling. You describe each tool: a name, a description, and a JSON schema for its inputs.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "The model doesn't run anything. / It replies with a call: / get weather, city, Paris.",
+  "cap": "The model doesn't run anything. It replies with a call: get_weather, city: Paris.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Your code checks the arguments, / runs the function, / and sends back the result: / eighteen degrees.",
+  "cap": "Your code checks the arguments, runs the function, and sends back the result: 18 \u00b0C.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Then the model writes the final answer from it.",
+  "cap": "Then the model writes the final answer from it.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Check every call before running it: / five checks, in order, / stopping at the first failure.",
+  "cap": "Check every call before running it: five checks, in order, stopping at the first failure.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "One: does the tool exist? / Two: do the arguments parse into a Jason object, / not an array, or null? / Three: any argument the schema doesn't list?",
+  "cap": "1: tool exists? 2: arguments parse to a JSON object, not an array or null? 3: an argument the schema doesn't list?",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Four: is a required argument missing? / Five: is every type right, / and every value in its allowed list?",
+  "cap": "4: is a required argument missing? 5: is every type right, and every value in its allowed list (enum)?",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Here, limit arrives as the string, five, in quotes. / The schema says integer, / so check five fails.",
+  "cap": "Here, limit arrives as the string \"5\". The schema says integer, so check 5 fails.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "Careful with types: / an integer has no fractional part, / and true is never a number.",
+  "cap": "Careful with types: an integer has no fractional part, and true is never a number.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Errors go back to the model, / not into a crash.",
+  "cap": "Errors go back to the model, not into a crash.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Send the error as the tool result: / invalid type for limit, expected integer.",
+  "cap": "Send the error as the tool result: \"invalid type for limit: expected integer\".",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The model reads it, / and calls again, / with limit five, as a number.",
+  "cap": "The model reads it, and calls again, with limit: 5, as a number.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "All five checks pass. / Only now, fill in defaults: / sort becomes relevance.",
+  "cap": "All five checks pass. Only then, fill in defaults for absent arguments: sort becomes \"relevance\".",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "A misspelled tool works the same way: / unknown tool, / and the model picks a real one.",
+  "cap": "A misspelled tool works the same way: \"unknown tool: get_wether\", and the model picks a real one.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "Safe tool design. / The description is the model's only documentation.",
+  "cap": "Safe tool design. The description is the model's only documentation.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Picking the wrong one of two similar tools? / Fix the names and descriptions: / say when to use each, and when not to.",
+  "cap": "Picking the wrong one of two similar tools? Fix the names and descriptions: say when to use each, and when not to.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "Keep tools narrow. / A shell tool that runs any command / is far too much power.",
+  "cap": "Keep tools narrow. A shell tool that runs any command is far too much power.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Make them idempotent: / cancelling event forty two twice / does the same as once.",
+  "cap": "Make them idempotent: cancelling event 42 twice does the same as once.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "And gate side effects: / draft email only drafts. / Sending is a separate step, / and the user confirms it.",
+  "cap": "And gate side effects: draft_email only drafts. Sending is a separate step, and the user confirms it.",
+  "hold": 0.7
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / The model proposes a tool call. / Your code checks it, and runs it.",
+  "cap": "Recap. The model proposes a tool call. Your code checks it, and runs it.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Five checks, in order. / Errors go back as results. / Defaults only after every check passes.",
+  "cap": "Five checks, in order. Errors go back as results. Defaults only after every check passes.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Narrow tools, clear descriptions, and confirmed side effects. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Narrow tools, clear descriptions, confirmed side effects. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

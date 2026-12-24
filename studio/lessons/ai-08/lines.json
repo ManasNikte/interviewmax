@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eight. / Retrieval augmented generation.",
+  "cap": "Lesson 8: RAG (retrieval-augmented generation).",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / retrieve, then answer, / building the prompt, / citations and updates, / debugging retrieval, / and rewriting the query.",
+  "cap": "In this lesson: retrieve then answer, building the prompt, citations and updates, debugging retrieval, and rewriting the query.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Retrieval augmented generation, / or rag. / The model has never seen your company's documents.",
+  "cap": "Retrieval-augmented generation, or RAG. The model has never seen your company's documents.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "So embed the question, / and retrieve the top k chunks: / say, the top five.",
+  "cap": "So embed the question, and retrieve the top k chunks: say, the top 5.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Put them in the prompt, / and ask the model to answer only from them, / citing each source.",
+  "cap": "Put them in the prompt, and ask the model to answer only from them, citing each source.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Grounded answers make things up less often. / But if retrieval misses, / the answer misses too.",
+  "cap": "Grounded answers make things up less often. But if retrieval misses, the answer misses too.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Build the prompt. / Rank chunks by score, / ties to the smaller I D. / Skip repeated text, / and take the top k.",
+  "cap": "Build the prompt. Rank chunks by score, ties to the smaller ID. Skip repeated text, and take the top k.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "For the refund window, with k two: / chunk one, at zero point eight two, / and chunk three, at zero point seven seven. / Shipping is left out.",
+  "cap": "For the refund window, with k = 2: c1 (0.82) and c3 (0.77). Shipping is left out.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Number them, with sources, / and add lines while they fit the character budget. / Stop at the first that doesn't.",
+  "cap": "Number them [1], [2] with sources, and add lines while they fit the character budget. Stop at the first that doesn't.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "On top: / answer only from these sources, / cite them, / and if they don't answer, say you don't know. / Nothing retrieved? / Sources: none.",
+  "cap": "On top: answer only from these sources, cite them, and if they don't answer, say you don't know. Nothing retrieved? Sources: (none).",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Citations and updates. / Numbered sources let the answer cite them, / and the app link each one.",
+  "cap": "Citations and updates. Numbered sources let the answer cite [1], and the app link each one.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "So users, / and automated checks, / can verify each claim against its chunk.",
+  "cap": "So users, and automated checks, can verify each claim against its chunk.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "When the handbook changes, / re index only the changed chunks. / Rag suits changing facts, and cited answers. / Fine tuning suits behaviour and format.",
+  "cap": "Handbook changed? Re-index only the changed chunks. RAG: changing facts, cited answers. Fine-tuning: behaviour, format.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Debug retrieval first. / A confident, wrong answer, / and the right document exists.",
+  "cap": "Debug retrieval first. A confident, wrong answer, and the right document exists.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Log the retrieved chunks. / Was the right one there? / If not, the model never saw it.",
+  "cap": "Log the retrieved chunks. Was the right one there? If not, the model never saw it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A bigger k adds tokens, cost, and distraction. / Retrieve more, / rerank, / and keep the best few.",
+  "cap": "A bigger k adds tokens, cost, and distraction. Retrieve more, rerank, and keep the best few.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Rewrite the query. / After a question about the Pro plan: / what about its price?",
+  "cap": "Rewrite the query. After a question about the Pro plan: \"What about its price?\"",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Retrieval sees only that. / Its, means nothing there, / so nothing useful comes back.",
+  "cap": "Retrieval sees only that. \"its\" means nothing there, so nothing useful comes back.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Rewrite it from the history first: / what is the price of the Pro plan? / Expanding abbreviations helps too.",
+  "cap": "Rewrite it from the history first: \"What is the price of the Pro plan?\" Expanding abbreviations helps too.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Rank, remove duplicates, take the top k, / number them, / and fit the budget.",
+  "cap": "Recap. Rank, dedupe, take k, number, and fit the budget.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Cite the sources, / and say, I don't know, when they're silent.",
+  "cap": "Cite the sources, and say \"I don't know\" when they're silent.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Check retrieval first, / and make follow ups self contained. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Check retrieval first, and make follow-ups self-contained. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

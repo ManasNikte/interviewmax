@@ -1,0 +1,229 @@
+{
+ "total": 182.368,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.535
+  },
+  {
+   "n": 1,
+   "start": 16.535,
+   "end": 42.279
+  },
+  {
+   "n": 2,
+   "start": 42.279,
+   "end": 76.994
+  },
+  {
+   "n": 3,
+   "start": 76.994,
+   "end": 117.658
+  },
+  {
+   "n": 4,
+   "start": 117.658,
+   "end": 154.437
+  },
+  {
+   "n": 5,
+   "start": 154.437,
+   "end": 182.368
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nine. / Circuit breaker.",
+   "cap": "Lesson 9: Circuit breaker.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.791
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the three states, / why failing fast matters, / the state machine step by step, / and tuning and fallbacks.",
+   "cap": "In this lesson: the three states, why failing fast matters, the state machine step by step, and tuning and fallbacks.",
+   "hold": 1,
+   "start": 5.341,
+   "end": 13.835
+  },
+  {
+   "scene": 1,
+   "say": "Circuit breaker. / When a dependency is failing, stop hammering it.",
+   "cap": "Circuit breaker. When a dependency is failing, stop hammering it.",
+   "hold": 0,
+   "start": 17.835,
+   "end": 22.131
+  },
+  {
+   "scene": 1,
+   "say": "Closed: calls flow normally. / After too many failures, the breaker trips open.",
+   "cap": "Closed: calls flow normally. After too many failures, the breaker trips open.",
+   "hold": 1,
+   "start": 22.681,
+   "end": 27.428
+  },
+  {
+   "scene": 1,
+   "say": "Open: calls fail fast, / or return a fallback, with no waiting.",
+   "cap": "Open: calls fail fast, or return a fallback, with no waiting.",
+   "hold": 1,
+   "start": 28.978,
+   "end": 33.404
+  },
+  {
+   "scene": 1,
+   "say": "After a cool down, half open: / let a trial call through. / Success closes it again.",
+   "cap": "After a cool down, half open: let a trial call through. Success closes it again.",
+   "hold": 0,
+   "start": 34.954,
+   "end": 40.579
+  },
+  {
+   "scene": 2,
+   "say": "Why fail fast? / Say fraud check hangs for thirty seconds under load.",
+   "cap": "Why fail fast? Say fraud check hangs for 30 seconds under load.",
+   "hold": 0,
+   "start": 43.579,
+   "end": 48.498
+  },
+  {
+   "scene": 2,
+   "say": "Every checkout call waits, holding a thread. / Soon every thread is stuck, / and checkout is down too: / a cascading failure.",
+   "cap": "Every checkout call waits, holding a thread. Soon every thread is stuck, and checkout is down too: a cascading failure.",
+   "hold": 1,
+   "start": 49.048,
+   "end": 57.37
+  },
+  {
+   "scene": 2,
+   "say": "An open breaker answers at once, / so threads stay free, / and fraud check gets room to recover.",
+   "cap": "An open breaker answers at once, so threads stay free, and fraud check gets room to recover.",
+   "hold": 0.5,
+   "start": 58.92,
+   "end": 65.425
+  },
+  {
+   "scene": 2,
+   "say": "Bulkheads help too: / give each dependency its own small pool, / so one bad dependency can only use up its share.",
+   "cap": "Bulkheads help too: give each dependency its own small pool, so one bad dependency can only use up its share.",
+   "hold": 1,
+   "start": 66.475,
+   "end": 74.294
+  },
+  {
+   "scene": 3,
+   "say": "The state machine, step by step. / Threshold three, cool down ten seconds.",
+   "cap": "The state machine, step by step. threshold = 3, cooldown = 10 s.",
+   "hold": 0,
+   "start": 78.294,
+   "end": 83.357
+  },
+  {
+   "scene": 3,
+   "say": "Failures at one, two and three seconds. / A success would reset the count, / but three in a row trips it open.",
+   "cap": "Failures at t = 1, 2 and 3. A success would reset the count, but three in a row trips it open.",
+   "hold": 0.5,
+   "start": 83.907,
+   "end": 90.811
+  },
+  {
+   "scene": 3,
+   "say": "At five, calls are rejected, / and results recorded while open are ignored.",
+   "cap": "At t = 5, calls are rejected, and results recorded while open are ignored.",
+   "hold": 0,
+   "start": 91.861,
+   "end": 97.097
+  },
+  {
+   "scene": 3,
+   "say": "At twelve, only nine seconds have passed: still open. / At thirteen, it is ten: / half open, and one trial call is allowed.",
+   "cap": "At t = 12, only 9 s have passed: still open. At t = 13, it is 10: half-open, and one trial call is allowed.",
+   "hold": 0.5,
+   "start": 97.647,
+   "end": 105.878
+  },
+  {
+   "scene": 3,
+   "say": "A second call at thirteen is refused. / The trial succeeds at fourteen, and it closes. / A failure would have opened it again.",
+   "cap": "A second call at t = 13 is refused. The trial succeeds at t = 14, and it closes. A failure would have reopened it.",
+   "hold": 1,
+   "start": 106.928,
+   "end": 114.958
+  },
+  {
+   "scene": 4,
+   "say": "Tuning. / One failure out of two calls is fifty percent, / but it is just noise.",
+   "cap": "Tuning. One failure out of two calls is 50%, but it is just noise.",
+   "hold": 0,
+   "start": 118.958,
+   "end": 124.534
+  },
+  {
+   "scene": 4,
+   "say": "Require a minimum number of calls, say twenty, / before you judge the failure rate.",
+   "cap": "Require a minimum number of calls, say 20, before you judge the failure rate.",
+   "hold": 0.5,
+   "start": 125.084,
+   "end": 130.47
+  },
+  {
+   "scene": 4,
+   "say": "Pair the breaker with a fallback. / Recommendations open? / Serve popular items from a cache.",
+   "cap": "Pair the breaker with a fallback. Recommendations open? Serve popular items from a cache.",
+   "hold": 0.5,
+   "start": 131.52,
+   "end": 137.6
+  },
+  {
+   "scene": 4,
+   "say": "For fraud check, the business decides: / allow small orders, / and hold large ones for manual review.",
+   "cap": "For fraud check, the business decides: allow small orders, and hold large ones for manual review.",
+   "hold": 0.5,
+   "start": 138.65,
+   "end": 145.365
+  },
+  {
+   "scene": 4,
+   "say": "Alert on every state change. / Resilience four j, Polly and Envoy implement all of this.",
+   "cap": "Alert on every state change. Resilience4j, Polly and Envoy implement all of this.",
+   "hold": 0,
+   "start": 146.415,
+   "end": 152.737
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Closed counts failures, / open fails fast, / half open lets one trial decide.",
+   "cap": "Recap. Closed counts failures, open fails fast, half-open lets one trial decide.",
+   "hold": 0,
+   "start": 155.737,
+   "end": 162.557
+  },
+  {
+   "scene": 5,
+   "say": "Failing fast keeps threads free and stops cascades.",
+   "cap": "Failing fast keeps threads free and stops cascades.",
+   "hold": 0,
+   "start": 163.107,
+   "end": 166.337
+  },
+  {
+   "scene": 5,
+   "say": "Trip on a rate over a minimum volume, / and always have a fallback.",
+   "cap": "Trip on a rate over a minimum volume, and always have a fallback.",
+   "hold": 0,
+   "start": 166.887,
+   "end": 171.286
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 171.836,
+   "end": 175.868
+  }
+ ]
+}

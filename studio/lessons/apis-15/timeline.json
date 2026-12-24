@@ -1,0 +1,218 @@
+{
+ "total": 179.582,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.502
+  },
+  {
+   "n": 1,
+   "start": 16.502,
+   "end": 43.335
+  },
+  {
+   "n": 2,
+   "start": 43.335,
+   "end": 80.368
+  },
+  {
+   "n": 3,
+   "start": 80.368,
+   "end": 104.334
+  },
+  {
+   "n": 4,
+   "start": 104.334,
+   "end": 130.3
+  },
+  {
+   "n": 5,
+   "start": 130.3,
+   "end": 152.384
+  },
+  {
+   "n": 6,
+   "start": 152.384,
+   "end": 179.582
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson fifteen. / Filtering, sorting, and searching.",
+   "cap": "Lesson 15: Filtering, sorting, searching.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.681
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / filter then sort, / reading a query string, / sort keys and ties, / allow lists, / and indexes.",
+   "cap": "In this lesson: filter then sort, reading a query string, sort keys and ties, allow-lists, and indexes.",
+   "hold": 0,
+   "start": 6.231,
+   "end": 14.802
+  },
+  {
+   "scene": 1,
+   "say": "Filtering, sorting and searching. / Clients rarely want everything.",
+   "cap": "Filtering, sorting and searching. Clients rarely want everything.",
+   "hold": 0.5,
+   "start": 17.802,
+   "end": 21.907
+  },
+  {
+   "scene": 1,
+   "say": "Put it in the query string: / status equals open, / sort by newest first.",
+   "cap": "Put it in the query string: ?status=open&sort=-created_at",
+   "hold": 1.5,
+   "start": 22.957,
+   "end": 28.024
+  },
+  {
+   "scene": 1,
+   "say": "The server filters and orders the data, / and sends back only the matches.",
+   "cap": "The server filters and orders the data, and sends back only the matches.",
+   "hold": 1.5,
+   "start": 30.074,
+   "end": 34.955
+  },
+  {
+   "scene": 1,
+   "say": "Use consistent names everywhere, / and only allow fields that are indexed.",
+   "cap": "Use consistent names everywhere, and only allow fields that are indexed.",
+   "hold": 0,
+   "start": 37.005,
+   "end": 41.635
+  },
+  {
+   "scene": 2,
+   "say": "Reading a query string. / Split it at each ampersand, / then each part at its first equals sign.",
+   "cap": "Reading a query string. Split it at each &, then each part at its first =.",
+   "hold": 0.5,
+   "start": 44.635,
+   "end": 51.043
+  },
+  {
+   "scene": 2,
+   "say": "Status equals active keeps one, two, four, and six. / Sort equals minus price orders them: / one, four, six, two.",
+   "cap": "status=active keeps 1, 2, 4 and 6. sort=-price orders them: 1, 4, 6, 2.",
+   "hold": 1,
+   "start": 52.093,
+   "end": 60.056
+  },
+  {
+   "scene": 2,
+   "say": "Q is a search that ignores case, / and min price is a lower bound. / Q equals lap, with min price five hundred, / gives laptop pro and laptop air.",
+   "cap": "q searches, ignoring case; min_price is a lower bound. q=LAP&min_price=500 gives Laptop Pro and laptop Air.",
+   "hold": 1,
+   "start": 61.606,
+   "end": 71.984
+  },
+  {
+   "scene": 2,
+   "say": "Filter first, then sort, then paginate, / or pages come back short.",
+   "cap": "Filter first, then sort, then paginate, or pages come back short.",
+   "hold": 0.5,
+   "start": 73.534,
+   "end": 78.168
+  },
+  {
+   "scene": 3,
+   "say": "Sort keys and ties. / Minus price, comma, name / means price descending, / then name ascending for ties.",
+   "cap": "Sort keys and ties. ?sort=-price,name means price descending, then name ascending for ties.",
+   "hold": 0.5,
+   "start": 81.668,
+   "end": 89.123
+  },
+  {
+   "scene": 3,
+   "say": "Two monitors at three hundred / are ordered by name: / A, then B.",
+   "cap": "Two monitors at 300 are ordered by name: Monitor A, then Monitor B.",
+   "hold": 1,
+   "start": 90.173,
+   "end": 94.671
+  },
+  {
+   "scene": 3,
+   "say": "Add the I D last, / so the order is total, / and pages never skip or repeat.",
+   "cap": "Add the id last, so the order is total, and pages never skip or repeat.",
+   "hold": 1,
+   "start": 96.221,
+   "end": 101.634
+  },
+  {
+   "scene": 4,
+   "say": "Allow lists. / Sort by password hash? / Four hundred. / Ordering can leak secrets, / and forces a slow sort.",
+   "cap": "Allow-lists. ?sort=password_hash \u2192 400. Ordering can leak secrets, and forces a slow sort.",
+   "hold": 1,
+   "start": 105.634,
+   "end": 113.523
+  },
+  {
+   "scene": 4,
+   "say": "An unknown filter, like colour, / is also a four hundred. / Ignoring it would return everything.",
+   "cap": "An unknown filter (?colour=red) is also a 400. Ignoring it would return everything.",
+   "hold": 1,
+   "start": 115.073,
+   "end": 121.348
+  },
+  {
+   "scene": 4,
+   "say": "And bind every value as a parameter. / Never paste it into the S Q L.",
+   "cap": "And bind every value as a parameter. Never paste it into the SQL.",
+   "hold": 1,
+   "start": 122.898,
+   "end": 127.6
+  },
+  {
+   "scene": 5,
+   "say": "Indexes and search. / Like lap percent is a prefix, / so a normal index helps.",
+   "cap": "Indexes and search. LIKE 'lap%' is a prefix, so a normal (B-tree) index helps.",
+   "hold": 0.5,
+   "start": 131.6,
+   "end": 137.177
+  },
+  {
+   "scene": 5,
+   "say": "Percent lap percent can match anywhere, / so the database reads every row.",
+   "cap": "LIKE '%lap%' can match anywhere, so the database reads every row.",
+   "hold": 1,
+   "start": 138.227,
+   "end": 143.07
+  },
+  {
+   "scene": 5,
+   "say": "For text search, / use a full text or trigram index, / or a search engine.",
+   "cap": "For text search, use a full-text or trigram index (Postgres tsvector), or a search engine (Elasticsearch).",
+   "hold": 1,
+   "start": 144.62,
+   "end": 149.684
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Filters and search first, / then one stable sort with the I D last, / then pages.",
+   "cap": "Recap. Filters and search first, then one stable sort with the id last, then pages.",
+   "hold": 0,
+   "start": 153.684,
+   "end": 160.611
+  },
+  {
+   "scene": 6,
+   "say": "Allow list fields, / reject unknown ones with four hundred, / bind parameters, / and index what you allow.",
+   "cap": "Allow-list fields, reject unknown ones with 400, bind parameters, and index what you allow.",
+   "hold": 0,
+   "start": 161.161,
+   "end": 168.5
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 169.05,
+   "end": 173.082
+  }
+ ]
+}

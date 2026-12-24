@@ -1,0 +1,205 @@
+{
+ "total": 166.563,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.516
+  },
+  {
+   "n": 1,
+   "start": 15.516,
+   "end": 40.406
+  },
+  {
+   "n": 2,
+   "start": 40.406,
+   "end": 80.667
+  },
+  {
+   "n": 3,
+   "start": 80.667,
+   "end": 115.297
+  },
+  {
+   "n": 4,
+   "start": 115.297,
+   "end": 140.811
+  },
+  {
+   "n": 5,
+   "start": 140.811,
+   "end": 166.563
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson seven. / Database indexing.",
+   "cap": "Lesson 7: Database indexing.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.275
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / range scans, in code, / composite and covering indexes, / and what every index costs.",
+   "cap": "In this lesson: range scans in code, composite and covering indexes, and what every index costs.",
+   "hold": 0.5,
+   "start": 5.825,
+   "end": 13.316
+  },
+  {
+   "scene": 1,
+   "say": "Database indexing. / Without an index, a lookup scans every row.",
+   "cap": "Database indexing. Without an index, a lookup scans every row.",
+   "hold": 0,
+   "start": 16.816,
+   "end": 21.609
+  },
+  {
+   "scene": 1,
+   "say": "A B tree keeps keys sorted, / so a lookup walks down a few levels instead.",
+   "cap": "A B-tree keeps keys sorted, so a lookup walks down a few levels instead.",
+   "hold": 1.5,
+   "start": 22.159,
+   "end": 26.965
+  },
+  {
+   "scene": 1,
+   "say": "A million rows, / about three hops instead of a million reads.",
+   "cap": "A million rows: about 3 hops instead of a million reads.",
+   "hold": 0,
+   "start": 29.015,
+   "end": 33.296
+  },
+  {
+   "scene": 1,
+   "say": "The cost: / every write must update the index too, / and it takes space.",
+   "cap": "The cost: every write must update the index too, and it takes space.",
+   "hold": 0,
+   "start": 33.846,
+   "end": 38.706
+  },
+  {
+   "scene": 2,
+   "say": "At the bottom of a B tree, / the leaves are a sorted list of key and row I D pairs.",
+   "cap": "At the bottom of a B-tree, the leaves are a sorted list of (key, rowId) pairs.",
+   "hold": 0.5,
+   "start": 41.706,
+   "end": 47.385
+  },
+  {
+   "scene": 2,
+   "say": "Price between four and eight: / binary search for the first key at least four. / That's the five, at position one.",
+   "cap": "WHERE price BETWEEN 4 AND 8: binary search for the first key \u2265 4. That's the 5, at position 1.",
+   "hold": 1,
+   "start": 48.435,
+   "end": 55.145
+  },
+  {
+   "scene": 2,
+   "say": "Then walk forward while the key is at most eight: / rows eleven, fourteen, twelve. / Stop at nine.",
+   "cap": "Then walk forward while key \u2264 8: rows 11, 14, 12. Stop at 9.",
+   "hold": 1,
+   "start": 56.695,
+   "end": 63.21
+  },
+  {
+   "scene": 2,
+   "say": "Log n to seek, / plus the matches. / Even a billion rows is only three to five levels deep.",
+   "cap": "O(log n) to seek, plus the matches. Even a billion rows is only 3\u20135 levels deep.",
+   "hold": 0.5,
+   "start": 64.76,
+   "end": 71.353
+  },
+  {
+   "scene": 2,
+   "say": "B trees serve equality, ranges, and order by. / A hash index serves only equality.",
+   "cap": "B-trees serve =, ranges and ORDER BY. A hash index serves only =.",
+   "hold": 0.5,
+   "start": 72.403,
+   "end": 78.467
+  },
+  {
+   "scene": 3,
+   "say": "Composite indexes. / An index on country, then created at, / is sorted by country first.",
+   "cap": "Composite indexes. An index on (country, created_at) is sorted by country first.",
+   "hold": 0.5,
+   "start": 81.967,
+   "end": 88.23
+  },
+  {
+   "scene": 3,
+   "say": "Country equals India, and created after January: / one seek, then a short range. / Fast.",
+   "cap": "WHERE country = 'IN' AND created_at > '2026-01-01': one seek, then a short range. Fast.",
+   "hold": 1,
+   "start": 89.28,
+   "end": 96.079
+  },
+  {
+   "scene": 3,
+   "say": "Created at alone? / The dates are scattered across every country. / The index can't help. / That's the leftmost prefix rule.",
+   "cap": "created_at alone? The dates are scattered across every country. The index can't help: the leftmost-prefix rule.",
+   "hold": 1,
+   "start": 97.629,
+   "end": 105.367
+  },
+  {
+   "scene": 3,
+   "say": "If the index holds every column the query needs, / it's covering: / the table is never read.",
+   "cap": "If the index holds every column the query needs, it's covering: the table is never read.",
+   "hold": 0.5,
+   "start": 106.917,
+   "end": 113.097
+  },
+  {
+   "scene": 4,
+   "say": "Every index costs writes. / Nine indexes means each insert updates nine B trees.",
+   "cap": "Every index costs writes. 9 indexes means each insert updates 9 B-trees.",
+   "hold": 1,
+   "start": 116.597,
+   "end": 122.523
+  },
+  {
+   "scene": 4,
+   "say": "Low selectivity columns, like a true or false flag, / rarely help: / the planner scans anyway.",
+   "cap": "Low-selectivity columns, like a true/false flag, rarely help: the planner scans anyway.",
+   "hold": 0.5,
+   "start": 124.073,
+   "end": 130.917
+  },
+  {
+   "scene": 4,
+   "say": "So index real query patterns, / and foreign keys used in joins, / and check the plan with explain.",
+   "cap": "So index real query patterns and foreign keys used in joins, and check the plan with EXPLAIN.",
+   "hold": 0.5,
+   "start": 131.967,
+   "end": 138.611
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Seek with a binary search, / then scan while the key is in range.",
+   "cap": "Recap. Seek with a binary search, then scan while the key is in range.",
+   "hold": 0,
+   "start": 142.111,
+   "end": 147.245
+  },
+  {
+   "scene": 5,
+   "say": "Composite indexes follow the leftmost prefix; / covering indexes skip the table.",
+   "cap": "Composite indexes follow the leftmost prefix; covering indexes skip the table.",
+   "hold": 0,
+   "start": 147.795,
+   "end": 153.4
+  },
+  {
+   "scene": 5,
+   "say": "Each index slows every write. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Each index slows every write. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 153.95,
+   "end": 160.063
+  }
+ ]
+}

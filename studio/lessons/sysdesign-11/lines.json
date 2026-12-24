@@ -1,0 +1,164 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eleven. / The cap theorem.",
+  "cap": "Lesson 11: The CAP theorem.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the partition choice, / C P versus A P, / quorums, / and latency without a partition.",
+  "cap": "In this lesson: the partition choice, CP versus AP, quorums, and latency without a partition.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "The cap theorem. / Consistency, availability, and partition tolerance.",
+  "cap": "The CAP theorem. Consistency, Availability, Partition tolerance.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A network partition cuts your cluster in two. / Partitions will happen.",
+  "cap": "A network partition cuts your cluster in two. Partitions will happen.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Now choose. / Refuse requests until it heals, and stay consistent. / Or keep answering, and risk stale data.",
+  "cap": "Now choose. Refuse requests until it heals, and stay consistent. Or keep answering, and risk stale data.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Banks lean consistent. / Social feeds lean available.",
+  "cap": "Banks lean consistent. Social feeds lean available.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "C P versus A P. / C means every read sees the latest write, or fails: / linearizability, not the C in acid.",
+  "cap": "CP versus AP. C means every read sees the latest write, or fails: linearizability, not the C in ACID.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A means every request gets a non-error answer.",
+  "cap": "A means every request gets a non-error answer.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A partition leaves one replica alone, / and a client writes to it.",
+  "cap": "A partition leaves one replica alone, and a client writes to it.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A C P store, like etcd or Zookeeper, / has no quorum there, / so it rejects the write, or times out.",
+  "cap": "A CP store, like etcd or ZooKeeper, has no quorum there, so it rejects the write, or times out.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "An A P store, like Dynamo or Cassandra, / accepts it on that one replica, / and repairs later.",
+  "cap": "An AP store, like Dynamo or Cassandra, accepts it on that one replica, and repairs later.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Like Amazon's cart. / When the sides heal, merge: / last write wins, a union, or a C R D T.",
+  "cap": "Like Amazon's cart. When the sides heal, merge: last write wins, a union, or a CRDT.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Quorums. / N copies. / Write to W, / read from R.",
+  "cap": "Quorums. N copies. Write to W, read from R.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "With N at three, / W at two, / and R at two, / the write lands on A, and B.",
+  "cap": "N = 3, W = 2, R = 2. The write lands on A and B.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "A read asks B and C. / B has the new value.",
+  "cap": "A read asks B and C. B has the new value.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Two plus two is more than three, / so every read set overlaps every write set.",
+  "cap": "2 + 2 > 3, so every read set overlaps every write set.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "With four copies, two plus two is only equal, / and a read can miss the write.",
+  "cap": "With N = 4, 2 + 2 is only equal, and a read can miss the write.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "In a partition, below the quorum, / C P rejects, / A P goes sloppy, / and zero fails both.",
+  "cap": "In a partition, below the quorum, CP rejects, AP goes sloppy, and zero fails both.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Pack E L C: / in a Partition, choose availability or consistency; / Else, latency or consistency.",
+  "cap": "PACELC: in a Partition, choose A or C; Else, Latency or Consistency.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "No partition now, / but the second replica is eighty milliseconds away, / round trip.",
+  "cap": "No partition now, but the second replica is 80 ms away, round trip.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A consistent write waits for it, / every time.",
+  "cap": "A consistent write waits for it, every time.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Or answer from the near copy in two milliseconds, / and let the far one catch up.",
+  "cap": "Or answer from the near copy in 2 ms, and let the far one catch up.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Limited stock must never oversell: / C P, and pay the latency. / Reviews and carts go A P.",
+  "cap": "Limited stock must never oversell: CP, and pay the latency. Reviews and carts go AP.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / In a partition, refuse and stay consistent, / or answer, maybe stale.",
+  "cap": "Recap. In a partition, refuse and stay consistent, or answer, maybe stale.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "C P rejects without a quorum. / A P accepts on fewer replicas, and merges later.",
+  "cap": "CP rejects without a quorum. AP accepts on fewer replicas, and merges later.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Reads see the latest write when R plus W is greater than N.",
+  "cap": "Reads see the latest write when R + W > N.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "And with no partition, consistency still costs latency. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "With no partition, consistency still costs latency. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

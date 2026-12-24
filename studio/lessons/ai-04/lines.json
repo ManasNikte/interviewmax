@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson four. / Embeddings.",
+  "cap": "Lesson 4: Embeddings.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / meaning as a vector, / cosine by hand, / normalising and top k, / one model, one space, / and where embeddings fail.",
+  "cap": "In this lesson: meaning as a vector, cosine by hand, normalising and top-k, one model one space, and where embeddings fail.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Embeddings. / A model turns text into a vector: / a list of numbers, often hundreds or thousands long.",
+  "cap": "Embeddings. A model turns text into a vector: a list of numbers, often hundreds or thousands long.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Texts with similar meaning land near each other. / Cat and kitten sit close. / Invoice sits far away.",
+  "cap": "Texts with similar meaning land near each other. Cat and kitten sit close. Invoice sits far away.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Closeness is measured by cosine similarity, / the angle between two vectors. / Near one means very similar. / Near zero, unrelated.",
+  "cap": "Closeness is measured by cosine similarity, the angle between two vectors. Near one means very similar. Near zero, unrelated.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Cosine by hand. / The dot product, / divided by both lengths.",
+  "cap": "Cosine by hand. The dot product, divided by both lengths: a\u00b7b / (|a| \u00d7 |b|).",
+  "hold": 0.3
+ },
+ {
+  "scene": 2,
+  "say": "Query, one, zero. / A, one, zero: / same direction, one. / C, one, one: / forty five degrees, about zero point seven.",
+  "cap": "Query [1, 0]. a = [1, 0]: same direction, 1. c = [1, 1]: 45\u00b0, about 0.707.",
+  "hold": 0.3
+ },
+ {
+  "scene": 2,
+  "say": "B, zero, one: / a right angle, zero. / Opposite: / minus one.",
+  "cap": "b = [0, 1]: a right angle, 0. Opposite: \u22121.",
+  "hold": 0.3
+ },
+ {
+  "scene": 2,
+  "say": "Ten, zero, also scores one: / direction only. / An all zero vector scores zero.",
+  "cap": "[10, 0] also scores 1: direction only. An all-zero vector scores 0 (never divide by zero).",
+  "hold": 0.3
+ },
+ {
+  "scene": 3,
+  "say": "Normalise once. / Three, four has length five, / so store zero point six, zero point eight.",
+  "cap": "Normalise once. [3, 4] has length 5, so store [0.6, 0.8].",
+  "hold": 0.3
+ },
+ {
+  "scene": 3,
+  "say": "With every length one, / cosine is just the dot product, / which every vector index supports.",
+  "cap": "With every length one, cosine is just the dot product, which every vector index supports.",
+  "hold": 0.3
+ },
+ {
+  "scene": 3,
+  "say": "Top k: / score all, / sort highest first, / ties to the smaller I D, / and keep k.",
+  "cap": "Top-k: score all, sort highest first, ties to the smaller ID, and keep k.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "One model, one space. / Vectors from two different models can't be compared.",
+  "cap": "One model, one space. Vectors from two different models can't be compared.",
+  "hold": 0.3
+ },
+ {
+  "scene": 4,
+  "say": "So embed queries and documents with the same model. / Upgrade it, and re embed everything, / or run two indexes while you migrate.",
+  "cap": "So embed queries and documents with the same model. Upgrade it, and re-embed everything, or run two indexes while you migrate.",
+  "hold": 0.3
+ },
+ {
+  "scene": 4,
+  "say": "Some models want a prefix, like, query. / Follow their docs.",
+  "cap": "Some models want a prefix, like \"query: \". Follow their docs.",
+  "hold": 0.3
+ },
+ {
+  "scene": 4,
+  "say": "Dimensions run from hundreds to a few thousand. / A million vectors of one thousand twenty four floats / is about four gigabytes. / More is better, but bigger and slower.",
+  "cap": "Dimensions: hundreds to a few thousand. 1M vectors \u00d7 1,024 floats \u00d7 4 bytes \u2248 4 GB. More: better, bigger, slower.",
+  "hold": 0.3
+ },
+ {
+  "scene": 5,
+  "say": "Where embeddings fail. / Paraphrases still match: / how do I get my money back, / lands near, refund policy.",
+  "cap": "Where embeddings fail. A paraphrase with no shared words still matches: \"How do I get my money back?\" lands near \"Refund policy\".",
+  "hold": 0.3
+ },
+ {
+  "scene": 5,
+  "say": "But an exact code, like E one zero four seven, / returns similar, wrong errors.",
+  "cap": "But an exact code, like E1047, returns similar, wrong errors.",
+  "hold": 0.3
+ },
+ {
+  "scene": 5,
+  "say": "Keyword search, B M twenty five, finds it. / Combine both: / hybrid search.",
+  "cap": "Keyword search (BM25) finds it. Combine both: hybrid search.",
+  "hold": 0.3
+ },
+ {
+  "scene": 5,
+  "say": "Embeddings also power clustering, deduplication, and classification.",
+  "cap": "Embeddings also power clustering, deduplication, and classification.",
+  "hold": 0.3
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Cosine similarity: / the dot product, divided by the two lengths.",
+  "cap": "Recap. Cosine similarity: the dot product, divided by the two lengths.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Normalise once. / Then score everything, sort it, and keep k.",
+  "cap": "Normalise once. Then score everything, sort it, and keep k.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "One model per index. / Keywords for exact codes. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "One model per index. Keywords for exact codes. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

@@ -1,0 +1,210 @@
+{
+ "total": 189.114,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.845
+  },
+  {
+   "n": 1,
+   "start": 15.845,
+   "end": 44.733
+  },
+  {
+   "n": 2,
+   "start": 44.733,
+   "end": 78.481
+  },
+  {
+   "n": 3,
+   "start": 78.481,
+   "end": 112.974
+  },
+  {
+   "n": 4,
+   "start": 112.974,
+   "end": 140.984
+  },
+  {
+   "n": 5,
+   "start": 140.984,
+   "end": 161.365
+  },
+  {
+   "n": 6,
+   "start": 161.365,
+   "end": 189.114
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson sixteen. / Versioning.",
+   "cap": "Lesson 16: Versioning.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.684
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / two versions, / what breaks clients, / where the version lives, / one codebase, / and retiring version one.",
+   "cap": "In this lesson: two versions, what breaks clients, where the version lives, one codebase, and retiring v1.",
+   "hold": 0,
+   "start": 5.234,
+   "end": 14.145
+  },
+  {
+   "scene": 1,
+   "say": "Versioning. / Your A P I will change, / but apps in the wild still call the old one.",
+   "cap": "Versioning. Your API will change, but apps in the wild still call the old one.",
+   "hold": 0.5,
+   "start": 17.145,
+   "end": 22.57
+  },
+  {
+   "scene": 1,
+   "say": "Put the version in the path, / slash v one, slash v two, / or in a header.",
+   "cap": "Put the version in the path, /v1/, /v2/, or in a header.",
+   "hold": 1,
+   "start": 23.62,
+   "end": 28.849
+  },
+  {
+   "scene": 1,
+   "say": "Old clients keep calling version one, / while new clients move to version two.",
+   "cap": "Old clients keep calling v1, while new clients move to v2.",
+   "hold": 1.5,
+   "start": 30.399,
+   "end": 35.104
+  },
+  {
+   "scene": 1,
+   "say": "Adding a field is safe. / Renaming or removing one breaks clients. / Never break them.",
+   "cap": "Adding a field is safe. Renaming or removing one breaks clients. Never break them.",
+   "hold": 0,
+   "start": 37.154,
+   "end": 43.033
+  },
+  {
+   "scene": 2,
+   "say": "What breaks a client. / Phone apps stay installed for years, / so you can't make everyone upgrade.",
+   "cap": "What breaks a client. Phone apps stay installed for years, so you can't make everyone upgrade.",
+   "hold": 0.5,
+   "start": 46.033,
+   "end": 52.288
+  },
+  {
+   "scene": 2,
+   "say": "Safe: a new optional field, / a new endpoint, / or a new optional parameter.",
+   "cap": "Safe: a new optional field, a new endpoint, or a new optional parameter.",
+   "hold": 0.5,
+   "start": 53.338,
+   "end": 58.632
+  },
+  {
+   "scene": 2,
+   "say": "Breaking: renaming or removing a field, / changing its type, / like dollars becoming cents, / or a new required field.",
+   "cap": "Breaking: renaming or removing a field, changing its type (19.99 dollars \u2192 1999 cents), or a new required field.",
+   "hold": 1,
+   "start": 59.682,
+   "end": 67.822
+  },
+  {
+   "scene": 2,
+   "say": "Clients must ignore unknown fields: / the tolerant reader. / Otherwise, every addition breaks them.",
+   "cap": "Clients must ignore unknown fields: the tolerant reader. Otherwise, every addition breaks them.",
+   "hold": 1,
+   "start": 69.372,
+   "end": 75.781
+  },
+  {
+   "scene": 3,
+   "say": "Where the version lives: / the path, / a header, / the accept type, / or a query parameter. / The first one present wins.",
+   "cap": "Where the version lives: the path, a header, the Accept type, or a query parameter. The first one present wins.",
+   "hold": 0.5,
+   "start": 79.781,
+   "end": 88.417
+  },
+  {
+   "scene": 3,
+   "say": "A version header of v one, / with query version three: / the header wins, / and version one is deprecated.",
+   "cap": "/users + API-Version: v1 + ?version=3 \u2192 the header wins, and v1 is deprecated.",
+   "hold": 1,
+   "start": 89.467,
+   "end": 96.775
+  },
+  {
+   "scene": 3,
+   "say": "A bad value, or a version you don't serve, / is a four hundred. / The path is most common: / easy to route, cache, and test. / Headers keep U R Ls clean, but get forgotten.",
+   "cap": "A bad value or unserved version: 400. The path is most common: easy to route, cache, test. Headers get forgotten.",
+   "hold": 1,
+   "start": 98.325,
+   "end": 110.274
+  },
+  {
+   "scene": 4,
+   "say": "One codebase. / Version two returns total cents, / and a customer object.",
+   "cap": "One codebase. v2 returns total_cents, and a customer object.",
+   "hold": 0.5,
+   "start": 114.274,
+   "end": 119.613
+  },
+  {
+   "scene": 4,
+   "say": "Version one is a translation layer: / cents back to dollars, / the object back to a name. / Additive changes go into both.",
+   "cap": "v1 is a translation layer: cents back to dollars, the object back to a name. Additive changes go into both.",
+   "hold": 1,
+   "start": 120.663,
+   "end": 129.218
+  },
+  {
+   "scene": 4,
+   "say": "Stripe pins each account to the A P I of its signup date, / and translates responses back, step by step.",
+   "cap": "Stripe pins each account to the API of its signup date, and translates responses back, step by step.",
+   "hold": 1.5,
+   "start": 130.768,
+   "end": 137.784
+  },
+  {
+   "scene": 5,
+   "say": "Retiring version one. / Send deprecation and sunset headers, / and tell people in the docs and by email.",
+   "cap": "Retiring v1. Send Deprecation and Sunset headers, and tell people in the docs and by email.",
+   "hold": 1,
+   "start": 142.284,
+   "end": 149.135
+  },
+  {
+   "scene": 5,
+   "say": "Measure traffic per version. / Remove version one after the sunset date, / once traffic is below the agreed level.",
+   "cap": "Measure traffic per version. Remove v1 after the Sunset date, once traffic is below the agreed level.",
+   "hold": 1.5,
+   "start": 150.685,
+   "end": 158.165
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Add freely. / Renames, removals, and type changes need a new version.",
+   "cap": "Recap. Add freely. Renames, removals and type changes need a new version.",
+   "hold": 0,
+   "start": 162.665,
+   "end": 168.781
+  },
+  {
+   "scene": 6,
+   "say": "Clients ignore unknown fields. / Read the version from the path, header, accept, then query, / and serve old versions by translating.",
+   "cap": "Clients ignore unknown fields. Version: path, header, Accept, then query. Serve old versions by translating.",
+   "hold": 0,
+   "start": 169.331,
+   "end": 178.032
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.582,
+   "end": 182.614
+  }
+ ]
+}

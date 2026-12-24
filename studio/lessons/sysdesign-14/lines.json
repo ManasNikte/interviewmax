@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson fourteen. / Pub sub, and event driven design.",
+  "cap": "Lesson 14: Pub/sub and event-driven design.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / publishing once to many, / queues versus topics, / logs you can replay, / and the outbox.",
+  "cap": "In this lesson: publishing once to many, queues versus topics, logs you can replay, and the outbox.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Pub sub, and event driven design.",
+  "cap": "Pub/sub and event-driven design.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A service publishes one event: / order placed.",
+  "cap": "A service publishes one event: order placed.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Email, billing and analytics / each subscribe, and react on their own.",
+  "cap": "Email, billing and analytics each subscribe, and react on their own.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Adding a subscriber changes nothing upstream. / But the flow gets harder to trace.",
+  "cap": "Adding a subscriber changes nothing upstream. But the flow gets harder to trace.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Queue or topic? / On a queue, each message goes to exactly one worker.",
+  "cap": "Queue or topic? On a queue, each message goes to exactly one worker.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "On a topic, each event goes to every subscription. / That is fan-out.",
+  "cap": "On a topic, each event goes to every subscription. That is fan-out.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Topics are words joined by dots. / In a pattern, star matches exactly one word, / and hash matches zero or more.",
+  "cap": "Topics are words joined by dots. In a pattern, star matches exactly one word, and hash matches zero or more.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Publish orders dot E U dot created: / all three match, / a fan-out of three.",
+  "cap": "Publish orders.eu.created: all three match, a fan-out of 3.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Publish users dot signup: / only hash matches, / a fan-out of one.",
+  "cap": "Publish users.signup: only # matches, a fan-out of 1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Publish just orders. / Orders dot hash matches: / hash can match zero words. / And each subscriber gets one copy.",
+  "cap": "Publish just orders: orders.# matches, as # can match zero words. And each subscriber gets one copy.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Kafka keeps a log. / Events stay after they are read, / and each consumer tracks its own offset.",
+  "cap": "Kafka keeps a log. Events stay after they are read, and each consumer tracks its own offset.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Analytics is at offset eight. / Email is down for an hour, / so its offset waits at three. / Nothing is lost.",
+  "cap": "Analytics is at offset 8. Email is down for an hour, so its offset waits at 3. Nothing is lost.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "When email returns, it reads on from three. / Receipts arrive late, but they arrive.",
+  "cap": "When email returns, it reads on from three. Receipts arrive late, but they arrive.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A new search index starts at offset zero, / and replays the whole history.",
+  "cap": "A new search index starts at offset zero, and replays the whole history.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Order holds within a partition. / Key events by order I D, / and each order's events stay in sequence.",
+  "cap": "Order holds within a partition. Key events by order ID, and each order's events stay in sequence.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "The outbox. / The order service saves an order, / then publishes order placed.",
+  "cap": "The outbox. The order service saves an order, then publishes OrderPlaced.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "If it crashes between the two, / the order exists, / but nobody ever hears about it.",
+  "cap": "If it crashes between the two, the order exists, but nobody ever hears about it.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Instead, write the event into an outbox table, / in the same transaction as the order. / Both commit, or neither does.",
+  "cap": "Instead, write the event into an outbox table, in the same transaction as the order. Both commit, or neither does.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A relay reads the outbox and publishes. / It may publish twice, / so consumers must be idempotent.",
+  "cap": "A relay reads the outbox and publishes. It may publish twice, so consumers must be idempotent.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Name events as facts in the past tense, / with a schema and a version, / and carry a correlation I D, so you can trace the flow.",
+  "cap": "Name events as past-tense facts, with a schema and a version, and carry a correlation ID so you can trace the flow.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / A queue gives each message to one worker; / a topic, every event to every subscription.",
+  "cap": "Recap. A queue gives each message to one worker; a topic, every event to every subscription.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Star is one word, / hash is zero or more, / and each subscriber gets one copy.",
+  "cap": "* is one word, # is zero or more, and each subscriber gets one copy.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "A log keeps events, / so consumers can catch up, or replay from zero.",
+  "cap": "A log keeps events, so consumers can catch up, or replay from zero.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "The outbox commits the event with the state. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "The outbox commits the event with the state. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

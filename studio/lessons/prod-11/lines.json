@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eleven. / Web sockets.",
+  "cap": "Lesson 11: WebSockets.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the open connection, / the handshake, / rooms across servers, / heartbeats, / and the alternatives.",
+  "cap": "In this lesson: the open connection, the handshake, rooms across servers, heartbeats, and the alternatives.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Web sockets. / For chat or live scores, the server must push.",
+  "cap": "WebSockets. For chat or live scores, the server must push.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The client asks to upgrade the H T T P connection. / The server answers one oh one, switching protocols.",
+  "cap": "The client asks to upgrade the HTTP connection. The server answers 101 Switching Protocols.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "One connection stays open, both ways. / A message fans out to every subscriber.",
+  "cap": "One connection stays open, both ways. A message fans out to every subscriber.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Pings detect dead connections. / Polling is simpler but wasteful; / server sent events push one way.",
+  "cap": "Pings detect dead connections. Polling is simpler but wasteful; Server-Sent Events push one way.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The handshake starts as an H T T P get, / with upgrade: web socket, / and a random key.",
+  "cap": "The handshake starts as an HTTP GET, with Upgrade: websocket and a random Sec-WebSocket-Key.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The server answers one oh one, switching protocols, / with an accept header built from that key.",
+  "cap": "The server answers 101 Switching Protocols, with a Sec-WebSocket-Accept header built from that key.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A plain request to a web socket only endpoint / gets four twenty six: upgrade required.",
+  "cap": "A plain request to a WebSocket-only endpoint gets 426 Upgrade Required.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Then small frames flow both ways on the same connection, / with no H T T P headers per message.",
+  "cap": "Then small frames flow both ways on the same TCP connection, with no HTTP headers per message.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Proxies must allow the upgrade and long idle times, / and a deploy must drain live connections.",
+  "cap": "Proxies must allow the upgrade and long idle times, and a deploy must drain live connections.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Rooms. / A room is just a set of connections.",
+  "cap": "Rooms. A room is just a set of connections.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Ana and Raj are on server A. / Li is on server B.",
+  "cap": "Ana and Raj are on server A. Li is on server B. All three are in room \"general\".",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Ana sends hi. / A delivers it to Raj, / but A only knows its own sockets, / so Li hears nothing.",
+  "cap": "Ana sends \"hi\". A delivers it to Raj, but A only knows its own sockets, so Li hears nothing.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The fix: publish to a shared pub sub channel, like Reddis. / Each server delivers to its own members. / Two others receive it; never the sender.",
+  "cap": "Fix: publish to a shared pub/sub channel (Redis). Each server delivers to its own members. 2 receive it; never the sender.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Heartbeats. / A laptop lid closes, and no goodbye arrives. / The socket looks open, but it's half open: dead.",
+  "cap": "Heartbeats. A laptop lid closes, and no goodbye arrives. The socket looks open, but it's half-open: dead.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "The server pings, say every ten seconds. / With a thirty second timeout, / a client last heard at zero is dead at thirty.",
+  "cap": "The server pings, say every 10 s. With a 30 s timeout, a client last heard at t = 0 is dead at t = 30.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "On each event, remove the dead first, from every room, / then act.",
+  "cap": "On each event, remove the dead first, from every room, then act.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Pings also keep idle proxies open. / Clients reconnect with backoff and jitter, then rejoin.",
+  "cap": "Pings also keep idle proxies open. Clients reconnect with backoff and jitter, then rejoin.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Only the server pushes, like a stock ticker? / Server sent events: / one way, plain H T T P, automatic reconnect.",
+  "cap": "Only the server pushes, like a stock ticker? Server-Sent Events: one way, plain HTTP, automatic reconnect.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Rare updates? Polling is fine. / Long polling is the simplest fallback.",
+  "cap": "Rare updates? Polling is fine. Long polling is the simplest fallback.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Both sides talk often? / Web sockets.",
+  "cap": "Both sides talk often: chat, games, live editing? WebSockets.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / An upgrade, a one oh one, / then frames both ways on one connection.",
+  "cap": "Recap. An Upgrade, a 101, then frames both ways on one connection.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Rooms span servers through a broker. / Heartbeats find the dead: remove them first.",
+  "cap": "Rooms span servers through a broker. Heartbeats find the dead: remove them first.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Push only? Server sent events. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Push only? Server-Sent Events. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

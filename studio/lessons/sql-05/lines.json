@@ -1,0 +1,122 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson five. / Insert.",
+  "cap": "Lesson 5: INSERT.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / adding a row, / looking ids up, / many rows at once, / and inserts that are safe to run twice.",
+  "cap": "In this lesson: adding a row, looking ids up, many rows at once, and inserts that are safe to run twice.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Insert. / Add new rows to a table.",
+  "cap": "INSERT. Add new rows to a table.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Insert into employees, / the values eight, Ivy, sales, eighty five.",
+  "cap": "INSERT INTO employees (id, name, dept_id, salary) VALUES (8, 'Ivy', 2, 85);",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A new row slides into the table. / Every column gets a value, or its default.",
+  "cap": "A new row slides into the table. Every column gets a value, or its default.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Always list the column names. / Then the insert won't break when the table changes.",
+  "cap": "Always list the column names. Then the INSERT won't break when the table changes.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Look ids up. / Kai joins Legal, but Legal's I D could change, / so never type the number.",
+  "cap": "Look ids up. Kai joins Legal, but Legal's id could change, so never type the number.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Inside values, a sub query in brackets, / select I D from departments where name is Legal, / returns one value: four.",
+  "cap": "Inside VALUES, (SELECT id FROM departments WHERE name = 'Legal') returns one value: 4.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Leave out the integer primary key, / and sequel lite assigns the next number, eight. / Returning I D hands it back, with no second query.",
+  "cap": "Leave out the INTEGER PRIMARY KEY and SQLite assigns the next number, 8. RETURNING id hands it back, with no second query.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "To check, join each employee to the department with the matching I D, / and keep the rows where the name is Legal.",
+  "cap": "To check: \u2026 FROM employees e JOIN departments d ON d.id = e.dept_id WHERE d.name = 'Legal'",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Many rows at once. / Outside a transaction, every insert is its own commit, / with its own flush to disk.",
+  "cap": "Many rows at once. Outside a transaction, every INSERT is its own commit, with its own flush to disk.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Wrap fifty thousand inserts in one transaction, / or send many rows in one values list, / and there is one flush. / Often a hundred times faster.",
+  "cap": "Wrap 50,000 INSERTs in one transaction, or send many rows in one VALUES list: one flush. Often 100\u00d7 faster.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Insert, select, inserts every row a query returns. / All three engineers copy into alumni, in one statement.",
+  "cap": "INSERT INTO alumni (id, name) SELECT id, name FROM employees WHERE dept_id = 1;",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Safe to run twice. / Email is unique, and that address is already there.",
+  "cap": "Safe to run twice. email is UNIQUE, and 'a@x.io' is already there.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A plain insert fails on the conflict. / On conflict, do nothing, / skips the row, with no error.",
+  "cap": "A plain INSERT fails on the conflict. ON CONFLICT (email) DO NOTHING skips the row, with no error.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Do update, set, changes the existing row instead. / Sequel lite also has insert or ignore.",
+  "cap": "ON CONFLICT (email) DO UPDATE SET name = excluded.name changes the existing row. SQLite also has INSERT OR IGNORE.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Run the script a second time, / and nothing changes.",
+  "cap": "Run the script a second time, and nothing changes.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / List your columns, / and look ids up with a sub query.",
+  "cap": "Recap. List your columns, and look ids up with a subquery.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Batch rows in one transaction or one values list, / and copy query results with insert, select.",
+  "cap": "Batch rows in one transaction or one VALUES list, and copy query results with INSERT \u2026 SELECT.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "On conflict makes a script safe to rerun. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "ON CONFLICT makes a script safe to rerun. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

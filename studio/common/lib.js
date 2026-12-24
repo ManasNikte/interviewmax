@@ -320,20 +320,23 @@ export const orbit = (center, r, h, ang) => V(center.x + Math.sin(ang) * r, cent
 // motion, ease-out curves, no overshoot. Opening = wordmark lockup; each concept = kinetic title (kicker types on, words
 // rise one by one, an accent rule draws); between concepts = a chapter card that slides across; ending = lockup again.
 const eo = (x) => 1 - (1 - clamp(x)) ** 3;
-export function run({ SC, TITLES, total = 20, endTitle = "", endSub = "", endFoot = "" }) {
+export const BRAND = "InterviewMax";
+export function run({ SC, TITLES, total = 20, endTitle = "", endSub = "", endFoot = "", openTitle = "", openSub = "" }) {
   let TL = null;
   const sceneOf = (t) => TL.scenes.find((s) => t >= s.start && t < s.end) || TL.scenes[TL.scenes.length - 1];
   const linesOf = (n) => TL.lines.filter((l) => l.scene === n);
   const LAST = SC.length - 1;
   SC.forEach((s) => { s.group.visible = false; scene.add(s.group); addEdges(s.group); });
-  const course = COURSE || endTitle;
+  const course = openTitle || COURSE || endTitle;
   // opening lockup
   const op = $("#open");
-  op.innerHTML = `<div class="ow">${course.split(" ").map((w) => `<span>${w}</span>`).join(" ")}</div><i class="orule"></i><div class="osub">A Learning Auto Pilot film</div>`;
+  op.innerHTML = `<div class="ow">${course.split(" ").map((w) => `<span>${w}</span>`).join(" ")}</div><i class="orule"></i><div class="osub">${openSub || BRAND}</div>`;
   const opW = [...op.querySelectorAll(".ow span")];
   // end card
-  $("#end").innerHTML = `<div class="h">${endTitle}</div><i class="erule"></i><div class="s">${endSub}</div><div class="tm">${endFoot || "Learning Auto Pilot · built by Manas Nikte"}</div>`;
+  $("#end").innerHTML = `<div class="h">${endTitle}</div><i class="erule"></i><div class="s">${endSub}</div><div class="tm">${endFoot || BRAND + " · built by Manas Nikte"}</div>`;
   const endKids = [...$("#end").children];
+  // watermark: always on, bottom-right, clear of the captions
+  $("#wm").innerHTML = `<i></i><b>${BRAND}</b><span>by Manas Nikte</span>`;
   // chapter card
   const wipe = $("#wipe");
   let titleN = -1, words = [];
@@ -345,7 +348,7 @@ export function run({ SC, TITLES, total = 20, endTitle = "", endSub = "", endFoo
     const lt = (i) => (i >= ls.length ? s.end : ls[i].start) - s.start;   // line i's start, seconds into the scene
     const le = (i) => (i >= ls.length ? s.end : ls[Math.max(0, i)].end) - s.start;
     SC.forEach((x, i) => { x.group.visible = i === n; });
-    SC[n].update(u, lt, { dur: s.end - s.start, le, n });
+    SC[n].update(u, lt, { dur: s.end - s.start, le, n, nl: ls.length });
     syncShadows(SC[n].group); syncEdges(SC[n].group); aimKey();
     composer.render();
     flushLabels();

@@ -4,38 +4,43 @@ GitHub draws these diagrams from the Mermaid source below.
 
 ## 1. How a course is made
 
-From a list of 20 concepts to a published course. Every arrow into **Publish** is a gate that must pass.
+From 20 lessons to a published course. Every lesson gets its own video; every arrow into **Publish** is a gate.
 
 ```mermaid
 flowchart LR
-  A[20 concepts in order] --> B[lines.py<br/>narration per scene]
-  A --> C[scenes.js<br/>one 3D scene per concept]
-  A --> D[build script<br/>lessons + problems JSON]
-  B --> E[Kokoro TTS am_michael<br/>voice.wav + timeline.json]
-  E --> F{Whisper check<br/>every line heard right?}
-  F -- garbled --> B
-  E --> G[stills.sh<br/>contact sheets]
-  C --> G
-  G --> H{Every scene readable?<br/>nothing cut off or overlapping}
-  H -- no --> C
-  F -- ok --> I[mix.py<br/>ambient pad, ducked]
-  H -- ok --> J[build.sh<br/>headless Chrome renders frames → ffmpeg 1080p]
-  I --> J
-  J --> K[web.sh<br/>720p web copy]
+  A[20 lessons in order] --> D[build script<br/>lessons + problems JSON]
   D --> L{validate<br/>schema + JS + Python + SQL solutions}
   L -- errors --> D
-  K --> M[build_catalog.py<br/>lessons cut from the film, posters, videos/]
-  L -- 0 errors --> N{e2e in Chrome<br/>pages + runners}
-  M --> N
+  D --> COV[coverage checklist per lesson<br/>key points, quiz whys, assignment, problem]
+  COV --> B[lines.py<br/>intro, 3–5 beats, recap]
+  COV --> C[scenes.js<br/>lessonRun: beat 1 = the kit's concept scene, beats 2..k new]
+  B --> E[Kokoro TTS am_michael<br/>voice.wav + timeline.json, 150–195 s]
+  E --> F{Whisper check<br/>every line heard right?}
+  F -- garbled --> B
+  E --> G[stills.sh + render.js previews]
+  C --> G
+  G --> H{Every beat readable?<br/>nothing cut off or overlapping}
+  H -- no --> C
+  F -- ok --> R[READY.txt]
+  H -- ok --> R
+  R --> Q[render queue: lesson_build.sh<br/>mix, render 1080p30 → player/lessons/id.mp4]
+  Q --> K[build_catalog.py<br/>duration, chapters, transcript, poster, videos/lessons/]
+  K --> UP[gh release upload lessons-v3]
+  L -- 0 errors --> N{e2e in Chrome<br/>profiles, pages, videos, runners}
+  K --> N
   N -- pass --> P[Publish]
+  UP --> P
 ```
 
 ## 2. One lesson, as the learner sees it
 
 ```mermaid
 flowchart TD
-  S([Open lesson]) --> V[1 · Watch the film scene]
-  V -->|80% watched or marked| Q[2 · Exercises: 4 questions]
+  S([Open lesson]) --> HV{Video finished?}
+  HV -- yes --> V[1 · Watch the lesson's video<br/>chapters per beat, transcript, resume]
+  HV -- not yet --> VS[1 · Video coming soon: key points<br/>mark as watched by hand]
+  V -->|80% of the video played, or marked| Q[2 · Exercises: 4 questions]
+  VS --> Q
   Q -->|any wrong| QW[Read why each answer is right] --> Q
   Q -->|all right| A[3 · Assignment: produce the deliverables, write the work, self-check the rubric]
   A -->|deliverables ticked + work written| C[4 · Code challenge]
@@ -73,7 +78,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-  P[Plan: start date, pace 5–20 lessons/week, study days] --> SEQ[Study order: DSA + SQL side by side, then APIs, system design, microservices]
+  P[Plan: start date, pace 5–20 lessons/week, study days] --> SEQ[Study order: DSA + SQL side by side, then APIs, system design, microservices, production, AI engineering]
   SEQ --> W[Weeks = order split by pace]
   W --> T{Today}
   T --> CW[This week's lessons on the dashboard + weekly goal ring]
@@ -85,22 +90,55 @@ flowchart TD
   P --> ICS[.ics file: repeating study sessions in your calendar]
 ```
 
-## 5. Where things live
+## 5. Who's learning
+
+One progress record is open at a time; switching closes it first, so two learners never mix.
+
+```mermaid
+flowchart TD
+  O([Open the site]) --> CFG{config.js has a Supabase URL + anon key?}
+  CFG -- no --> LP{A remembered profile?<br/>no PIN: this browser · PIN: this tab only}
+  LP -- yes --> OPEN1[open im.p.PROFILE-ID]
+  LP -- no --> WHO[Who's learning?<br/>pick, add, or manage profiles]
+  WHO -->|PIN set| PIN{PIN right?} -- no --> WHO
+  PIN -- yes --> OPEN1
+  WHO -->|no PIN| OPEN1
+  MIG[old lap.v1 record] -.first run.-> WHO
+  CFG -- yes --> SES{Signed in?}
+  SES -- no --> AUTH[Sign in / create account<br/>email + password or magic link]
+  AUTH --> SES
+  SES -- yes --> OPEN2[open cache im.u.USER-ID] --> SYNC[pull + merge, push changes<br/>app_state, lesson_progress, enrollments<br/>RLS: auth.uid = user_id]
+  OPEN1 --> APP[The app]
+  SYNC --> APP
+  APP -->|Switch profile| WHO
+  APP -->|Sign out: push, clear the cache| AUTH
+```
+
+## 6. Where things live
 
 ```mermaid
 flowchart LR
   subgraph Browser
     IDX[index.html] --> MAIN[main.js router]
-    MAIN --> VIEWS[views: home, courses, lesson, practice, planner, settings]
-    VIEWS --> STORE[(localStorage lap.v1<br/>single user)]
+    MAIN --> SESS[session.js<br/>profiles or accounts]
+    SESS --> STORE[(localStorage<br/>im.p.PROFILE-ID or im.u.USER-ID)]
+    MAIN --> VIEWS[views: home, courses, play all, lesson, practice, planner, settings]
+    VIEWS --> STORE
+    VIEWS --> PLAYER[player.js<br/>one lesson video]
     VIEWS --> RUN[runner.js → workers]
   end
   subgraph Static files
     CAT[content/catalog.json] --> MAIN
     LES[content/lessons/*.json] --> MAIN
     PRB[content/problems/*.json] --> MAIN
-    VID[videos/*.mp4] --> VIEWS
     POS[content/posters/*.jpg] --> VIEWS
+  end
+  subgraph GitHub release lessons-v3
+    VID[LESSON-ID.mp4] --> PLAYER
+  end
+  subgraph Supabase optional
+    AU[Auth] --> SESS
+    DB[(Postgres + RLS)] <--> SESS
   end
   subgraph CDNs
     CM[CodeMirror 5] --> VIEWS

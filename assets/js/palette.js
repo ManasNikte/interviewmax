@@ -3,6 +3,7 @@ import { esc, icon, reducedMotion } from "./ui.js";
 import { state, save, lessonDone, stepsDone } from "./store.js";
 import { COURSES, course, allLessons, allProblems, nextLesson } from "./data.js";
 import { firstOpenStep } from "./views/home.js";
+import { current, switchProfile, signOutNow } from "./session.js";
 
 const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^\w\s/.-]/g, "");
 // score: every query word must appear; prefix-of-title and word-start matches rank higher
@@ -21,7 +22,7 @@ function items() {
   const nx = nextLesson();
   const pages = [
     ["This week", "#/", "home", "dashboard home today"], ["All courses", "#/courses", "book", "catalogue"], ["Problems", "#/practice", "code", "practice leetcode"],
-    ["Weekly plan", "#/planner", "week", "schedule calendar ics pace"], ["Settings", "#/settings", "gear", "backup restore theme name"]];
+    ["Weekly plan", "#/planner", "week", "schedule calendar ics pace"], ["Settings", "#/settings", "gear", "backup restore theme name profile account progress"]];
   if (nx) out.push({ group: "Suggested", title: `Continue: ${nx.title}`, hint: `${course(nx.course).short}, lesson ${nx.n}`, href: `#/lesson/${nx.id}/${firstOpenStep(nx.id)}`, ic: "play", boost: 5 });
   for (const [t, href, ic, keys] of pages) out.push({ group: "Pages", title: t, href, ic, keys, boost: 4 });
   for (const c of COURSES) {
@@ -40,6 +41,9 @@ function items() {
     run: () => { S.profile.theme = t; save(); document.documentElement.dataset.theme = t; } });
   out.push(theme("light", "Use the light theme"), theme("dark", "Use the dark theme"), theme("system", "Match the system theme"));
   out.push({ group: "Actions", title: "Keyboard shortcuts", ic: "keyboard", keys: "help keys ?", run: () => import("./main.js").then((m) => m.shortcutsHelp()) });
+  out.push(current()?.kind === "cloud"
+    ? { group: "Actions", title: "Sign out", ic: "logout", keys: "log out account user", run: () => signOutNow() }
+    : { group: "Actions", title: "Switch profile", ic: "users", keys: "profile user who learner change", run: () => switchProfile() });
   out.push({ group: "Actions", title: "Download a backup of my progress", ic: "download", keys: "export json", href: "#/settings" });
   return out;
 }

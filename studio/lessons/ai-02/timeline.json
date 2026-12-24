@@ -1,0 +1,218 @@
+{
+ "total": 194.21,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.692
+  },
+  {
+   "n": 1,
+   "start": 15.692,
+   "end": 55.814
+  },
+  {
+   "n": 2,
+   "start": 55.814,
+   "end": 81.867
+  },
+  {
+   "n": 3,
+   "start": 81.867,
+   "end": 112.215
+  },
+  {
+   "n": 4,
+   "start": 112.215,
+   "end": 138.939
+  },
+  {
+   "n": 5,
+   "start": 138.939,
+   "end": 167.186
+  },
+  {
+   "n": 6,
+   "start": 167.186,
+   "end": 194.21
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson two. / Sampling.",
+   "cap": "Lesson 2: Sampling.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.482
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / picking the next token, / softmax by hand, / temperature, / top k and top p, / and stops and settings.",
+   "cap": "In this lesson: picking the next token, softmax by hand, temperature, top-k and top-p, and stops and settings.",
+   "hold": 0,
+   "start": 5.032,
+   "end": 13.992
+  },
+  {
+   "scene": 1,
+   "say": "Sampling. / For the next token, the model gives every token in its vocabulary a score, / called a logit.",
+   "cap": "Sampling. For the next token, the model gives every token in its vocabulary a score, called a logit.",
+   "hold": 0.5,
+   "start": 16.992,
+   "end": 24.578
+  },
+  {
+   "scene": 1,
+   "say": "Softmax turns the scores into probabilities. / After, the cat sat on the: / mat, fifty four percent. / Sofa, twenty four.",
+   "cap": "Softmax turns the scores into probabilities. After \"the cat sat on the\": mat 54%, sofa 24%.",
+   "hold": 0.5,
+   "start": 25.628,
+   "end": 33.826
+  },
+  {
+   "scene": 1,
+   "say": "Temperature reshapes them. / Low makes the top choice dominate. / High flattens the odds.",
+   "cap": "Temperature reshapes them. Low makes the top choice dominate. High flattens the odds.",
+   "hold": 1.5,
+   "start": 34.876,
+   "end": 40.637
+  },
+  {
+   "scene": 1,
+   "say": "Top p keeps the smallest set that adds up to, say, ninety percent, / then draws one, weighted by probability. / So the same prompt can give different answers.",
+   "cap": "Top-p keeps the smallest set that adds up to, say, 90%, then draws one, weighted by probability. So the same prompt can give different answers.",
+   "hold": 1,
+   "start": 42.687,
+   "end": 53.114
+  },
+  {
+   "scene": 2,
+   "say": "Softmax by hand. / Take logits two and one.",
+   "cap": "Softmax by hand. Take logits 2 and 1.",
+   "hold": 0,
+   "start": 57.114,
+   "end": 60.294
+  },
+  {
+   "scene": 2,
+   "say": "E to each: / about seven point four, and two point seven. / Divide by their sum: / seventy three, and twenty seven percent.",
+   "cap": "e to each: about 7.39 and 2.72. Divide by their sum: 73% and 27%.",
+   "hold": 1,
+   "start": 60.844,
+   "end": 69.308
+  },
+  {
+   "scene": 2,
+   "say": "In code, subtract the max first: / zero and minus one. / Same answer, / but a logit of a thousand can't overflow.",
+   "cap": "In code, subtract the max first: [0, \u22121]. Same answer, but a logit of 1,000 can't overflow.",
+   "hold": 1,
+   "start": 70.858,
+   "end": 79.167
+  },
+  {
+   "scene": 3,
+   "say": "Temperature divides the logits. / At zero point five, / two and one become four and two: / the top token goes from seventy three to eighty eight percent.",
+   "cap": "Temperature divides the logits. At T = 0.5, [2, 1] \u2192 [4, 2]: the top token goes from 73% to 88%.",
+   "hold": 0.5,
+   "start": 83.167,
+   "end": 93.455
+  },
+  {
+   "scene": 3,
+   "say": "At two, / the odds flatten: / sixty two, thirty eight.",
+   "cap": "At T = 2, the odds flatten: 62% / 38%.",
+   "hold": 0.5,
+   "start": 94.505,
+   "end": 98.564
+  },
+  {
+   "scene": 3,
+   "say": "At zero, it's greedy: / the largest logit, / lowest index on a tie.",
+   "cap": "At T = 0, it's greedy: the largest logit (argmax), lowest index on a tie.",
+   "hold": 0.5,
+   "start": 99.614,
+   "end": 104.62
+  },
+  {
+   "scene": 3,
+   "say": "Even then, / hosted models can vary slightly between runs.",
+   "cap": "Even then, hosted models can vary slightly between runs (batching, floating point).",
+   "hold": 0.5,
+   "start": 105.67,
+   "end": 110.015
+  },
+  {
+   "scene": 4,
+   "say": "Top k keeps a fixed number. / With k equals two, / a sure model keeps junk, / and an unsure one loses options.",
+   "cap": "Top-k keeps a fixed number. With k = 2, a sure model keeps junk, and an unsure one loses options.",
+   "hold": 0.5,
+   "start": 113.515,
+   "end": 121.339
+  },
+  {
+   "scene": 4,
+   "say": "Top p keeps the smallest set that reaches p. / At zero point nine: / one token when sure, / four when unsure.",
+   "cap": "Top-p keeps the smallest set that reaches p. At 0.9: 1 token when sure, 4 when unsure.",
+   "hold": 1,
+   "start": 122.389,
+   "end": 130.11
+  },
+  {
+   "scene": 4,
+   "say": "Sort, / add until you reach p, / then divide by the kept sum.",
+   "cap": "Sort, add until you reach p (keep the token that crosses it), then divide by the kept sum.",
+   "hold": 1,
+   "start": 131.66,
+   "end": 136.239
+  },
+  {
+   "scene": 5,
+   "say": "Stops and settings. / A reply cut off mid sentence? / The finish reason says length: / it hit max tokens.",
+   "cap": "Stops and settings. A reply cut off mid-sentence? The finish reason says \"length\": it hit max_tokens.",
+   "hold": 0.5,
+   "start": 140.239,
+   "end": 147.446
+  },
+  {
+   "scene": 5,
+   "say": "A stop sequence ends it early, / at a chosen string.",
+   "cap": "A stop sequence ends it early, at a chosen string.",
+   "hold": 0.5,
+   "start": 148.496,
+   "end": 152.034
+  },
+  {
+   "scene": 5,
+   "say": "Extraction and sequel: / temperature near zero, and validate. / Support replies: low. / Taglines: higher. / The more a wrong token costs, / the less randomness.",
+   "cap": "SQL and extraction: T near 0, then validate. Support: low. Taglines: higher. Costlier wrong tokens \u2192 less randomness.",
+   "hold": 1,
+   "start": 153.084,
+   "end": 164.486
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Softmax: / subtract the max, / exponentiate, / divide by the sum.",
+   "cap": "Recap. Softmax: subtract the max, exponentiate, divide by the sum.",
+   "hold": 0,
+   "start": 168.486,
+   "end": 175.088
+  },
+  {
+   "scene": 6,
+   "say": "Temperature divides the logits. / Top p keeps the smallest set that reaches p.",
+   "cap": "Temperature divides the logits. Top-p keeps the smallest set that reaches p.",
+   "hold": 0,
+   "start": 175.638,
+   "end": 181.046
+  },
+  {
+   "scene": 6,
+   "say": "Cut off means max tokens. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Cut off means max_tokens. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 181.596,
+   "end": 187.71
+  }
+ ]
+}

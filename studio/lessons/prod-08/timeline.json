@@ -1,0 +1,229 @@
+{
+ "total": 185.568,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.71
+  },
+  {
+   "n": 1,
+   "start": 15.71,
+   "end": 45.812
+  },
+  {
+   "n": 2,
+   "start": 45.812,
+   "end": 85.123
+  },
+  {
+   "n": 3,
+   "start": 85.123,
+   "end": 121.384
+  },
+  {
+   "n": 4,
+   "start": 121.384,
+   "end": 156.951
+  },
+  {
+   "n": 5,
+   "start": 156.951,
+   "end": 185.568
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eight. / Caching in practice.",
+   "cap": "Lesson 8: Caching in practice.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.995
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / cache aside, / freshness and eviction, traced, / delete, don't update, / and stampedes.",
+   "cap": "In this lesson: cache-aside, freshness and eviction traced, delete don't update, and stampedes.",
+   "hold": 1,
+   "start": 5.545,
+   "end": 13.01
+  },
+  {
+   "scene": 1,
+   "say": "Caching in practice. / Cache aside: / the app checks the cache first.",
+   "cap": "Caching in practice. Cache-aside: the app checks the cache first.",
+   "hold": 0,
+   "start": 17.01,
+   "end": 21.657
+  },
+  {
+   "scene": 1,
+   "say": "On a miss, read the database, / and store the result with a time to live, / say five minutes.",
+   "cap": "On a miss, read the database, and store the result with a time to live, say 5 minutes.",
+   "hold": 0.5,
+   "start": 22.207,
+   "end": 28.284
+  },
+  {
+   "scene": 1,
+   "say": "Use clear keys, like user, forty two, profile. / When the data changes, delete the key.",
+   "cap": "Use clear keys, like user:42:profile. When the data changes, delete the key.",
+   "hold": 0.5,
+   "start": 29.334,
+   "end": 35.238
+  },
+  {
+   "scene": 1,
+   "say": "When a hot key expires, / every request hits the database. / Let one rebuild it, under a lock.",
+   "cap": "When a hot key expires, every request hits the database. Let one rebuild it, under a lock.",
+   "hold": 1.5,
+   "start": 36.288,
+   "end": 42.612
+  },
+  {
+   "scene": 2,
+   "say": "Freshness and eviction, traced. / Capacity two, / time to live sixty seconds.",
+   "cap": "Freshness and eviction, traced. Capacity 2, TTL 60 seconds.",
+   "hold": 0,
+   "start": 47.112,
+   "end": 52.376
+  },
+  {
+   "scene": 2,
+   "say": "Read user one at zero: a miss, so load and fill. / At ten: a hit. / At sixty, it's expired: / sixty is not under sixty.",
+   "cap": "read user:1 at 0: miss, load and fill. At 10: hit. At 60 it's expired: 60 \u2212 0 is not < 60. Miss.",
+   "hold": 1,
+   "start": 52.926,
+   "end": 62.23
+  },
+  {
+   "scene": 2,
+   "say": "When the cache is full, / evict the least recently used key. / Every hit or fill makes a key the newest.",
+   "cap": "When the cache is full, evict the least recently used key. Every hit or fill makes a key the newest.",
+   "hold": 0.5,
+   "start": 63.78,
+   "end": 70.318
+  },
+  {
+   "scene": 2,
+   "say": "Read a, then b, then a again. / Now c arrives, / and b, the least recently used, is evicted.",
+   "cap": "Read a, then b, then a again. Now c arrives, and b, the least recently used, is evicted.",
+   "hold": 1,
+   "start": 71.368,
+   "end": 78.089
+  },
+  {
+   "scene": 2,
+   "say": "And keys missing from the database are not cached.",
+   "cap": "And keys missing from the database are not cached.",
+   "hold": 0.5,
+   "start": 79.639,
+   "end": 82.923
+  },
+  {
+   "scene": 3,
+   "say": "Delete, don't update. / Two writers save a price: / first ten dollars, then twelve.",
+   "cap": "Delete, don't update. Two writers save a price: first $10, then $12.",
+   "hold": 0.5,
+   "start": 86.423,
+   "end": 91.906
+  },
+  {
+   "scene": 3,
+   "say": "If each also writes the cache, / the slower one can land last, / and the cache keeps ten.",
+   "cap": "If each also writes the cache, the slower one can land last, and the cache keeps $10.",
+   "hold": 1,
+   "start": 92.956,
+   "end": 98.724
+  },
+  {
+   "scene": 3,
+   "say": "Delete the key instead. / The next read loads twelve from the database.",
+   "cap": "Delete the key instead. The next read loads $12 from the database.",
+   "hold": 0.5,
+   "start": 100.274,
+   "end": 104.892
+  },
+  {
+   "scene": 3,
+   "say": "And put every input in the key. / A homepage cached as home / shows euros to a user who pays in dollars.",
+   "cap": "Put every input in the key. A homepage cached as \"home\" shows euros to a user who pays in dollars.",
+   "hold": 0.5,
+   "start": 105.942,
+   "end": 112.898
+  },
+  {
+   "scene": 3,
+   "say": "Use service, entity, version, and I D, / plus locale, currency, or page.",
+   "cap": "Use service:entity:version:id, plus locale, currency or page: shop:home:v3:usd.",
+   "hold": 0.5,
+   "start": 113.948,
+   "end": 119.184
+  },
+  {
+   "scene": 4,
+   "say": "Stampedes. / A hot key expires, / and five thousand requests miss, / all at the same moment.",
+   "cap": "Stampedes. A hot key expires, and 5,000 requests miss at the same moment.",
+   "hold": 0.5,
+   "start": 122.684,
+   "end": 129.288
+  },
+  {
+   "scene": 4,
+   "say": "Let one request rebuild it. / The rest wait for it, / or get the stale value. / Or refresh hot keys before they expire.",
+   "cap": "Let one request rebuild it; the rest wait, or get the stale value. Or refresh hot keys before they expire.",
+   "hold": 1,
+   "start": 130.338,
+   "end": 138.245
+  },
+  {
+   "scene": 4,
+   "say": "Keys warmed together expire together. / Add random jitter: / five minutes, plus up to thirty seconds.",
+   "cap": "Keys warmed together expire together. Add random jitter: 5 minutes, plus up to 30 seconds.",
+   "hold": 1,
+   "start": 139.795,
+   "end": 146.395
+  },
+  {
+   "scene": 4,
+   "say": "And measure the hit ratio. / Cache what's read often, / costly to compute, / and fine slightly stale.",
+   "cap": "Measure the hit ratio. Cache what's read often, costly to compute, and fine slightly stale.",
+   "hold": 0.5,
+   "start": 147.945,
+   "end": 154.751
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Cache aside: / check, miss, load, and fill with a time to live.",
+   "cap": "Recap. Cache-aside: check, miss, load, and fill with a TTL.",
+   "hold": 0,
+   "start": 158.251,
+   "end": 163.622
+  },
+  {
+   "scene": 5,
+   "say": "On write, delete the key. / Put every input in the key.",
+   "cap": "On write, delete the key. Put every input in the key.",
+   "hold": 0,
+   "start": 164.172,
+   "end": 167.747
+  },
+  {
+   "scene": 5,
+   "say": "Evict the least recently used, / and stop stampedes with one rebuilder, / and jittered expiry.",
+   "cap": "Evict the least recently used, and stop stampedes with one rebuilder, and jittered expiry.",
+   "hold": 0,
+   "start": 168.297,
+   "end": 174.486
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 175.036,
+   "end": 179.068
+  }
+ ]
+}

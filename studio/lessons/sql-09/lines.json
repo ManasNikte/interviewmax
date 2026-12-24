@@ -1,0 +1,128 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson nine. / Constraints.",
+  "cap": "Lesson 9: Constraints.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / rules at the door, / check and null, / unique and pairs, / the signup race, / and keys in sequel lite.",
+  "cap": "In this lesson: rules at the door, CHECK and NULL, UNIQUE and pairs, the signup race, and keys in SQLite.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Constraints. / Rules the database enforces for you.",
+  "cap": "Constraints. Rules the database enforces for you.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Primary key: / every row has a unique, non empty I D.",
+  "cap": "PRIMARY KEY: every row has a unique, non-empty id.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Foreign key: / department I D must point at a real department. / Unique, not null, and check guard single values.",
+  "cap": "FOREIGN KEY: dept_id must point at a real department. UNIQUE, NOT NULL and CHECK guard single values.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "A bad row is rejected at the door, / so bad data never gets in.",
+  "cap": "A bad row is rejected at the door, so bad data never gets in.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Check and null. / Level must be between one and five.",
+  "cap": "CHECK and NULL: level INTEGER CHECK (level BETWEEN 1 AND 5)",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Level seven makes the check false, / so the row is rejected.",
+  "cap": "level = 7 makes the CHECK false, so the row is rejected.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "But a null level makes the check null, not false, / and a check only fails on false. / The row gets in.",
+  "cap": "But level NULL makes the CHECK NULL, not FALSE, and a CHECK only fails on FALSE. The row gets in.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Pair check with not null, / when the value is required.",
+  "cap": "Pair CHECK with NOT NULL when the value is required.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Unique, and pairs. / A unique column accepts many nulls, / because null never equals null.",
+  "cap": "UNIQUE, and pairs. A UNIQUE column accepts many NULLs, because NULL never equals NULL.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Unique of employee I D and skill guards the pair. / Employee two can list sequel and python, / but not sequel twice.",
+  "cap": "UNIQUE (employee_id, skill) guards the pair: employee 2 can list sql and python, but not sql twice.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Insert or ignore loads the raw rows, / and quietly skips each one that breaks a rule.",
+  "cap": "INSERT OR IGNORE loads the raw rows, and quietly skips each one that breaks a rule.",
+  "hold": 2.5
+ },
+ {
+  "scene": 4,
+  "say": "The signup race. / Two requests ask, does this email exist? / Both are told no.",
+  "cap": "The signup race. Two requests ask: does this email exist? Both are told no.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Both insert, / and the app's check lets a duplicate through.",
+  "cap": "Both insert, and the app's check lets a duplicate through.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "A unique constraint is checked inside the write itself, / so the second insert fails. / It costs one index, / almost always worth it.",
+  "cap": "A UNIQUE constraint is checked inside the write itself, so the second INSERT fails. It costs one index, almost always worth it.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Keys in sequel lite. / Only an integer primary key is guaranteed not null. / For any other key type, add not null yourself.",
+  "cap": "Keys in SQLite. Only INTEGER PRIMARY KEY is guaranteed NOT NULL. For any other key type, add NOT NULL yourself.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "And foreign keys are enforced only after pragma foreign keys on. / Then department nine is rejected: / no such department.",
+  "cap": "And FOREIGN KEYs are enforced only after PRAGMA foreign_keys = ON. Then dept_id 9 is rejected: no such department.",
+  "hold": 1.5
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / A check passes on null, so pair it with not null. / Unique allows many nulls, and can guard a pair.",
+  "cap": "Recap. A CHECK passes on NULL, so pair it with NOT NULL. UNIQUE allows many NULLs, and can guard a pair.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Only a unique constraint stops the signup race.",
+  "cap": "Only a UNIQUE constraint stops the signup race.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "In sequel lite, add not null to keys, and turn foreign keys on. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "In SQLite, add NOT NULL to keys, and turn foreign keys on. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

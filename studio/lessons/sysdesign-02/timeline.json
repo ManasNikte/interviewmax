@@ -1,0 +1,234 @@
+{
+ "total": 190.302,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.152
+  },
+  {
+   "n": 1,
+   "start": 15.152,
+   "end": 40.808
+  },
+  {
+   "n": 2,
+   "start": 40.808,
+   "end": 65.297
+  },
+  {
+   "n": 3,
+   "start": 65.297,
+   "end": 97.016
+  },
+  {
+   "n": 4,
+   "start": 97.016,
+   "end": 129.578
+  },
+  {
+   "n": 5,
+   "start": 129.578,
+   "end": 164.092
+  },
+  {
+   "n": 6,
+   "start": 164.092,
+   "end": 190.302
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson two. / Load balancing.",
+   "cap": "Lesson 2: Load balancing.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.789
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / uneven requests, / the balancer in code, / layer four versus seven, / and health checks.",
+   "cap": "In this lesson: uneven requests, the balancer in code, layer 4 vs layer 7, and health checks.",
+   "hold": 0.5,
+   "start": 5.339,
+   "end": 12.952
+  },
+  {
+   "scene": 1,
+   "say": "Load balancing. / One address in front, many servers behind.",
+   "cap": "Load balancing. One address in front, many servers behind.",
+   "hold": 0,
+   "start": 16.452,
+   "end": 20.868
+  },
+  {
+   "scene": 1,
+   "say": "Round robin hands requests out in turn. / Least connections picks the server doing the least.",
+   "cap": "Round robin hands requests out in turn. Least connections picks the server doing the least.",
+   "hold": 1,
+   "start": 21.418,
+   "end": 26.914
+  },
+  {
+   "scene": 1,
+   "say": "Consistent hashing sends the same user / to the same server every time.",
+   "cap": "Consistent hashing sends the same user to the same server every time.",
+   "hold": 1,
+   "start": 28.464,
+   "end": 33.144
+  },
+  {
+   "scene": 1,
+   "say": "But the balancer is now a single point of failure, / so run two.",
+   "cap": "But the balancer is now a single point of failure, so run two.",
+   "hold": 0,
+   "start": 34.694,
+   "end": 39.108
+  },
+  {
+   "scene": 2,
+   "say": "Uneven requests. / Most take five milliseconds; / a report export takes thirty seconds.",
+   "cap": "Uneven requests. Most take 5 ms; a report export takes 30 s.",
+   "hold": 0,
+   "start": 42.108,
+   "end": 47.985
+  },
+  {
+   "scene": 2,
+   "say": "Round robin assumes equal work, / so A keeps getting its turn / while stuck on three exports.",
+   "cap": "Round robin assumes equal work, so A keeps getting its turn while stuck on three exports.",
+   "hold": 0.5,
+   "start": 48.535,
+   "end": 54.544
+  },
+  {
+   "scene": 2,
+   "say": "Least connections sends work to the server with the fewest open connections, / so A is skipped until it frees up.",
+   "cap": "Least connections sends work to the server with the fewest open connections, so A is skipped until it frees up.",
+   "hold": 1,
+   "start": 55.594,
+   "end": 62.597
+  },
+  {
+   "scene": 3,
+   "say": "In code. / Round robin keeps a cursor: / pick returns a, b, c, / then a.",
+   "cap": "In code: round robin keeps a cursor. pick() returns a, b, c, then a.",
+   "hold": 0.5,
+   "start": 66.597,
+   "end": 72.436
+  },
+  {
+   "scene": 3,
+   "say": "If b is down, / walk from the cursor to the first healthy server, / and put the cursor just after it.",
+   "cap": "If b is down, walk from the cursor to the first healthy server, and put the cursor just after it.",
+   "hold": 0.5,
+   "start": 73.486,
+   "end": 80.062
+  },
+  {
+   "scene": 3,
+   "say": "Least connections keeps counts. / Pick adds one. / Release subtracts one, / never below zero.",
+   "cap": "Least connections keeps counts. pick() adds 1; release() subtracts 1, never below 0.",
+   "hold": 0.5,
+   "start": 81.112,
+   "end": 87.722
+  },
+  {
+   "scene": 3,
+   "say": "Choose the fewest; / ties go to the first in the list. / Nothing healthy? / Return null.",
+   "cap": "Choose the fewest; ties go to the first in the list. Nothing healthy? Return null.",
+   "hold": 0.5,
+   "start": 88.772,
+   "end": 94.816
+  },
+  {
+   "scene": 4,
+   "say": "Layer four versus layer seven. / Layer four sees only I P and port: / fast, but blind to content.",
+   "cap": "Layer 4 vs layer 7. Layer 4 sees only IP and port: fast, but blind to content.",
+   "hold": 0.5,
+   "start": 98.316,
+   "end": 105.221
+  },
+  {
+   "scene": 4,
+   "say": "Layer seven reads the H T T P request. / Slash A P I goes to one pool, / slash static to another.",
+   "cap": "Layer 7 reads the HTTP request: /api/* goes to one pool, /static/* to another.",
+   "hold": 0.5,
+   "start": 106.271,
+   "end": 113.643
+  },
+  {
+   "scene": 4,
+   "say": "It can end T L S, / and retry a failed request elsewhere.",
+   "cap": "It can terminate TLS, and retry a failed request on another server.",
+   "hold": 1,
+   "start": 114.693,
+   "end": 118.916
+  },
+  {
+   "scene": 4,
+   "say": "A sticky session pins a user to one server. / It trades even load for affinity: / prefer stateless servers.",
+   "cap": "A sticky session pins a user to one server. It trades even load for affinity: prefer stateless servers.",
+   "hold": 0.5,
+   "start": 120.466,
+   "end": 127.378
+  },
+  {
+   "scene": 5,
+   "say": "Health checks: / slash health every five seconds. / Three failures, and the server is out: / about fifteen seconds to notice.",
+   "cap": "Health checks: GET /health every 5 s. 3 failures and the server is out: 5 s \u00d7 3 \u2248 15 s to notice.",
+   "hold": 0.5,
+   "start": 130.878,
+   "end": 138.895
+  },
+  {
+   "scene": 5,
+   "say": "Its in-flight requests finish or time out. / A blind retry can charge a payment twice, / unless it has an idempotency key.",
+   "cap": "In-flight requests finish or time out. Retried blindly, a payment charges twice, unless it has an idempotency key.",
+   "hold": 0.5,
+   "start": 139.945,
+   "end": 148.008
+  },
+  {
+   "scene": 5,
+   "say": "Deploys drain: / no new traffic, / let requests finish, / then update.",
+   "cap": "Deploys drain: no new traffic, let requests finish, then update.",
+   "hold": 1,
+   "start": 149.058,
+   "end": 154.629
+  },
+  {
+   "scene": 5,
+   "say": "And run a standby balancer / that takes over a floating I P, / or use a managed one.",
+   "cap": "And run a standby balancer that takes over a floating IP, or use a managed one.",
+   "hold": 0.5,
+   "start": 156.179,
+   "end": 161.892
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Round robin for even work, / least connections for uneven work.",
+   "cap": "Recap. Round robin for even work, least connections for uneven work.",
+   "hold": 0,
+   "start": 165.392,
+   "end": 170.687
+  },
+  {
+   "scene": 6,
+   "say": "Layer seven routes by path. / Health checks remove servers; / drain before deploys.",
+   "cap": "Layer 7 routes by path. Health checks remove servers; drain before deploys.",
+   "hold": 0,
+   "start": 171.237,
+   "end": 176.939
+  },
+  {
+   "scene": 6,
+   "say": "Never retry a payment blindly. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Never retry a payment blindly. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 177.489,
+   "end": 183.802
+  }
+ ]
+}

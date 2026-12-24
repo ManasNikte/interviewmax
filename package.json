@@ -1,12 +1,13 @@
 {
-  "name": "learning-auto-pilot",
-  "version": "1.0.0",
+  "name": "interviewmax",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Learning Auto Pilot: a single-user course platform with narrated 3D films, exercises, assignments and a LeetCode-style code editor.",
+  "description": "InterviewMax: interview-grade engineering courses with a narrated 3D video per lesson, exercises, assignments, a LeetCode-style code editor and local profiles or accounts.",
   "scripts": {
     "validate": "node tools/validate.mjs && python3 tools/validate.py",
     "serve": "python3 tools/serve.py 8080",
-    "e2e": "node tools/e2e.mjs"
+    "e2e": "node tools/e2e.mjs && node tools/e2e-accounts.mjs",
+    "catalog": "python3 tools/build_catalog.py"
   }
 }

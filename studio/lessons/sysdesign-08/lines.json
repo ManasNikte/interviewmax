@@ -1,0 +1,128 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eight. / Replication.",
+  "cap": "Lesson 8: Replication.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / synchronous versus asynchronous, / stale reads in code, / and failover without split brain.",
+  "cap": "In this lesson: sync vs async replication, stale reads in code, and failover without split brain.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Replication. / Keep copies of the data on several machines.",
+  "cap": "Replication. Keep copies of the data on several machines.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Writes go to the leader. / Followers copy them, and serve the reads.",
+  "cap": "Writes go to the leader. Followers copy them, and serve the reads.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "If the leader dies, / a follower takes over.",
+  "cap": "If the leader dies, a follower takes over.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "The cost: / replication lag. / Read from a follower too soon, and you get old data.",
+  "cap": "The cost: replication lag. Read from a follower too soon, and you get old data.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Asynchronous replication: / the leader says O K at once, / and ships the change a moment later.",
+  "cap": "Async replication: the leader says OK at once, and ships the change a moment later.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "If it crashes first, / the new leader never got that write. / A write the client was told succeeded / is gone.",
+  "cap": "If it crashes first, the new leader never got that write. A write the client was told succeeded is gone.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Synchronous, or semi synchronous: / wait until at least one follower has it. / Now the write survives a crash.",
+  "cap": "Sync, or semi-sync: wait until at least one follower has it. Now the write survives a crash.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The price is latency. / With a follower eighty milliseconds away, round trip, / every write is eighty milliseconds slower.",
+  "cap": "The price is latency. With a follower 80 ms away (round trip), every write is 80 ms slower.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Stale reads, in code. / X is one at time zero, / and two at time ten. / Replica one lags five.",
+  "cap": "Stale reads, in code. x = 1 at t = 0, and x = 2 at t = 10. Replica r1 lags 5.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A node has a write once its time plus the lag is at most the read time. / At twelve, the write at ten arrives at fifteen: / not yet. / So r one says one.",
+  "cap": "A node has a write once t_write + lag \u2264 t_read. At 12, the write at 10 arrives at 15: not yet. So r1 says 1.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The primary says two, / so the read is stale. / At fifteen, both say two.",
+  "cap": "The primary says 2, so the read is stale. At 15, both say 2.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The primary is just a node with lag zero. / And to show users their own edits, / send their reads to the leader for a while after they write.",
+  "cap": "The primary is a node with lag 0. To show users their own edits, read from the leader for a while after they write.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Failover. / The leader stops answering, / and the followers elect a new one by majority vote.",
+  "cap": "Failover. The leader stops answering, and the followers elect a new one by majority vote.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Then the old leader wakes up, / still thinking it's in charge. / Two leaders: / split brain.",
+  "cap": "Then the old leader wakes up, still thinking it's in charge. Two leaders: split brain.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Fencing stops it. / Each new leader gets a higher token. / Storage rejects writes with an old token.",
+  "cap": "Fencing stops it. Each new leader gets a higher token. Storage rejects writes with an old token.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Multi leader and leaderless setups accept writes in many places, / and must resolve conflicts. / Either way, promise two numbers: / R P O, the data you may lose, / and R T O, how long recovery takes.",
+  "cap": "Multi-leader and leaderless setups must resolve conflicts. Promise RPO (data you may lose) and RTO (time to recover).",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Asynchronous is fast, / but a failover can lose acknowledged writes. / Synchronous waits for a copy.",
+  "cap": "Recap. Async is fast, but a failover can lose acknowledged writes. Sync waits for a copy.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "A replica has a write once time plus lag reaches the read; / route a user's reads to the leader after they write.",
+  "cap": "A replica has a write once t + lag \u2264 read time; route a user's reads to the leader after they write.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Elect by majority, and fence the old leader. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Elect by majority, and fence the old leader. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

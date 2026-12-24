@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson ten. / Retries, timeouts and backoff.",
+  "cap": "Lesson 10: Retries, timeouts, backoff.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / when to retry, / capped backoff with full jitter, / retry storms, / and idempotency keys.",
+  "cap": "In this lesson: when to retry, capped backoff with full jitter, retry storms, and idempotency keys.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Retries, timeouts and backoff. / Networks fail briefly, so retry, but carefully.",
+  "cap": "Retries, timeouts and backoff. Networks fail briefly, so retry, but carefully.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Always set a timeout. / A call that never returns ties up threads forever.",
+  "cap": "Always set a timeout. A call that never returns ties up threads forever.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Back off exponentially: / wait one, two, four, eight, / plus random jitter so clients don't retry in lockstep.",
+  "cap": "Back off exponentially: wait 1, 2, 4, 8, plus random jitter so clients don't retry in lockstep.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Only retry idempotent calls. / Retrying a payment could charge twice.",
+  "cap": "Only retry idempotent calls. Retrying a payment could charge twice.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Capped backoff with full jitter. / Base one hundred milliseconds, factor two, cap one thousand.",
+  "cap": "Capped backoff with full jitter. base = 100 ms, factor = 2, cap = 1000 ms.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The ceilings: / one hundred, two hundred, four hundred, eight hundred, / then sixteen hundred, capped to one thousand.",
+  "cap": "Ceilings: 100, 200, 400, 800, then 1600, capped to 1000.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Full jitter waits a random fraction of each ceiling. / With fractions a half, a quarter, one, a tenth and nine tenths, / the waits are fifty, fifty, four hundred, eighty and nine hundred.",
+  "cap": "Full jitter: wait = ceiling \u00d7 random fraction. Fractions 0.5, 0.25, 1, 0.1, 0.9 \u2192 waits 50, 50, 400, 80, 900.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Cap first, then apply the jitter.",
+  "cap": "Cap first, then apply the jitter.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A retry budget ends the schedule. / With one thousand milliseconds to spend, / the nine hundred doesn't fit, / so you stop after eighty.",
+  "cap": "Budget 1000 ms: 50 + 50 + 400 + 80 = 580; adding 900 would exceed it, so you stop after 80.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Retry storms. / Three services in a chain, / each making up to four attempts.",
+  "cap": "Retry storms. Three services in a chain, each making up to four attempts.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Attempts multiply: / four, times four, times four. / One user request can become sixty four calls on the deepest service.",
+  "cap": "Attempts multiply: 4 \u00d7 4 \u00d7 4. One user request can become 64 calls on the deepest service.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "So retry at one layer only, / and keep retries under a budget, / say ten percent of requests.",
+  "cap": "So retry at one layer only, and keep retries under a budget, say 10% of requests.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A four two nine, or five oh three, with retry after thirty, / means wait at least thirty seconds: / the server is shedding load.",
+  "cap": "A 429 or 503 with Retry-After: 30 means wait at least 30 seconds: the server is shedding load.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Safe to retry? / Get slash orders slash forty two is idempotent: / repeating it changes nothing.",
+  "cap": "Safe to retry? GET /orders/42 is idempotent: repeating it changes nothing.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Post slash charge is not. / If the response is lost and you retry, / the customer pays twice.",
+  "cap": "POST /charge is not. If the response is lost and you retry, the customer pays twice.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "So send an idempotency key. / The provider stores it with the result, / and a retry with the same key gets the same answer.",
+  "cap": "So send an idempotency key. The provider stores it with the result, and a retry with the same key gets the same answer.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Give each attempt a timeout, / and the whole operation a deadline / that bounds every attempt and wait.",
+  "cap": "Give each attempt a timeout, and the whole operation a deadline that bounds every attempt and wait.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Wait the capped ceiling times a jitter fraction, / and stop when the budget runs out.",
+  "cap": "Recap. Wait the capped ceiling times a jitter fraction, and stop when the budget runs out.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Retries multiply across layers: / retry in one place, and honour retry after.",
+  "cap": "Retries multiply across layers: retry in one place, and honour Retry-After.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Retry only idempotent calls, / or use idempotency keys.",
+  "cap": "Retry only idempotent calls, or use idempotency keys.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

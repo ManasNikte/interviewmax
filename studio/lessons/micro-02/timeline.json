@@ -1,0 +1,229 @@
+{
+ "total": 191.97,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.157
+  },
+  {
+   "n": 1,
+   "start": 17.157,
+   "end": 45.417
+  },
+  {
+   "n": 2,
+   "start": 45.417,
+   "end": 72.943
+  },
+  {
+   "n": 3,
+   "start": 72.943,
+   "end": 117.684
+  },
+  {
+   "n": 4,
+   "start": 117.684,
+   "end": 159.946
+  },
+  {
+   "n": 5,
+   "start": 159.946,
+   "end": 191.97
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson two. / Service boundaries.",
+   "cap": "Lesson 2: Service boundaries (DDD).",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.936
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / cutting by capability, / bounded contexts, / finding seams in call counts, / and aggregates and context maps.",
+   "cap": "In this lesson: cutting by capability, bounded contexts, finding seams in call counts, and aggregates and context maps.",
+   "hold": 1,
+   "start": 5.486,
+   "end": 14.457
+  },
+  {
+   "scene": 1,
+   "say": "Service boundaries. / Where do you cut?",
+   "cap": "Service boundaries. Where do you cut?",
+   "hold": 0,
+   "start": 18.457,
+   "end": 21.034
+  },
+  {
+   "scene": 1,
+   "say": "Not by technical layer: / a U I service, a logic service, a data service. / Every feature then touches all three.",
+   "cap": "Not by technical layer: a UI service, a logic service, a data service. Every feature then touches all three.",
+   "hold": 0,
+   "start": 21.584,
+   "end": 29.448
+  },
+  {
+   "scene": 1,
+   "say": "Cut by business capability: / orders, payments, inventory, shipping. / Domain driven design calls each one a bounded context.",
+   "cap": "Cut by business capability: orders, payments, inventory, shipping. Domain driven design calls each one a bounded context.",
+   "hold": 1,
+   "start": 29.998,
+   "end": 38.679
+  },
+  {
+   "scene": 1,
+   "say": "Good boundaries mean a change lands in one service.",
+   "cap": "Good boundaries mean a change lands in one service.",
+   "hold": 0,
+   "start": 40.229,
+   "end": 43.717
+  },
+  {
+   "scene": 2,
+   "say": "Bounded contexts. / Listen to the language.",
+   "cap": "Bounded contexts. Listen to the language.",
+   "hold": 0,
+   "start": 46.717,
+   "end": 49.775
+  },
+  {
+   "scene": 2,
+   "say": "In billing, a customer is an account with a payment method. / In shipping, a customer is a name and an address.",
+   "cap": "In billing, a customer is an account with a payment method. In shipping, a customer is a name and an address.",
+   "hold": 1,
+   "start": 50.325,
+   "end": 57.327
+  },
+  {
+   "scene": 2,
+   "say": "Same word, two meanings: / that is two contexts, / each with its own model and its own data.",
+   "cap": "Same word, two meanings: that is two contexts, each with its own model and its own data.",
+   "hold": 1,
+   "start": 58.877,
+   "end": 65.205
+  },
+  {
+   "scene": 2,
+   "say": "One team owns each context, / and a service should never span two of them.",
+   "cap": "One team owns each context, and a service should never span two of them.",
+   "hold": 0,
+   "start": 66.755,
+   "end": 71.243
+  },
+  {
+   "scene": 3,
+   "say": "Finding the seams. / Profile the monolith and count who calls whom.",
+   "cap": "Finding the seams. Profile the monolith and count who calls whom.",
+   "hold": 0,
+   "start": 74.243,
+   "end": 78.689
+  },
+  {
+   "scene": 3,
+   "say": "Cart calls pricing nine hundred times. / Billing calls invoice five hundred. / Pricing calls catalog forty, / and cart calls catalog three.",
+   "cap": "cart\u2192pricing 900 \u00b7 billing\u2192invoice 500 \u00b7 pricing\u2192catalog 40 \u00b7 cart\u2192catalog 3",
+   "hold": 1,
+   "start": 79.239,
+   "end": 88.612
+  },
+  {
+   "scene": 3,
+   "say": "Add both directions of a pair first, / then compare with a threshold, / say fifty.",
+   "cap": "Add both directions of a pair first, then compare with a threshold, say 50.",
+   "hold": 0.5,
+   "start": 90.162,
+   "end": 95.701
+  },
+  {
+   "scene": 3,
+   "say": "Coupled pairs merge, / and coupling is transitive. / Here you get three groups: / billing and invoice, / cart and pricing, / and catalog alone.",
+   "cap": "Coupled pairs merge, and coupling is transitive. Three groups: billing + invoice, cart + pricing, and catalog alone.",
+   "hold": 1.5,
+   "start": 96.751,
+   "end": 106.636
+  },
+  {
+   "scene": 3,
+   "say": "Two services that call each other forty times per request / are one model cut in half. / Merge them.",
+   "cap": "Two services that call each other forty times per request are one model cut in half. Merge them.",
+   "hold": 0.5,
+   "start": 108.686,
+   "end": 115.484
+  },
+  {
+   "scene": 4,
+   "say": "Aggregates and context maps.",
+   "cap": "Aggregates and context maps.",
+   "hold": 0,
+   "start": 118.984,
+   "end": 120.885
+  },
+  {
+   "scene": 4,
+   "say": "Inside a context, an aggregate is a consistency unit. / An order and its lines change together, / so the total always matches the lines.",
+   "cap": "An aggregate is a consistency unit: an order and its lines change together, so the total always matches the lines.",
+   "hold": 0.5,
+   "start": 121.435,
+   "end": 130.91
+  },
+  {
+   "scene": 4,
+   "say": "One transaction touches one aggregate. / Rules across aggregates or services / are kept with events, eventually.",
+   "cap": "One transaction touches one aggregate. Rules across aggregates or services are kept with events, eventually.",
+   "hold": 1,
+   "start": 131.96,
+   "end": 139.401
+  },
+  {
+   "scene": 4,
+   "say": "Between contexts, a context map names each relationship: / customer and supplier, / or conformist.",
+   "cap": "Between contexts, a context map names each relationship: customer/supplier, or conformist.",
+   "hold": 0.5,
+   "start": 140.951,
+   "end": 148.001
+  },
+  {
+   "scene": 4,
+   "say": "And when billing must read a messy legacy C R M, / an anti corruption layer translates its account / into billing's own words.",
+   "cap": "And when Billing must read a messy legacy CRM, an anti-corruption layer translates its Account into Billing's own words.",
+   "hold": 1,
+   "start": 149.051,
+   "end": 157.246
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Cut by business capability, / where a word keeps one meaning.",
+   "cap": "Recap. Cut by business capability, where a word keeps one meaning.",
+   "hold": 0,
+   "start": 161.246,
+   "end": 165.974
+  },
+  {
+   "scene": 5,
+   "say": "Sum the calls in both directions, / and group modules that stay coupled. / Chatty services belong together.",
+   "cap": "Sum the calls in both directions, and group modules that stay coupled. Chatty services belong together.",
+   "hold": 0,
+   "start": 166.524,
+   "end": 173.396
+  },
+  {
+   "scene": 5,
+   "say": "One transaction, one aggregate. / Protect your model from upstream mess with an anti corruption layer.",
+   "cap": "One transaction, one aggregate. Protect your model from upstream mess with an anti-corruption layer.",
+   "hold": 0,
+   "start": 173.946,
+   "end": 180.888
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 181.438,
+   "end": 185.47
+  }
+ ]
+}

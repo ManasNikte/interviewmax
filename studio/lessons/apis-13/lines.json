@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson thirteen. / Cores.",
+  "cap": "Lesson 13: CORS.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the browser's guard, / origins, / the preflight, / cookies and the star, / and caching and limits.",
+  "cap": "In this lesson: the browser's guard, origins, the preflight, cookies and the *, and caching and limits.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Cores. / A page from one site tries to call another site's A P I.",
+  "cap": "CORS. A page from one site tries to call another site's API.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "The browser blocks it by default, / so a malicious page can't use your logged in session.",
+  "cap": "The browser blocks it by default, so a malicious page can't use your logged-in session.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "The server can allow it / with an access control allow origin header, / naming the sites it trusts.",
+  "cap": "The server can allow it with an Access-Control-Allow-Origin header, naming the sites it trusts.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Cores is enforced by the browser, / not the server. / Your curl command ignores it.",
+  "cap": "CORS is enforced by the browser, not the server. Your curl command ignores it.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "What an origin is: / scheme, host, and port. / All three must match.",
+  "cap": "What an origin is: scheme + host + port. All three must match.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "The page is https, app dot example dot com, port four four three. / Another path there is the same origin. / Plain http, or port eighty four forty three, is not.",
+  "cap": "The page: https://app.example.com (port 443). Another path there: same origin. http://, or port 8443: not.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "And api dot example dot com is a different host, / so even your own A P I is cross origin.",
+  "cap": "And api.example.com is a different host, so even your own API is cross-origin.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The preflight. / Methods besides get, head, and post, / custom headers like authorization, / or a J S O N body / make the browser ask first.",
+  "cap": "The preflight. Methods besides GET/HEAD/POST, custom headers (Authorization) or a JSON body: the browser asks first.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "It sends options, / with the origin, / the method, / and the headers it wants.",
+  "cap": "It sends OPTIONS, with Origin, Access-Control-Request-Method and Access-Control-Request-Headers.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The server answers two oh four, / listing what's allowed. / Only then does the real request go out.",
+  "cap": "The server answers 204, listing what's allowed. Only then does the real request go out.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "An unlisted header fails the preflight. / Header names are compared without case.",
+  "cap": "An unlisted header fails the preflight (403). Header names are compared without case.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Cookies and the star. / Allow origin star lets any site read the response, / but never with cookies. / The browser blocks that.",
+  "cap": "Cookies and the *. Allow-Origin: * lets any site read the response, but never with cookies: the browser blocks that.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "So echo the exact origin that asked, / if it's on your list.",
+  "cap": "So echo the exact origin that asked, if it's on your list.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "And add vary, origin, / so a shared cache can't hand one site's answer to another.",
+  "cap": "And add Vary: Origin, so a shared cache can't hand one site's answer to another.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Caching and limits. / Max age six hundred caches the preflight: / for ten minutes, calls skip the options trip.",
+  "cap": "Caching and limits. Max-Age: 600 caches the preflight: for ten minutes, calls skip the OPTIONS trip.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Cores doesn't protect your server. / Curl never asks. / Still authenticate every request.",
+  "cap": "CORS doesn't protect your server. curl never asks. Still authenticate every request.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Public widget routes without cookies may use the star. / Account routes list exact origins.",
+  "cap": "Public widget routes without cookies may use *. Account routes list exact origins.",
+  "hold": 0.5
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / An origin is scheme, host, and port. / Non simple requests are preflighted, / and the server's allow headers decide.",
+  "cap": "Recap. An origin is scheme + host + port. Non-simple requests are preflighted; the server's Allow headers decide.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "No star with cookies: / echo the origin, with vary origin. / And authenticate anyway.",
+  "cap": "No * with cookies: echo the origin, with Vary: Origin. And authenticate anyway.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

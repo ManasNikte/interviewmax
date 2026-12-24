@@ -1,0 +1,210 @@
+{
+ "total": 188.164,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.9
+  },
+  {
+   "n": 1,
+   "start": 15.9,
+   "end": 54.333
+  },
+  {
+   "n": 2,
+   "start": 54.333,
+   "end": 86.373
+  },
+  {
+   "n": 3,
+   "start": 86.373,
+   "end": 116.193
+  },
+  {
+   "n": 4,
+   "start": 116.193,
+   "end": 137.624
+  },
+  {
+   "n": 5,
+   "start": 137.624,
+   "end": 163.872
+  },
+  {
+   "n": 6,
+   "start": 163.872,
+   "end": 188.164
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson six. / Nearest neighbour search.",
+   "cap": "Lesson 6: Approximate nearest neighbour search.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.06
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the H N S W graph, / best first search, / recall, / I V F, / and compression.",
+   "cap": "In this lesson: the HNSW graph, best-first search, recall, IVF, and compression.",
+   "hold": 0,
+   "start": 5.61,
+   "end": 14.2
+  },
+  {
+   "scene": 1,
+   "say": "Approximate nearest neighbour search. / Comparing the query with every vector is O of n. / Fine for thousands. Too slow for a billion.",
+   "cap": "Approximate nearest neighbour search. Comparing the query with every vector is O(n). Fine for thousands. Too slow for a billion.",
+   "hold": 0.5,
+   "start": 17.2,
+   "end": 25.795
+  },
+  {
+   "scene": 1,
+   "say": "H N S W builds a graph. / Each vector links to its near neighbours, / in layers from coarse to fine.",
+   "cap": "HNSW builds a graph. Each vector links to its near neighbours, in layers from coarse to fine.",
+   "hold": 0.5,
+   "start": 26.845,
+   "end": 33.809
+  },
+  {
+   "scene": 1,
+   "say": "Search starts at the top, / hops to whichever neighbour is closer to the query, / and drops down a layer when none is.",
+   "cap": "Search starts at the top, hops to whichever neighbour is closer to the query, and drops down a layer when none is.",
+   "hold": 3,
+   "start": 34.859,
+   "end": 42.021
+  },
+  {
+   "scene": 1,
+   "say": "It visits a few nodes, not all of them. / But it can miss the true nearest: / you trade a little recall for a lot of speed.",
+   "cap": "It visits a few nodes, not all of them. But it can miss the true nearest: you trade a little recall for a lot of speed.",
+   "hold": 0,
+   "start": 45.571,
+   "end": 52.633
+  },
+  {
+   "scene": 2,
+   "say": "Best first search. / Keep candidates to explore, / and the e f best results so far.",
+   "cap": "Best-first search. Keep candidates to explore, and the ef best results so far.",
+   "hold": 0,
+   "start": 55.633,
+   "end": 61.459
+  },
+  {
+   "scene": 2,
+   "say": "Take the closest candidate. / Worse than the worst result? Stop. / Otherwise, check its unvisited neighbours, / and keep the better ones.",
+   "cap": "Take the closest candidate. Worse than the worst result? Stop. Else check its unvisited neighbours; keep the better ones.",
+   "hold": 0.3,
+   "start": 62.009,
+   "end": 70.638
+  },
+  {
+   "scene": 2,
+   "say": "From node zero, looking for four, / with e f one: / zero, one, two, three, four. / Six distance checks.",
+   "cap": "From node 0, looking for 4, with ef = 1: 0 \u2192 1 \u2192 2 \u2192 3 \u2192 4. 6 distance checks.",
+   "hold": 0.3,
+   "start": 71.488,
+   "end": 78.899
+  },
+  {
+   "scene": 2,
+   "say": "A larger e f: / a wider beam, / more checks, fewer misses.",
+   "cap": "A larger ef: a wider beam, more checks, fewer misses.",
+   "hold": 0.3,
+   "start": 79.749,
+   "end": 84.373
+  },
+  {
+   "scene": 3,
+   "say": "Measuring recall. / Recall at ten: / of exact search's top ten, / how many came back? / Eight is zero point eight.",
+   "cap": "Measuring recall. recall@10: of exact search's top 10, how many came back? 8 is 0.8.",
+   "hold": 0.3,
+   "start": 87.673,
+   "end": 95.935
+  },
+  {
+   "scene": 3,
+   "say": "Misses are expected. / Need zero point nine five, from zero point eight two? / Raise e f search, / and pay in latency.",
+   "cap": "Misses are expected. Need 0.95 from 0.82? Raise efSearch, and pay in latency.",
+   "hold": 0.3,
+   "start": 96.785,
+   "end": 105.476
+  },
+  {
+   "scene": 3,
+   "say": "The M setting: links per node. / E f construction: build quality. / H N S W keeps it all in memory.",
+   "cap": "M: links per node. efConstruction: build quality. HNSW keeps it all in memory.",
+   "hold": 0.3,
+   "start": 106.326,
+   "end": 114.193
+  },
+  {
+   "scene": 4,
+   "say": "I V F clusters. / K means makes centroids at build time: / n list, say eight.",
+   "cap": "IVF clusters. k-means makes centroids at build time: nlist, say 8.",
+   "hold": 0.5,
+   "start": 117.493,
+   "end": 123.103
+  },
+  {
+   "scene": 4,
+   "say": "A query scans only its n probe nearest clusters. / With one, / a neighbour just across the border is missed. / With three, it's found, / at three times the work.",
+   "cap": "A query scans its nprobe nearest clusters. nprobe 1 misses a neighbour across the border; nprobe 3 finds it, at 3\u00d7 the work.",
+   "hold": 1,
+   "start": 124.153,
+   "end": 134.924
+  },
+  {
+   "scene": 5,
+   "say": "Compressing vectors. / A billion vectors of seven hundred sixty eight floats / is about three terabytes.",
+   "cap": "Compressing vectors. 1 billion \u00d7 768 floats \u00d7 4 bytes \u2248 3 TB.",
+   "hold": 0.5,
+   "start": 138.924,
+   "end": 145.757
+  },
+  {
+   "scene": 5,
+   "say": "Product quantization stores ninety six codes, one byte each, instead: / thirty two times smaller, / slightly less accurate.",
+   "cap": "Product quantization (PQ) stores 96 one-byte codes instead: 32\u00d7 smaller, slightly less accurate.",
+   "hold": 0.5,
+   "start": 146.807,
+   "end": 155.21
+  },
+  {
+   "scene": 5,
+   "say": "Memory tight at that scale? / I V F with P Q, / not H N S W.",
+   "cap": "Memory-tight at that scale? IVF with PQ, not HNSW.",
+   "hold": 0.5,
+   "start": 156.26,
+   "end": 161.672
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Best first search keeps e f results.",
+   "cap": "Recap. Best-first search keeps ef results.",
+   "hold": 0,
+   "start": 165.172,
+   "end": 168.651
+  },
+  {
+   "scene": 6,
+   "say": "Measure recall against exact search. / Raise e f search, or n probe, to buy it.",
+   "cap": "Measure recall against exact search. Raise efSearch or nprobe to buy it.",
+   "hold": 0,
+   "start": 169.201,
+   "end": 174.685
+  },
+  {
+   "scene": 6,
+   "say": "Use P Q when memory is tight. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Use PQ when memory is tight. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 175.235,
+   "end": 181.664
+  }
+ ]
+}

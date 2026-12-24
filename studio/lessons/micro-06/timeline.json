@@ -1,0 +1,221 @@
+{
+ "total": 184.799,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.043
+  },
+  {
+   "n": 1,
+   "start": 17.043,
+   "end": 42.034
+  },
+  {
+   "n": 2,
+   "start": 42.034,
+   "end": 81.434
+  },
+  {
+   "n": 3,
+   "start": 81.434,
+   "end": 121.506
+  },
+  {
+   "n": 4,
+   "start": 121.506,
+   "end": 154.568
+  },
+  {
+   "n": 5,
+   "start": 154.568,
+   "end": 184.799
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson six. / A P I gateway.",
+   "cap": "Lesson 6: API gateway.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.958
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the front door, / matching routes, / aggregation and graceful degradation, / and one gateway per client type.",
+   "cap": "In this lesson: the front door, matching routes, aggregation and graceful degradation, and one gateway per client type.",
+   "hold": 1,
+   "start": 5.508,
+   "end": 14.343
+  },
+  {
+   "scene": 1,
+   "say": "A P I gateway. / Clients shouldn't need to know fifty service addresses.",
+   "cap": "API gateway. Clients shouldn't need to know fifty service addresses.",
+   "hold": 0,
+   "start": 18.343,
+   "end": 22.951
+  },
+  {
+   "scene": 1,
+   "say": "One front door: / it routes each request to the right service.",
+   "cap": "One front door: it routes each request to the right service.",
+   "hold": 0,
+   "start": 23.501,
+   "end": 27.346
+  },
+  {
+   "scene": 1,
+   "say": "It also checks auth, / enforces rate limits, / and can merge several calls into one response.",
+   "cap": "It also checks auth, enforces rate limits, and can merge several calls into one response.",
+   "hold": 1,
+   "start": 27.896,
+   "end": 34.551
+  },
+  {
+   "scene": 1,
+   "say": "Keep it thin: / routing and policy, not business logic.",
+   "cap": "Keep it thin: routing and policy, not business logic.",
+   "hold": 0,
+   "start": 36.101,
+   "end": 40.334
+  },
+  {
+   "scene": 2,
+   "say": "Matching routes. / A route is a method, a path pattern, and the services behind it.",
+   "cap": "Matching routes. A route is a method, a path pattern, and the services behind it.",
+   "hold": 0.5,
+   "start": 43.334,
+   "end": 48.844
+  },
+  {
+   "scene": 2,
+   "say": "In slash users slash colon I D, / a segment that starts with a colon captures a parameter.",
+   "cap": "In /users/:id, a segment that starts with ':' captures a parameter.",
+   "hold": 0.5,
+   "start": 49.894,
+   "end": 55.664
+  },
+  {
+   "scene": 2,
+   "say": "For slash users slash forty two, question mark expand equals one, / drop the query string, split on slashes, / and I D is forty two. / The first matching route wins.",
+   "cap": "For /users/42?expand=1: drop the query string, split on '/', and id = 42. The first matching route wins.",
+   "hold": 1,
+   "start": 56.714,
+   "end": 68.279
+  },
+  {
+   "scene": 2,
+   "say": "No route matches the path? / Four oh four. / The path matches, but not the method, like delete? / Four oh five: method not allowed.",
+   "cap": "No route matches the path? 404. The path matches, but not the method, like DELETE? 405: Method Not Allowed.",
+   "hold": 1,
+   "start": 69.829,
+   "end": 78.734
+  },
+  {
+   "scene": 3,
+   "say": "Aggregation. / On a slow mobile network, / six calls to draw one screen is six slow round trips.",
+   "cap": "Aggregation. On a slow mobile network, six calls to draw one screen is six slow round trips.",
+   "hold": 0.5,
+   "start": 82.734,
+   "end": 89.839
+  },
+  {
+   "scene": 3,
+   "say": "Instead, the app makes one call. / The gateway fans out inside the data centre, / where calls are fast.",
+   "cap": "Instead, the app makes one call. The gateway fans out inside the data centre, where calls are fast.",
+   "hold": 0.5,
+   "start": 90.889,
+   "end": 97.759
+  },
+  {
+   "scene": 3,
+   "say": "It merges the answers into one body. / On a clashing key, the later service wins.",
+   "cap": "It merges the answers into one body. On a clashing key, the later service wins.",
+   "hold": 1,
+   "start": 98.809,
+   "end": 104.311
+  },
+  {
+   "scene": 3,
+   "say": "If recommendations is down, / return what you have / with two oh six, partial content, / and list what is missing.",
+   "cap": "If recommendations is down, return what you have with 206 Partial Content, and list what is missing.",
+   "hold": 1,
+   "start": 105.861,
+   "end": 113.455
+  },
+  {
+   "scene": 3,
+   "say": "Only when every service is down, / return five oh three.",
+   "cap": "Only when every service is down, return 503.",
+   "hold": 1,
+   "start": 115.005,
+   "end": 118.806
+  },
+  {
+   "scene": 4,
+   "say": "Backends for frontends. / Web, mobile and partners each get their own thin gateway, / so they can evolve separately.",
+   "cap": "Backends for frontends. Web, mobile and partners each get their own thin gateway, so they can evolve separately.",
+   "hold": 0.5,
+   "start": 122.806,
+   "end": 130.612
+  },
+  {
+   "scene": 4,
+   "say": "Partners get their own rate limits. / Each gateway terminates T L S, / checks auth, / and stamps a request I D.",
+   "cap": "Partners get their own rate limits. Each gateway terminates TLS, checks auth, and stamps a request ID.",
+   "hold": 0.5,
+   "start": 131.662,
+   "end": 139.365
+  },
+  {
+   "scene": 4,
+   "say": "No business rules: / discounts belong in pricing, / or every price change becomes a gateway deploy.",
+   "cap": "No business rules: discounts belong in pricing, or every price change becomes a gateway deploy.",
+   "hold": 0.5,
+   "start": 140.415,
+   "end": 147.341
+  },
+  {
+   "scene": 4,
+   "say": "And since every request passes through it, / run several copies.",
+   "cap": "And since every request passes through it, run several copies.",
+   "hold": 0.5,
+   "start": 148.391,
+   "end": 152.368
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / One front door, / with routes from method and path to services.",
+   "cap": "Recap. One front door, with routes from method and path to services.",
+   "hold": 0,
+   "start": 155.868,
+   "end": 161.153
+  },
+  {
+   "scene": 5,
+   "say": "If no route has the path, four oh four. / If only the method is wrong, four oh five.",
+   "cap": "No route has the path: 404. Only the method is wrong: 405.",
+   "hold": 0,
+   "start": 161.703,
+   "end": 167.219
+  },
+  {
+   "scene": 5,
+   "say": "Aggregate to save round trips, / degrade with two oh six, / and keep business logic out.",
+   "cap": "Aggregate to save round trips, degrade with 206, and keep business logic out.",
+   "hold": 0,
+   "start": 167.769,
+   "end": 173.717
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 174.267,
+   "end": 178.299
+  }
+ ]
+}

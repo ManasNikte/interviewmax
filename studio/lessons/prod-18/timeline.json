@@ -1,0 +1,218 @@
+{
+ "total": 192.595,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 14.952
+  },
+  {
+   "n": 1,
+   "start": 14.952,
+   "end": 50.727
+  },
+  {
+   "n": 2,
+   "start": 50.727,
+   "end": 75.687
+  },
+  {
+   "n": 3,
+   "start": 75.687,
+   "end": 105.31
+  },
+  {
+   "n": 4,
+   "start": 105.31,
+   "end": 142.898
+  },
+  {
+   "n": 5,
+   "start": 142.898,
+   "end": 164.022
+  },
+  {
+   "n": 6,
+   "start": 164.022,
+   "end": 192.595
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eighteen. / Kubernetes in production.",
+   "cap": "Lesson 18: Kubernetes in production.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.551
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / requests and limits, / probes, / the autoscaler's math, / and rolling updates.",
+   "cap": "In this lesson: requests and limits, probes, the autoscaler's math, and rolling updates.",
+   "hold": 0,
+   "start": 6.101,
+   "end": 13.252
+  },
+  {
+   "scene": 1,
+   "say": "Kubernetes in production. / Requests reserve C P U and memory; / limits cap them. / Exceed the memory limit, and the container is killed.",
+   "cap": "Kubernetes in production. Requests reserve CPU and memory; limits cap them. Exceed the memory limit, and the container is killed.",
+   "hold": 0.5,
+   "start": 16.252,
+   "end": 25.63
+  },
+  {
+   "scene": 1,
+   "say": "A failed liveness probe restarts a container. / A failed readiness probe only stops its traffic.",
+   "cap": "A failed liveness probe restarts a container. A failed readiness probe only stops its traffic.",
+   "hold": 1,
+   "start": 26.68,
+   "end": 32.727
+  },
+  {
+   "scene": 1,
+   "say": "The autoscaler adds pods / when average C P U passes a target, / say seventy percent.",
+   "cap": "The autoscaler adds pods when average CPU passes a target, say 70%.",
+   "hold": 1,
+   "start": 34.277,
+   "end": 40.709
+  },
+  {
+   "scene": 1,
+   "say": "A rolling update replaces pods a few at a time, / so users see no downtime.",
+   "cap": "A rolling update replaces pods a few at a time, so users see no downtime.",
+   "hold": 1.5,
+   "start": 42.259,
+   "end": 47.527
+  },
+  {
+   "scene": 2,
+   "say": "Requests are what the scheduler reserves, / and what autoscaler percentages are measured against.",
+   "cap": "Requests are what the scheduler reserves, and what autoscaler percentages are measured against.",
+   "hold": 0.5,
+   "start": 52.027,
+   "end": 58.066
+  },
+  {
+   "scene": 2,
+   "say": "C P U over its limit is throttled: / slowed down, not killed.",
+   "cap": "CPU over its limit is throttled: slowed down, not killed.",
+   "hold": 0.5,
+   "start": 59.116,
+   "end": 63.496
+  },
+  {
+   "scene": 2,
+   "say": "Memory can't be throttled. / Request two fifty six, limit five twelve, use seven hundred: / O O M killed, and restarted.",
+   "cap": "Memory can't be throttled. Request 256Mi, limit 512Mi, use 700Mi: OOMKilled, and restarted.",
+   "hold": 1,
+   "start": 64.546,
+   "end": 72.987
+  },
+  {
+   "scene": 3,
+   "say": "Readiness failing takes a pod out of the service. / Liveness failing restarts it. / A startup probe gives slow starters time.",
+   "cap": "Readiness failing takes a pod out of the service. Liveness failing restarts it. A startup probe gives slow starters time.",
+   "hold": 0.5,
+   "start": 76.987,
+   "end": 84.729
+  },
+  {
+   "scene": 3,
+   "say": "Never let liveness check the database. / One thirty second database hiccup, / and every pod restarts at once: a full outage.",
+   "cap": "Never let liveness check the database. One thirty second database hiccup, and every pod restarts at once: a full outage.",
+   "hold": 1,
+   "start": 85.779,
+   "end": 94.25
+  },
+  {
+   "scene": 3,
+   "say": "On shutdown, a pod gets sig term: / stop taking work, / and finish in flight requests within thirty seconds.",
+   "cap": "On shutdown, a pod gets SIGTERM: stop taking work, and finish in-flight requests within 30 s (the default grace period).",
+   "hold": 0.5,
+   "start": 95.8,
+   "end": 103.11
+  },
+  {
+   "scene": 4,
+   "say": "The autoscaler wants / the ceiling of current pods, times utilization, over target.",
+   "cap": "The autoscaler wants ceil(current pods \u00d7 utilization / target).",
+   "hold": 0.5,
+   "start": 106.61,
+   "end": 112.498
+  },
+  {
+   "scene": 4,
+   "say": "Four pods at ninety percent, target sixty: / four times ninety over sixty is six. / Scaling up happens at once.",
+   "cap": "4 pods at 90%, target 60%: 4 \u00d7 90 / 60 = 6. Scaling up happens at once.",
+   "hold": 0.5,
+   "start": 113.548,
+   "end": 121.25
+  },
+  {
+   "scene": 4,
+   "say": "Sixty three is within ten percent of sixty: / keep six.",
+   "cap": "63% is within 10% of 60%: keep 6.",
+   "hold": 0.5,
+   "start": 122.3,
+   "end": 126.224
+  },
+  {
+   "scene": 4,
+   "say": "At thirty percent, the raw answer is three. / But scaling down takes the highest answer from the last five minutes: / still six.",
+   "cap": "At 30%, the raw answer is 3. But scaling down takes the highest answer from the last 5 minutes: still 6.",
+   "hold": 1,
+   "start": 127.274,
+   "end": 135.252
+  },
+  {
+   "scene": 4,
+   "say": "And every answer is clamped between min and max replicas.",
+   "cap": "And every answer is clamped between min and max replicas.",
+   "hold": 0.5,
+   "start": 136.802,
+   "end": 140.698
+  },
+  {
+   "scene": 5,
+   "say": "Rolling updates. / Max surge allows extra pods up, / max unavailable allows pods down: / twenty five percent each, by default.",
+   "cap": "Rolling updates. maxSurge allows extra pods up, maxUnavailable allows pods down: 25% each, by default.",
+   "hold": 0.5,
+   "start": 144.198,
+   "end": 153.34
+  },
+  {
+   "scene": 5,
+   "say": "If new pods never become ready, the rollout stalls, / the old version keeps serving, / and you roll back.",
+   "cap": "If new pods never become ready, the rollout stalls, the old version keeps serving, and you roll back.",
+   "hold": 1,
+   "start": 154.39,
+   "end": 161.322
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Requests reserve; limits cap: / C P U throttles, memory kills.",
+   "cap": "Recap. Requests reserve; limits cap: CPU throttles, memory kills.",
+   "hold": 0,
+   "start": 165.322,
+   "end": 171.096
+  },
+  {
+   "scene": 6,
+   "say": "Readiness gates traffic; liveness restarts, / so keep it about the process.",
+   "cap": "Readiness gates traffic; liveness restarts, so keep it about the process.",
+   "hold": 0,
+   "start": 171.646,
+   "end": 176.69
+  },
+  {
+   "scene": 6,
+   "say": "Scale up fast, down slowly, / and roll out only to ready pods. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Scale up fast, down slowly, and roll out only to ready pods. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 177.24,
+   "end": 186.095
+  }
+ ]
+}

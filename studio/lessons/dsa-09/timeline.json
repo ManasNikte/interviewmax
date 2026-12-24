@@ -1,0 +1,218 @@
+{
+ "total": 176.228,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.563
+  },
+  {
+   "n": 1,
+   "start": 17.563,
+   "end": 40.779
+  },
+  {
+   "n": 2,
+   "start": 40.779,
+   "end": 63.414
+  },
+  {
+   "n": 3,
+   "start": 63.414,
+   "end": 96.203
+  },
+  {
+   "n": 4,
+   "start": 96.203,
+   "end": 120.318
+  },
+  {
+   "n": 5,
+   "start": 120.318,
+   "end": 149.89
+  },
+  {
+   "n": 6,
+   "start": 149.89,
+   "end": 176.228
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nine. / Reversing a linked list.",
+   "cap": "Lesson 9: Reversing a linked list.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.297
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / three pointers, / saving next first, / sublists with a dummy, / groups of k, / and recursion and palindromes.",
+   "cap": "In this lesson: three pointers, saving next first, sublists with a dummy, groups of k, and recursion and palindromes.",
+   "hold": 0.5,
+   "start": 5.847,
+   "end": 15.363
+  },
+  {
+   "scene": 1,
+   "say": "Reversing a linked list in place. / The cue: reverse all, or part, of a list.",
+   "cap": "Reversing a linked list in place. The cue: reverse all, or part, of a list.",
+   "hold": 0,
+   "start": 18.863,
+   "end": 23.867
+  },
+  {
+   "scene": 1,
+   "say": "Keep three pointers: / previous, current, and next.",
+   "cap": "Keep three pointers: previous, current, and next.",
+   "hold": 0,
+   "start": 24.417,
+   "end": 27.622
+  },
+  {
+   "scene": 1,
+   "say": "Save next. / Point current back at previous. / Step forward.",
+   "cap": "Save next. Point current back at previous. Step forward.",
+   "hold": 3.5,
+   "start": 28.172,
+   "end": 32.466
+  },
+  {
+   "scene": 1,
+   "say": "O of n time, / constant space.",
+   "cap": "O(n) time, O(1) space.",
+   "hold": 0,
+   "start": 36.516,
+   "end": 39.079
+  },
+  {
+   "scene": 2,
+   "say": "Save next first. / Current's next pointer is the only way to reach the rest of the list.",
+   "cap": "Save next first. Current's next pointer is the only way to reach the rest of the list.",
+   "hold": 0,
+   "start": 42.079,
+   "end": 47.692
+  },
+  {
+   "scene": 2,
+   "say": "Point current back at previous before saving it, / and nodes two, three and four are gone.",
+   "cap": "Set cur.next = prev before saving it, and nodes 2, 3 and 4 are unreachable.",
+   "hold": 1.5,
+   "start": 48.242,
+   "end": 53.456
+  },
+  {
+   "scene": 2,
+   "say": "So the order is fixed: / save next, point back, / move previous, move current.",
+   "cap": "The order is fixed: next = cur.next; cur.next = prev; prev = cur; cur = next.",
+   "hold": 1,
+   "start": 55.506,
+   "end": 60.714
+  },
+  {
+   "scene": 3,
+   "say": "Reversing part of a list: / positions one to three, of one to five.",
+   "cap": "Reversing part of a list: positions 1 to 3 of 1 \u2192 2 \u2192 3 \u2192 4 \u2192 5.",
+   "hold": 0,
+   "start": 64.714,
+   "end": 69.294
+  },
+  {
+   "scene": 3,
+   "say": "The section starts at the head, which has no node before it. / A dummy node supplies one.",
+   "cap": "The section starts at the head, which has no node before it. A dummy node supplies one.",
+   "hold": 0.5,
+   "start": 69.844,
+   "end": 75.544
+  },
+  {
+   "scene": 3,
+   "say": "Walk prev to the node before the section. / Then, twice, take the node after current, / and move it to the front of the section.",
+   "cap": "Walk prev to the node before the section. Then right \u2212 left times, take the node after cur and move it to the front.",
+   "hold": 3,
+   "start": 76.594,
+   "end": 84.083
+  },
+  {
+   "scene": 3,
+   "say": "Two, one, three. Then three, two, one. / Return dummy dot next: the head has changed.",
+   "cap": "2 1 3, then 3 2 1. Return dummy.next: the head has changed.",
+   "hold": 1,
+   "start": 87.633,
+   "end": 93.503
+  },
+  {
+   "scene": 4,
+   "say": "Reversing in groups of k. / One to five, with k equal to two.",
+   "cap": "Reversing in groups of k: 1 \u2192 2 \u2192 3 \u2192 4 \u2192 5, k = 2.",
+   "hold": 0,
+   "start": 97.503,
+   "end": 101.853
+  },
+  {
+   "scene": 4,
+   "say": "Check that k nodes remain. / Reverse them, / then connect the group's old head, now its tail, / to the next group.",
+   "cap": "Check that k nodes remain. Reverse them, then connect the group's old head (now its tail) to the next group.",
+   "hold": 2.5,
+   "start": 102.403,
+   "end": 109.989
+  },
+  {
+   "scene": 4,
+   "say": "Two, one, four, three. / Five stays: fewer than k nodes are left.",
+   "cap": "2 \u2192 1 \u2192 4 \u2192 3 \u2192 5. The 5 stays: fewer than k nodes are left.",
+   "hold": 1,
+   "start": 113.039,
+   "end": 117.618
+  },
+  {
+   "scene": 5,
+   "say": "Recursion reverses a list in a few lines, / but every node adds a stack frame: / O of n space, and long lists overflow.",
+   "cap": "Recursion reverses a list in a few lines, but every node adds a stack frame: O(n) space, and long lists overflow.",
+   "hold": 1,
+   "start": 121.618,
+   "end": 129.817
+  },
+  {
+   "scene": 5,
+   "say": "Is one, two, two, one a palindrome, in O of one space? / Find the middle with fast and slow pointers, / and reverse the second half.",
+   "cap": "Is 1 \u2192 2 \u2192 2 \u2192 1 a palindrome in O(1) space? Find the middle with fast and slow pointers, and reverse the second half.",
+   "hold": 1,
+   "start": 131.367,
+   "end": 139.87
+  },
+  {
+   "scene": 5,
+   "say": "Walk both halves together, and compare. / Then reverse it back, to restore the list.",
+   "cap": "Walk both halves together, and compare. Then reverse it back, to restore the list.",
+   "hold": 1.5,
+   "start": 141.42,
+   "end": 146.69
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Save next, point back, step forward: / O of n time, O of one space.",
+   "cap": "Recap. Save next, point back, step forward: O(n) time, O(1) space.",
+   "hold": 0,
+   "start": 151.19,
+   "end": 156.918
+  },
+  {
+   "scene": 6,
+   "say": "A dummy head removes the head case. / Groups of k: check, reverse, reconnect.",
+   "cap": "A dummy head removes the head case. Groups of k: check, reverse, reconnect.",
+   "hold": 0,
+   "start": 157.468,
+   "end": 162.808
+  },
+  {
+   "scene": 6,
+   "say": "Recursion costs O of n stack. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Recursion costs O(n) stack. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 163.358,
+   "end": 169.728
+  }
+ ]
+}

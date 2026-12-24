@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson fifteen. / Having.",
+  "cap": "Lesson 15: HAVING.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / filtering groups, / where with having, / which clause, / duplicates, / and whole groups.",
+  "cap": "In this lesson: filtering groups, WHERE with HAVING, which clause, duplicates, and whole-group conditions.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Having. / Filter the groups, after they're formed.",
+  "cap": "HAVING. Filter the groups, after they're formed.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Group by department, / having average salary greater than seventy five.",
+  "cap": "GROUP BY dept_id HAVING AVG(salary) > 75;",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Ops averages seventy, / so that whole group drops out.",
+  "cap": "Ops averages 70, so that whole group drops out.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Where filters rows, before grouping. / Having filters groups, after.",
+  "cap": "WHERE filters rows, before grouping. HAVING filters groups, after.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Where and having, together. / Which departments have at least two high earners?",
+  "cap": "WHERE and HAVING together. Which departments have at least two high earners?",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Say a high earner makes ninety or more. / That test is about one row, / so it goes in where.",
+  "cap": "Say a high earner makes 90 or more. That test is about one row, so it goes in WHERE.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Dee, Finn, and Gus are filtered out, / before any grouping.",
+  "cap": "Dee, Finn and Gus are filtered out, before any grouping.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The rest form groups: / Engineering has three, / Sales has one.",
+  "cap": "The rest form groups: Eng has 3, Sales has 1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "At least two is about a group, / so it goes in having. / Only Engineering stays.",
+  "cap": "\"At least two\" is about a group, so HAVING COUNT(*) >= 2. Only Eng stays.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Which clause gets which condition?",
+  "cap": "Which clause gets which condition?",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Where count star is greater than two / is an error. / Where looks at one row at a time, / before any group exists.",
+  "cap": "WHERE COUNT(*) > 2 is an error: WHERE sees one row at a time, before any group exists.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Having department I D equals two works, / but groups every department first, / then throws most away.",
+  "cap": "HAVING dept_id = 2 works, but groups every department first, then throws most away.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Where department I D equals two / drops those rows before the work starts. / Same answer, less work.",
+  "cap": "WHERE dept_id = 2 drops those rows before the work starts. Same answer, less work.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Finding duplicates.",
+  "cap": "Finding duplicates.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A users table has five rows, / but some emails repeat.",
+  "cap": "A users table has five rows, but some emails repeat.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Group by email. / Each address becomes one group, / with its count.",
+  "cap": "GROUP BY email: each address becomes one group, with its count.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Having count star greater than one / keeps only the repeated addresses: / ann, and bo.",
+  "cap": "HAVING COUNT(*) > 1 keeps only the repeated addresses: ann and bo.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Conditions on a whole group.",
+  "cap": "Conditions on a whole group.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Which departments hired everyone after twenty twenty? / Everyone means the earliest hire, / so test the minimum.",
+  "cap": "Which departments hired everyone after 2020? \"Everyone\" means the earliest hire, so test MIN(hired_at).",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Engineering's first hire was in twenty nineteen, / and Sales in twenty twenty. / Only Ops, first hire twenty twenty two, passes.",
+  "cap": "Eng's first hire was in 2019, Sales in 2020. Only Ops, first hire 2022, passes.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "And having with no group by / treats the whole table as one group: / one row, or none.",
+  "cap": "HAVING with no GROUP BY treats the whole table as one group: one row, or none.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Where filters rows, before grouping. / Having filters groups, after. / No aggregates in where.",
+  "cap": "Recap. WHERE filters rows before grouping; HAVING filters groups after. No aggregates in WHERE.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Plain row tests go in where. / Having count above one finds duplicates, / and min or max test a whole group.",
+  "cap": "Plain row tests go in WHERE. HAVING COUNT(*) > 1 finds duplicates; MIN or MAX test a whole group.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

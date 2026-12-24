@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson ten. / Background jobs and queues.",
+  "cap": "Lesson 10: Background jobs and queues.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / queues, retries, dead letters, / the queue, traced, step by step, / acknowledgements and idempotency, / and commit first, then watch.",
+  "cap": "In this lesson: queues, retries, dead letters; the queue traced; acks and idempotency; commit first, then watch.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Background jobs. / Slow work shouldn't keep the user waiting.",
+  "cap": "Background jobs. Slow work shouldn't keep the user waiting.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The web server queues a job and replies at once. / Workers pull jobs and run them.",
+  "cap": "The web server queues a job and replies at once. Workers pull jobs and run them.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Failures retry with backoff. / After, say, five attempts, / a job moves to a dead letter queue.",
+  "cap": "Failures retry with backoff. After, say, 5 attempts, a job moves to a dead-letter queue.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Jobs can run twice, / so make them idempotent.",
+  "cap": "Jobs can run twice, so make them idempotent.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "The queue, traced. / Three attempts at most, / and a base delay of ten seconds.",
+  "cap": "The queue, traced. maxAttempts 3, baseDelay 10 seconds.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Enqueue email one and email two, at zero. / The same I D enqueued again is ignored.",
+  "cap": "enqueue email-1 and email-2 at t = 0. The same id enqueued again is ignored (false).",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Poll at zero hands out email one. / It fails at one, / so it waits ten times two to the zero: / ready at eleven.",
+  "cap": "poll(0) \u2192 email-1. fail at t = 1 \u2192 retry, ready at 1 + 10 \u00d7 2\u2070 = 11.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Email two runs, and is acked. / Poll at five finds nothing ready. / Poll at eleven: email one again.",
+  "cap": "email-2 runs and is acked. poll(5) \u2192 nothing ready. poll(11) \u2192 email-1 again.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "After three failures, it moves to the dead letter queue. / Once a fix ships, / redrive it, with its count reset.",
+  "cap": "After 3 failures it moves to the dead-letter queue. Once a fix ships, redrive it, with its count reset.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Ack only when done. / While a worker holds a job, it's invisible. / With no ack in time, it comes back.",
+  "cap": "Ack only when done. While a worker holds a job, it's invisible. With no ack in time, it comes back.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "So set that visibility timeout / longer than the job takes.",
+  "cap": "So set that visibility timeout longer than the job takes.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A worker sends a welcome email, / then crashes before the ack. / The job comes back, / and the user gets a second email.",
+  "cap": "A worker sends a welcome email, then crashes before the ack. The job comes back, and the user gets a second email.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Record that it was sent, keyed by the user, / and skip it if it's already done.",
+  "cap": "Record that it was sent, keyed by the user, and skip it if it's already done.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Commit first. / A handler inserts an order, / and enqueues a receipt, / inside one transaction.",
+  "cap": "Commit first. A handler inserts an order, and enqueues a receipt, inside one transaction.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A fast worker looks for the order before the commit, / and finds nothing.",
+  "cap": "A fast worker looks for the order before the commit, and finds nothing.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Enqueue after the commit, / or write the job to an outbox table in the same transaction, / and relay it.",
+  "cap": "Enqueue after the commit, or write the job to an outbox table in the same transaction, and relay it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Then watch the queue's depth, / and the age of its oldest job. / A growing age means the workers are falling behind.",
+  "cap": "Then watch the queue's depth, and the age of its oldest job. A growing age means the workers are falling behind.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Queue slow work, and reply at once.",
+  "cap": "Recap. Queue slow work, and reply at once.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Retry with exponential backoff, / then dead letter it, and alert on the dead letter queue.",
+  "cap": "Retry with exponential backoff, then dead-letter it, and alert on the DLQ's size.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Ack when done, / and make every job idempotent.",
+  "cap": "Ack when done, and make every job idempotent.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Enqueue after commit, and watch the oldest job. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Enqueue after commit, and watch the oldest job. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

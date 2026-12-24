@@ -1,0 +1,218 @@
+{
+ "total": 170.775,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.082
+  },
+  {
+   "n": 1,
+   "start": 17.082,
+   "end": 47.211
+  },
+  {
+   "n": 2,
+   "start": 47.211,
+   "end": 70.247
+  },
+  {
+   "n": 3,
+   "start": 70.247,
+   "end": 93.389
+  },
+  {
+   "n": 4,
+   "start": 93.389,
+   "end": 127.913
+  },
+  {
+   "n": 5,
+   "start": 127.913,
+   "end": 144.408
+  },
+  {
+   "n": 6,
+   "start": 144.408,
+   "end": 170.775
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson sixteen. / Docker Compose and config.",
+   "cap": "Lesson 16: Docker Compose and config.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.707
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / one file, one command, / service names, / waiting for healthy, / validating config at boot, / and secrets.",
+   "cap": "In this lesson: one file, one command, service names, waiting for healthy, validating config at boot, and secrets.",
+   "hold": 0,
+   "start": 6.257,
+   "end": 15.382
+  },
+  {
+   "scene": 1,
+   "say": "Docker Compose. / One file describes the app, database and cache. / One command starts them.",
+   "cap": "Docker Compose. One file describes the app, database and cache. One command starts them.",
+   "hold": 0.5,
+   "start": 18.382,
+   "end": 24.946
+  },
+  {
+   "scene": 1,
+   "say": "They share a network, / and reach each other by name: / D B, port five four three two.",
+   "cap": "They share a network, and reach each other by name: db:5432.",
+   "hold": 0.5,
+   "start": 25.996,
+   "end": 31.729
+  },
+  {
+   "scene": 1,
+   "say": "Config comes from environment variables, / not code: / a twelve factor rule.",
+   "cap": "Config comes from environment variables, not code: a twelve-factor rule.",
+   "hold": 0.5,
+   "start": 32.779,
+   "end": 38.253
+  },
+  {
+   "scene": 1,
+   "say": "One image runs everywhere; / only the environment changes. / Secrets stay out of git.",
+   "cap": "One image runs everywhere; only the environment changes. Secrets stay out of git.",
+   "hold": 0.5,
+   "start": 39.303,
+   "end": 45.011
+  },
+  {
+   "scene": 2,
+   "say": "Inside a container, / localhost means that container itself.",
+   "cap": "Inside a container, localhost means that container itself.",
+   "hold": 0.5,
+   "start": 48.511,
+   "end": 52.84
+  },
+  {
+   "scene": 2,
+   "say": "So an app pointed at localhost, port five four three two, / finds no database.",
+   "cap": "So an app pointed at localhost:5432 finds no database.",
+   "hold": 1,
+   "start": 53.89,
+   "end": 59.676
+  },
+  {
+   "scene": 2,
+   "say": "Compose's D N S resolves service names. / Connect to postgres, port five four three two.",
+   "cap": "Compose's DNS resolves service names. Connect to postgres:5432.",
+   "hold": 1,
+   "start": 61.226,
+   "end": 67.547
+  },
+  {
+   "scene": 3,
+   "say": "Depends on only sets the start order.",
+   "cap": "depends_on only sets the start order.",
+   "hold": 0.5,
+   "start": 71.547,
+   "end": 73.926
+  },
+  {
+   "scene": 3,
+   "say": "The database container starts, / but Postgres isn't accepting connections yet, / and the app crashes.",
+   "cap": "The database container starts, but Postgres isn't accepting connections yet, and the app crashes.",
+   "hold": 1,
+   "start": 74.976,
+   "end": 81.574
+  },
+  {
+   "scene": 3,
+   "say": "Add a health check to the database, / and depends on, with condition: service healthy. / The app should still retry.",
+   "cap": "Add a healthcheck to the database, and depends_on with condition: service_healthy. The app should still retry.",
+   "hold": 1.5,
+   "start": 83.124,
+   "end": 90.189
+  },
+  {
+   "scene": 4,
+   "say": "Everything in the environment is a string. / Parse and validate it once, at startup.",
+   "cap": "Everything in the environment is a string. Parse and validate it once, at startup.",
+   "hold": 0.5,
+   "start": 94.689,
+   "end": 99.877
+  },
+  {
+   "scene": 4,
+   "say": "Database U R L is required, but unset: / missing.",
+   "cap": "DATABASE_URL is required, but unset: missing.",
+   "hold": 0.5,
+   "start": 100.927,
+   "end": 105.195
+  },
+  {
+   "scene": 4,
+   "say": "Debug equals yes: true. / A list splits on commas, / and drops empty items.",
+   "cap": "DEBUG=Yes: true. A list splits on commas, and drops empty items.",
+   "hold": 0.5,
+   "start": 106.245,
+   "end": 111.935
+  },
+  {
+   "scene": 4,
+   "say": "Port equals seventy thousand / is above the max: invalid.",
+   "cap": "PORT=70000 is above the max of 65535: invalid.",
+   "hold": 0.5,
+   "start": 112.985,
+   "end": 117.171
+  },
+  {
+   "scene": 4,
+   "say": "List every error, and refuse to boot. / Read the port lazily instead, / and you crash on the first request.",
+   "cap": "List every error, and refuse to boot. Read the port lazily instead, and you crash on the first request.",
+   "hold": 1,
+   "start": 118.221,
+   "end": 125.213
+  },
+  {
+   "scene": 5,
+   "say": "Locally, secrets live in a dot env file, ignored by git. / Commit a dot env dot example instead.",
+   "cap": "Locally, secrets live in a .env file, ignored by git. Commit a .env.example instead.",
+   "hold": 1,
+   "start": 129.213,
+   "end": 136.206
+  },
+  {
+   "scene": 5,
+   "say": "In production, a secret manager injects them at run time.",
+   "cap": "In production, a secret manager injects them at run time.",
+   "hold": 1,
+   "start": 137.756,
+   "end": 141.708
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / One compose file, one command. / Use service names, not localhost.",
+   "cap": "Recap. One compose file, one command. Use service names, not localhost.",
+   "hold": 0,
+   "start": 145.708,
+   "end": 151.671
+  },
+  {
+   "scene": 6,
+   "say": "Wait for healthy dependencies, / and validate all config at boot.",
+   "cap": "Wait for healthy dependencies, and validate all config at boot.",
+   "hold": 0,
+   "start": 152.221,
+   "end": 156.548
+  },
+  {
+   "scene": 6,
+   "say": "Same image everywhere, secrets outside it. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Same image everywhere, secrets outside it. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 157.098,
+   "end": 164.275
+  }
+ ]
+}

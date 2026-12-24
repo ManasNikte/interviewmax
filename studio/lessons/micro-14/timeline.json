@@ -1,0 +1,221 @@
+{
+ "total": 179.571,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 18.771
+  },
+  {
+   "n": 1,
+   "start": 18.771,
+   "end": 47.318
+  },
+  {
+   "n": 2,
+   "start": 47.318,
+   "end": 84.142
+  },
+  {
+   "n": 3,
+   "start": 84.142,
+   "end": 116.497
+  },
+  {
+   "n": 4,
+   "start": 116.497,
+   "end": 147.058
+  },
+  {
+   "n": 5,
+   "start": 147.058,
+   "end": 179.571
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson fourteen. / The outbox pattern.",
+   "cap": "Lesson 14: The outbox pattern.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.241
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the dual write trap, / the relay and its duplicates, / idempotent consumers and ordering, / and polling versus change data capture.",
+   "cap": "In this lesson: the dual-write trap, the relay and its duplicates, idempotent consumers and ordering, and polling vs change data capture.",
+   "hold": 1,
+   "start": 5.791,
+   "end": 16.071
+  },
+  {
+   "scene": 1,
+   "say": "The outbox pattern. / Save an order, then publish an event. / What if the publish fails?",
+   "cap": "The outbox pattern. Save an order, then publish an event. What if the publish fails?",
+   "hold": 0,
+   "start": 20.071,
+   "end": 25.863
+  },
+  {
+   "scene": 1,
+   "say": "You either lose the event, / or publish one for an order that was never saved.",
+   "cap": "You either lose the event, or publish one for an order that was never saved.",
+   "hold": 0,
+   "start": 26.413,
+   "end": 31.447
+  },
+  {
+   "scene": 1,
+   "say": "Instead, write the order and the event / to an outbox table, in the same transaction.",
+   "cap": "Instead, write the order and the event to an outbox table, in the same transaction.",
+   "hold": 1,
+   "start": 31.997,
+   "end": 37.477
+  },
+  {
+   "scene": 1,
+   "say": "A relay reads the outbox and publishes. / At least once, so consumers must handle duplicates.",
+   "cap": "A relay reads the outbox and publishes. At least once, so consumers must handle duplicates.",
+   "hold": 0,
+   "start": 39.027,
+   "end": 45.618
+  },
+  {
+   "scene": 2,
+   "say": "The relay, step by step. / Write three messages: / m one, m two, m three. / All three are unsent.",
+   "cap": "The relay, step by step. Write three messages: m1, m2, m3. All three are unsent.",
+   "hold": 0,
+   "start": 48.618,
+   "end": 55.74
+  },
+  {
+   "scene": 2,
+   "say": "The relay takes a batch of two, oldest first. / For each: publish, then mark it sent.",
+   "cap": "The relay takes a batch of 2, oldest first. For each: publish, then mark it sent.",
+   "hold": 1,
+   "start": 56.29,
+   "end": 61.875
+  },
+  {
+   "scene": 2,
+   "say": "Next run, it publishes m three, / and crashes before marking it sent.",
+   "cap": "Next run, it publishes m3, and crashes before marking it sent.",
+   "hold": 1,
+   "start": 63.425,
+   "end": 68.051
+  },
+  {
+   "scene": 2,
+   "say": "After the restart, m three is still unsent, / so the relay publishes it again. / The consumer gets it twice.",
+   "cap": "After the restart, m3 is still unsent, so the relay publishes it again. The consumer gets it twice.",
+   "hold": 1,
+   "start": 69.601,
+   "end": 76.565
+  },
+  {
+   "scene": 2,
+   "say": "That is at least once delivery. / Your test plan must cover this crash.",
+   "cap": "That is at-least-once delivery. Your test plan must cover this crash.",
+   "hold": 0,
+   "start": 78.115,
+   "end": 82.442
+  },
+  {
+   "scene": 3,
+   "say": "Idempotent consumers, and order. / The consumer keeps an inbox: / a table of message I Ds it has processed.",
+   "cap": "Idempotent consumers, and order. The consumer keeps an inbox: a table of message IDs it has processed.",
+   "hold": 0,
+   "start": 85.442,
+   "end": 92.917
+  },
+  {
+   "scene": 3,
+   "say": "The second m three is already in the inbox, / so it is dropped. / One duplicate, no double effect.",
+   "cap": "The second m3 is already in the inbox, so it is dropped. One duplicate, no double effect.",
+   "hold": 1,
+   "start": 93.467,
+   "end": 100.273
+  },
+  {
+   "scene": 3,
+   "say": "The relay also publishes in insertion order, / per order I D.",
+   "cap": "The relay also publishes in insertion order, per order ID.",
+   "hold": 0.5,
+   "start": 101.823,
+   "end": 106.355
+  },
+  {
+   "scene": 3,
+   "say": "If order cancelled overtook order placed, / the consumer would cancel an order that does not exist yet.",
+   "cap": "If OrderCancelled overtook OrderPlaced, the consumer would cancel an order that does not exist yet.",
+   "hold": 1,
+   "start": 107.405,
+   "end": 113.797
+  },
+  {
+   "scene": 4,
+   "say": "Polling, or change data capture. / A polling relay queries the outbox / every few hundred milliseconds.",
+   "cap": "Polling, or change data capture (CDC). A polling relay queries the outbox every few hundred milliseconds.",
+   "hold": 0,
+   "start": 117.797,
+   "end": 124.428
+  },
+  {
+   "scene": 4,
+   "say": "Change data capture, like Debezium, / tails the database's own log instead: / lower latency, and no polling queries.",
+   "cap": "CDC, like Debezium, tails the database's own log (WAL or binlog) instead: lower latency, and no polling queries.",
+   "hold": 1,
+   "start": 124.978,
+   "end": 133.492
+  },
+  {
+   "scene": 4,
+   "say": "It is still at least once, / so the inbox stays.",
+   "cap": "It is still at-least-once, so the inbox stays.",
+   "hold": 0.5,
+   "start": 135.042,
+   "end": 138.284
+  },
+  {
+   "scene": 4,
+   "say": "Finally, delete or archive sent rows, / so the outbox doesn't grow forever.",
+   "cap": "Finally, delete or archive sent rows, so the outbox doesn't grow forever.",
+   "hold": 1,
+   "start": 139.334,
+   "end": 144.358
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Never write to the database and the broker as two steps.",
+   "cap": "Recap. Never write to the database and the broker as two steps.",
+   "hold": 0,
+   "start": 148.358,
+   "end": 153.047
+  },
+  {
+   "scene": 5,
+   "say": "The order and its event commit together, / so the event exists if, and only if, the change does.",
+   "cap": "The order and its event commit together, so the event exists if, and only if, the change does.",
+   "hold": 0,
+   "start": 153.597,
+   "end": 159.784
+  },
+  {
+   "scene": 5,
+   "say": "The relay publishes in order, then marks sent; / a crash in between means a duplicate, / so consumers dedupe with an inbox.",
+   "cap": "The relay publishes in order, then marks sent; a crash in between means a duplicate, so consumers dedupe with an inbox.",
+   "hold": 0,
+   "start": 160.334,
+   "end": 168.489
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 169.039,
+   "end": 173.071
+  }
+ ]
+}

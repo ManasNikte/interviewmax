@@ -1,0 +1,213 @@
+{
+ "total": 192.886,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.125
+  },
+  {
+   "n": 1,
+   "start": 16.125,
+   "end": 45.153
+  },
+  {
+   "n": 2,
+   "start": 45.153,
+   "end": 83.993
+  },
+  {
+   "n": 3,
+   "start": 83.993,
+   "end": 127.806
+  },
+  {
+   "n": 4,
+   "start": 127.806,
+   "end": 162.435
+  },
+  {
+   "n": 5,
+   "start": 162.435,
+   "end": 192.886
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson six. / REST principles.",
+   "cap": "Lesson 6: REST principles.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.862
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / nouns and verbs, / collections and nesting, / four oh four or four oh five, / and actions that aren't crud.",
+   "cap": "In this lesson: nouns and verbs, collections and nesting, 404 or 405, and actions that aren't CRUD.",
+   "hold": 0.5,
+   "start": 5.412,
+   "end": 13.925
+  },
+  {
+   "scene": 1,
+   "say": "REST principles. / How do you design U R Ls that anyone can guess?",
+   "cap": "REST principles. How do you design URLs that anyone can guess?",
+   "hold": 0,
+   "start": 17.425,
+   "end": 22.183
+  },
+  {
+   "scene": 1,
+   "say": "Resources are nouns. / Slash users, slash forty two, slash orders / is the orders of user forty two.",
+   "cap": "Resources are nouns. /users/42/orders is the orders of user 42.",
+   "hold": 1.5,
+   "start": 22.733,
+   "end": 30.163
+  },
+  {
+   "scene": 1,
+   "say": "The method is the verb, / so there's no slash get user or slash delete order.",
+   "cap": "The method is the verb, so there's no /getUser or /deleteOrder.",
+   "hold": 0.5,
+   "start": 32.213,
+   "end": 37.431
+  },
+  {
+   "scene": 1,
+   "say": "And every request stands on its own. / Nouns in the path, verbs in the method.",
+   "cap": "And every request stands on its own. Nouns in the path, verbs in the method.",
+   "hold": 0,
+   "start": 38.481,
+   "end": 43.453
+  },
+  {
+   "scene": 2,
+   "say": "Collections and items. / A collection is a plural noun: / slash orders. / One item adds its I D.",
+   "cap": "Collections and items. A collection is a plural noun: /orders. One item adds its id: /orders/42.",
+   "hold": 0.5,
+   "start": 46.453,
+   "end": 53.567
+  },
+  {
+   "scene": 2,
+   "say": "Nest only for real containment: / order forty two's items / live at slash orders, slash forty two, slash items.",
+   "cap": "Nest only for real containment: order 42's items live at /orders/42/items.",
+   "hold": 1,
+   "start": 54.617,
+   "end": 62.444
+  },
+  {
+   "scene": 2,
+   "say": "Stop at one or two levels. / A review of a menu item / doesn't need the restaurant and the menu in its path.",
+   "cap": "Stop at 1\u20132 levels. A review of a menu item doesn't need the restaurant and the menu in its path: /items/7/reviews.",
+   "hold": 1,
+   "start": 63.994,
+   "end": 71.054
+  },
+  {
+   "scene": 2,
+   "say": "The payoff is a uniform interface. / Standard methods and status codes, / so every cache and client library already knows what to do.",
+   "cap": "The payoff is a uniform interface: standard methods and status codes, so every cache and client library already knows what to do.",
+   "hold": 0.5,
+   "start": 72.604,
+   "end": 81.793
+  },
+  {
+   "scene": 3,
+   "say": "Four oh four, or four oh five? / A router matches the path first, / then the method.",
+   "cap": "404 or 405? A router matches the path first, then the method.",
+   "hold": 0,
+   "start": 85.293,
+   "end": 90.904
+  },
+  {
+   "scene": 3,
+   "say": "Delete, slash users. / The path exists, / but only get and post are allowed. / That's four oh five, / with an allow header listing them.",
+   "cap": "DELETE /users: the path exists, but only GET and POST are allowed. That's 405, with Allow: GET, POST.",
+   "hold": 1,
+   "start": 91.454,
+   "end": 100.288
+  },
+  {
+   "scene": 3,
+   "say": "Get, slash u s r s, a typo. / No route matches the path at all: / four oh four.",
+   "cap": "GET /usrs, a typo. No route matches the path at all: 404.",
+   "hold": 1,
+   "start": 101.838,
+   "end": 107.865
+  },
+  {
+   "scene": 3,
+   "say": "A segment that starts with a colon captures a value. / Slash users, slash colon I D, / matches slash users slash forty two, / with I D forty two.",
+   "cap": "A segment that starts with \":\" captures a value: /users/:id matches /users/42, with id = \"42\".",
+   "hold": 1,
+   "start": 109.415,
+   "end": 119.78
+  },
+  {
+   "scene": 3,
+   "say": "Drop the query string and empty segments, / and try the routes in order.",
+   "cap": "Drop the query string and empty segments, and try the routes in order.",
+   "hold": 0.5,
+   "start": 121.33,
+   "end": 125.606
+  },
+  {
+   "scene": 4,
+   "say": "Actions that aren't crud. / How do you cancel an order?",
+   "cap": "Actions that aren't CRUD. How do you cancel an order?",
+   "hold": 0.5,
+   "start": 129.106,
+   "end": 132.452
+  },
+  {
+   "scene": 4,
+   "say": "Never with a get. / Post a cancellation, / as a sub-resource of the order, / or patch its status to cancelled.",
+   "cap": "Never with a GET. POST /orders/42/cancellation, a sub-resource of the order, or PATCH its status to cancelled.",
+   "hold": 1,
+   "start": 133.502,
+   "end": 140.637
+  },
+  {
+   "scene": 4,
+   "say": "Checkout works the same way: / post, slash carts, slash seven, slash checkout. / A pragmatic verb is fine, / as long as it uses post.",
+   "cap": "Checkout works the same way: POST /carts/7/checkout. A pragmatic verb is fine, as long as it uses POST.",
+   "hold": 1,
+   "start": 142.187,
+   "end": 151.233
+  },
+  {
+   "scene": 4,
+   "say": "And keep each request self-contained. / Then any server can answer it, / so scaling out and failover are simple.",
+   "cap": "And keep each request self-contained. Then any server can answer it, so scaling out and failover are simple.",
+   "hold": 1,
+   "start": 152.783,
+   "end": 159.735
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Plural nouns for collections, / an I D for each item, / nesting one or two levels deep.",
+   "cap": "Recap. Plural nouns for collections, an id for each item, nesting 1\u20132 levels deep.",
+   "hold": 0,
+   "start": 163.735,
+   "end": 170.962
+  },
+  {
+   "scene": 5,
+   "say": "A path that doesn't exist: four oh four. / Known path, wrong method: / four oh five, with allow.",
+   "cap": "A path that doesn't exist: 404. Known path, wrong method: 405 with Allow.",
+   "hold": 0,
+   "start": 171.512,
+   "end": 177.98
+  },
+  {
+   "scene": 5,
+   "say": "Model actions as sub-resources, / never as a get. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Model actions as sub-resources, never as a GET. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.53,
+   "end": 186.386
+  }
+ ]
+}

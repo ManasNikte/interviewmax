@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson seventeen. / Configuration and secrets.",
+  "cap": "Lesson 17: Configuration and secrets.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / build once, configure everywhere, / layers and precedence, / validating at startup, / and handling secrets.",
+  "cap": "In this lesson: build once, configure everywhere, layers and precedence, validating at startup, and handling secrets.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Configuration and secrets. / Never bake settings into the code.",
+  "cap": "Configuration and secrets. Never bake settings into the code.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The same image gets different config / in each environment: / from environment variables or config maps.",
+  "cap": "The same image gets different config in each environment: from environment variables or config maps.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Passwords and keys live in a vault, / injected at runtime, rotated, / and never committed to git.",
+  "cap": "Passwords and keys live in a vault, injected at runtime, rotated, and never committed to git.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Build once, configure everywhere.",
+  "cap": "Build once, configure everywhere.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Layers and precedence. / Defaults, then a file, then environment variables, then flags. / Each layer overrides the one before.",
+  "cap": "Layers and precedence: defaults < file < env < flags. Each layer overrides the one before.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Port defaults to eighty eighty. / The file sets the database host. / The environment sets port nine thousand, / and the password.",
+  "cap": "port defaults to 8080. The file sets db.host. The env sets APP_PORT=9000 and APP_DB__PASSWORD.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Only variables starting with app count. / App D B, double underscore, host, / becomes D B dot host. / Home is ignored.",
+  "cap": "Only variables starting with APP_ count. APP_DB__HOST becomes db.host (lower-cased, __ \u2192 .). HOME is ignored.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The debug flag turns debug on. / Log which source won each key, / but never a secret's value.",
+  "cap": "The --debug flag turns debug on. Log which source won each key, but never a secret's value: db.password = ****.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Validate, and fail fast. / Environment values are strings, / so convert each to its default's type.",
+  "cap": "Validate, and fail fast. Env values are strings, so convert each to its default's type.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "App port equals eighty, spelled out, / is not an integer. / Reject it, and name the key in the error.",
+  "cap": "APP_PORT=eighty is not an integer. Reject it, and name the key in the error: errors: [\"port\"].",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Booleans must be true or false. / Unknown keys are reported, not silently used.",
+  "cap": "Booleans must be true or false. Unknown keys are reported, not silently used.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A bad value should stop the service at startup, / not cause a confusing failure an hour later.",
+  "cap": "A bad value should stop the service at startup, not cause a confusing failure an hour later.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Handling secrets. / Never put them in the image, the repo, or the logs. / Mask them in errors too.",
+  "cap": "Handling secrets. Never put them in the image, the repo, or the logs. Mask them in errors too.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A Kubernetes secret is only base sixty four encoded, / not encrypted. / Turn on encryption at rest, / and limit who can read it.",
+  "cap": "A Kubernetes Secret is only base64-encoded, not encrypted. Turn on encryption at rest, and limit who can read it (RBAC).",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Pushed a key to a public repo, even for a minute? / Rotate it now. / History and forks still have it.",
+  "cap": "Pushed a key to a public repo, even for a minute? Rotate it now, then purge history. History and forks still have it.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Best of all: short lived credentials, / issued on demand and rotated automatically, / with no redeploy.",
+  "cap": "Best of all: short lived credentials, issued on demand and rotated automatically, with no redeploy.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / One image; / config comes in layers: defaults, file, environment, flags.",
+  "cap": "Recap. One image; config comes in layers: defaults < file < env < flags.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Convert and validate at startup, and fail fast on bad values.",
+  "cap": "Convert and validate at startup, and fail fast on bad values.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Secrets live in a secrets manager, / delivered at runtime, masked in logs, and rotated.",
+  "cap": "Secrets live in a secrets manager, delivered at runtime, masked in logs, and rotated.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

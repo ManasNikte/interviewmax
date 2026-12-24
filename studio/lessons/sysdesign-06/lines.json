@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson six. / Sequel versus No sequel.",
+  "cap": "Lesson 6: SQL vs NoSQL.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / transactions, / documents in code, / the cost of copies, / and stores built for huge write rates.",
+  "cap": "In this lesson: transactions, documents in code, the cost of copies, and stores built for huge write rates.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Sequel versus No sequel.",
+  "cap": "SQL vs NoSQL.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Sequel databases store tables, / with joins, and acid transactions.",
+  "cap": "SQL databases store tables, with joins and ACID transactions.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "No sequel stores come in four shapes: / key value, document, wide column, and graph.",
+  "cap": "NoSQL stores come in four shapes: key-value, document, wide-column and graph.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "They scale out more easily, / but give up some joins and some consistency.",
+  "cap": "They scale out more easily, but give up some joins and some consistency.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Transactions. / Move a hundred dollars from Ana to Raj: / two rows change.",
+  "cap": "Transactions. Move $100 from Ana to Raj: two rows change.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "If the server dies between them, / the money vanishes. / A transaction applies both, or neither.",
+  "cap": "If the server dies between them, the money vanishes. A transaction applies both, or neither.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "That's why money lives in a sequel database. / It's the safe default, / and it scales far, with replicas and partitioning.",
+  "cap": "That's why money lives in a SQL database: the safe default, and it scales far, with replicas and partitioning.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Documents. / A profile page always shows a user with their orders. / In sequel, that's a join on every read.",
+  "cap": "Documents. A profile page always shows a user with their orders. In SQL, that's a join on every read.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A document store keeps them together: / one lookup.",
+  "cap": "A document store keeps them together: one lookup.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "In code: / group the orders by user I D in one pass, / with a hash map built from the users.",
+  "cap": "In code: group the orders by userId in one pass, with a hash map built from the users.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Ada's orders eleven and ten / become ten, then eleven: / sorted by I D. / She spent thirty five.",
+  "cap": "Ada's orders 11 and 10 become 10, then 11: sorted by id. She spent 35.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "An order whose user doesn't exist is an orphan. / Leave it out.",
+  "cap": "An order whose user doesn't exist is an orphan. Leave it out.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "The cost of copies. / Store the user's name in every comment, / and reads never join.",
+  "cap": "The cost of copies. Store the user's name in every comment, and reads never join.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "But when Ada renames herself, / every copy must change. / Miss one, and the copies drift.",
+  "cap": "But when Ada renames herself, every copy must change. Miss one, and the copies drift.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "So copy only what's read far more often than it changes, / and update every copy from one event.",
+  "cap": "So copy only what's read far more often than it changes, and update every copy from one event.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Huge write rates. / A million sensor readings a second, / always read by device and time range.",
+  "cap": "Huge write rates. 1 million sensor readings a second, always read by device and time range.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "A wide column or time series store, / partitioned by device, / appends fast and reads a range in one place.",
+  "cap": "A wide-column or time-series store, partitioned by device, appends fast and reads a range in one place.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "A hundred thousand couriers, / each pinging every five seconds: / twenty thousand writes a second. / Many apps use both kinds, each where it fits.",
+  "cap": "100,000 couriers, each pinging every 5 s: 20,000 writes a second. Many apps use both kinds, each where it fits.",
+  "hold": 0.5
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Money and multi row changes: / sequel transactions.",
+  "cap": "Recap. Money and multi-row changes: SQL transactions.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Data you always read together: / a document. / Copies make reads fast and writes harder.",
+  "cap": "Data you always read together: a document. Copies make reads fast and writes harder.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Huge writes by key and time: / wide column. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Huge writes by key and time: wide-column. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

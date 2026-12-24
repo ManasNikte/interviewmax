@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson twenty. / Shipping an AI feature.",
+  "cap": "Lesson 20: Shipping an AI feature.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / running in production, / a fallback chain, / tracing and quality signals, / and rolling out safely.",
+  "cap": "In this lesson: running in production, a fallback chain, tracing and quality signals, and rolling out safely.",
+  "hold": 0.6
+ },
+ {
+  "scene": 1,
+  "say": "Shipping an AI feature. / Log and trace every call: / the prompt, the model, tokens, latency, and tool calls.",
+  "cap": "Shipping an AI feature. Log and trace every call: the prompt, the model, tokens, latency, and tool calls.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Set timeouts, and a fallback: / a retry, a backup model, / or an honest, I can't help with that.",
+  "cap": "Set timeouts, and a fallback: a retry, a backup model, or an honest \"I can't help with that\".",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Where mistakes are costly, like a large refund, / a person reviews it before it goes out.",
+  "cap": "Where mistakes are costly, like a large refund, a person reviews it before it goes out.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Then watch quality over time, / with sampled reviews and user feedback. / Inputs drift, and models change.",
+  "cap": "Then watch quality over time, with sampled reviews and user feedback. Inputs drift, and models change.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A fallback chain: / providers in order, / each with a timeout, / inside one deadline.",
+  "cap": "A fallback chain: providers in order, each with a timeout, inside one deadline.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Deadline: four thousand milliseconds. / The primary gets two thousand, / but needs five thousand today, / so it times out.",
+  "cap": "Deadline 4,000 ms. The primary gets 2,000 but needs 5,000 today, so it times out at 2,000.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "The smaller model answers in three hundred. / Done, at two thousand three hundred.",
+  "cap": "The smaller model answers in 300 ms. Done, at 2,300 ms.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "No attempt waits past the deadline: / its limit is the smaller of its timeout, / and the time left.",
+  "cap": "No attempt waits past the deadline: its limit is the smaller of its timeout, and the time left.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "Each retry first waits a backoff. / An error at fifty, / a hundred of backoff, / then success in four hundred: / five hundred fifty.",
+  "cap": "Retries wait a backoff first: error at 50 ms, 100 ms of backoff, success in 400 ms: 550 ms.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "If all fail, / serve a canned answer, / and record it.",
+  "cap": "If all fail, serve a canned (non-AI) answer, and record the event.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Trace every request: / prompt version, model, retrieved chunk I Ds, / tool calls, tokens, latency, cost, / and the outcome.",
+  "cap": "Trace every request: prompt version, model, retrieved chunk ids, tool calls, tokens, latency, cost, outcome.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Then a bad answer can be replayed, / and a quality change traced to a release.",
+  "cap": "Then a bad answer can be replayed, and a quality change traced to a release.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Uptime can be perfect while answers get worse. / Watch quality: / thumbs down, edits, escalations, / sampled reviews, judge scores.",
+  "cap": "Uptime can be perfect while answers get worse. Watch quality: thumbs-down, edits, escalations, reviews, judge scores.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Alert when they drop, / not only when servers go down.",
+  "cap": "Alert when they drop, not only when servers go down.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "Roll out behind a feature flag. / Start with a small share of users, / and ramp up while the metrics hold.",
+  "cap": "Roll out behind a feature flag. Start with a small share of users, and ramp up while the metrics hold.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "Keep the previous prompt and model ready. / Rolling back is flipping the flag, / not a code deploy.",
+  "cap": "Keep the previous prompt and model ready. Rolling back is flipping the flag, not a code deploy.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "For costly mistakes, like legal summaries, / label it as A I, / and have a person review it, / until the measured error rate is acceptable.",
+  "cap": "For costly mistakes, like legal summaries: label it as AI, and a person reviews it until the error rate is acceptable.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "And every production failure / becomes a new eval case.",
+  "cap": "And every production failure becomes a new eval case.",
+  "hold": 0.7
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Every call gets a timeout, / and a fallback inside one deadline.",
+  "cap": "Recap. Every call gets a timeout, and a fallback inside one deadline.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Trace everything, / and monitor quality, not just uptime.",
+  "cap": "Trace everything, and monitor quality, not just uptime.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Flag, ramp, keep a rollback ready, / and turn failures into evals. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Flag, ramp, keep a rollback ready, turn failures into evals. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson twenty. / C I C D, and deployment strategies.",
+  "cap": "Lesson 20: CI/CD and deployment strategies.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / pipelines and rollout strategies, / promoting one artefact, / automated canary analysis, / and schema changes and feature flags.",
+  "cap": "In this lesson: pipelines and rollout strategies, promoting one artefact, automated canary analysis, and schema changes and feature flags.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "C I C D. / Each service has its own pipeline: / build, test, ship, on every merge.",
+  "cap": "CI/CD. Each service has its own pipeline: build, test, ship, on every merge.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Blue green: / run the new version beside the old, / then switch all traffic at once.",
+  "cap": "Blue-green: run the new version beside the old, then switch all traffic at once.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Canary: / send five percent of traffic to the new version, / watch the metrics, then widen.",
+  "cap": "Canary: send 5% of traffic to the new version, watch the metrics, then widen.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Rolling: / replace instances a few at a time. / Every strategy needs a fast rollback.",
+  "cap": "Rolling: replace instances a few at a time. Every strategy needs a fast rollback.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Build once, promote. / Build the image once, test it, and sign it.",
+  "cap": "Build once, promote. Build the image once, test it, and sign it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Then promote that same image, / by its digest, / from dev, to staging, to production. / What you tested is what you run.",
+  "cap": "Then promote that same image, by its digest, from dev to staging to production. What you tested is what you run.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Rolling updates are cheap, / but old and new versions serve traffic side by side.",
+  "cap": "Rolling updates are cheap, but old and new versions serve traffic side by side.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Blue green switches at once, / and rolls back at once, / because the old environment is still running. / The price: double the servers.",
+  "cap": "Blue-green switches at once, and rolls back at once, because the old environment is still running. The price: double the servers.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Canary analysis. / Traffic steps up: / five, / twenty five, / fifty, / then one hundred percent. / At each step, compare canary with baseline.",
+  "cap": "Canary analysis. Traffic steps up: 5 \u2192 25 \u2192 50 \u2192 100%. At each step, compare canary with baseline.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Too few requests? / Wait at the same weight. / One error in ten requests proves nothing.",
+  "cap": "Too few requests (< minRequests)? Wait at the same weight. One error in 10 requests proves nothing.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Baseline errors: half a percent, / raised to a floor of one percent. / Times a ratio of two: the limit is two percent.",
+  "cap": "Baseline errors: 0.5%, raised to a floor of 1%. Times maxErrorRatio 2: the limit is 2%.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The canary shows three percent. / Roll back, reason: error rate. / Then check latency: / a p ninety nine over one point two times baseline also rolls back.",
+  "cap": "The canary shows 3%: roll back, reason \"error-rate\". Then latency: p99 > 1.2 \u00d7 baseline also rolls back.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Let the controller decide. / People are slow, and optimistic, at two A M.",
+  "cap": "Let the controller decide. People are slow, and optimistic, at 2 a.m.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Schema changes and feature flags. / Version two renames a column, / but both versions run during the rollout.",
+  "cap": "Schema changes and feature flags. v2 renames a column, but both versions run during the rollout.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Expand and contract: / add the new column, / write to both, / move the reads, / and drop the old column in a later release.",
+  "cap": "Expand and contract: add the new column, write to both, move the reads, and drop the old column in a later release.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Feature flags split deploying code from releasing it. / If the feature misbehaves, / flip the flag off: / no redeploy.",
+  "cap": "Feature flags split deploying code from releasing it. If the feature misbehaves, flip the flag off: no redeploy.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Build, test and sign one artefact, / and promote it everywhere.",
+  "cap": "Recap. Build, test and sign one artefact, and promote it everywhere.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Rolling is cheap, / blue green rolls back fastest, / canaries widen only while the metrics hold.",
+  "cap": "Rolling is cheap, blue green rolls back fastest, canaries widen only while the metrics hold.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Automate rollback, / expand then contract the schema, / and keep a flag as a kill switch.",
+  "cap": "Automate rollback, expand then contract the schema, and keep a flag as a kill switch.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

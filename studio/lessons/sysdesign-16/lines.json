@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson sixteen. / Proxies, and the A P I gateway.",
+  "cap": "Lesson 16: Proxies and the API gateway.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / forward and reverse proxies, / edge work, / longest prefix routing, / and back ends for front ends.",
+  "cap": "In this lesson: forward and reverse proxies, edge work, longest-prefix routing, and backends for frontends.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Proxies and A P I gateways.",
+  "cap": "Proxies and API gateways.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A forward proxy sits with the clients. / A reverse proxy sits in front of the servers.",
+  "cap": "A forward proxy sits with the clients. A reverse proxy sits in front of the servers.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "A gateway is a smart reverse proxy: / it checks auth, limits rates, and routes each path to its service.",
+  "cap": "A gateway is a smart reverse proxy: it checks auth, limits rates, and routes each path to its service.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Everything passes through it, / so it can become the bottleneck.",
+  "cap": "Everything passes through it, so it can become the bottleneck.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A reverse proxy does the edge work for your servers. / Clients see one address.",
+  "cap": "A reverse proxy does the edge work for your servers. Clients see one address.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The servers behind it stay hidden, / so you can replace them freely.",
+  "cap": "The servers behind it stay hidden, so you can replace them freely.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "It terminates T L S, / so servers behind it speak plain H T T P, / and it can balance, cache, and compress.",
+  "cap": "It terminates TLS, so servers behind it speak plain HTTP, and it can balance, cache, and compress.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A forward proxy is the mirror image: / it acts for clients, / like an office network's way out.",
+  "cap": "A forward proxy is the mirror image: it acts for clients, like an office network's way out.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A gateway adds the A P I concerns at the edge: / auth, rate limits, cores, validation, and logs.",
+  "cap": "A gateway adds the API concerns at the edge: auth, rate limits, CORS, validation, and logs.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Routing. / Each route maps a path prefix to a service.",
+  "cap": "Routing. Each route maps a path prefix to a service.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Slash A P I to the A P I service, / slash A P I slash users to the user service, / slash to the web app.",
+  "cap": "/api \u2192 api-svc. /api/users \u2192 user-svc. / \u2192 web.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Slash A P I slash users slash forty two matches all three. / The longest prefix wins.",
+  "cap": "/api/users/42 matches all three. The longest prefix wins: user-svc.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Whole segments only: / slash A P I matches slash A P I slash orders, / not slash apiary, which falls to the web app.",
+  "cap": "Whole segments only: /api matches /api/orders, not /apiary, which falls through to the web app.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Strip the prefix: / slash A P I slash orders slash seven / arrives as slash orders slash seven. / Strip it all, and slash is sent.",
+  "cap": "Strip the prefix: /api/orders/7 arrives as /orders/7. Strip it all, and \"/\" is sent.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "With no matching route at all, / the gateway answers four oh four.",
+  "cap": "With no matching route at all, the gateway answers 404.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Backend for frontend. / One mobile screen needs five services, / over a slow network.",
+  "cap": "Backend for frontend. One mobile screen needs five services, over a slow network.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Five round trips from the phone are slow. / A mobile gateway makes the calls near the services, / and returns one response for that screen.",
+  "cap": "Five round trips from the phone are slow. A mobile gateway makes the calls near the services, and returns one response.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Keep business rules out of the gateway, / or every team ships through it.",
+  "cap": "Keep business rules out of the gateway, or every team ships through it.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Retry only idempotent routes, like a get. / Retrying a payment post could charge twice.",
+  "cap": "Retry only idempotent routes, like a GET. Retrying a payment POST could charge twice.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "It is on every request path, / so run several instances behind health checks: / never a single point of failure.",
+  "cap": "It is on every request path: run several instances behind health checks, never a single point of failure.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / A reverse proxy speaks for servers: / one address, T L S, caching. / A forward proxy speaks for clients.",
+  "cap": "Recap. A reverse proxy speaks for the servers: one address, TLS, caching. A forward proxy speaks for the clients.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Gateways route by the longest whole-segment prefix, / strip it if told, / and return four oh four on no match.",
+  "cap": "Gateways route by the longest whole-segment prefix, strip it if told, and return 404 when nothing matches.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Cross-cutting concerns live at the edge. / Business rules do not.",
+  "cap": "Cross-cutting concerns live at the edge. Business rules do not.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Run it redundantly. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Run it redundantly. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

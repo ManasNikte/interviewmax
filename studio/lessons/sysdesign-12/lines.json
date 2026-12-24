@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson twelve. / Consistency models.",
+  "cap": "Lesson 12: Consistency models.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / strong versus eventual, / linearizable, / read your writes, / and monotonic and causal reads.",
+  "cap": "In this lesson: strong versus eventual, linearizable, read-your-writes, and monotonic and causal reads.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Consistency models. / After a write, what does the next read see?",
+  "cap": "Consistency models. After a write, what does the next read see?",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Strong consistency: / every read sees the latest write. / Every copy must agree first.",
+  "cap": "Strong consistency: every read sees the latest write. Every copy must agree first.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Eventual consistency: / copies catch up soon, / and a read might be briefly old.",
+  "cap": "Eventual consistency: copies catch up soon, and a read might be briefly old.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Read your writes / is the middle ground users notice. / Strong is safer, but slower.",
+  "cap": "Read-your-writes is the middle ground users notice. Strong is safer, but slower.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Linearizable. / The strongest model: / the system behaves as if there were only one copy.",
+  "cap": "Linearizable. The strongest model: the system behaves as if there were only one copy.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Each operation takes effect at one instant, / somewhere between its start and its end.",
+  "cap": "Each operation takes effect at one instant, somewhere between its start and its end.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Ana writes five. / Once her write has finished, / every read that starts later must return five.",
+  "cap": "Ana writes five. Once her write has finished, every read that starts later must return five.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "A read that overlaps the write may return four or five. / But once anyone has seen five, / nobody sees four again.",
+  "cap": "A read that overlaps the write may return four or five. But once anyone has seen five, nobody sees four again.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "It implies every weaker model, / but every write must coordinate, / so it costs latency.",
+  "cap": "It implies every weaker model, but every write must coordinate, so it costs latency.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Read your writes. / A user always sees their own updates.",
+  "cap": "Read-your-writes. A user always sees their own updates.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "One leader, three async replicas, / and a random read balancer.",
+  "cap": "One leader, three async replicas, and a random read balancer.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Ana posts a comment. / The leader moves to version seven, / and her session remembers seven.",
+  "cap": "Ana posts a comment. The leader moves to version seven, and her session remembers seven.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "She refreshes, / lands on a replica still at five, / and her comment is gone.",
+  "cap": "She refreshes, lands on a replica still at five, and her comment is gone.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The fix: / read from the first replica that has applied seven, / else from the leader.",
+  "cap": "The fix: read from the first replica that has applied seven, else from the leader.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Bob never wrote, so any replica will do. / Most reads stay off the leader.",
+  "cap": "Bob never wrote, so any replica will do. Most reads stay off the leader.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Monotonic reads. / A user never sees time go backwards.",
+  "cap": "Monotonic reads. A user never sees time go backwards.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A like count shows twelve, / then ten from a lagging replica, / then twelve again.",
+  "cap": "A like count shows twelve, then ten from a lagging replica, then twelve again.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Pin each session to one replica, / and its reads only move forward.",
+  "cap": "Pin each session to one replica, and its reads only move forward.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Causal consistency. / If A caused B, / everyone sees A before B.",
+  "cap": "Causal consistency. If A caused B, everyone sees A before B.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "So nobody sees a reply before the post it answers. / Causal is the strongest model that stays available during a partition.",
+  "cap": "Nobody sees a reply before its post. Causal is the strongest model that stays available in a partition.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Linearizable acts like one copy, / and costs coordination on every write.",
+  "cap": "Recap. Linearizable acts like one copy, and costs coordination on every write.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Eventual copies converge once writes stop, / and reads may be stale until then.",
+  "cap": "Eventual copies converge once writes stop, and reads may be stale until then.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Session guarantees fix what users notice: / read your writes by version, / monotonic reads by pinning.",
+  "cap": "Session guarantees fix what users notice: read-your-writes by version, monotonic reads by pinning.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Causal keeps causes before effects. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Causal keeps causes before effects. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

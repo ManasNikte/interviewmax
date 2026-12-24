@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson five. / Rate limiting in practice.",
+  "cap": "Lesson 5: Rate limiting in practice.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the token bucket, / bucket math, step by step, / windows and keys, / and shared, atomic counters.",
+  "cap": "In this lesson: the token bucket, bucket math, step by step, windows and keys, and shared, atomic counters.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Rate limiting. / One noisy client shouldn't starve everyone else.",
+  "cap": "Rate limiting. One noisy client shouldn't starve everyone else.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A token bucket per key: / ten tokens, refilled at five per second. / Each request spends one.",
+  "cap": "A token bucket per key: 10 tokens, refilled at 5 per second. Each request spends one.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "A burst drains it. / Then: four twenty nine, too many requests, / with retry after.",
+  "cap": "A burst drains it. Then: 429 Too Many Requests, with Retry-After.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "With many servers, / keep the bucket in Reddis, / shared by all.",
+  "cap": "With many servers, keep the bucket in Redis, shared by all.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Bucket math. / Capacity three, / one new token every ten seconds.",
+  "cap": "Bucket math. Capacity 3, one new token every 10 seconds.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Hits at zero, zero, and one: / two left, one left, none left.",
+  "cap": "Hits at t = 0, 0, 1 \u2192 200 with 2 left, 1 left, 0 left.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "At two, it's empty. / Four twenty nine, retry after eight: / the next token lands at ten.",
+  "cap": "At t = 2 it's empty: 429, Retry-After 8. The next token lands at 10.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Refill lazily, on each hit: / one token per whole interval since last, / capped at capacity.",
+  "cap": "Refill lazily, on each hit: k = floor((t \u2212 last) / interval) tokens, capped at capacity.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "A full bucket stops earning, / so an idle hour can't bank more than three.",
+  "cap": "A full bucket stops earning, so an idle hour can't bank more than three.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Windows and keys. / A fixed window of a hundred per minute / resets on the minute.",
+  "cap": "Windows and keys. A fixed window of 100 per minute resets on the minute.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "So a client sends a hundred at zero fifty nine, / and a hundred more at one o'clock: / two hundred in two seconds.",
+  "cap": "So a client sends 100 at 0:59, and 100 more at 1:00: 200 in two seconds.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Sliding windows and token buckets smooth that edge.",
+  "cap": "Sliding windows and token buckets smooth that edge.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Then pick the key: / the customer's A P I key, / the user, against abuse, / or the I P, for anonymous traffic.",
+  "cap": "Then pick the key: the customer's API key, the user (against abuse), or the IP for anonymous traffic.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "But a whole office behind one router shares one I P.",
+  "cap": "But a whole office behind one NAT router shares one IP.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Shared and atomic. / Four servers, each counting a hundred per minute in memory, / let a user through four hundred times.",
+  "cap": "Shared and atomic. Four servers, each counting 100 per minute in memory, let a user through 400 times.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "So keep one counter per key, in Reddis. / But get, then set, from the app, races: / two requests both read one token, and both pass.",
+  "cap": "Keep one counter per key in Redis. But GET-then-SET from the app races: two requests read 1 token; both pass.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "A Lua script, or incr with expire, / does the read and the write as one step.",
+  "cap": "A Lua script, or INCR with EXPIRE, does the read and the write as one step.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Decide in advance: / if Reddis is down, fail open, or fail closed? / And give expensive endpoints a tighter limit.",
+  "cap": "Decide in advance: if Redis is down, fail open or fail closed? And give expensive endpoints a tighter limit.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Capacity is the burst. / The refill rate is the average.",
+  "cap": "Recap. Capacity is the burst. The refill rate is the average.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Refill lazily, cap it, / and answer four twenty nine with retry after.",
+  "cap": "Refill lazily, cap it, and answer 429 with Retry-After.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Fixed windows double at the edge. / Choose the key on purpose.",
+  "cap": "Fixed windows double at the edge. Choose the key on purpose.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Share the counters, and update them atomically. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Share the counters, and update them atomically. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

@@ -3,11 +3,12 @@
 Every course is two JSON files. `npm run validate` checks both and runs every reference solution; content is not
 done until it prints `0 errors`.
 
-- `content/lessons/<course>.json`: an array of exactly 20 lessons, in film order.
+- `content/lessons/<course>.json`: an array of exactly 20 lessons, in study order.
 - `content/problems/<course>.json`: an array of coding problems, one per lesson (more is fine).
 
-Course ids: `dsa`, `sysdesign`, `sql`, `apis`, `micro`. A lesson id is `<course>-NN` (`dsa-01` … `dsa-20`); lesson
-N is scene N of the course's film (scene 0 is the intro, scene 21 the recap).
+Course ids: `dsa`, `sql`, `apis`, `sysdesign`, `micro`, `prod`, `ai`. A lesson id is `<course>-NN` (`dsa-01` …
+`dsa-20`). Every lesson has its own 2.5 to 3 minute video, made in the studio from these files (see the catalog
+section at the end): the video must teach everything the lesson's quiz, assignment and problem rely on.
 
 ## Lesson
 
@@ -96,3 +97,25 @@ SQL runs in SQLite (sql.js 1.10.3 = SQLite 3.45 in the browser, sqlite3 in the v
 Window functions, CTEs, `||`, RIGHT JOIN and FULL JOIN are all supported; avoid functions newer than SQLite 3.45. A test's
 own `setup` runs after the problem's `setup`, so hidden tests can add rows to catch wrong answers. `ordered: true`
 only when the statement asks for an order.
+
+## Catalog (`content/catalog.json`, generated)
+
+Never edit it by hand: `python3 tools/build_catalog.py [path/to/studio]` (default `../studio`) writes it from the
+lesson files and the studio's lesson folders. `npm run validate` checks it.
+
+```json
+{ "version": 3, "release": "lessons-v3", "courses": [ { "id": "sql", "lessons": [
+  { "id": "sql-04", "n": 4, "title": "DISTINCT", "video": "sql-04.mp4", "duration": 182.73,
+    "chapters": [ { "t": 0, "title": "Intro" }, { "t": 16.553, "title": "Remove duplicates" }, "…", { "t": 150.297, "title": "Recap" } ],
+    "transcript": [ { "t": 2.4, "text": "Lesson 4: DISTINCT." }, "…" ],
+    "poster": "content/posters/sql-04.jpg" },
+  { "id": "sql-05", "n": 5, "title": "INSERT", "video": null, "duration": 0, "chapters": [], "transcript": [],
+    "poster": "content/posters/sql-05.jpg" } ] } ] }
+```
+
+- `video` is a file name; the app plays `VIDEO_BASE + video` (`assets/js/config.js`: `videos/lessons/` on
+  localhost, the GitHub release `lessons-v3` on the live site). `null` = not finished yet: the app shows "Video coming
+  soon" and the learner can still do the other steps.
+- `chapters`: Intro (scene 0), one per beat with the beat title from the lesson's `scenes.js`, Recap (last scene).
+- `transcript`: the burned-in captions with their start times; the Watch step shows them grouped by chapter.
+- `poster`: a 960×540 frame from the middle of beat 1 once the video exists.

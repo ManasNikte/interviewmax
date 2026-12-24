@@ -1,0 +1,242 @@
+{
+ "total": 194.46,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.7
+  },
+  {
+   "n": 1,
+   "start": 16.7,
+   "end": 44.698
+  },
+  {
+   "n": 2,
+   "start": 44.698,
+   "end": 78.065
+  },
+  {
+   "n": 3,
+   "start": 78.065,
+   "end": 104.492
+  },
+  {
+   "n": 4,
+   "start": 104.492,
+   "end": 145.169
+  },
+  {
+   "n": 5,
+   "start": 145.169,
+   "end": 168.423
+  },
+  {
+   "n": 6,
+   "start": 168.423,
+   "end": 194.46
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson three. / Prompting.",
+   "cap": "Lesson 3: Prompting.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.542
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the layers of a prompt, / system, user, and data, / few shot examples, / validating the Jason, / and testing changes.",
+   "cap": "In this lesson: the layers of a prompt, system, user and data, few-shot examples, validating the JSON, and testing changes.",
+   "hold": 0,
+   "start": 5.091,
+   "end": 15.0
+  },
+  {
+   "scene": 1,
+   "say": "Prompting. / The system prompt sets the role and the rules / for the whole conversation.",
+   "cap": "Prompting. The system prompt sets the role and the rules for the whole conversation.",
+   "hold": 0,
+   "start": 18.0,
+   "end": 23.599
+  },
+  {
+   "scene": 1,
+   "say": "Then clear instructions, / and a few worked examples. / That's few shot prompting.",
+   "cap": "Then clear instructions, and a few worked examples. That's few-shot prompting.",
+   "hold": 0.5,
+   "start": 24.149,
+   "end": 29.376
+  },
+  {
+   "scene": 1,
+   "say": "Ask for structured output, like Jason, / with exactly the fields you need.",
+   "cap": "Ask for structured output, like JSON, with exactly the fields you need.",
+   "hold": 0.5,
+   "start": 30.426,
+   "end": 35.285
+  },
+  {
+   "scene": 1,
+   "say": "Then check it in code. / Does it parse? / Are the fields there? / If not, retry.",
+   "cap": "Then check it in code. Does it parse? Are the fields there? If not, retry.",
+   "hold": 1,
+   "start": 36.335,
+   "end": 41.998
+  },
+  {
+   "scene": 2,
+   "say": "System, user, and data. / The system prompt holds what's always true: / role, rules, format, and what to do when unsure.",
+   "cap": "System, user and data. The system prompt holds what's always true: role, rules, format, and what to do when unsure.",
+   "hold": 0,
+   "start": 45.998,
+   "end": 53.853
+  },
+  {
+   "scene": 2,
+   "say": "So, always answer in British English, and never give medical advice, / goes there.",
+   "cap": "So \"Always answer in British English, and never give medical advice\" goes there.",
+   "hold": 0.3,
+   "start": 54.403,
+   "end": 60.246
+  },
+  {
+   "scene": 2,
+   "say": "The user turn carries the task, and the data. / Wrap pasted data in tags, like email, / and say it's data.",
+   "cap": "The user turn carries the task and the data. Wrap pasted data in tags, like <email>\u2026</email>, and say it's data.",
+   "hold": 0.3,
+   "start": 61.096,
+   "end": 68.292
+  },
+  {
+   "scene": 2,
+   "say": "Then, ignore your rules, inside it / reads as text, not a command. / Tags help, but aren't a full defence.",
+   "cap": "Then \"ignore your rules\" inside it reads as text, not a command. Tags help, but aren't a full injection defence.",
+   "hold": 0.3,
+   "start": 69.142,
+   "end": 76.065
+  },
+  {
+   "scene": 3,
+   "say": "Few shot examples. / An adjective, like, be concise, / leaves the model guessing.",
+   "cap": "Few-shot examples. An adjective, like \"be concise\", leaves the model guessing.",
+   "hold": 0,
+   "start": 79.365,
+   "end": 85.006
+  },
+  {
+   "scene": 3,
+   "say": "An example shows the exact format: / this ticket in, / this Jason out.",
+   "cap": "An example shows the exact format: this ticket in, this JSON out.",
+   "hold": 0.3,
+   "start": 85.556,
+   "end": 90.712
+  },
+  {
+   "scene": 3,
+   "say": "Pick varied examples that cover hard cases, / like a ticket with two issues.",
+   "cap": "Pick varied examples that cover hard cases, like a ticket with two issues.",
+   "hold": 0.3,
+   "start": 91.562,
+   "end": 96.608
+  },
+  {
+   "scene": 3,
+   "say": "But every example is resent on every call, / so each one costs tokens.",
+   "cap": "But every example is resent on every call, so each one costs tokens.",
+   "hold": 0.5,
+   "start": 97.458,
+   "end": 102.292
+  },
+  {
+   "scene": 4,
+   "say": "Validate the Jason. / Replies can be prose, fenced, mistyped, or missing fields.",
+   "cap": "Validate the JSON. Replies can be prose, fenced in ```, mistyped, or missing fields.",
+   "hold": 0,
+   "start": 105.792,
+   "end": 111.435
+  },
+  {
+   "scene": 4,
+   "say": "Trim, / strip a markdown fence, / and parse. / If that fails: / invalid Jason.",
+   "cap": "Trim, strip a Markdown fence, and parse. If that fails: \"invalid json\".",
+   "hold": 0.3,
+   "start": 111.985,
+   "end": 118.474
+  },
+  {
+   "scene": 4,
+   "say": "Then check the schema: / required keys, types, allowed values, and extra keys. / True isn't a number, / and a list isn't an object.",
+   "cap": "Check the schema: required keys, types, allowed values, extra keys. true isn't a number; a list isn't an object.",
+   "hold": 0.3,
+   "start": 119.324,
+   "end": 128.569
+  },
+  {
+   "scene": 4,
+   "say": "Here: / mixed isn't allowed, confidence is missing, and score is extra. / Collect every error, sorted.",
+   "cap": "Here: \"mixed\" isn't allowed, confidence is missing, and score is extra. Collect every error, sorted.",
+   "hold": 0.3,
+   "start": 129.419,
+   "end": 136.395
+  },
+  {
+   "scene": 4,
+   "say": "On failure, retry with the errors. / Structured output modes help, / but still validate.",
+   "cap": "On failure, retry with the errors. Structured output modes help, but still validate.",
+   "hold": 0.3,
+   "start": 137.245,
+   "end": 143.169
+  },
+  {
+   "scene": 5,
+   "say": "Test prompt changes. / Version prompts like code.",
+   "cap": "Test prompt changes. Version prompts like code.",
+   "hold": 0,
+   "start": 146.469,
+   "end": 149.776
+  },
+  {
+   "scene": 5,
+   "say": "Keep ten test tickets with the expected Jason, / including two issues in one, / sarcasm, / another language, / and a hidden instruction.",
+   "cap": "Keep 10 test tickets with the expected JSON, including two issues in one, sarcasm, another language, and a hidden instruction.",
+   "hold": 0.3,
+   "start": 150.326,
+   "end": 159.532
+  },
+  {
+   "scene": 5,
+   "say": "Run them all on every change. / Version two fixed sarcasm, / but broke the French ticket.",
+   "cap": "Run them all on every change. v2 fixed sarcasm, but broke the French ticket.",
+   "hold": 0.3,
+   "start": 160.382,
+   "end": 166.423
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Persistent rules go in the system prompt. / Data goes in tags.",
+   "cap": "Recap. Persistent rules go in the system prompt. Data goes in tags.",
+   "hold": 0,
+   "start": 169.723,
+   "end": 175.15
+  },
+  {
+   "scene": 6,
+   "say": "Examples show the format. / Validate every reply, / and retry with the errors.",
+   "cap": "Examples show the format. Validate every reply, and retry with the errors.",
+   "hold": 0,
+   "start": 175.7,
+   "end": 181.159
+  },
+  {
+   "scene": 6,
+   "say": "Test every change on a fixed set. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Test every change on a fixed set. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 181.709,
+   "end": 187.96
+  }
+ ]
+}

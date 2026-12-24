@@ -1,0 +1,202 @@
+{
+ "total": 177.016,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 18.03
+  },
+  {
+   "n": 1,
+   "start": 18.03,
+   "end": 42.487
+  },
+  {
+   "n": 2,
+   "start": 42.487,
+   "end": 66.371
+  },
+  {
+   "n": 3,
+   "start": 66.371,
+   "end": 93.413
+  },
+  {
+   "n": 4,
+   "start": 93.413,
+   "end": 115.923
+  },
+  {
+   "n": 5,
+   "start": 115.923,
+   "end": 147.143
+  },
+  {
+   "n": 6,
+   "start": 147.143,
+   "end": 177.016
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eight. / Create, alter, and drop.",
+   "cap": "Lesson 8: CREATE / ALTER / DROP TABLE.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.346
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / shaping tables, / adding a required column, / types as hints, / what alter can do, / and migrations you can rerun.",
+   "cap": "In this lesson: shaping tables, adding a required column, types as hints, what ALTER can do, and migrations you can rerun.",
+   "hold": 1,
+   "start": 5.896,
+   "end": 15.33
+  },
+  {
+   "scene": 1,
+   "say": "Create, alter, and drop. / These change the shape of a table, not its rows.",
+   "cap": "CREATE, ALTER and DROP. These change the shape of a table, not its rows.",
+   "hold": 0,
+   "start": 19.33,
+   "end": 24.528
+  },
+  {
+   "scene": 1,
+   "say": "Create table builds the columns, / each with a type.",
+   "cap": "CREATE TABLE builds the columns, each with a type.",
+   "hold": 0,
+   "start": 25.078,
+   "end": 28.446
+  },
+  {
+   "scene": 1,
+   "say": "Alter table adds or removes a column later. / Drop table deletes the table, and all its data.",
+   "cap": "ALTER TABLE adds or removes a column later. DROP TABLE deletes the table, and all its data.",
+   "hold": 1.5,
+   "start": 28.996,
+   "end": 35.617
+  },
+  {
+   "scene": 1,
+   "say": "Drop has no undo. / Treat it with respect.",
+   "cap": "DROP has no undo. Treat it with respect.",
+   "hold": 0,
+   "start": 37.667,
+   "end": 40.787
+  },
+  {
+   "scene": 2,
+   "say": "A required column. / Alter table employees, add column title, text, not null.",
+   "cap": "A required column: ALTER TABLE employees ADD COLUMN title TEXT NOT NULL;",
+   "hold": 0.5,
+   "start": 43.787,
+   "end": 49.45
+  },
+  {
+   "scene": 2,
+   "say": "It fails. / The seven rows already there / would hold null, in a not null column.",
+   "cap": "It fails: the 7 existing rows would hold NULL in a NOT NULL column.",
+   "hold": 1.5,
+   "start": 50.5,
+   "end": 56.16
+  },
+  {
+   "scene": 2,
+   "say": "Add default staff, / and every existing row gets a valid value.",
+   "cap": "Add DEFAULT 'Staff', and every existing row gets a valid value.",
+   "hold": 2,
+   "start": 58.21,
+   "end": 62.671
+  },
+  {
+   "scene": 3,
+   "say": "Types are hints. / In sequel lite, a declared type is only an affinity.",
+   "cap": "Types are hints. In SQLite, a declared type is only an affinity.",
+   "hold": 0,
+   "start": 67.671,
+   "end": 72.563
+  },
+  {
+   "scene": 3,
+   "say": "Put the text four two in an integer column, / and it becomes the number forty two. / Put in a b c, and it can't convert, / so it stays text.",
+   "cap": "Put '42' in an INTEGER column and it becomes 42. Put in 'abc' and it can't convert, so it stays text.",
+   "hold": 1.5,
+   "start": 73.113,
+   "end": 82.088
+  },
+  {
+   "scene": 3,
+   "say": "A strict table rejects it instead. / Either way, declare exact types: / integer, and text.",
+   "cap": "A STRICT table (SQLite 3.37+) rejects it instead. Either way, declare exact types: INTEGER and TEXT.",
+   "hold": 1.5,
+   "start": 84.138,
+   "end": 90.213
+  },
+  {
+   "scene": 4,
+   "say": "What alter can do in sequel lite: / add column, rename the table, rename a column, / and drop a column.",
+   "cap": "What ALTER can do in SQLite: ADD COLUMN, RENAME TO, RENAME COLUMN, and DROP COLUMN.",
+   "hold": 1,
+   "start": 94.713,
+   "end": 101.766
+  },
+  {
+   "scene": 4,
+   "say": "Anything else, like changing a type, / needs a rebuild. / Create the new table, copy the rows, / drop the old one, and rename.",
+   "cap": "Anything else, like changing a type, needs a rebuild: CREATE the new table, copy the rows, DROP the old one, RENAME.",
+   "hold": 2.5,
+   "start": 103.316,
+   "end": 111.723
+  },
+  {
+   "scene": 5,
+   "say": "Migrations you can rerun. / Create table if not exists, / and drop table if exists, / never fail on a second run.",
+   "cap": "Migrations you can rerun: CREATE TABLE IF NOT EXISTS and DROP TABLE IF EXISTS never fail on a second run.",
+   "hold": 1,
+   "start": 117.223,
+   "end": 125.373
+  },
+  {
+   "scene": 5,
+   "say": "Wrap each migration in a transaction. / In sequel lite and Postgres, / a failing step rolls the whole thing back.",
+   "cap": "Wrap each migration in a transaction. In SQLite and PostgreSQL, a failing step rolls the whole thing back.",
+   "hold": 1.5,
+   "start": 126.923,
+   "end": 134.417
+  },
+  {
+   "scene": 5,
+   "say": "My sequel commits each schema change at once, / so a failure leaves it half applied. / And pair every up migration with a down.",
+   "cap": "MySQL commits each schema change at once, so a failure leaves it half-applied. And pair every up-migration with a down.",
+   "hold": 1,
+   "start": 136.467,
+   "end": 144.443
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / A new not null column needs a default, / and sequel lite types are hints, unless the table is strict.",
+   "cap": "Recap. A new NOT NULL column needs a DEFAULT, and SQLite types are hints, unless the table is STRICT.",
+   "hold": 0,
+   "start": 148.443,
+   "end": 156.151
+  },
+  {
+   "scene": 6,
+   "say": "Alter adds, renames and drops columns. / Anything else is a rebuild.",
+   "cap": "ALTER adds, renames and drops columns. Anything else is a rebuild.",
+   "hold": 0,
+   "start": 156.701,
+   "end": 161.573
+  },
+  {
+   "scene": 6,
+   "say": "If exists, and a transaction, make migrations safe to rerun. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "IF EXISTS and a transaction make migrations safe to rerun. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 162.123,
+   "end": 170.516
+  }
+ ]
+}

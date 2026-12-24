@@ -1,0 +1,218 @@
+{
+ "total": 191.176,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.312
+  },
+  {
+   "n": 1,
+   "start": 16.312,
+   "end": 37.898
+  },
+  {
+   "n": 2,
+   "start": 37.898,
+   "end": 74.005
+  },
+  {
+   "n": 3,
+   "start": 74.005,
+   "end": 99.987
+  },
+  {
+   "n": 4,
+   "start": 99.987,
+   "end": 134.617
+  },
+  {
+   "n": 5,
+   "start": 134.617,
+   "end": 162.361
+  },
+  {
+   "n": 6,
+   "start": 162.361,
+   "end": 191.176
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson seven. / Delete.",
+   "cap": "Lesson 7: DELETE.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.526
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / removing rows, / deleting duplicates, / the not in trap, / cascades, / and soft deletes.",
+   "cap": "In this lesson: removing rows, deleting duplicates, the NOT IN trap, cascades, and soft deletes.",
+   "hold": 1,
+   "start": 5.076,
+   "end": 13.612
+  },
+  {
+   "scene": 1,
+   "say": "Delete. / Remove rows from a table.",
+   "cap": "DELETE. Remove rows from a table.",
+   "hold": 0,
+   "start": 17.612,
+   "end": 20.425
+  },
+  {
+   "scene": 1,
+   "say": "Delete from employees, where I D equals five.",
+   "cap": "DELETE FROM employees WHERE id = 5;",
+   "hold": 0,
+   "start": 20.975,
+   "end": 24.239
+  },
+  {
+   "scene": 1,
+   "say": "One row is lifted out, / and the table closes the gap.",
+   "cap": "One row is lifted out, and the table closes the gap.",
+   "hold": 1.5,
+   "start": 24.789,
+   "end": 28.44
+  },
+  {
+   "scene": 1,
+   "say": "Without a where, it empties the whole table. / Run it as a select first, to see what you'll hit.",
+   "cap": "Without a WHERE, it empties the whole table. Run it as a SELECT first, to see what you'll hit.",
+   "hold": 0,
+   "start": 30.49,
+   "end": 36.198
+  },
+  {
+   "scene": 2,
+   "say": "Delete duplicates. / Two rows are copies when the name and the hiring date both match.",
+   "cap": "Delete duplicates. Rows are copies when name AND hired_at both match.",
+   "hold": 0,
+   "start": 39.198,
+   "end": 45.321
+  },
+  {
+   "scene": 2,
+   "say": "Group them by name and hiring date, / keep the smallest I D in each group, / and delete every I D not in that list.",
+   "cap": "Keep MIN(id) per (name, hired_at) group: DELETE \u2026 WHERE id NOT IN (SELECT MIN(id) \u2026 GROUP BY name, hired_at)",
+   "hold": 1.5,
+   "start": 45.871,
+   "end": 53.347
+  },
+  {
+   "scene": 2,
+   "say": "Row number does the same job. / Number the rows inside each group, / and delete every row above one.",
+   "cap": "Same job: ROW_NUMBER() OVER (PARTITION BY name, hired_at ORDER BY id), then delete every row numbered above 1.",
+   "hold": 1,
+   "start": 55.397,
+   "end": 62.121
+  },
+  {
+   "scene": 2,
+   "say": "Ben eight, and Finn nine and ten, go. / Ada from twenty twenty four stays: / same name, different date.",
+   "cap": "Ben 8, Finn 9 and Finn 10 go. Ada (2024) stays: same name, different date.",
+   "hold": 2,
+   "start": 63.671,
+   "end": 70.305
+  },
+  {
+   "scene": 3,
+   "say": "The not in trap. / Delete orders where the employee is not in former staff.",
+   "cap": "The NOT IN trap: DELETE FROM orders WHERE emp_id NOT IN (SELECT id FROM former_staff);",
+   "hold": 0.5,
+   "start": 75.305,
+   "end": 80.478
+  },
+  {
+   "scene": 3,
+   "say": "One null in former staff, / and every not in test is unknown. / Nothing is deleted.",
+   "cap": "One NULL in former_staff, and every NOT IN test is unknown. Nothing is deleted.",
+   "hold": 1.5,
+   "start": 81.528,
+   "end": 87.353
+  },
+  {
+   "scene": 3,
+   "say": "Use not exists, or filter the nulls out. / The min I D list is safe: / an I D primary key is never null.",
+   "cap": "Use NOT EXISTS, or filter the NULLs out. The MIN(id) list is safe: an id primary key is never NULL.",
+   "hold": 1.5,
+   "start": 89.403,
+   "end": 96.787
+  },
+  {
+   "scene": 4,
+   "say": "Cascades. / With on delete cascade, / deleting a department deletes its employees too.",
+   "cap": "Cascades. With ON DELETE CASCADE, deleting a department deletes its employees too.",
+   "hold": 1.5,
+   "start": 101.287,
+   "end": 107.594
+  },
+  {
+   "scene": 4,
+   "say": "But sequel lite enforces foreign keys only after pragma foreign keys on, / on each connection. / Without it, the employees stay behind.",
+   "cap": "But SQLite enforces foreign keys only after PRAGMA foreign_keys = ON, per connection. Without it, the employees stay behind.",
+   "hold": 1.5,
+   "start": 109.644,
+   "end": 119.364
+  },
+  {
+   "scene": 4,
+   "say": "Delete with no where empties a table, and keeps its shape. / Truncate does it faster, but sequel lite has none. / Drop table removes the table itself.",
+   "cap": "DELETE with no WHERE empties a table and keeps its shape. TRUNCATE is faster (not in SQLite). DROP TABLE removes the table itself.",
+   "hold": 1.5,
+   "start": 121.414,
+   "end": 131.417
+  },
+  {
+   "scene": 5,
+   "say": "Soft delete. / Instead of removing Eve, / fill her deleted at column with today's date.",
+   "cap": "Soft delete. Instead of removing Eve, SET deleted_at = today.",
+   "hold": 1,
+   "start": 135.917,
+   "end": 141.936
+  },
+  {
+   "scene": 5,
+   "say": "Undo is one update, and history stays. / The cost: every query must add, where deleted at is null, / and the table keeps growing.",
+   "cap": "Undo is one UPDATE, and history stays. The cost: every query needs WHERE deleted_at IS NULL, and the table keeps growing.",
+   "hold": 1.5,
+   "start": 143.486,
+   "end": 152.094
+  },
+  {
+   "scene": 5,
+   "say": "Forget that filter, and Eve shows up again. / A partial index on live rows helps.",
+   "cap": "Forget that filter, and Eve shows up again. A partial index (\u2026 WHERE deleted_at IS NULL) helps.",
+   "hold": 1,
+   "start": 154.144,
+   "end": 159.661
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Preview, then delete in a transaction, / and keep the min I D per group to dedupe.",
+   "cap": "Recap. Preview, then DELETE in a transaction, and keep MIN(id) per group to dedupe.",
+   "hold": 0,
+   "start": 163.661,
+   "end": 170.087
+  },
+  {
+   "scene": 6,
+   "say": "Not in with a null deletes nothing, / and sequel lite cascades only with foreign keys on.",
+   "cap": "NOT IN with a NULL deletes nothing, and SQLite cascades only with foreign keys on.",
+   "hold": 0,
+   "start": 170.637,
+   "end": 176.404
+  },
+  {
+   "scene": 6,
+   "say": "Soft deletes trade easy undo for a filter everywhere. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Soft deletes trade easy undo for a filter everywhere. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 176.954,
+   "end": 184.676
+  }
+ ]
+}

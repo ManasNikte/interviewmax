@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson fifteen. / Union find.",
+  "cap": "Lesson 15: Union-Find.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / roots, / flat trees, / cycles, / Kruskal's tree, / and the limits.",
+  "cap": "In this lesson: roots name groups, keeping trees flat, same root means a cycle, Kruskal's tree, and the limits.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Union find. / The cue: are these two connected, as groups keep merging?",
+  "cap": "Union-Find. The cue: are these two connected, as groups keep merging?",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Each node points to a parent. / The root names the group.",
+  "cap": "Each node points to a parent. The root names the group.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Union joins two roots. / Find flattens the path as it climbs.",
+  "cap": "Union joins two roots. Find flattens the path as it climbs.",
+  "hold": 2.5
+ },
+ {
+  "scene": 1,
+  "say": "Together, nearly constant time per operation.",
+  "cap": "Together, nearly constant time per operation.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Keep the trees flat. / Union hangs the smaller tree under the larger root, / so the height barely grows.",
+  "cap": "Keep the trees flat. Union hangs the smaller tree under the larger root, so the height barely grows.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Attach them the other way, again and again, / and you get a chain. / Find walks every link.",
+  "cap": "Attach them the other way, again and again, and you get a chain: find walks every link.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Path compression: / as find climbs, it points each node it passes at its grandparent. / The next find is shorter.",
+  "cap": "Path compression: as find climbs, it points each node it passes at its grandparent. The next find is shorter.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Each trick alone gives log n. / Together: inverse Ackermann, at most four. / Effectively constant.",
+  "cap": "Each trick alone gives O(log n). Together: amortised O(\u03b1(n)), at most 4: effectively constant.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Same root means a cycle. / The code problem: a tree got one extra edge. Find it.",
+  "cap": "Same root means a cycle. The code problem: a tree got one extra edge. Find it.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Take the edges in order. / One two, / two three, / three four: / each joins two groups.",
+  "cap": "Take the edges in order. [1, 2], [2, 3], [3, 4]: each joins two groups.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "One four: / they already share a root. / That edge closes the cycle. Return it.",
+  "cap": "[1, 4]: they already share a root, so a path exists. That edge closes the cycle: return [1, 4].",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Groups left: / n, minus each union that joined two groups. / Five nodes, four joins: one group.",
+  "cap": "Groups left: n minus each union that joined two groups (n \u2212 s). 5 nodes, 4 joins: 1 group.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Kruskal's minimum spanning tree: / sort the edges by weight.",
+  "cap": "Kruskal's minimum spanning tree: sort the edges by weight.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Keep an edge only if it joins two groups. / A C, one. / B C, two. / D E, three.",
+  "cap": "Keep an edge only if it joins two different groups. A\u2013C (1), B\u2013C (2), D\u2013E (3): keep.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A B, four: / same root. / Reject.",
+  "cap": "A\u2013B (4): A and B already share a root. Reject.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "B D, five: keep. / Four edges for five nodes. / Total weight: eleven.",
+  "cap": "B\u2013D (5): keep. 4 edges for 5 nodes (V \u2212 1). Total weight: 11.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "The limits. / Union find only merges. / It cannot split a group.",
+  "cap": "The limits. Union-Find only merges: it cannot split a group.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "It ignores direction too. / A to B, A to C, B to C has no directed cycle, / yet B and C already share a root.",
+  "cap": "It ignores direction. A\u2192B, A\u2192C, B\u2192C has no directed cycle, yet B and C already share a root: a false alarm.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "For directed cycles, / use three-colour depth first search, or Kahn's algorithm.",
+  "cap": "For directed cycles, use DFS with three colours, or Kahn's algorithm.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Find climbs to the root, compressing the path. / Union hangs the smaller under the larger: / effectively constant.",
+  "cap": "Recap. Find climbs to the root, compressing the path; union hangs smaller under larger: effectively O(1).",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "An edge whose ends share a root closes a cycle. / Groups left: n minus the successful unions.",
+  "cap": "An edge whose ends share a root closes a cycle. Groups left: n minus the successful unions.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Kruskal keeps edges that join different groups. / Merges only, undirected only. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Kruskal keeps edges joining different groups. Merges only, undirected only. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

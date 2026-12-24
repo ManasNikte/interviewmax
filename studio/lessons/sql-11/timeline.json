@@ -1,0 +1,266 @@
+{
+ "total": 182.619,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.54
+  },
+  {
+   "n": 1,
+   "start": 15.54,
+   "end": 40.691
+  },
+  {
+   "n": 2,
+   "start": 40.691,
+   "end": 70.932
+  },
+  {
+   "n": 3,
+   "start": 70.932,
+   "end": 100.185
+  },
+  {
+   "n": 4,
+   "start": 100.185,
+   "end": 120.266
+  },
+  {
+   "n": 5,
+   "start": 120.266,
+   "end": 157.869
+  },
+  {
+   "n": 6,
+   "start": 157.869,
+   "end": 182.619
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eleven. / Outer joins.",
+   "cap": "Lesson 11: LEFT / RIGHT / FULL JOIN.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.899
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / unmatched rows, / the anti-join, / on versus where, / counting, / and full join.",
+   "cap": "In this lesson: unmatched rows, the anti-join, ON versus WHERE, counting, and FULL JOIN.",
+   "hold": 0.5,
+   "start": 5.449,
+   "end": 13.34
+  },
+  {
+   "scene": 1,
+   "say": "Outer joins keep the rows that don't match.",
+   "cap": "Outer joins keep the rows that don't match.",
+   "hold": 0,
+   "start": 16.84,
+   "end": 19.395
+  },
+  {
+   "scene": 1,
+   "say": "Left join keeps every row from the left table. / Missing values on the right become null.",
+   "cap": "LEFT JOIN keeps every row from the left table. Missing values on the right become NULL.",
+   "hold": 0,
+   "start": 19.945,
+   "end": 25.335
+  },
+  {
+   "scene": 1,
+   "say": "Departments left join employees, / where employee I D is null: / the departments with no one in them.",
+   "cap": "departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL",
+   "hold": 1.5,
+   "start": 25.885,
+   "end": 32.318
+  },
+  {
+   "scene": 1,
+   "say": "Right join is the mirror. / Full join keeps everything from both sides.",
+   "cap": "RIGHT JOIN is the mirror. FULL JOIN keeps everything from both sides.",
+   "hold": 0,
+   "start": 34.368,
+   "end": 38.991
+  },
+  {
+   "scene": 2,
+   "say": "The anti-join: / rows with no match.",
+   "cap": "The anti-join: rows with no match.",
+   "hold": 0,
+   "start": 41.991,
+   "end": 44.881
+  },
+  {
+   "scene": 2,
+   "say": "After the left join, / matched rows carry an employee I D. / Legal carries null. / Keep that row.",
+   "cap": "After the LEFT JOIN, matched rows carry an employee id. Legal carries NULL. Keep that row: WHERE e.id IS NULL.",
+   "hold": 1,
+   "start": 45.431,
+   "end": 52.267
+  },
+  {
+   "scene": 2,
+   "say": "Test the primary key: / it's never null in a real row.",
+   "cap": "Test the primary key: it's never NULL in a real row.",
+   "hold": 0,
+   "start": 53.817,
+   "end": 57.419
+  },
+  {
+   "scene": 2,
+   "say": "Not exists gives the same answer.",
+   "cap": "NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id) gives the same answer.",
+   "hold": 0.5,
+   "start": 57.97,
+   "end": 60.036
+  },
+  {
+   "scene": 2,
+   "say": "Avoid not in. / Jay has no department, / so a null lands in the list, / and not in returns nothing.",
+   "cap": "Avoid NOT IN: Jay has no department, so NULL lands in the list. 4 <> NULL is unknown, so NOT IN returns nothing.",
+   "hold": 1,
+   "start": 61.086,
+   "end": 68.232
+  },
+  {
+   "scene": 3,
+   "say": "Filter in on, not in where.",
+   "cap": "Filter in ON, not in WHERE.",
+   "hold": 0,
+   "start": 72.232,
+   "end": 74.115
+  },
+  {
+   "scene": 3,
+   "say": "Employees left join orders. / Cy has no orders, / so Cy gets a null.",
+   "cap": "employees LEFT JOIN orders: Ada has two orders, Ben one, and Cy none, so Cy gets a NULL.",
+   "hold": 0.5,
+   "start": 74.665,
+   "end": 79.967
+  },
+  {
+   "scene": 3,
+   "say": "Add, where amount is over a thousand. / Null over a thousand is not true, / so Cy is thrown out.",
+   "cap": "Add WHERE o.amount > 1000. For Cy, NULL > 1000 is not true, so Cy is thrown out.",
+   "hold": 1,
+   "start": 81.017,
+   "end": 87.518
+  },
+  {
+   "scene": 3,
+   "say": "The left join just became an inner join.",
+   "cap": "The LEFT JOIN just became an INNER JOIN.",
+   "hold": 0,
+   "start": 89.068,
+   "end": 91.537
+  },
+  {
+   "scene": 3,
+   "say": "Move the test into on. / It only limits which orders match, / and Cy stays.",
+   "cap": "Move it into ON: \u2026 ON o.emp_id = e.id AND o.amount > 1000. It only limits which orders match, and Cy stays.",
+   "hold": 1,
+   "start": 92.087,
+   "end": 97.485
+  },
+  {
+   "scene": 4,
+   "say": "Count the right side's key.",
+   "cap": "Count the right side's key.",
+   "hold": 0,
+   "start": 101.485,
+   "end": 103.059
+  },
+  {
+   "scene": 4,
+   "say": "Left join, then group by department: / one row each.",
+   "cap": "LEFT JOIN, then GROUP BY d.name: one row per department.",
+   "hold": 1,
+   "start": 103.609,
+   "end": 107.471
+  },
+  {
+   "scene": 4,
+   "say": "Count star counts Legal's null row: / one. / Wrong.",
+   "cap": "COUNT(*) counts Legal's NULL-filled row: 1. Wrong.",
+   "hold": 0.5,
+   "start": 109.021,
+   "end": 112.927
+  },
+  {
+   "scene": 4,
+   "say": "Count e dot I D skips the null: / zero. / Right.",
+   "cap": "COUNT(e.id) skips the NULL: 0. Right.",
+   "hold": 0.5,
+   "start": 113.977,
+   "end": 118.066
+  },
+  {
+   "scene": 5,
+   "say": "Full join keeps orphans from both sides. / A right join is a left join, swapped.",
+   "cap": "FULL JOIN keeps orphans from both sides. A RIGHT JOIN is a LEFT JOIN with the tables swapped.",
+   "hold": 0,
+   "start": 121.566,
+   "end": 126.733
+  },
+  {
+   "scene": 5,
+   "say": "Full join employees and departments: / Jay has no department, / Legal has no employees.",
+   "cap": "employees e FULL OUTER JOIN departments d: Jay has no department, Legal has no employees.",
+   "hold": 0.5,
+   "start": 127.283,
+   "end": 133.804
+  },
+  {
+   "scene": 5,
+   "say": "Keep rows where either I D is null: / just the orphans.",
+   "cap": "WHERE e.id IS NULL OR d.id IS NULL: just the orphans, Jay and Legal.",
+   "hold": 1,
+   "start": 134.854,
+   "end": 138.633
+  },
+  {
+   "scene": 5,
+   "say": "To reconcile two lists, / case labels each row: / both, left only, or right only.",
+   "cap": "To reconcile two lists, CASE labels each row by which side is NULL: both, left only or right only.",
+   "hold": 0.5,
+   "start": 140.183,
+   "end": 146.047
+  },
+  {
+   "scene": 5,
+   "say": "Sequel lite has full join since three point three nine. / Otherwise, / left join, / then union all the right side's orphans.",
+   "cap": "SQLite has FULL JOIN since 3.39. Otherwise: a LEFT JOIN, then UNION ALL the right side's orphans.",
+   "hold": 0.5,
+   "start": 147.097,
+   "end": 155.669
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Outer joins keep unmatched rows, / filled with nulls.",
+   "cap": "Recap. Outer joins keep unmatched rows, filled with NULLs.",
+   "hold": 0,
+   "start": 159.169,
+   "end": 163.907
+  },
+  {
+   "scene": 6,
+   "say": "Find orphans by a null key, or not exists. / Filter the optional side in on, / and count its key.",
+   "cap": "Find orphans by a NULL key or NOT EXISTS. Filter the optional side in ON, and count its key.",
+   "hold": 0,
+   "start": 164.457,
+   "end": 171.537
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 172.087,
+   "end": 176.119
+  }
+ ]
+}

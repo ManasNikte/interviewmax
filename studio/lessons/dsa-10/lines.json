@@ -1,0 +1,122 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson ten. / Monotonic stack.",
+  "cap": "Lesson 10: Monotonic stack.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / days still waiting, / indices and direction, / the largest rectangle, / and circular arrays.",
+  "cap": "In this lesson: days still waiting, indices and direction, the largest rectangle, and circular arrays.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Monotonic stack. / The cue: the next greater, or next smaller, element.",
+  "cap": "Monotonic stack. The cue: the next greater, or next smaller, element.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Daily temperatures: / how many days until it gets warmer?",
+  "cap": "Daily temperatures: how many days until it gets warmer?",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Keep a stack of days still waiting. / When a warmer day arrives, pop everything colder: / each popped day just found its answer.",
+  "cap": "Keep a stack of days still waiting. When a warmer day arrives, pop everything colder: each popped day just found its answer.",
+  "hold": 2.5
+ },
+ {
+  "scene": 1,
+  "say": "Every day is pushed once and popped once: / O of n.",
+  "cap": "Every day is pushed once and popped once: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Store indices, not values. / The answer is a distance, / and the value is still in the array.",
+  "cap": "Store indices, not values. The answer is a distance, and the value is still in the array.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Day two, at seventy five, waits on the stack. / Seventy six arrives on day six: / six minus two, four days.",
+  "cap": "Day 2 (75) waits on the stack. 76 arrives on day 6: 6 \u2212 2 = 4 days.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A decreasing stack finds the next greater. / An increasing stack finds the next smaller: / in five, seven, six, three, six pops seven, and three pops the rest.",
+  "cap": "A decreasing stack finds the next greater; an increasing one, the next smaller. In [5, 7, 6, 3]: 6 pops 7, then 3 pops the rest.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "The pops sit in a while loop, / but each index is pushed once, and popped at most once: / O of n.",
+  "cap": "The pops sit in a while loop, but each index is pushed once and popped at most once: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "The largest rectangle in a histogram. / Keep an increasing stack of bars.",
+  "cap": "The largest rectangle in a histogram: heights [3, 1, 4, 5, 2], with an increasing stack.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "A bar pops when a shorter one arrives. / Its rectangle spans between the new stack top, s, / and the current index, i: / width i minus s minus one.",
+  "cap": "A bar pops when a shorter one arrives. Its rectangle spans between the new top s and i: width = i \u2212 s \u2212 1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "At index four, height two pops five, then four. / Four's width: four minus one minus one, two. / Area eight, the largest.",
+  "cap": "At i = 4, height 2 pops 5, then 4. Four's width: 4 \u2212 1 \u2212 1 = 2. Area 8, the largest.",
+  "hold": 2
+ },
+ {
+  "scene": 3,
+  "say": "Add a zero height at the end, / and it pops everything left on the stack.",
+  "cap": "Add a sentinel height 0 at the end, and it pops everything left on the stack.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Circular arrays. / The next greater may wrap around to the front.",
+  "cap": "Circular arrays. The next greater may wrap around to the front.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Three, one, two. / Walk two n steps, using i mod n, / and only push during the first pass.",
+  "cap": "[3, 1, 2]. Walk 2n steps using i % n, and only push during the first pass.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "In the second pass, three comes round again, / and pops two: its next greater is three.",
+  "cap": "In the second pass, 3 comes round again and pops 2: its next greater is 3.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / The element that pops you / is your answer.",
+  "cap": "Recap. The element that pops you is your answer.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Store indices. / Decreasing for greater, / increasing for smaller.",
+  "cap": "Store indices. Decreasing for greater, increasing for smaller.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Width i minus s minus one. / Two n steps for circles. O of n. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Width i \u2212 s \u2212 1. 2n steps for circles. O(n). Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

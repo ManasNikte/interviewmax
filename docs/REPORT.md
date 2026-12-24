@@ -1,4 +1,7 @@
-# Learning Auto Pilot: project report
+# InterviewMax: project report
+
+(Formerly Learning Auto Pilot. v3 renamed it, gave every lesson its own video, and added logins: local profiles
+or Supabase accounts.)
 
 Built by [Manas Nikte](https://www.linkedin.com/in/manasnikte), with Claude Code.
 
@@ -11,26 +14,37 @@ practising and pacing together, week after week.
 
 ## What it is
 
-One site, for one learner, that does all four jobs for 100 concepts:
+One site that does all four jobs for 140 lessons, for several learners:
 
 | Piece | What you get |
 | --- | --- |
-| **Films** | Seven narrated 3D films (about 70 minutes in all) at 1080p and 60 fps, one scene per concept, captions burned in. Each course has its own visual style (blueprint, isometric infographic, keynote stage, hologram), motion-graphics titles and chapter cards, and pixel effects at the moments that carry meaning (a crash, a cache hit, a fan-out). A lesson opens at its scene and the learner can scrub anywhere. |
+| **Videos** | One narrated 3D video per lesson, 2.5 to 3 minutes at 1080p with captions burned in: an intro, 3 to 5 beats that teach everything the lesson's practice tests, and a recap. Each course keeps its visual style (blueprint, isometric infographic, keynote stage, hologram), with motion-graphics titles, chapter cards and pixel effects at the moments that carry meaning. Chapters per beat, a clickable transcript, resume per lesson, and Play all per course. Videos roll out lesson by lesson; until then a lesson says "Video coming soon". |
 | **Exercises** | 560 questions (4 per lesson) with an explanation for every answer. Pass by getting all of them right. |
-| **Assignments** | 100 hands-on tasks (trace an algorithm, design a system with numbers, write a runbook) with deliverables and a self-check rubric; your work is saved with the lesson. |
+| **Assignments** | 140 hands-on tasks (trace an algorithm, design a system with numbers, write a runbook) with deliverables and a self-check rubric; your work is saved with the lesson. |
 | **Code** | 140 problems in a LeetCode-style editor: JavaScript or Python (120 problems), SQL on SQLite (20). Run checks the samples, Submit runs the hidden tests. Verdicts: Accepted, Wrong Answer, Runtime Error, Compile Error, Time Limit Exceeded. |
 | **Weekly plan** | The 140 lessons split by your pace (5–20 a week); this week's goal, overdue lessons, a Monday check-in, spaced review after 3, 7 and 21 days, and a calendar file for your study sessions. |
 
-It runs as a static site (GitHub Pages or `python3 -m http.server`), with no accounts and no server: progress stays in
-the browser, with backup and restore in Settings.
+| **Learners** | Local profiles out of the box (a name and an optional PIN, each with its own progress in this browser), or email/password and magic-link accounts with per-user rows in Supabase when it is configured. |
+
+It runs as a static site on GitHub Pages; the lesson videos stream from a GitHub release. With no configuration there
+is no server at all: progress stays in the browser, per profile, with backup and restore in Settings.
 
 ## How it is built
 
-**Films.** Each concept is a hand-built three.js scene (arrays of cubes with pointers, hash rings, request packets
-between servers, rows dropping out of a table). Narration is Kokoro text-to-speech, laid onto a timeline; every frame
-is a pure function of time, rendered in headless Chrome and piped into ffmpeg, so the picture always matches the
-voice. Every line is re-transcribed with Whisper to catch mispronunciations, and every scene is reviewed as stills
-before rendering. This is the same pipeline as the Heat Ledger explainer films. See [studio/README.md](../studio/README.md).
+**Videos.** Each lesson is a short film of hand-built three.js scenes (arrays of cubes with pointers, hash rings,
+request packets between servers, rows dropping out of a table): beat 1 reuses the course's original concept scene, the
+other beats are new scenes written to cover everything the lesson's quiz, assignment and problem need. Narration is
+Kokoro text-to-speech laid onto a timeline; every frame is a pure function of time, rendered in headless Chrome and
+piped into ffmpeg, so the picture always matches the voice. Every line is re-transcribed with Whisper to catch
+mispronunciations, and every beat is reviewed as stills before a render queue builds it. `tools/build_catalog.py`
+turns each finished video's timeline into the catalog: duration, chapters named after the beats, the transcript and a
+poster frame. The same pipeline made the Heat Ledger explainer films.
+
+**Learners.** `session.js` decides who is learning before anything else runs, and opens exactly one progress record:
+`im.p.<profile>` for a local profile, or `im.u.<user>` (a cache of the account's cloud copy) when signed in. Every
+cloud pull and push checks that the open record belongs to the signed-in user, and row-level security on every table
+(`auth.uid() = user_id`) enforces the same on the server, so two learners on one browser never mix. The old
+single-user record migrates into the first profile.
 
 **Content.** Each course's lessons and problems are generated by a script in `tools/content/`, which computes every
 test's expected value by running the reference solution, so tests and answers cannot drift apart.
@@ -48,20 +62,24 @@ the problem page follows LeetCode's split view.
 
 | Gate | What it proves | Result |
 | --- | --- | --- |
-| `node tools/validate.mjs` | Schema of all 7 courses; every JavaScript reference solution passes every test; every starter compiles | 140 problems, 0 errors |
+| `node tools/validate.mjs` | Schema of all 7 courses and of the catalog (videos, chapters, transcripts, posters); every JavaScript reference solution passes every test; every starter compiles | 140 problems, 0 errors |
 | `python3 tools/validate.py` | Every Python reference solution passes; every SQL solution returns the expected rows in SQLite | 140 problems, 0 errors |
-| `node tools/e2e.mjs` | In real Chrome: all pages render without errors; every solution is Accepted and no starter is, through the real workers | 719 pages, 260 problem/language pairs |
-| Whisper check | Every narration line is heard as written | Per film, garbles reworded |
-| Stills review | No scene cut off, no label collisions, animation visible on cue | Every scene, every film |
+| `node tools/e2e.mjs` | In real Chrome: profiles (migration, two profiles kept apart, PIN); all pages render without errors; each lesson video loads, matches the catalog's length and seeks; a lesson without one shows "coming soon"; every solution is Accepted and no starter is, through the real workers | 713 pages, 260 problem/language pairs |
+| Whisper check | Every narration line is heard as written | Per lesson video, garbles reworded |
+| Stills review | No beat cut off, no label collisions, animation visible on cue | Every beat, every lesson video |
 
 ## Decisions and trade-offs
 
-- **Static, single user.** No backend to run, secure or pay for; the cost is that progress lives in one browser
-  (mitigated by backup/restore).
+- **Static, profiles first.** No backend to run, secure or pay for; local profiles separate learners on one browser
+  but are not security (a PIN only stops accidental opens). Accounts are one config change away (Supabase free tier,
+  anon key + row-level security; the service key is never used).
 - **In-browser Python and SQL.** No execution server and no code leaves the machine; the cost is a one-time ~10 MB
   Pyodide download on the first Python run.
-- **Films cut into scenes, not 100 separate videos.** One file per course keeps narration and visuals consistent
-  and the repo small; each lesson seeks into its scene and stops at its end.
+- **One video per lesson, not a slice of a course film.** v2 cut each lesson from a course film (about 25 s each).
+  Learners found the slice covered one idea while the practice tested six. v3 makes a 2.5 to 3 minute video per
+  lesson that covers everything its practice needs; the cost is 140 renders, run by a queue as lessons are ready.
+- **Videos in a GitHub release, not the repo.** Keeps the repo small and Pages under its size limits; the release
+  streams and seeks fine. Local development plays copies in `videos/lessons/` and falls back to the release.
 - **Expected values computed, never typed.** Removes the most common bug in hand-written problem sets.
 
 ## Lessons learned

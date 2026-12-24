@@ -1,0 +1,221 @@
+{
+ "total": 182.07,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.648
+  },
+  {
+   "n": 1,
+   "start": 17.648,
+   "end": 41.989
+  },
+  {
+   "n": 2,
+   "start": 41.989,
+   "end": 82.778
+  },
+  {
+   "n": 3,
+   "start": 82.778,
+   "end": 121.751
+  },
+  {
+   "n": 4,
+   "start": 121.751,
+   "end": 151.895
+  },
+  {
+   "n": 5,
+   "start": 151.895,
+   "end": 182.07
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson fifteen. / Containers, with Docker.",
+   "cap": "Lesson 15: Containers (Docker).",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.305
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / one image everywhere, / layers and the build cache, / small and safe images, / and why a container is not a V M.",
+   "cap": "In this lesson: one image everywhere, layers and the build cache, small and safe images, and why a container is not a VM.",
+   "hold": 1,
+   "start": 5.855,
+   "end": 14.948
+  },
+  {
+   "scene": 1,
+   "say": "Containers. / It works on my machine, is not a deployment strategy.",
+   "cap": "Containers. \"It works on my machine\" is not a deployment strategy.",
+   "hold": 0,
+   "start": 18.948,
+   "end": 23.84
+  },
+  {
+   "scene": 1,
+   "say": "Docker packs the code, runtime and libraries / into one image.",
+   "cap": "Docker packs the code, runtime and libraries into one image.",
+   "hold": 0,
+   "start": 24.39,
+   "end": 29.055
+  },
+  {
+   "scene": 1,
+   "say": "The same image runs in dev, / in test, / and in production.",
+   "cap": "The same image runs in dev, in test, and in production.",
+   "hold": 1.5,
+   "start": 29.605,
+   "end": 34.001
+  },
+  {
+   "scene": 1,
+   "say": "Lightweight and fast to start, / because containers share the host's kernel.",
+   "cap": "Lightweight and fast to start, because containers share the host's kernel.",
+   "hold": 0,
+   "start": 36.051,
+   "end": 40.289
+  },
+  {
+   "scene": 2,
+   "say": "Layers and the cache. / Each Dockerfile instruction makes one layer, / reused from cache until its inputs change.",
+   "cap": "Layers and the cache. Each Dockerfile instruction makes one layer, reused from cache until its inputs change.",
+   "hold": 0,
+   "start": 43.289,
+   "end": 50.832
+  },
+  {
+   "scene": 2,
+   "say": "Change source app dot J S. / The first layer that copies it is copy dot. / That layer, and every layer after it, rebuild.",
+   "cap": "Change src/app.js. The first layer that copies it is COPY . . (layer 3). It and every layer after it rebuild: [3, 4].",
+   "hold": 1.5,
+   "start": 51.382,
+   "end": 59.53
+  },
+  {
+   "scene": 2,
+   "say": "Layers zero to two stay cached, / so npm C I is skipped.",
+   "cap": "Layers 0 to 2 stay cached, so npm ci is skipped.",
+   "hold": 0.5,
+   "start": 61.58,
+   "end": 65.877
+  },
+  {
+   "scene": 2,
+   "say": "Now swap the order: / copy everything, then install. / Every code change reinstalls all the dependencies.",
+   "cap": "Now swap the order: COPY . . first, then RUN npm ci. Every code change reinstalls all the dependencies.",
+   "hold": 1,
+   "start": 66.927,
+   "end": 74.289
+  },
+  {
+   "scene": 2,
+   "say": "So copy the package files first. / Least changing first, / source code last.",
+   "cap": "So copy package.json and the lockfile first. Least changing first, source code last.",
+   "hold": 0,
+   "start": 75.839,
+   "end": 81.078
+  },
+  {
+   "scene": 3,
+   "say": "Small and safe images. / A multi stage build compiles in a full image, / then copies only the result into a slim one.",
+   "cap": "Small and safe images. A multi-stage build compiles in a full image, then copies only the result into a slim one.",
+   "hold": 1,
+   "start": 84.078,
+   "end": 92.148
+  },
+  {
+   "scene": 3,
+   "say": "No compilers or build tools ship, / so the image is smaller, / with less to attack.",
+   "cap": "No compilers or build tools ship, so the image is smaller, with less to attack.",
+   "hold": 0.5,
+   "start": 93.698,
+   "end": 99.176
+  },
+  {
+   "scene": 3,
+   "say": "A dot docker ignore file keeps dot git, / node modules and secrets out of the build. / Ignored files never break the cache.",
+   "cap": "A .dockerignore keeps .git, node_modules and secrets out of the build context. Ignored files never break the cache.",
+   "hold": 1,
+   "start": 100.226,
+   "end": 108.411
+  },
+  {
+   "scene": 3,
+   "say": "Pin the base: node twenty point eleven alpine, not latest. / Run as a non root user, / and scan the image for known vulnerabilities.",
+   "cap": "Pin the base: node:20.11-alpine (or a digest), not latest. Run as a non-root user, and scan the image for CVEs.",
+   "hold": 1,
+   "start": 109.961,
+   "end": 119.051
+  },
+  {
+   "scene": 4,
+   "say": "Processes, not V Ms. / A virtual machine runs its own kernel, / on a hypervisor.",
+   "cap": "Processes, not VMs. A virtual machine runs its own kernel, on a hypervisor.",
+   "hold": 0,
+   "start": 123.051,
+   "end": 129.375
+  },
+  {
+   "scene": 4,
+   "say": "A container is just a process on the host. / Namespaces give it its own view: / processes, network, files.",
+   "cap": "A container is just a process on the host. Namespaces give it its own view: processes, network, files.",
+   "hold": 1,
+   "start": 129.925,
+   "end": 137.017
+  },
+  {
+   "scene": 4,
+   "say": "C groups cap what it may use: / say, half a C P U and two hundred fifty six megabytes.",
+   "cap": "cgroups cap what it may use: say, 0.5 CPU and 256 MB of memory.",
+   "hold": 1,
+   "start": 138.567,
+   "end": 144.753
+  },
+  {
+   "scene": 4,
+   "say": "No kernel to boot, / so it starts in milliseconds.",
+   "cap": "No kernel to boot, so it starts in milliseconds.",
+   "hold": 0.5,
+   "start": 146.303,
+   "end": 149.695
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / One image runs the same in dev, test and production.",
+   "cap": "Recap. One image runs the same in dev, test and production.",
+   "hold": 0,
+   "start": 153.195,
+   "end": 157.905
+  },
+  {
+   "scene": 5,
+   "say": "A changed layer rebuilds itself and everything after it, / so dependencies go before source.",
+   "cap": "A changed layer rebuilds itself and everything after it, so dependencies go before source.",
+   "hold": 0,
+   "start": 158.455,
+   "end": 164.615
+  },
+  {
+   "scene": 5,
+   "say": "Multi stage, ignore files, pinned bases, non root. / Containers share the host kernel.",
+   "cap": "Multi-stage, .dockerignore, pinned bases, non-root. Containers share the host kernel.",
+   "hold": 0,
+   "start": 165.165,
+   "end": 170.988
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 171.538,
+   "end": 175.57
+  }
+ ]
+}

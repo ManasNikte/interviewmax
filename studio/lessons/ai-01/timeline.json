@@ -1,0 +1,242 @@
+{
+ "total": 191.019,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.901
+  },
+  {
+   "n": 1,
+   "start": 16.901,
+   "end": 50.127
+  },
+  {
+   "n": 2,
+   "start": 50.127,
+   "end": 83.109
+  },
+  {
+   "n": 3,
+   "start": 83.109,
+   "end": 111.06
+  },
+  {
+   "n": 4,
+   "start": 111.06,
+   "end": 137.533
+  },
+  {
+   "n": 5,
+   "start": 137.533,
+   "end": 165.309
+  },
+  {
+   "n": 6,
+   "start": 165.309,
+   "end": 191.019
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson one. / How a language model works.",
+   "cap": "Lesson 1: How an LLM works.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.404
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / one token at a time, / tokens, not words, / prefill, then decode, / no memory, / and confidently wrong.",
+   "cap": "In this lesson: one token at a time, tokens not words, prefill then decode, no memory, and confidently wrong.",
+   "hold": 0,
+   "start": 5.954,
+   "end": 15.201
+  },
+  {
+   "scene": 1,
+   "say": "How a language model works. / First, text is split into tokens: / words, and pieces of words.",
+   "cap": "How a language model works. First, text is split into tokens: words, and pieces of words.",
+   "hold": 0,
+   "start": 18.201,
+   "end": 24.508
+  },
+  {
+   "scene": 1,
+   "say": "The model reads every token so far, / and predicts the next one. / It adds it, and repeats.",
+   "cap": "The model reads every token so far, and predicts the next one. It adds it, and repeats.",
+   "hold": 2,
+   "start": 25.058,
+   "end": 31.211
+  },
+  {
+   "scene": 1,
+   "say": "One token at a time. / In English, a token is roughly four characters.",
+   "cap": "One token at a time. In English, a token is roughly 4 characters.",
+   "hold": 0.5,
+   "start": 33.761,
+   "end": 38.701
+  },
+  {
+   "scene": 1,
+   "say": "Prompt and answer must fit in the context window. / Past that limit, / something has to be cut, / often the oldest text.",
+   "cap": "Prompt and answer must fit in the context window. Past that limit, something has to be cut, often the oldest text.",
+   "hold": 1,
+   "start": 39.751,
+   "end": 47.427
+  },
+  {
+   "scene": 2,
+   "say": "Tokens, not words. / Text is split into pieces from a learned vocabulary, / each with an I D.",
+   "cap": "Tokens, not words. Text is split into pieces from a learned vocabulary (e.g. BPE), each with an ID.",
+   "hold": 0,
+   "start": 51.427,
+   "end": 58.226
+  },
+  {
+   "scene": 2,
+   "say": "The rule: / take the longest piece that matches. / Unbelievable becomes un, believ, able: / zero, one, two.",
+   "cap": "The rule: take the longest piece that matches. \"unbelievable\" \u2192 un \u00b7 believ \u00b7 able = [0, 1, 2].",
+   "hold": 0.5,
+   "start": 58.776,
+   "end": 66.074
+  },
+  {
+   "scene": 2,
+   "say": "No match? / Emit minus one, / and move on one character.",
+   "cap": "No match? Emit -1 (unknown), and move on one character.",
+   "hold": 0.5,
+   "start": 67.124,
+   "end": 71.326
+  },
+  {
+   "scene": 2,
+   "say": "Limits and prices count tokens. / Code, numbers, and other languages use more per word, / so count with the real tokenizer.",
+   "cap": "Limits and prices count tokens. Code, numbers and other languages use more per word: count with the real tokenizer.",
+   "hold": 0.5,
+   "start": 72.376,
+   "end": 80.909
+  },
+  {
+   "scene": 3,
+   "say": "Prefill, then decode. / The whole prompt is read in one parallel pass.",
+   "cap": "Prefill, then decode. The whole prompt is read in one parallel pass.",
+   "hold": 0,
+   "start": 84.409,
+   "end": 89.137
+  },
+  {
+   "scene": 3,
+   "say": "But each output token needs its own pass, / so output length drives latency.",
+   "cap": "But each output token needs its own pass, so output length drives latency.",
+   "hold": 1,
+   "start": 89.687,
+   "end": 94.866
+  },
+  {
+   "scene": 3,
+   "say": "It stops at an end token, / or at max tokens.",
+   "cap": "It stops at an end token, or at max_tokens.",
+   "hold": 0.3,
+   "start": 96.416,
+   "end": 99.872
+  },
+  {
+   "scene": 3,
+   "say": "Inside each pass, / every token attends to every earlier one. / Double the length, / and that work roughly quadruples.",
+   "cap": "Inside each pass, every token attends to every earlier one (self-attention). Double the length: that work roughly quadruples.",
+   "hold": 1,
+   "start": 100.722,
+   "end": 108.36
+  },
+  {
+   "scene": 4,
+   "say": "No memory between calls. / The weights never change while you chat.",
+   "cap": "No memory between calls. The weights never change while you chat.",
+   "hold": 0,
+   "start": 112.36,
+   "end": 116.525
+  },
+  {
+   "scene": 4,
+   "say": "It seems to remember / because your app resends the conversation, / every turn.",
+   "cap": "It seems to remember because your app resends the conversation, every turn.",
+   "hold": 0.5,
+   "start": 117.075,
+   "end": 122.274
+  },
+  {
+   "scene": 4,
+   "say": "So the window must hold the system prompt, / history, / documents, / and room for the answer.",
+   "cap": "So the window must hold the system prompt, history, documents, and room for the answer.",
+   "hold": 0.5,
+   "start": 123.324,
+   "end": 129.666
+  },
+  {
+   "scene": 4,
+   "say": "When it overflows, / summarise or drop the oldest turns.",
+   "cap": "When it overflows, summarise or drop the oldest turns.",
+   "hold": 1,
+   "start": 130.716,
+   "end": 134.833
+  },
+  {
+   "scene": 5,
+   "say": "Trained to sound right. / Pre training predicts the next token, / over huge amounts of text.",
+   "cap": "Trained to sound right. Pre-training predicts the next token, over huge amounts of text.",
+   "hold": 0,
+   "start": 138.833,
+   "end": 144.677
+  },
+  {
+   "scene": 5,
+   "say": "Instruction and preference tuning, like R L H F, / teach it to follow instructions.",
+   "cap": "Instruction and preference tuning (like RLHF) teach it to follow instructions.",
+   "hold": 0.5,
+   "start": 145.227,
+   "end": 151.008
+  },
+  {
+   "scene": 5,
+   "say": "But plausible isn't true. / It can state a false fact, fluently.",
+   "cap": "But plausible isn't true. It can state a false fact, fluently.",
+   "hold": 1,
+   "start": 152.058,
+   "end": 155.945
+  },
+  {
+   "scene": 5,
+   "say": "Lower temperature won't fix that. / Retrieval, tools, and checks in code reduce it.",
+   "cap": "Lower temperature won't fix that. Retrieval, tools, and checks in code reduce it.",
+   "hold": 1,
+   "start": 157.495,
+   "end": 162.609
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / One token per pass, / counted in tokens, / not characters.",
+   "cap": "Recap. One token per pass, counted in tokens, not characters.",
+   "hold": 0,
+   "start": 166.609,
+   "end": 172.155
+  },
+  {
+   "scene": 6,
+   "say": "No memory: / resend what it needs, / within the window.",
+   "cap": "No memory: resend what it needs, within the window.",
+   "hold": 0,
+   "start": 172.705,
+   "end": 176.776
+  },
+  {
+   "scene": 6,
+   "say": "Plausible isn't true: / ground it, and check it. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Plausible isn't true: ground it and check it. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 177.326,
+   "end": 184.519
+  }
+ ]
+}

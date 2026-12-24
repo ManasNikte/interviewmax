@@ -1,0 +1,226 @@
+{
+ "total": 193.631,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.409
+  },
+  {
+   "n": 1,
+   "start": 16.409,
+   "end": 51.398
+  },
+  {
+   "n": 2,
+   "start": 51.398,
+   "end": 82.521
+  },
+  {
+   "n": 3,
+   "start": 82.521,
+   "end": 120.95
+  },
+  {
+   "n": 4,
+   "start": 120.95,
+   "end": 149.598
+  },
+  {
+   "n": 5,
+   "start": 149.598,
+   "end": 169.637
+  },
+  {
+   "n": 6,
+   "start": 169.637,
+   "end": 193.631
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nine. / Hybrid search and reranking.",
+   "cap": "Lesson 9: Hybrid search and reranking.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.395
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / hybrid search, / B M twenty five, / fusing by rank, / two kinds of encoder, / and the pipeline.",
+   "cap": "In this lesson: hybrid search, BM25, fusing by rank, bi- vs cross-encoders, and the pipeline.",
+   "hold": 0,
+   "start": 5.945,
+   "end": 14.709
+  },
+  {
+   "scene": 1,
+   "say": "Hybrid search and reranking. / Vectors catch meaning, / but can miss exact terms, like an error code.",
+   "cap": "Hybrid search and reranking. Vectors catch meaning, but can miss exact terms, like an error code.",
+   "hold": 0,
+   "start": 17.709,
+   "end": 24.097
+  },
+  {
+   "scene": 1,
+   "say": "So run a keyword search too, / B M twenty five, / beside the vector search.",
+   "cap": "So run a keyword search too, BM25, beside the vector search.",
+   "hold": 0.5,
+   "start": 24.647,
+   "end": 29.949
+  },
+  {
+   "scene": 1,
+   "say": "Fuse the two lists with reciprocal rank fusion: / each document scores one over, sixty plus its rank, / in each list.",
+   "cap": "Fuse the two lists with reciprocal rank fusion: each document scores 1 / (60 + rank) in each list.",
+   "hold": 1.5,
+   "start": 30.999,
+   "end": 39.18
+  },
+  {
+   "scene": 1,
+   "say": "Then a cross encoder reads the question with each top result, / and reorders them. / More precise, but slower.",
+   "cap": "Then a cross-encoder reads the question with each top result, and reorders them. More precise, but slower.",
+   "hold": 1,
+   "start": 41.23,
+   "end": 48.698
+  },
+  {
+   "scene": 2,
+   "say": "B M twenty five in brief. / It scores documents by the query words they contain.",
+   "cap": "BM25 in brief. It scores documents by the query words they contain.",
+   "hold": 0,
+   "start": 52.698,
+   "end": 58.321
+  },
+  {
+   "scene": 2,
+   "say": "Rare words count more: / a part number like X J two twenty B, / far more than a common word, like, the.",
+   "cap": "Rare words count more (IDF): a part number like \"XJ-220B\", far more than \"the\".",
+   "hold": 0.5,
+   "start": 58.871,
+   "end": 65.469
+  },
+  {
+   "scene": 2,
+   "say": "Repeats help, but saturate, / set by k one. / And b normalises for length: / zero, no penalty, / one, full.",
+   "cap": "Repeats help, but saturate (set by k1). And b normalises for length: b = 0, no penalty; b = 1, full.",
+   "hold": 0.5,
+   "start": 66.519,
+   "end": 74.643
+  },
+  {
+   "scene": 2,
+   "say": "So for part numbers, / start with keyword search, / inside a hybrid.",
+   "cap": "So for part numbers, start with keyword search, inside a hybrid.",
+   "hold": 0.5,
+   "start": 75.693,
+   "end": 80.321
+  },
+  {
+   "scene": 3,
+   "say": "Fuse by rank. / Add B M twenty five's fifteen to cosine's zero point eight, / and the bigger scale wins.",
+   "cap": "Fuse by rank. Add BM25's 15 to cosine's 0.8, and the bigger scale wins.",
+   "hold": 0.3,
+   "start": 83.821,
+   "end": 91.151
+  },
+  {
+   "scene": 3,
+   "say": "Reciprocal rank fusion adds one over, sixty plus rank, / from each list.",
+   "cap": "Reciprocal rank fusion adds 1 / (k + rank) from each list, with k = 60.",
+   "hold": 0.3,
+   "start": 92.001,
+   "end": 97.186
+  },
+  {
+   "scene": 3,
+   "say": "Lists a b c, and c a d. / A: one over sixty one, plus one over sixty two. / C: one over sixty three, plus one over sixty one.",
+   "cap": "Lists [a, b, c] and [c, a, d]. a = 1/61 + 1/62. c = 1/63 + 1/61. b = 1/62.",
+   "hold": 0.5,
+   "start": 98.036,
+   "end": 107.965
+  },
+  {
+   "scene": 3,
+   "say": "Near the top of both beats first in one. / Weights scale a list, repeats count once, ties go to the smaller I D, / and a bigger k flattens the ranks.",
+   "cap": "Near the top of both beats first in one. Weights scale a list; repeats count once; ties \u2192 smaller ID; bigger k flattens.",
+   "hold": 0.3,
+   "start": 109.015,
+   "end": 118.95
+  },
+  {
+   "scene": 4,
+   "say": "Bi encoders and cross encoders. / A bi encoder embeds the query and documents separately: / precomputed, / indexed, / and quick.",
+   "cap": "Bi- and cross-encoders. A bi-encoder embeds the query and documents separately: precomputed, indexed, fast.",
+   "hold": 0.5,
+   "start": 122.25,
+   "end": 131.969
+  },
+  {
+   "scene": 4,
+   "say": "A cross encoder reads the query and one document together: / more accurate, / but nothing is precomputed.",
+   "cap": "A cross-encoder reads the query and one document together: more accurate, but nothing is precomputed.",
+   "hold": 0.5,
+   "start": 133.019,
+   "end": 140.435
+  },
+  {
+   "scene": 4,
+   "say": "A million documents would mean a million passes per query, / so it only reranks a shortlist.",
+   "cap": "A million documents would mean a million passes per query, so it only reranks a shortlist.",
+   "hold": 0.5,
+   "start": 141.485,
+   "end": 147.398
+  },
+  {
+   "scene": 5,
+   "say": "The pipeline's shape. / Hybrid search fetches fifty to a hundred candidates.",
+   "cap": "The pipeline's shape. Hybrid search fetches 50\u2013100 candidates.",
+   "hold": 0.5,
+   "start": 150.898,
+   "end": 156.083
+  },
+  {
+   "scene": 5,
+   "say": "The cross encoder reranks them, / and the top five to ten go into the prompt.",
+   "cap": "The cross-encoder reranks them, and the top 5\u201310 go into the prompt.",
+   "hold": 0.5,
+   "start": 157.133,
+   "end": 161.874
+  },
+  {
+   "scene": 5,
+   "say": "Measure recall after each stage, / so you know which one lost the answer.",
+   "cap": "Measure recall after each stage, so you know which one lost the answer.",
+   "hold": 0.5,
+   "start": 162.924,
+   "end": 167.437
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Keywords for exact terms, / vectors for paraphrases.",
+   "cap": "Recap. Keywords (BM25) for exact terms, vectors for paraphrases.",
+   "hold": 0,
+   "start": 170.937,
+   "end": 175.835
+  },
+  {
+   "scene": 6,
+   "say": "Fuse ranks, not scores. / Rerank a shortlist with a cross encoder.",
+   "cap": "Fuse ranks, not scores. Rerank a shortlist with a cross-encoder.",
+   "hold": 0,
+   "start": 176.385,
+   "end": 180.79
+  },
+  {
+   "scene": 6,
+   "say": "Measure every stage. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Measure every stage. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 181.34,
+   "end": 187.131
+  }
+ ]
+}

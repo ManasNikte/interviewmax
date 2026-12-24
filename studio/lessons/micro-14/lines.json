@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson fourteen. / The outbox pattern.",
+  "cap": "Lesson 14: The outbox pattern.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the dual write trap, / the relay and its duplicates, / idempotent consumers and ordering, / and polling versus change data capture.",
+  "cap": "In this lesson: the dual-write trap, the relay and its duplicates, idempotent consumers and ordering, and polling vs change data capture.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "The outbox pattern. / Save an order, then publish an event. / What if the publish fails?",
+  "cap": "The outbox pattern. Save an order, then publish an event. What if the publish fails?",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "You either lose the event, / or publish one for an order that was never saved.",
+  "cap": "You either lose the event, or publish one for an order that was never saved.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Instead, write the order and the event / to an outbox table, in the same transaction.",
+  "cap": "Instead, write the order and the event to an outbox table, in the same transaction.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "A relay reads the outbox and publishes. / At least once, so consumers must handle duplicates.",
+  "cap": "A relay reads the outbox and publishes. At least once, so consumers must handle duplicates.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The relay, step by step. / Write three messages: / m one, m two, m three. / All three are unsent.",
+  "cap": "The relay, step by step. Write three messages: m1, m2, m3. All three are unsent.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The relay takes a batch of two, oldest first. / For each: publish, then mark it sent.",
+  "cap": "The relay takes a batch of 2, oldest first. For each: publish, then mark it sent.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Next run, it publishes m three, / and crashes before marking it sent.",
+  "cap": "Next run, it publishes m3, and crashes before marking it sent.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "After the restart, m three is still unsent, / so the relay publishes it again. / The consumer gets it twice.",
+  "cap": "After the restart, m3 is still unsent, so the relay publishes it again. The consumer gets it twice.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "That is at least once delivery. / Your test plan must cover this crash.",
+  "cap": "That is at-least-once delivery. Your test plan must cover this crash.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Idempotent consumers, and order. / The consumer keeps an inbox: / a table of message I Ds it has processed.",
+  "cap": "Idempotent consumers, and order. The consumer keeps an inbox: a table of message IDs it has processed.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "The second m three is already in the inbox, / so it is dropped. / One duplicate, no double effect.",
+  "cap": "The second m3 is already in the inbox, so it is dropped. One duplicate, no double effect.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The relay also publishes in insertion order, / per order I D.",
+  "cap": "The relay also publishes in insertion order, per order ID.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "If order cancelled overtook order placed, / the consumer would cancel an order that does not exist yet.",
+  "cap": "If OrderCancelled overtook OrderPlaced, the consumer would cancel an order that does not exist yet.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Polling, or change data capture. / A polling relay queries the outbox / every few hundred milliseconds.",
+  "cap": "Polling, or change data capture (CDC). A polling relay queries the outbox every few hundred milliseconds.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Change data capture, like Debezium, / tails the database's own log instead: / lower latency, and no polling queries.",
+  "cap": "CDC, like Debezium, tails the database's own log (WAL or binlog) instead: lower latency, and no polling queries.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "It is still at least once, / so the inbox stays.",
+  "cap": "It is still at-least-once, so the inbox stays.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Finally, delete or archive sent rows, / so the outbox doesn't grow forever.",
+  "cap": "Finally, delete or archive sent rows, so the outbox doesn't grow forever.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Never write to the database and the broker as two steps.",
+  "cap": "Recap. Never write to the database and the broker as two steps.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "The order and its event commit together, / so the event exists if, and only if, the change does.",
+  "cap": "The order and its event commit together, so the event exists if, and only if, the change does.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "The relay publishes in order, then marks sent; / a crash in between means a duplicate, / so consumers dedupe with an inbox.",
+  "cap": "The relay publishes in order, then marks sent; a crash in between means a duplicate, so consumers dedupe with an inbox.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

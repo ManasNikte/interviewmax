@@ -1,3 +1,9 @@
+> **v3: one standalone video per lesson.** Every lesson's sources live in `lessons/<lesson-id>/` (lines.py, scenes.js,
+> look.js, film.html, timeline.json) and are built with `common/lesson_build.sh` / `common/lesson_queue.sh` on top of
+> `common/lesson.js` and the per-course kits in `kits/`. The full recipe is [BRIEF_v3.md](BRIEF_v3.md). The large
+> per-course films described below are the older v2 pipeline, kept for the shared toolkit (`common/`) and concept scenes.
+> Audio, clips and mp4s are not in git; the finished videos are in the `lessons-v3` GitHub release.
+
 # Studio: how the 3D films are made
 
 Each course film is a three.js scene drawn frame by frame in headless Chrome and piped into ffmpeg, with narration

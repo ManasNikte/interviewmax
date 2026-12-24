@@ -1,0 +1,250 @@
+{
+ "total": 193.565,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.07
+  },
+  {
+   "n": 1,
+   "start": 16.07,
+   "end": 41.577
+  },
+  {
+   "n": 2,
+   "start": 41.577,
+   "end": 75.221
+  },
+  {
+   "n": 3,
+   "start": 75.221,
+   "end": 104.47
+  },
+  {
+   "n": 4,
+   "start": 104.47,
+   "end": 133.74
+  },
+  {
+   "n": 5,
+   "start": 133.74,
+   "end": 162.877
+  },
+  {
+   "n": 6,
+   "start": 162.877,
+   "end": 193.565
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson fourteen. / Topological sort.",
+   "cap": "Lesson 14: Topological sort.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.268
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / what's ready, / edge direction, / cycles, / the depth first version, / and parallel rounds.",
+   "cap": "In this lesson: remove what's ready, edge direction, leftovers and cycles, the DFS version, and parallel rounds.",
+   "hold": 0.5,
+   "start": 5.818,
+   "end": 13.87
+  },
+  {
+   "scene": 1,
+   "say": "Topological sort. / The cue: dependencies, prerequisites, build order.",
+   "cap": "Topological sort. The cue: dependencies, prerequisites, build order.",
+   "hold": 0,
+   "start": 17.37,
+   "end": 22.316
+  },
+  {
+   "scene": 1,
+   "say": "Count each node's incoming arrows. / A node with none can go first.",
+   "cap": "Count each node's incoming arrows. A node with none can go first.",
+   "hold": 0,
+   "start": 22.866,
+   "end": 27.274
+  },
+  {
+   "scene": 1,
+   "say": "Take it, remove its arrows, / and repeat with whatever drops to zero.",
+   "cap": "Take it, remove its arrows, and repeat with whatever drops to zero.",
+   "hold": 3,
+   "start": 27.824,
+   "end": 32.226
+  },
+  {
+   "scene": 1,
+   "say": "If nodes are left over, there's a cycle. / O of V plus E.",
+   "cap": "If nodes are left over, there's a cycle. O(V + E).",
+   "hold": 0,
+   "start": 35.776,
+   "end": 39.877
+  },
+  {
+   "scene": 2,
+   "say": "Edges point forward. / The pair one, zero means course zero comes before course one.",
+   "cap": "Edges point forward. The pair [1, 0] means course 0 comes before course 1.",
+   "hold": 0,
+   "start": 42.877,
+   "end": 48.702
+  },
+  {
+   "scene": 2,
+   "say": "So the arrow goes from zero to one, / and in-degree counts unmet prerequisites.",
+   "cap": "So the arrow goes 0 \u2192 1, and in-degree counts unmet prerequisites.",
+   "hold": 0.5,
+   "start": 49.252,
+   "end": 54.474
+  },
+  {
+   "scene": 2,
+   "say": "In the code problem, zero is ready first, / and taking it frees one and two.",
+   "cap": "Code problem: n = 4, [[1,0], [2,0], [3,1], [3,2]]. 0 is ready first; taking it frees 1 and 2.",
+   "hold": 0.5,
+   "start": 55.524,
+   "end": 60.421
+  },
+  {
+   "scene": 2,
+   "say": "With several ready, take the smallest label, using a min heap: / zero, one, two, three.",
+   "cap": "With several ready, take the smallest label, using a min-heap: [0, 1, 2, 3].",
+   "hold": 1,
+   "start": 61.471,
+   "end": 66.889
+  },
+  {
+   "scene": 2,
+   "say": "A plain queue costs O of V plus E. / The heap adds a log V factor.",
+   "cap": "A plain queue costs O(V + E). The heap adds a log V factor: O((V + E) log V).",
+   "hold": 0.5,
+   "start": 68.439,
+   "end": 73.021
+  },
+  {
+   "scene": 3,
+   "say": "Leftovers mean a cycle. / Here, one needs zero, and zero needs one.",
+   "cap": "Leftovers mean a cycle. [[1, 0], [0, 1]]: 1 needs 0, and 0 needs 1.",
+   "hold": 0,
+   "start": 76.521,
+   "end": 81.304
+  },
+  {
+   "scene": 3,
+   "say": "Both start at in-degree one, / so nothing is ever ready. / The output is empty.",
+   "cap": "Both start at in-degree 1, so nothing is ever ready: the output is empty, return [].",
+   "hold": 0.5,
+   "start": 81.854,
+   "end": 87.371
+  },
+  {
+   "scene": 3,
+   "say": "A node on a cycle always keeps an arrow from the cycle.",
+   "cap": "A node on a cycle always keeps an arrow from the cycle.",
+   "hold": 0.5,
+   "start": 88.421,
+   "end": 92.112
+  },
+  {
+   "scene": 3,
+   "say": "So if Kahn's algorithm outputs seven of ten, / the other three sit on a cycle, or behind one. / Separate pieces still all come out.",
+   "cap": "Kahn's outputs 7 of 10? The other 3 sit on a cycle or behind one. Separate pieces still all come out.",
+   "hold": 1,
+   "start": 93.162,
+   "end": 101.77
+  },
+  {
+   "scene": 4,
+   "say": "The depth first version. / Each node is unvisited, / in progress, / or done.",
+   "cap": "The DFS version. Each node is unvisited, in progress, or done: three colours.",
+   "hold": 0,
+   "start": 105.77,
+   "end": 111.456
+  },
+  {
+   "scene": 4,
+   "say": "A node finishes after everything it points to. / Append it then: post-order.",
+   "cap": "A node finishes after everything it points to has finished. Append it then: post-order.",
+   "hold": 2,
+   "start": 112.006,
+   "end": 116.976
+  },
+  {
+   "scene": 4,
+   "say": "Reverse the finish list, / and every node comes before its dependants.",
+   "cap": "Reverse the finish list [3, 1, 2, 0] \u2192 [0, 2, 1, 3]: every node comes before its dependants.",
+   "hold": 1,
+   "start": 119.526,
+   "end": 123.963
+  },
+  {
+   "scene": 4,
+   "say": "An edge into a node still in progress / points back up the current path: / a cycle.",
+   "cap": "An edge into a node still in progress points back up the current path: a cycle.",
+   "hold": 1,
+   "start": 125.513,
+   "end": 131.04
+  },
+  {
+   "scene": 5,
+   "say": "Parallel rounds. / A build: lint, compile, test, docs, package, and deploy.",
+   "cap": "Parallel rounds. A build: lint, compile, test, docs, package and deploy.",
+   "hold": 0,
+   "start": 135.04,
+   "end": 140.578
+  },
+  {
+   "scene": 5,
+   "say": "Each round of Kahn's algorithm is a stage. / Lint, / then compile, / then test and docs together.",
+   "cap": "Each round of Kahn's algorithm is a stage. Lint, then compile, then test and docs together.",
+   "hold": 0.5,
+   "start": 141.128,
+   "end": 147.965
+  },
+  {
+   "scene": 5,
+   "say": "Then package, / then deploy.",
+   "cap": "Then package, then deploy: the order starts with lint and ends with deploy.",
+   "hold": 1.5,
+   "start": 149.015,
+   "end": 151.434
+  },
+  {
+   "scene": 5,
+   "say": "Add an arrow from deploy back to lint, / and nothing starts at in-degree zero. / The output is empty.",
+   "cap": "Add an arrow deploy \u2192 lint, and nothing starts at in-degree 0: the output is empty.",
+   "hold": 1,
+   "start": 153.484,
+   "end": 160.177
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Point edges from prerequisite to dependant, and count in-degrees. / Take what's ready, and repeat.",
+   "cap": "Recap. Point edges from prerequisite to dependant, count in-degrees. Take what's ready, remove its arrows, repeat.",
+   "hold": 0,
+   "start": 164.177,
+   "end": 171.737
+  },
+  {
+   "scene": 6,
+   "say": "A min heap gives the smallest label first. / Fewer than V nodes out means a cycle.",
+   "cap": "A min-heap gives the smallest label first. Fewer than V nodes out means a cycle.",
+   "hold": 0,
+   "start": 172.287,
+   "end": 177.837
+  },
+  {
+   "scene": 6,
+   "say": "Depth first: reverse the finish order. / Rounds run in parallel. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "DFS version: reverse the finish order. Each round can run in parallel. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.387,
+   "end": 187.065
+  }
+ ]
+}

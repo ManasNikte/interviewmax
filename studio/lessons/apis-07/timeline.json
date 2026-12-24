@@ -1,0 +1,213 @@
+{
+ "total": 193.403,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.339
+  },
+  {
+   "n": 1,
+   "start": 15.339,
+   "end": 47.813
+  },
+  {
+   "n": 2,
+   "start": 47.813,
+   "end": 80.164
+  },
+  {
+   "n": 3,
+   "start": 80.164,
+   "end": 128.228
+  },
+  {
+   "n": 4,
+   "start": 128.228,
+   "end": 163.27
+  },
+  {
+   "n": 5,
+   "start": 163.27,
+   "end": 193.403
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson seven. / Idempotency.",
+   "cap": "Lesson 7: Idempotency.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.793
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / safe retries, / why timeouts are ambiguous, / the key store, / and two retries at once.",
+   "cap": "In this lesson: safe retries, why timeouts are ambiguous, the key store, and two retries at once.",
+   "hold": 0.5,
+   "start": 5.343,
+   "end": 13.139
+  },
+  {
+   "scene": 1,
+   "say": "Idempotency. / Networks fail, so clients retry. / Is that safe?",
+   "cap": "Idempotency. Networks fail, so clients retry. Is that safe?",
+   "hold": 0.5,
+   "start": 16.639,
+   "end": 21.472
+  },
+  {
+   "scene": 1,
+   "say": "An idempotent call has the same effect / whether it runs once or five times. / Get, put and delete are.",
+   "cap": "An idempotent call has the same effect whether it runs once or five times. GET, PUT and DELETE are.",
+   "hold": 1,
+   "start": 22.522,
+   "end": 29.403
+  },
+  {
+   "scene": 1,
+   "say": "Post is not. / Retry a payment, / and you might charge the customer twice.",
+   "cap": "POST is not. Retry a payment, and you might charge the customer twice.",
+   "hold": 1.5,
+   "start": 30.953,
+   "end": 35.985
+  },
+  {
+   "scene": 1,
+   "say": "So send an idempotency key. / The server sees the same key, / and returns the first result instead.",
+   "cap": "So send an idempotency key. The server sees the same key, and returns the first result instead.",
+   "hold": 1.5,
+   "start": 38.035,
+   "end": 44.613
+  },
+  {
+   "scene": 2,
+   "say": "Why retry at all? / Because a timeout is ambiguous.",
+   "cap": "Why retry at all? Because a timeout is ambiguous.",
+   "hold": 0.3,
+   "start": 49.113,
+   "end": 52.87
+  },
+  {
+   "scene": 2,
+   "say": "Maybe the request was lost on the way. / Or maybe it was processed, / and only the response was lost. / The client can't tell which.",
+   "cap": "Maybe the request was lost on the way. Or maybe it was processed, and only the response was lost. The client can't tell which.",
+   "hold": 1,
+   "start": 53.72,
+   "end": 61.919
+  },
+  {
+   "scene": 2,
+   "say": "So every write must be safe to send again.",
+   "cap": "So every write must be safe to send again.",
+   "hold": 0.5,
+   "start": 63.469,
+   "end": 66.17
+  },
+  {
+   "scene": 2,
+   "say": "Watch relative updates. / Patch with increment adds one each time: / five, six, seven. / Patch with value five / leaves five, however often it runs.",
+   "cap": "Watch relative updates. PATCH {\"op\": \"increment\"} adds 1 each time: 5 \u2192 6 \u2192 7. PATCH {\"value\": 5} leaves 5, however often it runs.",
+   "hold": 1,
+   "start": 67.22,
+   "end": 77.464
+  },
+  {
+   "scene": 3,
+   "say": "The key store. / The client makes one random U U I D per operation, / and reuses it on every retry of that operation.",
+   "cap": "The key store. The client makes one random UUID per operation, and reuses it on every retry of that operation.",
+   "hold": 0.5,
+   "start": 81.464,
+   "end": 89.917
+  },
+  {
+   "scene": 3,
+   "say": "Not a timestamp: / two clients can collide. / Not the server's request I D: / it changes every attempt.",
+   "cap": "Not a timestamp: two clients can collide. Not the server's request id: it changes every attempt.",
+   "hold": 0.5,
+   "start": 90.967,
+   "end": 98.205
+  },
+  {
+   "scene": 3,
+   "say": "The server stores the key, / the payload, / and the response, / for a time to live, / often twenty four hours.",
+   "cap": "The server stores key \u2192 (payload, response) for a time-to-live, often 24 hours.",
+   "hold": 1,
+   "start": 99.255,
+   "end": 106.866
+  },
+  {
+   "scene": 3,
+   "say": "Same key, same payload: / replay the stored answer. / Same key, different payload: / a client bug. / Reply four twenty two, / and create nothing.",
+   "cap": "Same key, same payload: replay the stored answer. Same key, different payload: a client bug. Reply 422, and create nothing.",
+   "hold": 1,
+   "start": 108.416,
+   "end": 118.466
+  },
+  {
+   "scene": 3,
+   "say": "After the time to live, / the key is forgotten, / and the next request creates something new.",
+   "cap": "After the TTL the key is forgotten, and the next request creates something new.",
+   "hold": 1,
+   "start": 120.016,
+   "end": 125.528
+  },
+  {
+   "scene": 4,
+   "say": "Two retries at once. / Both copies arrive together, / on different servers.",
+   "cap": "Two retries at once. Both copies arrive together, on different servers.",
+   "hold": 0.5,
+   "start": 129.528,
+   "end": 134.556
+  },
+  {
+   "scene": 4,
+   "say": "If each one checks, / then charges, / both see no key, / and both charge.",
+   "cap": "If each one checks, then charges, both see no key, and both charge.",
+   "hold": 1,
+   "start": 135.606,
+   "end": 141.294
+  },
+  {
+   "scene": 4,
+   "say": "Claim the key first, atomically: / insert it under a unique index. / One insert wins. / The other waits, / then replays the winner's answer.",
+   "cap": "Claim the key first, atomically: insert it under a unique index. One insert wins. The other waits, then replays the winner's answer.",
+   "hold": 1,
+   "start": 142.844,
+   "end": 152.355
+  },
+  {
+   "scene": 4,
+   "say": "And save the key and the charge in one transaction, / so a crash can't leave a charge without its record.",
+   "cap": "And save the key and the charge in one transaction, so a crash can't leave a charge without its record.",
+   "hold": 1,
+   "start": 153.905,
+   "end": 160.57
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Idempotent means the same server state, / however many times it runs.",
+   "cap": "Recap. Idempotent means the same server state, however many times it runs.",
+   "hold": 0,
+   "start": 164.57,
+   "end": 169.933
+  },
+  {
+   "scene": 5,
+   "say": "Timeouts are ambiguous, / so retry with the same key, / and the server replays the first answer.",
+   "cap": "Timeouts are ambiguous, so retry with the same key, and the server replays the first answer.",
+   "hold": 0,
+   "start": 170.483,
+   "end": 176.995
+  },
+  {
+   "scene": 5,
+   "say": "Same key, different payload: / four twenty two. / Claim keys atomically. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Same key, different payload: 422. Claim keys atomically. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 177.545,
+   "end": 186.903
+  }
+ ]
+}

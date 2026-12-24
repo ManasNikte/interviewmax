@@ -1,0 +1,218 @@
+{
+ "total": 193.776,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.572
+  },
+  {
+   "n": 1,
+   "start": 15.572,
+   "end": 43.624
+  },
+  {
+   "n": 2,
+   "start": 43.624,
+   "end": 76.646
+  },
+  {
+   "n": 3,
+   "start": 76.646,
+   "end": 107.702
+  },
+  {
+   "n": 4,
+   "start": 107.702,
+   "end": 135.7
+  },
+  {
+   "n": 5,
+   "start": 135.7,
+   "end": 163.785
+  },
+  {
+   "n": 6,
+   "start": 163.785,
+   "end": 193.776
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson five. / Content delivery networks.",
+   "cap": "Lesson 5: Content delivery networks (CDN).",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.51
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the nearest edge, / cache headers, / hashed file names, / and protecting the origin.",
+   "cap": "In this lesson: the nearest edge, Cache-Control headers, hashed file names, and protecting the origin.",
+   "hold": 0.5,
+   "start": 6.06,
+   "end": 13.372
+  },
+  {
+   "scene": 1,
+   "say": "Content delivery networks. / Your users are far from your server.",
+   "cap": "Content delivery networks. Your users are far from your server.",
+   "hold": 0,
+   "start": 16.872,
+   "end": 21.291
+  },
+  {
+   "scene": 1,
+   "say": "A C D N copies your images, video and scripts / to edge servers near every user.",
+   "cap": "A CDN copies your images, video and scripts to edge servers near every user.",
+   "hold": 1,
+   "start": 21.841,
+   "end": 27.548
+  },
+  {
+   "scene": 1,
+   "say": "A trip across the world: / two hundred milliseconds. / To the nearest edge: twenty.",
+   "cap": "A trip across the world: 200 ms. To the nearest edge: 20 ms.",
+   "hold": 1,
+   "start": 29.098,
+   "end": 34.546
+  },
+  {
+   "scene": 1,
+   "say": "The cost: / you pay for the network, / and changes take time to purge from every edge.",
+   "cap": "The cost: you pay for the network, and changes take time to purge from every edge.",
+   "hold": 0,
+   "start": 36.096,
+   "end": 41.924
+  },
+  {
+   "scene": 2,
+   "say": "Geo D N S answers with a nearby edge's address. / With any cast, many edges share one I P, / and the network picks the closest.",
+   "cap": "GeoDNS answers with a nearby edge's address. With anycast, many edges share one IP and the network picks the closest.",
+   "hold": 0,
+   "start": 44.924,
+   "end": 53.735
+  },
+  {
+   "scene": 2,
+   "say": "In code: / a user at five, five. / Amsterdam is closest, / but it's unhealthy, so skip it.",
+   "cap": "In code: a user at (5, 5). Amsterdam is closest, but it's unhealthy, so skip it.",
+   "hold": 0,
+   "start": 54.285,
+   "end": 60.888
+  },
+  {
+   "scene": 2,
+   "say": "London's squared distance is eighteen. / Paris's is thirty two. / London wins.",
+   "cap": "London: 3\u00b2 + 3\u00b2 = 18. Paris: 4\u00b2 + 4\u00b2 = 32. London wins.",
+   "hold": 0,
+   "start": 61.438,
+   "end": 66.846
+  },
+  {
+   "scene": 2,
+   "say": "Squared distances stay whole numbers. / Ties go to the smaller name. / No healthy edge? / The origin.",
+   "cap": "Squared distances stay whole numbers. Ties go to the smaller name. No healthy edge? Return \"origin\".",
+   "hold": 0.5,
+   "start": 67.396,
+   "end": 74.446
+  },
+  {
+   "scene": 3,
+   "say": "Headers decide what an edge keeps. / Max age: how long a copy stays fresh. / S max age: the same, for shared caches only.",
+   "cap": "Headers decide what an edge keeps. max-age: how long a copy stays fresh. s-maxage: shared caches (the edge) only.",
+   "hold": 0.5,
+   "start": 77.946,
+   "end": 87.146
+  },
+  {
+   "scene": 3,
+   "say": "Stale while revalidate serves the old copy / while a fresh one is fetched. / Stale if error keeps serving / when the origin is down.",
+   "cap": "stale-while-revalidate serves the old copy while fetching a new one; stale-if-error serves it while the origin is down.",
+   "hold": 0.5,
+   "start": 88.196,
+   "end": 96.521
+  },
+  {
+   "scene": 3,
+   "say": "But a logged in user's account page must be private. / Cache it at a shared edge, / and the next user sees someone else's data.",
+   "cap": "A logged-in account page must be Cache-Control: private (or no-store). Cached at a shared edge, the next user sees it.",
+   "hold": 0.5,
+   "start": 97.571,
+   "end": 105.502
+  },
+  {
+   "scene": 4,
+   "say": "You deploy a new app dot J S, / but users get the old one for hours. / The edges still hold it.",
+   "cap": "You deploy a new app.js, but users get the old one for hours. The edges still hold it.",
+   "hold": 0.5,
+   "start": 109.002,
+   "end": 115.518
+  },
+  {
+   "scene": 4,
+   "say": "Don't shrink the T T L, or wait on a purge. / Put a hash in the name: / app dot three F nine A dot J S.",
+   "cap": "Don't shrink the TTL, or wait on a purge. Put a hash in the name: app.3f9a.js.",
+   "hold": 0.5,
+   "start": 116.568,
+   "end": 124.523
+  },
+  {
+   "scene": 4,
+   "say": "A new name is a new cache key. / The page points to it, / so it's fetched at once, / and hashed files can be cached for a year.",
+   "cap": "A new name is a new cache key. The HTML points to it, so it's fetched at once; hashed files can be cached for a year.",
+   "hold": 0.5,
+   "start": 125.573,
+   "end": 133.5
+  },
+  {
+   "scene": 5,
+   "say": "Protect the origin. / Pull C D Ns fetch from it on the first miss. / Push C D Ns upload content ahead of time.",
+   "cap": "Protect the origin. Pull CDNs fetch from it on the first miss. Push CDNs upload content ahead of time.",
+   "hold": 0.5,
+   "start": 137.0,
+   "end": 145.033
+  },
+  {
+   "scene": 5,
+   "say": "When six edges miss at once, / an origin shield, a middle cache, / sends the origin just one request.",
+   "cap": "When 6 edges miss at once, an origin shield (a middle cache) sends the origin just one request.",
+   "hold": 0.5,
+   "start": 146.083,
+   "end": 153.221
+  },
+  {
+   "scene": 5,
+   "say": "At ninety five percent edge hits, / two terabytes of video a day / costs the origin about a hundred gigabytes.",
+   "cap": "At 95% edge hits, 2 TB of video a day costs the origin about 100 GB.",
+   "hold": 0.5,
+   "start": 154.271,
+   "end": 161.585
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Geo D N S or any cast finds an edge; / in code, the nearest healthy one, or the origin.",
+   "cap": "Recap. GeoDNS or anycast finds an edge; in code, the nearest healthy one, or the origin.",
+   "hold": 0,
+   "start": 165.085,
+   "end": 172.644
+  },
+  {
+   "scene": 6,
+   "say": "Cache control sets what edges keep, / and personal pages stay private. / Hashed file names beat purges.",
+   "cap": "Cache-Control sets what edges keep, and personal pages stay private. Hashed file names beat purges.",
+   "hold": 0,
+   "start": 173.194,
+   "end": 180.029
+  },
+  {
+   "scene": 6,
+   "say": "An origin shield collapses misses. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "An origin shield collapses misses. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 180.579,
+   "end": 187.276
+  }
+ ]
+}

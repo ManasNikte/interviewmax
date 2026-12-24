@@ -1,5 +1,6 @@
-// node tools/validate.mjs [course]   Check content/ against the schema and run every JavaScript reference solution
-// (and the starter code, which must compile) through the same harness the browser uses.
+// node tools/validate.mjs [course]   Check content/ against the schema (lessons, problems and catalog.json: one video
+// per lesson, its chapters and transcript) and run every JavaScript reference solution (and the starter code, which
+// must compile) through the same harness the browser uses.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,5 +57,41 @@ for (const c of COURSES) {
     res.forEach((r, i) => { if (!r.ok) err(w, `JS solution fails test ${i + 1}: ${r.error || `got ${JSON.stringify(r.got)} expected ${JSON.stringify(r.expected)}`}`); });
   }
 }
-console.log(`${errors ? "✗" : "✓"} ${checked} problems checked, ${errors} errors`);
+// ---------- content/catalog.json (built by tools/build_catalog.py) ----------
+let cat = null, nVideos = 0;
+try { cat = read("content/catalog.json"); } catch (e) { err("catalog.json", "missing or invalid JSON: " + e.message); }
+if (cat) {
+  if (cat.version !== 3 || !Array.isArray(cat.courses)) err("catalog.json", "expected { version: 3, courses: [...] } (run tools/build_catalog.py)");
+  for (const c of COURSES) {
+    const entry = (cat.courses || []).find((x) => x.id === c);
+    if (!entry) { err(`catalog/${c}`, "course missing"); continue; }
+    let content = []; try { content = read(`content/lessons/${c}.json`); } catch (e) { /* reported above */ }
+    if (entry.lessons.length !== content.length) err(`catalog/${c}`, `${entry.lessons.length} lessons, content has ${content.length} (rebuild the catalog)`);
+    entry.lessons.forEach((l, i) => {
+      const w = `catalog/${l.id}`;
+      if (l.id !== content[i]?.id || l.n !== i + 1) err(w, `out of step with content/lessons/${c}.json (rebuild the catalog)`);
+      if (!l.poster || !fs.existsSync(path.join(ROOT, l.poster))) err(w, `poster ${l.poster} not found`);
+      if (l.video === null) {
+        if (l.duration !== 0 || l.chapters?.length || l.transcript?.length) err(w, "a lesson without a video has duration 0, no chapters and no transcript");
+        return;
+      }
+      nVideos++;
+      if (l.video !== `${l.id}.mp4`) err(w, `video should be ${l.id}.mp4, got ${l.video}`);
+      if (!(l.duration > 30 && l.duration < 600)) err(w, `duration ${l.duration} s is not plausible`);
+      const ch = l.chapters || [];
+      if (ch.length < 3) err(w, "needs Intro, at least one beat and Recap as chapters");
+      else {
+        if (ch[0].t !== 0 || ch[0].title !== "Intro" || ch.at(-1).title !== "Recap") err(w, "chapters must start with Intro at 0 and end with Recap");
+        ch.forEach((x, k) => {
+          if (!x.title || typeof x.title !== "string" || x.title.length > 40) err(w, `chapter ${k + 1} needs a short title`);
+          if (!(x.t >= 0 && x.t < l.duration) || (k && x.t <= ch[k - 1].t)) err(w, `chapter ${k + 1} starts at ${x.t}: times must increase and stay inside the video`);
+        });
+      }
+      const tr = l.transcript || [];
+      if (!tr.length) err(w, "transcript is empty");
+      tr.forEach((x, k) => { if (!x.text || !(x.t >= 0 && x.t < l.duration) || (k && x.t < tr[k - 1].t)) err(w, `transcript line ${k + 1} is out of order, outside the video or empty`); });
+    });
+  }
+}
+console.log(`${errors ? "✗" : "✓"} ${checked} problems checked, catalog: ${nVideos} lesson videos, ${errors} errors`);
 process.exit(errors ? 1 : 0);

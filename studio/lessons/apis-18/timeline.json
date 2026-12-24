@@ -1,0 +1,210 @@
+{
+ "total": 187.981,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.032
+  },
+  {
+   "n": 1,
+   "start": 17.032,
+   "end": 45.509
+  },
+  {
+   "n": 2,
+   "start": 45.509,
+   "end": 76.01
+  },
+  {
+   "n": 3,
+   "start": 76.01,
+   "end": 100.927
+  },
+  {
+   "n": 4,
+   "start": 100.927,
+   "end": 127.866
+  },
+  {
+   "n": 5,
+   "start": 127.866,
+   "end": 159.304
+  },
+  {
+   "n": 6,
+   "start": 159.304,
+   "end": 187.981
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eighteen. / REST, graph Q L, and G R P C.",
+   "cap": "Lesson 18: REST vs GraphQL vs gRPC.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 6.612
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / three styles, / over fetching, / selecting fields, / graph Q L's costs, / and choosing.",
+   "cap": "In this lesson: three styles, over-fetching, selecting fields, GraphQL's costs, and choosing.",
+   "hold": 0,
+   "start": 7.162,
+   "end": 15.332
+  },
+  {
+   "scene": 1,
+   "say": "REST, graph Q L, or G R P C?",
+   "cap": "REST, GraphQL, or gRPC?",
+   "hold": 0.5,
+   "start": 18.332,
+   "end": 20.982
+  },
+  {
+   "scene": 1,
+   "say": "REST is simple, / and its responses cache well.",
+   "cap": "REST is simple, and its responses cache well.",
+   "hold": 1,
+   "start": 22.032,
+   "end": 25.283
+  },
+  {
+   "scene": 1,
+   "say": "With graph Q L, / the client asks for exactly the fields it needs, / from one endpoint.",
+   "cap": "With GraphQL, the client asks for exactly the fields it needs, from one endpoint.",
+   "hold": 1.5,
+   "start": 26.833,
+   "end": 32.775
+  },
+  {
+   "scene": 1,
+   "say": "G R P C sends compact binary protobufs over H T T P two. / Fast, and great between services.",
+   "cap": "gRPC sends compact binary protobufs over HTTP/2. Fast, and great between services.",
+   "hold": 1,
+   "start": 34.825,
+   "end": 42.809
+  },
+  {
+   "scene": 2,
+   "say": "Over and under fetching. / A phone screen shows a user, / their last five orders, / and each order's items.",
+   "cap": "Over- and under-fetching. A phone screen shows a user, their last 5 orders, and each order's items.",
+   "hold": 0.5,
+   "start": 46.809,
+   "end": 54.056
+  },
+  {
+   "scene": 2,
+   "say": "With REST: / one call for the user, / one for the orders, / five for the items. / Seven round trips, / each carrying fields the screen never shows.",
+   "cap": "With REST: 1 call for the user, 1 for the orders, 5 for the items. 7 round trips, each carrying unused fields.",
+   "hold": 1,
+   "start": 55.106,
+   "end": 65.404
+  },
+  {
+   "scene": 2,
+   "say": "Graph Q L sends one query, shaped like the screen, / and gets it all in one round trip.",
+   "cap": "GraphQL sends one query, shaped like the screen, and gets it all in one round trip.",
+   "hold": 1.5,
+   "start": 66.954,
+   "end": 72.81
+  },
+  {
+   "scene": 3,
+   "say": "Selecting fields. / Name, and posts with title, / returns only those keys, / and the inner selection applies to every post.",
+   "cap": "Selecting fields. { name posts { title } } returns only those keys; the inner selection applies to every post.",
+   "hold": 1,
+   "start": 77.31,
+   "end": 85.523
+  },
+  {
+   "scene": 3,
+   "say": "An alias renames: / author, colon, name / returns the name as author.",
+   "cap": "An alias renames: { author: name } returns the name as \"author\".",
+   "hold": 1,
+   "start": 87.073,
+   "end": 92.002
+  },
+  {
+   "scene": 3,
+   "say": "A missing field comes back null, / and plain values are copied as they are.",
+   "cap": "A missing field comes back null, and plain values are copied as they are.",
+   "hold": 1,
+   "start": 93.552,
+   "end": 98.227
+  },
+  {
+   "scene": 4,
+   "say": "Graph Q L's costs. / Fetch posts for ten users one by one, / and that's eleven queries: / the N plus one problem.",
+   "cap": "GraphQL's costs. Fetch posts for 10 users one by one, and that's 11 queries: the N+1 problem.",
+   "hold": 1,
+   "start": 102.227,
+   "end": 110.352
+  },
+  {
+   "scene": 4,
+   "say": "A data loader batches them / into one query per level.",
+   "cap": "A DataLoader batches them into one query per level.",
+   "hold": 1,
+   "start": 111.902,
+   "end": 115.524
+  },
+  {
+   "scene": 4,
+   "say": "Caching is harder: / every query is a post to one U R L. / Use persisted queries, / and limit query depth and cost.",
+   "cap": "Caching is harder: queries are POSTs to one URL. Use persisted queries, and limit query depth and cost.",
+   "hold": 1,
+   "start": 117.074,
+   "end": 125.166
+  },
+  {
+   "scene": 5,
+   "say": "G R P C. / A proto file is the contract, / and generates typed clients. / Small binary messages share one H T T P two connection, / and can stream both ways.",
+   "cap": "gRPC. A .proto contract generates typed clients. Small binary messages share one HTTP/2 connection, and stream.",
+   "hold": 1,
+   "start": 129.166,
+   "end": 141.295
+  },
+  {
+   "scene": 5,
+   "say": "Browsers need G R P C web, / through a proxy.",
+   "cap": "Browsers need gRPC-Web, through a proxy.",
+   "hold": 0.5,
+   "start": 142.845,
+   "end": 146.561
+  },
+  {
+   "scene": 5,
+   "say": "So choose by client: / REST for partners, / graph Q L for apps with many screens, / G R P C between internal services.",
+   "cap": "Choose by client: REST for partners, GraphQL for apps with many screens, gRPC between internal services.",
+   "hold": 1,
+   "start": 147.611,
+   "end": 156.604
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / REST is simple and caches well, / but over and under fetches.",
+   "cap": "Recap. REST is simple and caches well, but over- and under-fetches.",
+   "hold": 0,
+   "start": 160.604,
+   "end": 165.861
+  },
+  {
+   "scene": 6,
+   "say": "Graph Q L fetches exactly the selected fields, / if you batch resolvers and limit cost. / G R P C is fast and typed, / but browsers need a proxy.",
+   "cap": "GraphQL: exactly the selected fields, if you batch resolvers and limit cost. gRPC: fast, typed; browsers need a proxy.",
+   "hold": 0,
+   "start": 166.411,
+   "end": 176.899
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 177.449,
+   "end": 181.481
+  }
+ ]
+}

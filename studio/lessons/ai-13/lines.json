@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson thirteen. / Agent memory and planning.",
+  "cap": "Lesson 13: Agent memory and planning.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the kinds of memory, / a token budget, / facts and plans in state, / and long-term memory.",
+  "cap": "In this lesson: the kinds of memory, a token budget, facts and plans in state, and long-term memory.",
+  "hold": 0.6
+ },
+ {
+  "scene": 1,
+  "say": "Agent memory and planning. / Short term memory is the context window: / recent messages and tool results.",
+  "cap": "Agent memory and planning. Short-term memory is the context window: recent messages and tool results.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "When it fills up, / older turns are summarised, or dropped.",
+  "cap": "When it fills up, older turns are summarised, or dropped.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Long term memory is an outside store. / Facts saved now / are found again later, by search.",
+  "cap": "Long-term memory is an outside store. Facts saved now are found again later, by search.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Planning breaks a big task into steps, / and the agent revises the plan as it learns.",
+  "cap": "Planning breaks a big task into steps, and the agent revises the plan as it learns.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Short-term memory is a policy: / what to resend on every call.",
+  "cap": "Short-term memory is a policy: what to resend on every call.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Pin the system prompt, / or its rules fall out of the window, / and get ignored.",
+  "cap": "Pin the system prompt, or its rules fall out of the window, and get ignored.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Then keep the newest turns, / drop the oldest, / and add a note saying how many were omitted.",
+  "cap": "Then keep the newest turns, drop the oldest, and add a note saying how many were omitted.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Say a message costs four, plus its words. / Budget twenty. / System six, then turns of seven, six, and five: / twenty four. Too much.",
+  "cap": "Say a message costs 4 + its words. Budget 20. System 6, then turns of 7, 6 and 5: 24. Too much.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "Drop one, / and the eight token note makes it twenty five. / Drop two: / six, plus eight, plus five, / is nineteen. / It fits.",
+  "cap": "Drop one, and the 8-token note makes it 25. Drop two: 6 + 8 + 5 = 19. It fits.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "The newest message is never dropped.",
+  "cap": "The newest message is never dropped.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Exact facts belong in state. / Summaries are lossy.",
+  "cap": "Exact facts belong in state. Summaries are lossy.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "A summary might say: / the customer wants a refund. / But which order? / How much?",
+  "cap": "A summary might say: the customer wants a refund. But which order? How much?",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "So your code keeps task state: / order ten forty two, / forty five euros, / approved. / It goes into every prompt.",
+  "cap": "So your code keeps task state: order 1042, refund \u20ac45, approved. It goes into every prompt.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "The plan is state too: / steps, with the done ones ticked. / Progress is checkable, / and a surprise means re-planning.",
+  "cap": "The plan is state too: steps, with the done ones ticked. Progress is checkable, and a surprise means re-planning.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Then split the token budget, say eight thousand, / and reserve two thousand for the answer.",
+  "cap": "Then split the token budget, say 8,000, and reserve 2,000 for the answer.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "Long-term memory is retrieval.",
+  "cap": "Long-term memory is retrieval.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Store each note with an embedding, / and metadata: / which user, and when.",
+  "cap": "Store each note with an embedding, and metadata: which user, and when.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Each turn, / embed the new message, / and pull in only the few most relevant notes, / say the top three.",
+  "cap": "Each turn, embed the new message, and pull in only the few most relevant notes, say the top three.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "Not a nightly fine tune on chats, / and not every message in every prompt.",
+  "cap": "Not a nightly fine-tune on chats, and not every message in every prompt.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Scope memory to one user, / and let them see, / and delete, / what is remembered.",
+  "cap": "Scope memory to one user, and let them see, and delete, what is remembered.",
+  "hold": 0.7
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Pin the system prompt, / keep the newest turns, / and note what was dropped.",
+  "cap": "Recap. Pin the system prompt, keep the newest turns, and note what was dropped.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Exact facts and the plan live in structured state, / not in summaries.",
+  "cap": "Exact facts and the plan live in structured state, not in summaries.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Long-term memory is retrieval, / scoped per user, and deletable. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Long-term memory is retrieval, scoped per user, and deletable. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

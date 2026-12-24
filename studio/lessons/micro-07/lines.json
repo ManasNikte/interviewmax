@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson seven. / Service discovery.",
+  "cap": "Lesson 7: Service discovery.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the registry, / leases and expiry, / the T T L and safe shutdowns, / and client side versus server side discovery.",
+  "cap": "In this lesson: the registry, leases and expiry, the TTL and safe shutdowns, and client- vs server-side discovery.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Service discovery. / Instances come and go, and their addresses change.",
+  "cap": "Service discovery. Instances come and go, and their addresses change.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Each instance registers itself in a registry / and sends heartbeats.",
+  "cap": "Each instance registers itself in a registry and sends heartbeats.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Callers ask the registry where payments lives today. / Dead instances drop out.",
+  "cap": "Callers ask the registry where payments lives today. Dead instances drop out.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Consul, Eureka, / or Kubernetes D N S does it for you.",
+  "cap": "Consul, Eureka, or Kubernetes DNS does it for you.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Leases. / Each registration has a time to live, / here thirty seconds.",
+  "cap": "Leases. Each registration has a time to live (TTL), here 30 s.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "An instance is alive while now, minus its last heartbeat, / is less than thirty.",
+  "cap": "An instance is alive while now \u2212 last heartbeat < 30.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Orders two registers at zero, / orders one at five, / and orders one sends a heartbeat at twenty five.",
+  "cap": "orders-2 registers at 0, orders-1 at 5, and orders-1 sends a heartbeat at 25.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "At thirty one, orders two has expired. / At fifty five, orders one goes too: / thirty is not less than thirty.",
+  "cap": "At 31, orders-2 has expired. At 55, orders-1 goes too: 55 \u2212 25 = 30, and 30 is not < 30.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A heartbeat after expiry is refused. / The instance must register again.",
+  "cap": "A heartbeat after expiry is refused. The instance must register again.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Choosing the T T L. / With thirty second leases, / a crashed instance can still get calls for up to thirty seconds.",
+  "cap": "Choosing the TTL. With 30 s leases, a crashed instance can still get calls for up to 30 seconds.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Cut it to fifteen, and dead instances vanish sooner, / but heartbeats cost more, / and a long garbage collection pause can expire a healthy one.",
+  "cap": "Cut it to 15 s and dead instances vanish sooner, but heartbeats cost more, and a long GC pause can expire a healthy one.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "To shut down safely, deregister first, / let in flight requests finish, / then exit.",
+  "cap": "To shut down safely, deregister first, let in-flight requests finish, then exit.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "And report ready only when the instance can really serve, / not just when the process is up.",
+  "cap": "And report ready only when the instance can really serve, not just when the process is up.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Who picks the instance? / In client side discovery, like Eureka, / the caller asks the registry and picks one itself.",
+  "cap": "Who picks the instance? In client-side discovery, like Eureka, the caller asks the registry and picks one itself.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "In server side discovery, / the caller uses one stable name, / and a proxy or D N S picks.",
+  "cap": "In server-side discovery, the caller uses one stable name, and a proxy or DNS picks.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "In Kubernetes, that name is a Service: / payments dot shop dot s v c dot cluster dot local, / a stable virtual I P that routes only to ready pods.",
+  "cap": "Kubernetes: the Service payments.shop.svc.cluster.local is a stable virtual IP that routes only to ready pods.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Alive means now, minus last seen, / is less than the T T L.",
+  "cap": "Recap. Alive means now \u2212 last seen < TTL.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Short leases detect failures faster, / but cost traffic and false expiries.",
+  "cap": "Short leases detect failures faster, but cost traffic and false expiries.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Deregister before you stop, / and report ready only when you can serve.",
+  "cap": "Deregister before you stop, and report ready only when you can serve.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson one. / Vertical versus horizontal scaling.",
+  "cap": "Lesson 1: Vertical vs horizontal scaling.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / up versus out, / what each one costs, / stateless servers, / and sizing for peak.",
+  "cap": "In this lesson: up vs out, what each one costs, stateless servers, and sizing for peak.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Vertical versus horizontal scaling. / Your one server is running out of room.",
+  "cap": "Vertical versus horizontal scaling. Your one server is running out of room.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Scale up: / buy a bigger machine. / Simple, but there's a ceiling, and it's still one box.",
+  "cap": "Scale up: buy a bigger machine. Simple, but there's a ceiling, and it's still one box.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Scale out: / add more machines, / and put a load balancer in front.",
+  "cap": "Scale out: add more machines, and put a load balancer in front.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "The catch: / servers must be stateless, / so any one of them can take any request.",
+  "cap": "The catch: servers must be stateless, so any one of them can take any request.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "What each one costs. / Scaling up needs no code changes.",
+  "cap": "What each one costs. Scaling up needs no code changes.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "But it has a ceiling, / it's a single point of failure, / and resizing means a restart: / downtime.",
+  "cap": "But it has a ceiling, it's a single point of failure, and resizing means a restart: downtime.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Scaling out: / four servers do about four times the work, / and if one dies, / three keep serving.",
+  "cap": "Scaling out: four servers do about four times the work, and if one dies, three keep serving.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "So scale up first. / Scale out when there's no bigger box, / you must survive failures, / or load swings up and down.",
+  "cap": "So scale up first. Scale out when there's no bigger box, you must survive failures, or load swings up and down.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Make servers stateless. / Server one keeps Maya's session in its own memory.",
+  "cap": "Make servers stateless. Server one keeps Maya's session in its own memory.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Round robin sends her next request to server two, / which has never seen her. / She's logged out.",
+  "cap": "Round robin sends her next request to server two, which has never seen her. She's logged out.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The fix: / sessions go to a shared store like Reddis, / or into a signed cookie.",
+  "cap": "The fix: sessions go to a shared store like Redis, or into a signed cookie.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Uploads go to object storage, / and locks and caches move out too. / Now any server can take any request.",
+  "cap": "Uploads go to object storage, and locks and caches move out too. Now any server can take any request.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The database is the hard part: / reads scale with replicas, / writes with sharding, later.",
+  "cap": "The database is the hard part: reads scale with replicas, writes with sharding, later.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Size for the peak, not the average: / say, three thousand requests a second.",
+  "cap": "Size for the peak, not the average: say, 3,000 requests a second.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "One server does five hundred flat out. / Planned at sixty percent, it gives three hundred.",
+  "cap": "One server does 500 flat out. Planned at 60%, it gives 300.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Three thousand over three hundred is ten. / Plus one spare: / eleven.",
+  "cap": "3,000 / 300 = 10. Plus one spare (N+1): 11.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "If it doesn't divide, round up. / At seventy usable per server, / a thousand needs fourteen point three: / so fifteen, plus a spare, sixteen.",
+  "cap": "If it doesn't divide, round up. At 70 usable per server, 1,000 needs 14.3: so 15, plus a spare, 16.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "In code: / an integer ceiling, / and at least one active server, / even at zero traffic.",
+  "cap": "In code: an integer ceiling, and at least 1 active server, even at zero traffic.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Scale up first: / no code changes, / but a ceiling, one point of failure, and downtime.",
+  "cap": "Recap. Scale up first: no code changes, but a ceiling, one point of failure, and downtime.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Scale out with stateless servers behind a load balancer, / with sessions and files in shared stores.",
+  "cap": "Scale out with stateless servers behind a load balancer, with sessions and files in shared stores.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Size for peak, at a target utilisation, plus a spare. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Size for peak, at a target utilisation, plus a spare. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

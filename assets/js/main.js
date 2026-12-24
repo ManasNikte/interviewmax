@@ -3,14 +3,14 @@ import { $, esc, icon, modal, kbd, modKey, reducedMotion, toast } from "./ui.js"
 import { state, save, onChange, lessonDone, isMemoryOnly } from "./store.js";
 import { loadAll, COURSES, plan, allProblems } from "./data.js";
 import { home } from "./views/home.js";
-import { courses, coursePage, courseFilm } from "./views/courses.js";
+import { courses, coursePage, playAll } from "./views/courses.js";
 import { lessonPage } from "./views/lesson.js";
 import { practice, problemPage } from "./views/practice.js";
 import { planner } from "./views/planner.js";
 import { settings } from "./views/settings.js";
 import { openPalette } from "./palette.js";
-import { start as startCloud } from "./cloud.js";
-import { mountSidebarAccount } from "./views/account.js";
+import { boot, current } from "./session.js";
+import { mountSidebarAccount, drawAccount } from "./views/account.js";
 import { hairline, wireHairlines } from "./hairline.js";
 
 const view = $("#view");
@@ -18,7 +18,7 @@ const ROUTES = [
   [/^#?\/?$/, () => home()],
   [/^#\/courses$/, () => courses()],
   [/^#\/course\/(\w+)$/, (m) => coursePage(m[1])],
-  [/^#\/course\/(\w+)\/film$/, (m) => courseFilm(m[1])],
+  [/^#\/course\/(\w+)\/(?:play|film)(?:\/([\w-]+))?$/, (m) => playAll(m[1], m[2])],
   [/^#\/lesson\/([\w-]+)(?:\/(video|quiz|assignment|code))?$/, (m) => lessonPage(m[1], m[2] || "video")],
   [/^#\/practice$/, () => practice()],
   [/^#\/problem\/([\w-]+)$/, (m) => problemPage(m[1])],
@@ -27,6 +27,7 @@ const ROUTES = [
 ];
 let cleanup = null, lastPath = "";
 function route() {
+  if (!current()) return;            // nobody signed in: the gate screen is up
   const h = location.hash || "#/";
   cleanup?.(); cleanup = null;
   document.querySelectorAll(".modal-back").forEach((m) => m.remove());
@@ -40,7 +41,7 @@ function route() {
       view.className = (out.wide ? "wide" : "") + (animate ? " enter" : "");
       view.innerHTML = out.html;
       cleanup = out.mount?.(view) || null;
-      document.title = out.title ? `${out.title}, Learning Auto Pilot` : "Learning Auto Pilot";
+      document.title = out.title ? `${out.title}, InterviewMax` : "InterviewMax";
       nav(); wireHairlines(view); if (!out.keepScroll) window.scrollTo(0, 0); view.focus({ preventScroll: true });
       return;
     }
@@ -50,6 +51,7 @@ function route() {
 }
 
 function nav() {
+  if (!current()) return;
   const h = location.hash || "#/";
   const on = (re) => (re.test(h) ? " on" : "");
   const cur = (re) => (re.test(h) ? ' aria-current="page"' : "");
@@ -63,7 +65,7 @@ function nav() {
     <div class="sb-section"><span>Courses</span><a href="#/courses" class="sb-all${on(/^#\/courses$/)}">All</a></div>
     ${COURSES.map((c) => {
       const done = (c.lessons || []).filter((l) => lessonDone(l.id)).length, nL = (c.lessons || []).length || 1;
-      const re = new RegExp(`^#/(course/${c.id}(/film)?$|lesson/${c.id}-)`);
+      const re = new RegExp(`^#/(course/${c.id}(/play.*)?$|lesson/${c.id}-)`);
       const r = 7, k = done / nL, circ = 2 * Math.PI * r;
       const dot = `<svg class="sb-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="${r}" fill="none" stroke="color-mix(in srgb, ${c.color} 25%, transparent)" stroke-width="3"/><circle cx="10" cy="10" r="${r}" fill="none" stroke="${c.color}" stroke-width="3" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - k)}" transform="rotate(-90 10 10)" stroke-linecap="round"/></svg>`;
       return link(`#/course/${c.id}`, c.short, dot, re, `<span class="sb-badge">${done}/${nL}</span>`);
@@ -118,13 +120,14 @@ export function shortcutsHelp() {
     <div class="keys-grid">
       <section><h3>Anywhere</h3>${row(kbd(`${modKey} K`), "Search and jump")}${row(kbd("?"), "This help")}${row(kbd("g d"), "Go to this week")}${row(kbd("g c"), "Go to courses")}${row(kbd("g p"), "Go to problems")}${row(kbd("g w"), "Go to the weekly plan")}${row(kbd("g s"), "Go to settings")}${row(kbd("t"), "Switch theme")}${row(kbd("["), "Collapse the sidebar")}</section>
       <section><h3>In a lesson</h3>${row(kbd("1 2 3 4"), "Watch, exercises, assignment, code")}${row(kbd("j") + kbd("k"), "Next / previous lesson")}${row(kbd("1–5"), "Pick an answer (exercises)")}${row(kbd("Enter"), "Check, then next question")}</section>
-      <section><h3>Film player (when focused)</h3>${row(kbd("Space") + kbd("k"), "Play or pause")}${row(kbd("←") + kbd("→"), "Back or forward 5 s")}${row(kbd("j") + kbd("l"), "Back or forward 10 s")}${row(kbd("f"), "Full screen")}${row(kbd("m"), "Mute")}</section>
+      <section><h3>Video player (when focused)</h3>${row(kbd("Space") + kbd("k"), "Play or pause")}${row(kbd("←") + kbd("→"), "Back or forward 5 s")}${row(kbd("j") + kbd("l"), "Back or forward 10 s")}${row(kbd("f"), "Full screen")}${row(kbd("m"), "Mute")}</section>
       <section><h3>Code editor</h3>${row(kbd(`${modKey} '`), "Run the sample tests")}${row(kbd(`${modKey} Enter`), "Submit")}${row(kbd(`${modKey} /`), "Comment a line")}</section>
       <section><h3>Problems</h3>${row(kbd("/"), "Search problems")}</section>
     </div>`, (m, close) => { m.querySelector("[data-x]").onclick = close; }, { wide: true, cls: "keys" });
 }
 let gPending = 0;
 document.addEventListener("keydown", (e) => {
+  if (!current()) return;            // the gate screen handles its own keys
   if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); return; }
   const t = e.target;
   if (e.metaKey || e.ctrlKey || e.altKey || t.closest?.("input, textarea, select, [contenteditable], .CodeMirror") || document.querySelector(".modal-back")) return;
@@ -148,11 +151,19 @@ onChange(() => nav());
 // a pull from the cloud brought new progress: redraw, unless the learner is typing
 window.addEventListener("lap:remote", () => { const a = document.activeElement; if (!a || !a.closest("input, textarea, select, .CodeMirror")) route(); });
 loadAll().then(() => {
-  route();
-  mountSidebarAccount($("#sb-account"));
-  startCloud();
-  if (isMemoryOnly()) view.insertAdjacentHTML("afterbegin", `<div class="notice warn" style="margin-bottom:16px">${icon("alert")}<span>This browser is blocking storage, so progress will not be kept after you close the tab. Export a backup from Settings.</span></div>`);
+  mountSidebarAccount($("#sb-account"), $("#tb-me"));
+  return boot({
+    // a learner's record is open (first time, or after switching profile / signing in)
+    enter() {
+      document.documentElement.dataset.theme = state().profile.theme;
+      lastPath = ""; route(); drawAccount();
+      if (isMemoryOnly()) view.insertAdjacentHTML("afterbegin", `<div class="notice warn" style="margin-bottom:16px">${icon("alert")}<span>This browser is blocking storage, so progress will not be kept after you close the tab. Export a backup from Settings.</span></div>`);
+    },
+    // nobody is signed in any more: drop the page so nothing of the last learner stays on screen
+    leave() { cleanup?.(); cleanup = null; lastPath = ""; view.innerHTML = ""; drawAccount(); },
+  });
 }).catch((e) => {
+  console.error(e);
   view.innerHTML = `<div class="empty-state"><div class="es-icon">${icon("alert")}</div><h2>Could not load the courses</h2><p>${esc(e.message)}</p><p>Open the site through a web server (for example <code>python3 tools/serve.py</code> in the project folder) rather than as a file.</p></div>`;
 });
 export { route };

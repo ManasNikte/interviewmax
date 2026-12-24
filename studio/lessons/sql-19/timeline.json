@@ -1,0 +1,266 @@
+{
+ "total": 190.722,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.899
+  },
+  {
+   "n": 1,
+   "start": 15.899,
+   "end": 43.029
+  },
+  {
+   "n": 2,
+   "start": 43.029,
+   "end": 73.817
+  },
+  {
+   "n": 3,
+   "start": 73.817,
+   "end": 103.092
+  },
+  {
+   "n": 4,
+   "start": 103.092,
+   "end": 134.68
+  },
+  {
+   "n": 5,
+   "start": 134.68,
+   "end": 164.006
+  },
+  {
+   "n": 6,
+   "start": 164.006,
+   "end": 190.722
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nineteen. / Case, and coalesce.",
+   "cap": "Lesson 19: CASE / COALESCE.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.116
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / logic in a query, / branch order, / nulls and defaults, / pivots, / and safe division.",
+   "cap": "In this lesson: logic in a query, branch order, NULLs and defaults, pivots, and safe division and sorting.",
+   "hold": 0.5,
+   "start": 5.666,
+   "end": 13.699
+  },
+  {
+   "scene": 1,
+   "say": "Case, and coalesce. / Logic inside a query.",
+   "cap": "CASE and COALESCE. Logic inside a query.",
+   "hold": 0,
+   "start": 17.199,
+   "end": 20.424
+  },
+  {
+   "scene": 1,
+   "say": "Case when salary is at least a hundred, then high, / when at least eighty, then mid, / else low.",
+   "cap": "CASE WHEN salary >= 100 THEN 'high' WHEN salary >= 80 THEN 'mid' ELSE 'low' END",
+   "hold": 1,
+   "start": 20.974,
+   "end": 27.573
+  },
+  {
+   "scene": 1,
+   "say": "Coalesce returns the first value that isn't null. / Ada's empty manager becomes, none.",
+   "cap": "COALESCE returns the first non-NULL value. Ada's empty manager becomes 'none'.",
+   "hold": 1,
+   "start": 29.123,
+   "end": 34.933
+  },
+  {
+   "scene": 1,
+   "say": "Null is not equal to anything, not even null. / Test it with is null.",
+   "cap": "NULL is not equal to anything, not even NULL. Test it with IS NULL.",
+   "hold": 0,
+   "start": 36.483,
+   "end": 41.329
+  },
+  {
+   "scene": 2,
+   "say": "The first true branch wins.",
+   "cap": "The first true branch wins.",
+   "hold": 0,
+   "start": 44.329,
+   "end": 45.993
+  },
+  {
+   "scene": 2,
+   "say": "Case checks branches top to bottom, / and stops at the first true one.",
+   "cap": "CASE checks its branches top to bottom, and stops at the first one that is true.",
+   "hold": 0,
+   "start": 46.543,
+   "end": 50.731
+  },
+  {
+   "scene": 2,
+   "say": "Put mid first: / salary at least ninety. / Then senior: / at least one twenty. / Ada earns one fifty.",
+   "cap": "WHEN salary >= 90 THEN 'mid' first, WHEN salary >= 120 THEN 'senior' second. Ada earns 150.",
+   "hold": 0.5,
+   "start": 51.281,
+   "end": 58.807
+  },
+  {
+   "scene": 2,
+   "say": "One fifty is at least ninety, / so Ada gets mid. / Senior is never reached.",
+   "cap": "150 >= 90 is true, so Ada is labelled 'mid', and the senior branch is never reached.",
+   "hold": 0.5,
+   "start": 59.857,
+   "end": 65.509
+  },
+  {
+   "scene": 2,
+   "say": "Put the highest threshold first. / And without an else, / no match gives null.",
+   "cap": "Order branches from the highest threshold down. Without ELSE, a row that matches nothing gets NULL.",
+   "hold": 0.5,
+   "start": 66.559,
+   "end": 71.617
+  },
+  {
+   "scene": 3,
+   "say": "Nulls, and defaults.",
+   "cap": "NULLs and defaults.",
+   "hold": 0,
+   "start": 75.117,
+   "end": 76.517
+  },
+  {
+   "scene": 3,
+   "say": "Case manager I D, when null, / never matches: / it tests equals null, / which is unknown.",
+   "cap": "CASE manager_id WHEN NULL THEN \u2026 never matches: it tests manager_id = NULL, which is unknown.",
+   "hold": 0.5,
+   "start": 77.067,
+   "end": 83.938
+  },
+  {
+   "scene": 3,
+   "say": "Instead, use: / when manager I D is null.",
+   "cap": "Write CASE WHEN manager_id IS NULL THEN \u2026 instead.",
+   "hold": 0.5,
+   "start": 84.988,
+   "end": 88.031
+  },
+  {
+   "scene": 3,
+   "say": "Coalesce returns its first non null argument: / null, null, x, y, gives x.",
+   "cap": "COALESCE(NULL, NULL, 'x', 'y') returns 'x': the first non-NULL argument.",
+   "hold": 0.5,
+   "start": 89.081,
+   "end": 94.366
+  },
+  {
+   "scene": 3,
+   "say": "With no department, / coalesce the name to Unassigned, / and group by that expression.",
+   "cap": "For people with no department: COALESCE(d.name, 'Unassigned'), and GROUP BY that same expression.",
+   "hold": 0.5,
+   "start": 95.416,
+   "end": 100.892
+  },
+  {
+   "scene": 4,
+   "say": "Pivots, with conditional aggregation.",
+   "cap": "Pivots, with conditional aggregation.",
+   "hold": 0,
+   "start": 104.392,
+   "end": 106.678
+  },
+  {
+   "scene": 4,
+   "say": "Count each salary band as its own column, / one row per department.",
+   "cap": "Count each salary band as its own column, one row per department.",
+   "hold": 0,
+   "start": 107.228,
+   "end": 111.766
+  },
+  {
+   "scene": 4,
+   "say": "Sum of, case when salary is at least one twenty, then one, else zero. / Each senior adds one.",
+   "cap": "SUM(CASE WHEN salary >= 120 THEN 1 ELSE 0 END) AS senior: each senior adds 1.",
+   "hold": 0.5,
+   "start": 112.316,
+   "end": 118.814
+  },
+  {
+   "scene": 4,
+   "say": "Mid is at least ninety, and below one twenty. / Junior is below ninety. / Engineering: two senior, one mid, no junior.",
+   "cap": "mid: salary >= 90 AND salary < 120. junior: salary < 90. Eng: 2 senior, 1 mid, 0 junior.",
+   "hold": 0.5,
+   "start": 119.864,
+   "end": 128.348
+  },
+  {
+   "scene": 4,
+   "say": "One pass over the table, / each boundary counted once.",
+   "cap": "One pass over the table, and every boundary is counted exactly once.",
+   "hold": 0,
+   "start": 129.398,
+   "end": 132.98
+  },
+  {
+   "scene": 5,
+   "say": "Safe division, and custom order.",
+   "cap": "Safe division, and custom order.",
+   "hold": 0,
+   "start": 135.98,
+   "end": 138.067
+  },
+  {
+   "scene": 5,
+   "say": "Revenue divided by last month's revenue / breaks when last month was zero.",
+   "cap": "revenue / prev_revenue breaks when prev_revenue is 0.",
+   "hold": 0,
+   "start": 138.617,
+   "end": 143.466
+  },
+  {
+   "scene": 5,
+   "say": "Null if, of prev revenue and zero, / turns zero into null, / so you get null, not an error. / Times one point zero avoids integer division.",
+   "cap": "revenue * 1.0 / NULLIF(prev_revenue, 0): NULLIF turns 0 into NULL, so the result is NULL. * 1.0 avoids integer division.",
+   "hold": 0.5,
+   "start": 144.016,
+   "end": 153.979
+  },
+  {
+   "scene": 5,
+   "say": "And case can sort: / order by case status, when urgent then zero, / when normal then one, else two.",
+   "cap": "ORDER BY CASE status WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END",
+   "hold": 0.5,
+   "start": 155.029,
+   "end": 161.806
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Case returns the first true branch: / most specific first. / No else means null.",
+   "cap": "Recap. CASE returns the first true branch, so put the most specific first. No ELSE means NULL.",
+   "hold": 0,
+   "start": 165.306,
+   "end": 171.755
+  },
+  {
+   "scene": 6,
+   "say": "Test with is null. / Coalesce gives defaults, / sum of case pivots, / and null if stops division by zero.",
+   "cap": "Test with IS NULL. COALESCE gives defaults, SUM(CASE \u2026) pivots, and NULLIF stops division by zero.",
+   "hold": 0,
+   "start": 172.305,
+   "end": 179.64
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 180.19,
+   "end": 184.222
+  }
+ ]
+}

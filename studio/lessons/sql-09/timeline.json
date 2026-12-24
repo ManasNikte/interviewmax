@@ -1,0 +1,210 @@
+{
+ "total": 178.289,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.691
+  },
+  {
+   "n": 1,
+   "start": 16.691,
+   "end": 43.38
+  },
+  {
+   "n": 2,
+   "start": 43.38,
+   "end": 70.557
+  },
+  {
+   "n": 3,
+   "start": 70.557,
+   "end": 99.061
+  },
+  {
+   "n": 4,
+   "start": 99.061,
+   "end": 125.776
+  },
+  {
+   "n": 5,
+   "start": 125.776,
+   "end": 150.024
+  },
+  {
+   "n": 6,
+   "start": 150.024,
+   "end": 178.289
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nine. / Constraints.",
+   "cap": "Lesson 9: Constraints.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.592
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / rules at the door, / check and null, / unique and pairs, / the signup race, / and keys in sequel lite.",
+   "cap": "In this lesson: rules at the door, CHECK and NULL, UNIQUE and pairs, the signup race, and keys in SQLite.",
+   "hold": 1,
+   "start": 5.142,
+   "end": 13.991
+  },
+  {
+   "scene": 1,
+   "say": "Constraints. / Rules the database enforces for you.",
+   "cap": "Constraints. Rules the database enforces for you.",
+   "hold": 0,
+   "start": 17.991,
+   "end": 21.848
+  },
+  {
+   "scene": 1,
+   "say": "Primary key: / every row has a unique, non empty I D.",
+   "cap": "PRIMARY KEY: every row has a unique, non-empty id.",
+   "hold": 0,
+   "start": 22.398,
+   "end": 26.765
+  },
+  {
+   "scene": 1,
+   "say": "Foreign key: / department I D must point at a real department. / Unique, not null, and check guard single values.",
+   "cap": "FOREIGN KEY: dept_id must point at a real department. UNIQUE, NOT NULL and CHECK guard single values.",
+   "hold": 1,
+   "start": 27.315,
+   "end": 35.638
+  },
+  {
+   "scene": 1,
+   "say": "A bad row is rejected at the door, / so bad data never gets in.",
+   "cap": "A bad row is rejected at the door, so bad data never gets in.",
+   "hold": 0,
+   "start": 37.188,
+   "end": 41.68
+  },
+  {
+   "scene": 2,
+   "say": "Check and null. / Level must be between one and five.",
+   "cap": "CHECK and NULL: level INTEGER CHECK (level BETWEEN 1 AND 5)",
+   "hold": 0.5,
+   "start": 44.68,
+   "end": 48.173
+  },
+  {
+   "scene": 2,
+   "say": "Level seven makes the check false, / so the row is rejected.",
+   "cap": "level = 7 makes the CHECK false, so the row is rejected.",
+   "hold": 1.5,
+   "start": 49.223,
+   "end": 53.128
+  },
+  {
+   "scene": 2,
+   "say": "But a null level makes the check null, not false, / and a check only fails on false. / The row gets in.",
+   "cap": "But level NULL makes the CHECK NULL, not FALSE, and a CHECK only fails on FALSE. The row gets in.",
+   "hold": 1.5,
+   "start": 55.178,
+   "end": 61.883
+  },
+  {
+   "scene": 2,
+   "say": "Pair check with not null, / when the value is required.",
+   "cap": "Pair CHECK with NOT NULL when the value is required.",
+   "hold": 1.5,
+   "start": 63.933,
+   "end": 67.357
+  },
+  {
+   "scene": 3,
+   "say": "Unique, and pairs. / A unique column accepts many nulls, / because null never equals null.",
+   "cap": "UNIQUE, and pairs. A UNIQUE column accepts many NULLs, because NULL never equals NULL.",
+   "hold": 1,
+   "start": 71.857,
+   "end": 77.956
+  },
+  {
+   "scene": 3,
+   "say": "Unique of employee I D and skill guards the pair. / Employee two can list sequel and python, / but not sequel twice.",
+   "cap": "UNIQUE (employee_id, skill) guards the pair: employee 2 can list sql and python, but not sql twice.",
+   "hold": 1,
+   "start": 79.506,
+   "end": 87.652
+  },
+  {
+   "scene": 3,
+   "say": "Insert or ignore loads the raw rows, / and quietly skips each one that breaks a rule.",
+   "cap": "INSERT OR IGNORE loads the raw rows, and quietly skips each one that breaks a rule.",
+   "hold": 2.5,
+   "start": 89.202,
+   "end": 94.861
+  },
+  {
+   "scene": 4,
+   "say": "The signup race. / Two requests ask, does this email exist? / Both are told no.",
+   "cap": "The signup race. Two requests ask: does this email exist? Both are told no.",
+   "hold": 1,
+   "start": 100.361,
+   "end": 106.284
+  },
+  {
+   "scene": 4,
+   "say": "Both insert, / and the app's check lets a duplicate through.",
+   "cap": "Both insert, and the app's check lets a duplicate through.",
+   "hold": 1.5,
+   "start": 107.834,
+   "end": 111.693
+  },
+  {
+   "scene": 4,
+   "say": "A unique constraint is checked inside the write itself, / so the second insert fails. / It costs one index, / almost always worth it.",
+   "cap": "A UNIQUE constraint is checked inside the write itself, so the second INSERT fails. It costs one index, almost always worth it.",
+   "hold": 1.5,
+   "start": 113.743,
+   "end": 122.576
+  },
+  {
+   "scene": 5,
+   "say": "Keys in sequel lite. / Only an integer primary key is guaranteed not null. / For any other key type, add not null yourself.",
+   "cap": "Keys in SQLite. Only INTEGER PRIMARY KEY is guaranteed NOT NULL. For any other key type, add NOT NULL yourself.",
+   "hold": 1.5,
+   "start": 127.076,
+   "end": 135.872
+  },
+  {
+   "scene": 5,
+   "say": "And foreign keys are enforced only after pragma foreign keys on. / Then department nine is rejected: / no such department.",
+   "cap": "And FOREIGN KEYs are enforced only after PRAGMA foreign_keys = ON. Then dept_id 9 is rejected: no such department.",
+   "hold": 1.5,
+   "start": 137.922,
+   "end": 146.824
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / A check passes on null, so pair it with not null. / Unique allows many nulls, and can guard a pair.",
+   "cap": "Recap. A CHECK passes on NULL, so pair it with NOT NULL. UNIQUE allows many NULLs, and can guard a pair.",
+   "hold": 0,
+   "start": 151.324,
+   "end": 159.129
+  },
+  {
+   "scene": 6,
+   "say": "Only a unique constraint stops the signup race.",
+   "cap": "Only a UNIQUE constraint stops the signup race.",
+   "hold": 0,
+   "start": 159.679,
+   "end": 162.693
+  },
+  {
+   "scene": 6,
+   "say": "In sequel lite, add not null to keys, and turn foreign keys on. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "In SQLite, add NOT NULL to keys, and turn foreign keys on. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 163.243,
+   "end": 171.789
+  }
+ ]
+}

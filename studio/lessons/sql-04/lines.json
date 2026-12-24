@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson four. / Distinct.",
+  "cap": "Lesson 4: DISTINCT.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / what distinct removes, / how it treats nulls, / the second highest salary, / and when distinct is hiding a bug.",
+  "cap": "In this lesson: what DISTINCT removes, how it treats NULLs, the second-highest salary, and when DISTINCT is hiding a bug.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Distinct. / Remove duplicate rows from the result.",
+  "cap": "DISTINCT. Remove duplicate rows from the result.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Select distinct department I D, from employees.",
+  "cap": "SELECT DISTINCT dept_id FROM employees;",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Seven rows carry only three different values. / The copies merge into one each.",
+  "cap": "Seven rows carry only three different values. The copies merge into one each.",
+  "hold": 2
+ },
+ {
+  "scene": 1,
+  "say": "Distinct applies to the whole selected row, / not just the first column.",
+  "cap": "DISTINCT applies to the whole selected row, not just the first column.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Whole rows, and nulls. / Two rows are duplicates only if every selected column matches.",
+  "cap": "Whole rows, and NULLs. Two rows are duplicates only if every selected column matches.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Select distinct department I D, and manager I D. / Every pair is different, so all seven rows stay.",
+  "cap": "SELECT DISTINCT dept_id, manager_id FROM employees;  \u2192 all 7 rows stay",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Nulls are a special case. / For distinct, two nulls count as the same value.",
+  "cap": "NULLs are a special case. For DISTINCT, two NULLs count as the same value.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "So one, one, two, null, null, / becomes three rows: / one, two, and null.",
+  "cap": "So 1, 1, 2, NULL, NULL becomes three rows: 1, 2 and NULL.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "But count distinct skips nulls. / It returns two.",
+  "cap": "But COUNT(DISTINCT dept_id) skips NULLs. It returns 2.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The second highest salary. / A classic interview question.",
+  "cap": "The second-highest salary. A classic interview question.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Say two people earn one fifty, / then one twenty, / then ninety five.",
+  "cap": "Say two people earn 150, then 120, then 95.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Order by salary descending, / limit one, offset one. / It returns one fifty again. / The tie fooled us.",
+  "cap": "ORDER BY salary DESC LIMIT 1 OFFSET 1 returns 150 again. The tie fooled us.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Add distinct first. / The copies merge, / and offset one lands on one twenty.",
+  "cap": "Add DISTINCT first. The copies merge, and OFFSET 1 lands on 120.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Wrap it in a sub query. / If there is no second salary, / you get one row holding null, / not an empty result.",
+  "cap": "Wrap it in a subquery: SELECT (\u2026) AS second_highest. If there is no second salary, you get one row holding NULL, not an empty result.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Distinct can hide a bug.",
+  "cap": "DISTINCT can hide a bug.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Join employees to their orders, / and each employee appears once per order.",
+  "cap": "Join employees to their orders, and each employee appears once per order.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Distinct squeezes them back to one row each, / but the database still built every copy, / then threw them away.",
+  "cap": "DISTINCT squeezes them back to one row each, but the database still built every copy, then threw them away.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Fix the query instead. / Exists asks whether an order exists, / without multiplying rows.",
+  "cap": "Fix the query instead: WHERE EXISTS (SELECT 1 FROM orders o WHERE o.emp_id = e.id) never multiplies rows.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "One more equivalence. / Group by a column, with no aggregates, / gives the same rows as select distinct.",
+  "cap": "GROUP BY dept_id with no aggregates gives the same rows as SELECT DISTINCT dept_id.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Distinct removes duplicate rows, / comparing every selected column.",
+  "cap": "Recap. DISTINCT removes duplicate rows, comparing every selected column.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Nulls collapse into one row, / but count distinct skips them.",
+  "cap": "NULLs collapse into one row, but COUNT(DISTINCT) skips them.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Merge ties with distinct before you skip rows, / and wrap the query, so a missing answer is null.",
+  "cap": "Merge ties with DISTINCT before you skip rows, and wrap the query so a missing answer is NULL.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "If a join made the duplicates, fix the join. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "If a join made the duplicates, fix the join. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

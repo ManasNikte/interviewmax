@@ -1,0 +1,218 @@
+{
+ "total": 182.06,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.918
+  },
+  {
+   "n": 1,
+   "start": 15.918,
+   "end": 46.418
+  },
+  {
+   "n": 2,
+   "start": 46.418,
+   "end": 72.934
+  },
+  {
+   "n": 3,
+   "start": 72.934,
+   "end": 106.965
+  },
+  {
+   "n": 4,
+   "start": 106.965,
+   "end": 133.64
+  },
+  {
+   "n": 5,
+   "start": 133.64,
+   "end": 156.784
+  },
+  {
+   "n": 6,
+   "start": 156.784,
+   "end": 182.06
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson fourteen. / Pagination.",
+   "cap": "Lesson 14: Pagination.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.898
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / offset versus cursor, / why offset hurts, / ties need an I D, / the keyset query, / and limits.",
+   "cap": "In this lesson: offset vs cursor, why offset hurts, ties need an id, the keyset query, and limits.",
+   "hold": 0,
+   "start": 5.448,
+   "end": 14.218
+  },
+  {
+   "scene": 1,
+   "say": "Pagination. / A million orders can't come back in one response.",
+   "cap": "Pagination. A million orders can't come back in one response.",
+   "hold": 0.5,
+   "start": 17.218,
+   "end": 21.538
+  },
+  {
+   "scene": 1,
+   "say": "Offset and limit: / skip eight, take four. / Simple, but deep pages get slow, / and new rows shift everything.",
+   "cap": "Offset and limit: skip 8, take 4. Simple, but deep pages get slow, and new rows shift everything.",
+   "hold": 1.5,
+   "start": 22.588,
+   "end": 29.997
+  },
+  {
+   "scene": 1,
+   "say": "A cursor is a bookmark: / give me four after this one. / Stable and fast at any depth.",
+   "cap": "A cursor is a bookmark: give me 4 after this one. Stable and fast at any depth.",
+   "hold": 2,
+   "start": 32.047,
+   "end": 37.859
+  },
+  {
+   "scene": 1,
+   "say": "Always paginate lists, / and return the next cursor in the response.",
+   "cap": "Always paginate lists, and return the next cursor in the response.",
+   "hold": 0,
+   "start": 40.409,
+   "end": 44.718
+  },
+  {
+   "scene": 2,
+   "say": "Why offset hurts. / Offset one million, limit twenty / reads a million and twenty rows, / and throws away the first million.",
+   "cap": "Why offset hurts. OFFSET 1000000 LIMIT 20 reads 1,000,020 rows, and throws away the first million.",
+   "hold": 1,
+   "start": 47.718,
+   "end": 55.977
+  },
+  {
+   "scene": 2,
+   "say": "And the list moves. / You read page one, / then five new items arrive at the top.",
+   "cap": "And the list moves. You read page 1, then 5 new items arrive at the top.",
+   "hold": 1,
+   "start": 57.527,
+   "end": 62.996
+  },
+  {
+   "scene": 2,
+   "say": "Everything shifts down by five, / so page two repeats five items you already saw.",
+   "cap": "Everything shifts down by 5, so page 2 repeats 5 items you already saw.",
+   "hold": 1,
+   "start": 64.546,
+   "end": 70.234
+  },
+  {
+   "scene": 3,
+   "say": "Ties need an I D. / Three items share created at one hundred: / I Ds nine, eight, and five.",
+   "cap": "Ties need an id. Three items share created_at 100: ids 9, 8 and 5.",
+   "hold": 0.5,
+   "start": 74.234,
+   "end": 80.892
+  },
+  {
+   "scene": 3,
+   "say": "A cursor of just one hundred can't say where you stopped. / So make the cursor a pair: / one hundred, eight.",
+   "cap": "A cursor of just 100 can't say where you stopped. So make the cursor a pair: (100, 8).",
+   "hold": 0.5,
+   "start": 81.942,
+   "end": 88.794
+  },
+  {
+   "scene": 3,
+   "say": "The next page starts strictly after it: / an earlier time, / or the same time and a smaller I D. / Five, seven, six.",
+   "cap": "Next page: strictly after it. created_at < 100, or = 100 and id < 8. That gives 5, 7, 6.",
+   "hold": 1,
+   "start": 89.844,
+   "end": 97.902
+  },
+  {
+   "scene": 3,
+   "say": "Compare the pair. / Never look up the cursor item: / it may be deleted.",
+   "cap": "Compare the pair. Never look up the cursor item: it may be deleted.",
+   "hold": 1,
+   "start": 99.452,
+   "end": 104.265
+  },
+  {
+   "scene": 4,
+   "say": "The keyset query: / where created at and I D are below the cursor pair, / ordered by both, descending.",
+   "cap": "WHERE (created_at, id) < (:c, :id) ORDER BY created_at DESC, id DESC LIMIT 20",
+   "hold": 0.5,
+   "start": 108.265,
+   "end": 115.106
+  },
+  {
+   "scene": 4,
+   "say": "An index on those two columns lets the database seek straight there. / Page fifty thousand costs the same as page one.",
+   "cap": "An index on (created_at, id) lets the database seek straight there. Page 50,000 costs the same as page 1.",
+   "hold": 1,
+   "start": 116.156,
+   "end": 123.814
+  },
+  {
+   "scene": 4,
+   "say": "Return an opaque next cursor, often base sixty four, / and null on the last page.",
+   "cap": "Return an opaque next_cursor (often base64), and null on the last page.",
+   "hold": 1,
+   "start": 125.364,
+   "end": 130.94
+  },
+  {
+   "scene": 5,
+   "say": "Limits and trade offs. / Clamp the limit, say one to a hundred, / and make total counts optional: / they scan the whole table.",
+   "cap": "Limits and trade-offs. Clamp limit into [1, 100], and make total counts optional: they scan the whole table.",
+   "hold": 1,
+   "start": 134.94,
+   "end": 142.894
+  },
+  {
+   "scene": 5,
+   "say": "Cursors can't jump to page fifty. / Feeds don't need to.",
+   "cap": "Cursors can't jump to page 50. Feeds don't need to.",
+   "hold": 0.5,
+   "start": 144.444,
+   "end": 148.237
+  },
+  {
+   "scene": 5,
+   "say": "To load newer items, / ask for items newer than the newest one you hold.",
+   "cap": "To load newer items, ask for items newer than the newest one you hold.",
+   "hold": 1,
+   "start": 149.287,
+   "end": 154.084
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Offset reads every skipped row, / and shifts when rows arrive.",
+   "cap": "Recap. OFFSET reads every skipped row, and shifts when rows arrive.",
+   "hold": 0,
+   "start": 158.084,
+   "end": 163.111
+  },
+  {
+   "scene": 6,
+   "say": "A keyset cursor seeks with an index. / Break ties with the I D, / keep cursors opaque, / and cap the limit.",
+   "cap": "A keyset cursor seeks with an index. Break ties with the id, keep cursors opaque, and cap the limit.",
+   "hold": 0,
+   "start": 163.661,
+   "end": 170.978
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 171.528,
+   "end": 175.56
+  }
+ ]
+}

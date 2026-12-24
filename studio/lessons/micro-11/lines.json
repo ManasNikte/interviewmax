@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eleven. / The saga pattern.",
+  "cap": "Lesson 11: The saga pattern.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / local steps with undo steps, / compensating in reverse, / the pivot step and pending states, / and who runs the saga.",
+  "cap": "In this lesson: local steps with undo steps, compensating in reverse, the pivot step and pending states, and who runs the saga.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "The saga pattern. / One business action spans several services, / and there is no global transaction.",
+  "cap": "The saga pattern. One business action spans several services, and there is no global transaction.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "So chain local transactions: / create order, take payment, reserve stock.",
+  "cap": "So chain local transactions: create order, take payment, reserve stock.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "If reserving stock fails, / run compensating steps backwards: / refund the payment, cancel the order.",
+  "cap": "If reserving stock fails, run compensating steps backwards: refund the payment, cancel the order.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Choreographed by events, or run by an orchestrator. / Each step must be undoable.",
+  "cap": "Choreographed by events, or run by an orchestrator. Each step must be undoable.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Compensate in reverse. / Checkout runs four steps: / create order, reserve stock, charge card, ship order.",
+  "cap": "Compensate in reverse. Checkout runs four steps: createOrder, reserveStock, chargeCard, shipOrder.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Each finished step goes on a stack. / Charge card fails. / It never finished, so it needs no undo.",
+  "cap": "Each finished step goes on a stack. chargeCard fails. It never finished, so it needs no undo.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Pop the stack: / release stock first, / then cancel order. / Last done, first undone.",
+  "cap": "Pop the stack: releaseStock first, then cancelOrder. Last done, first undone.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A compensation is a new business action, not a rollback. / It must be idempotent, / and retried until it succeeds.",
+  "cap": "A compensation is a new business action (a refund, a release), not a rollback. Idempotent, and retried until it succeeds.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A step with nothing to undo, like an email, / is skipped.",
+  "cap": "A step with nothing to undo, like an email, is skipped.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "The pivot step. / Some steps cannot be undone. / Once the parcel ships, it is gone.",
+  "cap": "The pivot step. Some steps cannot be undone. Once the parcel ships, it is gone.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "So put the irreversible step last, / after every step that can still fail.",
+  "cap": "So put the irreversible step last, after every step that can still fail.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Sagas also lack isolation. / Each step commits at once, / so other requests can see a reserved, but unpaid order.",
+  "cap": "Sagas also lack isolation. Each step commits at once, so other requests can see a reserved but unpaid order.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "So keep the order pending: / a semantic lock that says, not final yet.",
+  "cap": "So keep the order PENDING: a semantic lock that says \"not final yet\".",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "It turns confirmed only after the last step, / so no confirmed order is ever undone.",
+  "cap": "It turns CONFIRMED only after the last step, so no confirmed order is ever undone.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Who runs the saga? / Why not two phase commit?",
+  "cap": "Who runs the saga? Why not two-phase commit (2PC)?",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Two phase commit holds locks until a coordinator decides. / If it stalls, every service is stuck waiting.",
+  "cap": "2PC holds locks until a coordinator decides. If it stalls, every service is stuck waiting: availability is chained.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Choreography: / services react to each other's events. / Loose, but with many steps, hard to follow.",
+  "cap": "Choreography: services react to each other's events. Loose, but with many steps, hard to follow.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "An orchestrator tells each service what to do: / one place to see, and change, the flow.",
+  "cap": "An orchestrator tells each service what to do: one place to see, and change, the flow.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "It saves the saga's state after every step, / so after a crash, / it resumes where it stopped.",
+  "cap": "It saves the saga's state after every step, so after a crash, it resumes where it stopped.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / A saga is a chain of local steps, / each with a compensating action.",
+  "cap": "Recap. A saga is a chain of local steps, each with a compensating action.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "On failure, undo the finished steps in reverse, / and retry compensations.",
+  "cap": "On failure, undo the finished steps in reverse, and retry compensations.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Pivot last, / pending until the end.",
+  "cap": "Put the irreversible pivot last, and keep the order PENDING until the end.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Use an orchestrator for long flows, and persist its state. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Use an orchestrator for long flows, and persist its state. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

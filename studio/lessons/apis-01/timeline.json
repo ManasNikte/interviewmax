@@ -1,0 +1,237 @@
+{
+ "total": 194.558,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 14.369
+  },
+  {
+   "n": 1,
+   "start": 14.369,
+   "end": 43.873
+  },
+  {
+   "n": 2,
+   "start": 43.873,
+   "end": 84.68
+  },
+  {
+   "n": 3,
+   "start": 84.68,
+   "end": 128.393
+  },
+  {
+   "n": 4,
+   "start": 128.393,
+   "end": 167.26
+  },
+  {
+   "n": 5,
+   "start": 167.26,
+   "end": 194.558
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson one. / What is an A P I?",
+   "cap": "Lesson 1: What an API is.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.879
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the contract, / what can change, / checking requests, / and outside-in design.",
+   "cap": "In this lesson: the contract, what can change, checking requests, and outside-in design.",
+   "hold": 0.2,
+   "start": 5.429,
+   "end": 12.469
+  },
+  {
+   "scene": 1,
+   "say": "What an A P I is. / Two programs need to talk, / without knowing each other's insides.",
+   "cap": "What an API is. Two programs need to talk, without knowing each other's insides.",
+   "hold": 0,
+   "start": 15.669,
+   "end": 21.522
+  },
+  {
+   "scene": 1,
+   "say": "An A P I is a contract: / what you can ask for, / in what format, / and what comes back.",
+   "cap": "An API is a contract: what you can ask for, in what format, and what comes back.",
+   "hold": 1,
+   "start": 22.072,
+   "end": 28.328
+  },
+  {
+   "scene": 1,
+   "say": "Ask the weather service for London, / and you get back the temperature, / in a shape you can rely on.",
+   "cap": "Ask the weather service for London, and you get back the temperature, in a shape you can rely on.",
+   "hold": 0,
+   "start": 29.878,
+   "end": 35.766
+  },
+  {
+   "scene": 1,
+   "say": "The rule: / the contract is the product. / Change the inside, / keep the promise.",
+   "cap": "The rule: the contract is the product. Change the inside, keep the promise.",
+   "hold": 0,
+   "start": 36.316,
+   "end": 42.173
+  },
+  {
+   "scene": 2,
+   "say": "What is in the contract? / Everything a client sees: / paths, fields, headers, / status codes and errors.",
+   "cap": "What is in the contract? Everything a client sees: paths, methods, fields, headers, status codes and errors.",
+   "hold": 0.5,
+   "start": 45.173,
+   "end": 52.288
+  },
+  {
+   "scene": 2,
+   "say": "Rewrite the order service from Python to Go, / and keep all of that the same. / The clients notice nothing.",
+   "cap": "Rewrite the order service from Python to Go, and keep all of that the same. The clients notice nothing.",
+   "hold": 0.6,
+   "start": 53.338,
+   "end": 59.887
+  },
+  {
+   "scene": 2,
+   "say": "The database table is not in the contract. / Leak its name, / and every refactor breaks a client.",
+   "cap": "The database table is not in the contract. Leak its name, and every refactor breaks a client.",
+   "hold": 0.5,
+   "start": 61.037,
+   "end": 67.748
+  },
+  {
+   "scene": 2,
+   "say": "Rename one field, / total, to amount, / and every client breaks at once.",
+   "cap": "Rename one field, total \u2192 amount, and every client breaks at once.",
+   "hold": 0.6,
+   "start": 68.798,
+   "end": 73.712
+  },
+  {
+   "scene": 2,
+   "say": "Web A P Is are usually H T T P and Jason, / but libraries, system calls and queues are A P Is too.",
+   "cap": "Web APIs are usually HTTP + JSON, but libraries, system calls and message queues are APIs too.",
+   "hold": 0.5,
+   "start": 74.862,
+   "end": 82.48
+  },
+  {
+   "scene": 3,
+   "say": "Check requests at the door, / before any business logic runs.",
+   "cap": "Check requests at the door, before any business logic runs.",
+   "hold": 0,
+   "start": 85.98,
+   "end": 90.112
+  },
+  {
+   "scene": 3,
+   "say": "The contract: / post, slash orders, / a string S K U, / and a number Q T Y.",
+   "cap": "The contract: POST /orders, with a string sku and a number qty.",
+   "hold": 0.3,
+   "start": 90.662,
+   "end": 96.821
+  },
+  {
+   "scene": 3,
+   "say": "This request sends put, / to slash order, / with no S K U, / and Q T Y as the text two.",
+   "cap": "This request sends PUT to /order, with no sku, and qty as the text \"2\".",
+   "hold": 1,
+   "start": 97.671,
+   "end": 104.475
+  },
+  {
+   "scene": 3,
+   "say": "Collect every problem in one list, / and reply four hundred, / with all four.",
+   "cap": "Collect every problem in one list, and reply 400 Bad Request with all four.",
+   "hold": 1,
+   "start": 106.025,
+   "end": 111.283
+  },
+  {
+   "scene": 3,
+   "say": "Stop at the first error, / and the client needs four round trips / to fix them one by one.",
+   "cap": "Stop at the first error, and the client needs four round trips to fix them one by one.",
+   "hold": 0.5,
+   "start": 112.833,
+   "end": 118.644
+  },
+  {
+   "scene": 3,
+   "say": "Traps: / the method ignores case, / true is not a number, / and a null body has no fields.",
+   "cap": "Traps: the method ignores case, true/false is not a number, and a null body has no fields.",
+   "hold": 0.5,
+   "start": 119.694,
+   "end": 126.193
+  },
+  {
+   "scene": 4,
+   "say": "Design from the outside in. / Start from what the client needs, / not from your tables.",
+   "cap": "Design outside-in. Start from what the client needs, not from your tables.",
+   "hold": 0,
+   "start": 129.693,
+   "end": 135.204
+  },
+  {
+   "scene": 4,
+   "say": "A library app shows a member's loans: / each book's title, and its due date.",
+   "cap": "A library app shows a member's loans: each book's title and its due date.",
+   "hold": 0,
+   "start": 135.754,
+   "end": 140.384
+  },
+  {
+   "scene": 4,
+   "say": "One endpoint per table means / one call for the loans, / then one per book. / Four round trips, tied to your schema.",
+   "cap": "One endpoint per table means one call for the loans, then one per book. 4 round trips, tied to your schema.",
+   "hold": 0.5,
+   "start": 140.934,
+   "end": 149.078
+  },
+  {
+   "scene": 4,
+   "say": "Design for the screen instead. / Get, slash me, slash loans, / returns exactly that, in one call.",
+   "cap": "Design for the screen instead: GET /me/loans returns exactly that, in one call.",
+   "hold": 0.8,
+   "start": 150.128,
+   "end": 156.674
+  },
+  {
+   "scene": 4,
+   "say": "Name the failures too: / a hold on a missing book is four oh four, / holding it twice is four oh nine.",
+   "cap": "Name the failures too: a hold on a missing book is 404 Not Found; holding it twice is 409 Conflict.",
+   "hold": 1,
+   "start": 158.024,
+   "end": 164.56
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Every A P I is a contract: / what you may ask, / and what you get back.",
+   "cap": "Recap. An API is a contract: what you may ask, how, and what you get back.",
+   "hold": 0,
+   "start": 168.56,
+   "end": 174.509
+  },
+  {
+   "scene": 5,
+   "say": "Change the inside freely, / validate at the door, / and report every problem at once.",
+   "cap": "Change the inside freely, validate at the door, and report every problem at once.",
+   "hold": 0,
+   "start": 175.059,
+   "end": 180.977
+  },
+  {
+   "scene": 5,
+   "say": "Design from the client's use cases. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Design from the client's use cases. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 181.527,
+   "end": 188.058
+  }
+ ]
+}

@@ -36,7 +36,6 @@ export async function loadAll() {
   for (const c of COURSES) {
     const entry = DB.catalog.courses.find((x) => x.id === c.id);
     const content = DB.lessons[c.id] || [];
-    c.film = entry?.film || null;
     c.lessons = (entry?.lessons || []).map((fl) => {
       const lc = content.find((l) => l.id === fl.id) || {};
       const merged = { ...lc, ...fl, title: lc.title || fl.title, course: c.id };
@@ -48,6 +47,8 @@ export async function loadAll() {
   return DB;
 }
 export const lesson = (id) => DB.byLesson[id];
+// lessons of a course whose own video is finished (the rest show "Video coming soon")
+export const withVideo = (c) => (c.lessons || []).filter((l) => l.video && l.duration > 0);
 export const problem = (id) => DB.byProblem[id];
 export const allProblems = () => COURSES.flatMap((c) => DB.problems[c.id] || []);
 export const allLessons = () => COURSES.flatMap((c) => c.lessons || []);

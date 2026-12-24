@@ -1,9 +1,9 @@
-// One lesson, Coursera-style: 1 film, 2 exercises, 3 assignment, 4 code challenge, with a sticky stepper.
+// One lesson, Coursera-style: 1 video, 2 exercises, 3 assignment, 4 code challenge, with a sticky stepper.
 import { esc, icon, md, fmtTime, toast, modal, ring } from "../ui.js";
 import { state, save, L, stepDone, stepsDone, markStep, unmarkStep, lessonDone, setLast } from "../store.js";
 import { lesson, course, problem, neighbours, nextLesson } from "../data.js";
 import { workspace } from "./workspace.js";
-import { filmPlayer } from "../player.js";
+import { lessonPlayer, hasVideo, WATCHED_SHARE } from "../player.js";
 import { firstOpenStep, reviewDue, img, cmark } from "./home.js";
 
 const STEP = [["video", "Watch", "video"], ["quiz", "Exercises", "quiz"], ["assignment", "Assignment", "task"], ["code", "Code", "code"]];
@@ -21,7 +21,7 @@ function lessonComplete(id) {
     <div class="done-badge">${icon("check")}</div>
     <p class="kicker">${cmark(c)}<span>lesson ${l.n} of ${c.lessons.length}</span></p>
     <h2>Lesson complete</h2>
-    <p class="sub"><b>${esc(l.title)}</b>: film, exercises, assignment and code all done. It will come back for a quick review in 3 days.</p>
+    <p class="sub"><b>${esc(l.title)}</b>: video, exercises, assignment and code all done. It will come back for a quick review in 3 days.</p>
     <div class="done-prog"><div class="pbar"><i style="width:${(done / c.lessons.length) * 100}%;background:${c.color}"></i></div><span class="muted small">${done} of ${c.lessons.length} lessons in ${esc(c.short)}</span></div>
     <div class="row" style="justify-content:center;margin-top:18px">
       <button class="btn ghost" data-x>Stay here</button>
@@ -35,7 +35,7 @@ export function lessonPage(id, step) {
   const c = course(l.course), nb = neighbours(id), p = problem(l.problem);
   setLast(id, step);
   const q0 = l.quiz || [];
-  const sub = { video: fmtTime(l.end - l.start) + " scene", quiz: `${q0.length} questions`, assignment: "Hands-on", code: p ? (p.kind === "sql" ? "SQL" : "JS or Python") : "" };
+  const sub = { video: hasVideo(l) ? `${fmtTime(l.duration)} video` : "Video soon", quiz: `${q0.length} questions`, assignment: "Hands-on", code: p ? (p.kind === "sql" ? "SQL" : "JS or Python") : "" };
   const stepLink = (s, label, ic, i) => `<a class="stp${s === step ? " on" : ""}${stepDone(id, s) ? " ok" : ""}" href="#/lesson/${id}/${s}" data-step="${s}"${s === step ? ' aria-current="step"' : ""}>
       <span class="stp-i">${icon(ic)}${icon("check", "ic ok-i")}</span><span class="stp-t"><b><span class="stp-n">${i + 1}.</span> ${label}</b><small data-sub="${esc(sub[s])}">${stepDone(id, s) ? "Done" : esc(sub[s])}</small></span></a>`;
   const nextHref = (s) => { const n = nextStep(s); return n ? `#/lesson/${id}/${n}` : nb.next ? `#/lesson/${nb.next.id}/${firstOpenStep(nb.next.id)}` : `#/course/${c.id}`; };
@@ -43,32 +43,45 @@ export function lessonPage(id, step) {
   const keyPoints = `<section class="card kp"><div class="card-head"><h2>Key points</h2></div>${l.summary ? `<p class="lead">${esc(l.summary)}</p>` : ""}<ol class="points">${(l.keyPoints || []).map((k) => `<li><span>${esc(k)}</span></li>`).join("")}</ol></section>`;
   let body = "", mountStep = () => {};
 
-  if (step === "video" && !c.film) {
-    body = `<div class="theatre"><div class="player"><img src="assets/poster-missing.svg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
-      <div class="th-bar"><span class="muted">The film for this course is still rendering. You can do the other steps now.</span><span class="spacer"></span><button type="button" class="btn on-media" id="lv-mark">${stepDone(id, "video") ? "Watched (undo)" : "Mark as watched"}</button><a class="btn primary" href="${nextHref("video")}">${esc(nextLabel("video"))}</a></div></div>
+  const markBtn = (cls = "btn") => `<button type="button" class="${cls}" id="lv-mark">${stepDone(id, "video") ? "Watched (undo)" : "Mark as watched"}</button>`;
+  if (step === "video" && !hasVideo(l)) {
+    body = `<div class="theatre"><div class="player soon">${img(l.poster, "soon-img")}<div class="soon-card"><span class="soon-badge">${icon("clock", "ic sm")} Video coming soon</span><p>This lesson's video is still being made. The key points below cover what it will teach, and the other steps are ready now.</p></div></div>
+      <div class="th-bar">${markBtn("btn on-media")}<span class="spacer"></span><a class="btn primary" href="${nextHref("video")}">${esc(nextLabel("video"))}</a></div></div>
       <div class="lesson-cols">${keyPoints}</div>`;
     mountStep = (root) => { root.querySelector("#lv-mark").onclick = (e) => { if (stepDone(id, "video")) { unmarkStep(id, "video"); e.currentTarget.textContent = "Mark as watched"; } else { const w = lessonDone(id); markStep(id, "video"); e.currentTarget.textContent = "Watched (undo)"; afterStep(id, w); } refreshNav(root); }; };
   } else if (step === "video") {
-    const overlay = `<div class="over-in"><div class="over-badge">${icon("check")}</div><p class="over-h">End of this lesson's scene</p><p class="over-s">${esc(l.title)}</p>
-      <div class="row" style="justify-content:center"><button class="btn on-media" type="button" data-o="rewatch">Rewatch</button><a class="btn primary" href="#/lesson/${id}/quiz">Next: exercises</a><button class="btn on-media" type="button" data-o="keep">Keep watching</button></div></div>`;
-    const fp = filmPlayer(c, { lesson: l, startAt: l.start + 0.6, overlay,
+    const overlay = `<div class="over-in"><div class="over-badge">${icon("check")}</div><p class="over-h">End of the video</p><p class="over-s">${esc(l.title)}</p>
+      <div class="row" style="justify-content:center"><button class="btn on-media" type="button" data-o="rewatch">${icon("reset", "ic sm")} Watch again</button><a class="btn primary" href="#/lesson/${id}/quiz">Next: exercises</a></div></div>`;
+    const fp = lessonPlayer(l, { color: c.color, overlay,
       onWatched: (lid) => {
         if (stepDone(lid, "video")) return;
         const w = lessonDone(lid); markStep(lid, "video");
-        if (lid === id) { const b = document.querySelector("#lv-mark"); if (b) b.textContent = "Watched (undo)"; refreshNav(document); toast("Film segment marked as watched"); afterStep(id, w); }
-      } });
+        const b = document.querySelector("#lv-mark"); if (b) b.textContent = "Watched (undo)"; refreshNav(document); toast("Video marked as watched"); afterStep(id, w);
+      },
+      onChapter: (ch) => { document.querySelectorAll(".chips .chip").forEach((b) => { const on = +b.dataset.i === ch.i; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); } });
+    const chapters = l.chapters || [];
+    // the transcript, grouped under its chapters; every caption line seeks the video
+    const lines = l.transcript || [];
+    const groups = chapters.map((ch, k) => ({ ch, k, lines: lines.filter((x) => x.t >= ch.t - 0.05 && (k + 1 >= chapters.length || x.t < chapters[k + 1].t - 0.05)) }));
     body = `${fp.html}
-    <div class="th-bar"><button type="button" class="btn" id="lv-mark">${stepDone(id, "video") ? "Watched (undo)" : "Mark as watched"}</button><span class="muted small">Marked automatically once you have watched most of the scene. You can scrub anywhere in the film.</span><span class="spacer"></span><a class="btn ghost" href="#/course/${c.id}/film">Full film</a><a class="btn primary" href="${nextHref("video")}">${esc(nextLabel("video"))}</a></div>
+    <nav class="chips" aria-label="Chapters">${chapters.map((ch, k) => `<button type="button" class="chip" data-t="${ch.t}" data-i="${k}"><span class="tnum">${fmtTime(ch.t)}</span>${esc(ch.title)}</button>`).join("")}</nav>
+    <div class="th-bar">${markBtn()}<span class="muted small">Marked automatically once you have watched ${Math.round(WATCHED_SHARE * 100)}% of the video. Skip around freely.</span><span class="spacer"></span><a class="btn primary" href="${nextHref("video")}">${esc(nextLabel("video"))}</a></div>
     <div class="lesson-cols">${keyPoints}
-      <section class="card tr"><div class="card-head"><h2>Transcript</h2></div><div class="transcript">${esc(l.transcript).split(/(?<=[.?!])\s+(?=[A-Z])/).reduce((a, s, i) => { const k = Math.floor(i / 3); (a[k] ||= []).push(s); return a; }, []).map((g) => `<p>${g.join(" ")}</p>`).join("")}</div></section>
+      <section class="card tr"><div class="card-head"><h2>Transcript</h2><span class="spacer"></span><span class="muted small">Select a line to jump there</span></div><div class="transcript">${groups.map((g) => `<h3 class="tr-ch">${esc(g.ch.title)}</h3>${g.lines.map((x) => `<button type="button" class="tr-line" data-t="${x.t}"><span class="tnum">${fmtTime(x.t)}</span><span>${esc(x.text)}</span></button>`).join("")}`).join("")}</div></section>
     </div>`;
     mountStep = (root) => {
       const pl = fp.mount(root);
       pl.video.id = "lv";
       root.querySelector('[data-o="rewatch"]').onclick = () => pl.rewatch();
-      root.querySelector('[data-o="keep"]').onclick = () => pl.keepWatching();
+      root.querySelectorAll(".chip, .tr-line").forEach((b) => b.addEventListener("click", () => { pl.seekTo(+b.dataset.t + (+b.dataset.t > 0 ? 0.05 : 0), true); pl.wrap.scrollIntoView({ block: "nearest", behavior: "smooth" }); }));
+      const trl = [...root.querySelectorAll(".tr-line")];
+      let curLine = -1;
+      pl.video.addEventListener("timeupdate", () => {
+        const t = pl.video.currentTime; let k = -1; trl.forEach((b, i) => { if (t >= +b.dataset.t - 0.1) k = i; });
+        if (k !== curLine) { trl[curLine]?.classList.remove("on"); curLine = k; trl[k]?.classList.add("on"); }
+      });
       root.querySelector("#lv-mark").onclick = (e) => {
-        if (stepDone(id, "video")) { unmarkStep(id, "video"); pl.resetSeen(id); e.currentTarget.textContent = "Mark as watched"; } else { const w = lessonDone(id); markStep(id, "video"); e.currentTarget.textContent = "Watched (undo)"; afterStep(id, w); }
+        if (stepDone(id, "video")) { unmarkStep(id, "video"); pl.resetSeen(); e.currentTarget.textContent = "Mark as watched"; } else { const w = lessonDone(id); markStep(id, "video"); e.currentTarget.textContent = "Watched (undo)"; afterStep(id, w); }
         refreshNav(root);
       };
       return () => pl.destroy();

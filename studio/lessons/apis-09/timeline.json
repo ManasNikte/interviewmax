@@ -1,0 +1,205 @@
+{
+ "total": 190.954,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.168
+  },
+  {
+   "n": 1,
+   "start": 16.168,
+   "end": 44.514
+  },
+  {
+   "n": 2,
+   "start": 44.514,
+   "end": 88.074
+  },
+  {
+   "n": 3,
+   "start": 88.074,
+   "end": 117.944
+  },
+  {
+   "n": 4,
+   "start": 117.944,
+   "end": 162.855
+  },
+  {
+   "n": 5,
+   "start": 162.855,
+   "end": 190.954
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nine. / Jason and serialisation.",
+   "cap": "Lesson 9: JSON and serialisation.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.584
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / objects on the wire, / six types and their traps, / conventions, / and validating with a schema.",
+   "cap": "In this lesson: objects on the wire, six types and their traps, conventions, and validating with a schema.",
+   "hold": 0.5,
+   "start": 6.134,
+   "end": 13.968
+  },
+  {
+   "scene": 1,
+   "say": "Jason and serialisation. / Objects in memory can't travel down a wire.",
+   "cap": "JSON and serialisation. Objects in memory can't travel down a wire.",
+   "hold": 0,
+   "start": 17.468,
+   "end": 22.635
+  },
+  {
+   "scene": 1,
+   "say": "Serialising turns them into text, / like Jason, / and the other side parses them back.",
+   "cap": "Serialising turns them into text, like JSON, and the other side parses them back.",
+   "hold": 1.5,
+   "start": 23.185,
+   "end": 28.929
+  },
+  {
+   "scene": 1,
+   "say": "Keys and strings in quotes, / numbers, true or false, / lists and nested objects.",
+   "cap": "Keys and strings in quotes, numbers, true or false, lists and nested objects.",
+   "hold": 0.5,
+   "start": 30.979,
+   "end": 36.718
+  },
+  {
+   "scene": 1,
+   "say": "Never trust what arrives. / Validate every field before you use it.",
+   "cap": "Never trust what arrives. Validate every field before you use it.",
+   "hold": 0.5,
+   "start": 37.768,
+   "end": 42.314
+  },
+  {
+   "scene": 2,
+   "say": "Jason has six types: / object, array, string, number, / true or false, / and null. / Nothing else.",
+   "cap": "JSON has six types: object, array, string, number, boolean and null. Nothing else.",
+   "hold": 0.5,
+   "start": 45.814,
+   "end": 53.172
+  },
+  {
+   "scene": 2,
+   "say": "In JavaScript every number is a double. / An I D above two to the fifty three gets rounded: / it ends in nine nine three on the server, / and nine nine two in the browser. / Send big I Ds as strings.",
+   "cap": "In JavaScript every number is a double. An id above 2^53 gets rounded: \u2026993 on the server, \u2026992 in the browser. Send big ids as strings.",
+   "hold": 1,
+   "start": 54.222,
+   "end": 67.913
+  },
+  {
+   "scene": 2,
+   "say": "There's no date type. / Write dates in I S O eight six oh one format, / in U T C, ending in Z.",
+   "cap": "There's no date type. Write dates in ISO 8601, in UTC: \"2026-12-21T10:00:00Z\".",
+   "hold": 1,
+   "start": 69.463,
+   "end": 76.581
+  },
+  {
+   "scene": 2,
+   "say": "Never send money as a float. / Send the amount in cents, / nineteen ninety nine, / with the currency beside it.",
+   "cap": "Never send money as a float: \"amount\": 1999 (cents), \"currency\": \"EUR\".",
+   "hold": 1,
+   "start": 78.131,
+   "end": 85.374
+  },
+  {
+   "scene": 3,
+   "say": "Pick one casing, / snake case or camel case, / and use it everywhere.",
+   "cap": "Pick one casing, snake_case or camelCase, and use it everywhere.",
+   "hold": 0.5,
+   "start": 89.374,
+   "end": 94.296
+  },
+  {
+   "scene": 3,
+   "say": "Absent and null mean different things. / In a patch, leaving nickname out means: / don't touch it. / Sending null means: / clear it.",
+   "cap": "Absent and null mean different things. In a PATCH, leaving nickname out means: don't touch it. Sending null means: clear it.",
+   "hold": 1.5,
+   "start": 95.346,
+   "end": 104.13
+  },
+  {
+   "scene": 3,
+   "say": "Between your own busy services, / binary formats like Protobuf are smaller and faster, / with a strict schema. / But people can't read them.",
+   "cap": "Between your own busy services, binary formats like Protobuf are smaller and faster, with a strict schema. But people can't read them.",
+   "hold": 1,
+   "start": 106.18,
+   "end": 115.244
+  },
+  {
+   "scene": 4,
+   "say": "Validate with a schema. / Jason Schema describes the shape: / types, required keys, allowed values.",
+   "cap": "Validate with a schema. JSON Schema describes the shape: types, required keys, allowed values.",
+   "hold": 0.5,
+   "start": 119.244,
+   "end": 126.251
+  },
+  {
+   "scene": 4,
+   "say": "This one wants an integer I D, / and a string email. / The payload sends seven point five, / and no email.",
+   "cap": "This one wants an integer id and a string email. The payload sends 7.5, and no email.",
+   "hold": 0.5,
+   "start": 127.301,
+   "end": 135.025
+  },
+  {
+   "scene": 4,
+   "say": "Walk from the root, dollar. / Missing keys first: / email, required. / Then each property: / I D, expected integer.",
+   "cap": "Walk from the root, $. Missing keys first: $.email: required. Then each property: $.id: expected integer.",
+   "hold": 1,
+   "start": 136.075,
+   "end": 144.364
+  },
+  {
+   "scene": 4,
+   "say": "A wrong type stops that branch. / True is not a number, / and seven point five is not an integer.",
+   "cap": "A wrong type stops that branch. true is not a number, and 7.5 is not an integer.",
+   "hold": 0.5,
+   "start": 145.914,
+   "end": 152.579
+  },
+  {
+   "scene": 4,
+   "say": "Array items add their index to the path, / and extra keys fail, / when additional properties is false.",
+   "cap": "Array items add their index: $.tiers[2].price. Extra keys fail when additionalProperties is false.",
+   "hold": 1,
+   "start": 153.629,
+   "end": 160.155
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Six types. / Big I Ds as strings, / dates in I S O eight six oh one, / money in whole cents.",
+   "cap": "Recap. Six types. Big ids as strings, dates in ISO 8601, money in whole cents.",
+   "hold": 0,
+   "start": 164.155,
+   "end": 172.575
+  },
+  {
+   "scene": 5,
+   "say": "One casing everywhere, / and null is not the same as absent.",
+   "cap": "One casing everywhere, and null is not the same as absent.",
+   "hold": 0,
+   "start": 173.125,
+   "end": 177.093
+  },
+  {
+   "scene": 5,
+   "say": "Validate every payload against a schema. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Validate every payload against a schema. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 177.643,
+   "end": 184.454
+  }
+ ]
+}

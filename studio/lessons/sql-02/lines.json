@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson two. / Where.",
+  "cap": "Lesson 2: WHERE.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / filtering rows, / only true survives, / null traps, / and before or, / and filters an index can use.",
+  "cap": "In this lesson: filtering rows, only TRUE survives, NULL traps, AND before OR, and filters an index can use.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Where. / Keep only the rows that match a condition.",
+  "cap": "WHERE. Keep only the rows that match a condition.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Select star from employees, where salary is greater than eighty five.",
+  "cap": "SELECT * FROM employees WHERE salary > 85;",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Each row is tested. / Rows that fail drop out, before anything else happens.",
+  "cap": "Each row is tested. Rows that fail drop out, before anything else happens.",
+  "hold": 2
+ },
+ {
+  "scene": 1,
+  "say": "Where works on single rows, before grouping. / To filter groups, you'll need having.",
+  "cap": "WHERE works on single rows, before grouping. To filter groups, you'll need HAVING.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Only true survives. / A test is true, false, or null, meaning unknown. / Where keeps only true.",
+  "cap": "Only TRUE survives. A test can be TRUE, FALSE, or NULL (unknown). WHERE keeps only TRUE.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Where manager I D equals null. / Any comparison with null is null, / so zero rows come back.",
+  "cap": "WHERE manager_id = NULL: any comparison with NULL is NULL, so 0 rows come back.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "Write is null, or is not null, instead. / Is null returns Ada, who has no manager.",
+  "cap": "Write IS NULL, or IS NOT NULL, instead. IS NULL returns Ada, who has no manager.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Two null traps. / Jay is a contractor with no department.",
+  "cap": "Two NULL traps. Jay is a contractor with no department.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Department I D not equal to one / is null for Jay, so he silently drops out. / Add, or department I D is null, in brackets.",
+  "cap": "dept_id <> 1 is NULL for Jay, so he silently drops out. Add (\u2026 OR dept_id IS NULL).",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Not in has the same trap. / The manager I D list holds Ada's null, / so not in means not equal to each, and not equal to null.",
+  "cap": "id NOT IN (1, 2, 4, 6, NULL) means id <> 1 AND \u2026 AND id <> NULL.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "That is never true, so nothing comes back. / Use not exists instead.",
+  "cap": "That is never TRUE, so nothing comes back. Use NOT EXISTS instead.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "And binds tighter than or. / Department one, or department two and salary over a hundred,",
+  "cap": "AND binds tighter than OR:  dept_id = 1 OR dept_id = 2 AND salary > 100",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "is read as department one, / or, department two with salary over a hundred. / So Ben passes on ninety five.",
+  "cap": "\u2026 is read as dept_id = 1 OR (dept_id = 2 AND salary > 100). Ben passes on 95.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Brackets fix it. / And between includes both ends: ninety and a hundred twenty pass.",
+  "cap": "Parentheses fix it. BETWEEN 90 AND 120 includes both ends: 90 and 120 both pass.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "And like ignores case in sequel lite, / but not in Postgres.",
+  "cap": "LIKE ignores ASCII case in SQLite, but not in PostgreSQL.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Keep the column bare. / An index is a sorted copy of a column, / so it can jump to a range.",
+  "cap": "Keep the column bare. An index is a sorted copy of a column, so the database can jump to a range.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Hired at from twenty twenty two, up to twenty twenty three, / is a range on the bare column: / the index jumps there.",
+  "cap": "hired_at >= '2022-01-01' AND hired_at < '2023-01-01' is a range on the bare column. The index jumps there.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Wrap it in a function, like the year, / and every row must be computed and checked.",
+  "cap": "strftime('%Y', hired_at) = '2022' hides the column: every row must be computed and checked.",
+  "hold": 2
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Where keeps only true rows, / and comparing with null is unknown: use is null.",
+  "cap": "Recap. WHERE keeps only TRUE rows, and comparing with NULL is unknown: use IS NULL.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Watch not equal and not in for nulls, / and bracket mixed and, or.",
+  "cap": "Watch <> and NOT IN for NULLs, and parenthesise mixed AND / OR.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Keep the column bare, so an index can help. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Keep the column bare, so an index can help. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

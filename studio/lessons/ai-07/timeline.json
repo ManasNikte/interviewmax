@@ -1,0 +1,218 @@
+{
+ "total": 183.961,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.176
+  },
+  {
+   "n": 1,
+   "start": 16.176,
+   "end": 48.071
+  },
+  {
+   "n": 2,
+   "start": 48.071,
+   "end": 83.099
+  },
+  {
+   "n": 3,
+   "start": 83.099,
+   "end": 108.266
+  },
+  {
+   "n": 4,
+   "start": 108.266,
+   "end": 132.478
+  },
+  {
+   "n": 5,
+   "start": 132.478,
+   "end": 158.837
+  },
+  {
+   "n": 6,
+   "start": 158.837,
+   "end": 183.961
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson seven. / Chunking.",
+   "cap": "Lesson 7: Chunking.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.524
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / why we chunk, / size, step, and overlap, / splitting by structure, / self describing chunks, / and testing a size.",
+   "cap": "In this lesson: why we chunk, size, step and overlap, splitting by structure, self-describing chunks, and testing a size.",
+   "hold": 0,
+   "start": 5.074,
+   "end": 14.476
+  },
+  {
+   "scene": 1,
+   "say": "Chunking. / A whole manual is too big to embed as one vector, / so split it into chunks.",
+   "cap": "Chunking. A whole manual is too big to embed as one vector, so split it into chunks.",
+   "hold": 0.5,
+   "start": 17.476,
+   "end": 23.87
+  },
+  {
+   "scene": 1,
+   "say": "Say five hundred tokens each, / with fifty tokens of overlap, / so an idea on a boundary isn't cut in half.",
+   "cap": "Say 500 tokens each, with 50 tokens of overlap, so an idea on a boundary isn't cut in half.",
+   "hold": 1.5,
+   "start": 24.92,
+   "end": 32.519
+  },
+  {
+   "scene": 1,
+   "say": "Small chunks match precisely, / but lose context.",
+   "cap": "Small chunks match precisely, but lose context.",
+   "hold": 1,
+   "start": 34.569,
+   "end": 38.088
+  },
+  {
+   "scene": 1,
+   "say": "Large chunks keep context, / but blur the meaning, / and cost more tokens in the prompt.",
+   "cap": "Large chunks keep context, but blur the meaning, and cost more tokens in the prompt.",
+   "hold": 1,
+   "start": 39.638,
+   "end": 45.371
+  },
+  {
+   "scene": 2,
+   "say": "Size, step, and overlap. / Chunks start every size minus overlap words. / Two hundred, with fifty overlap: / a new chunk every hundred and fifty.",
+   "cap": "Size, step and overlap. Chunks start every size \u2212 overlap words. 200 with 50 overlap: a new chunk every 150.",
+   "hold": 0.5,
+   "start": 49.371,
+   "end": 59.261
+  },
+  {
+   "scene": 2,
+   "say": "Words a to g, / size three, / overlap one. / Starts at zero, two, and four: / a b c, / c d e, / e f g.",
+   "cap": "Words a\u2026g, size 3, overlap 1. Starts at 0, 2 and 4: \"a b c\", \"c d e\", \"e f g\".",
+   "hold": 0.5,
+   "start": 60.311,
+   "end": 70.036
+  },
+  {
+   "scene": 2,
+   "say": "Stop after the chunk that reaches the last word, / and split on any whitespace.",
+   "cap": "Stop after the chunk that reaches the last word, and split on any whitespace.",
+   "hold": 0.3,
+   "start": 71.086,
+   "end": 75.983
+  },
+  {
+   "scene": 2,
+   "say": "Ten to twenty percent overlap / keeps a boundary sentence whole.",
+   "cap": "10\u201320% overlap keeps a boundary sentence whole.",
+   "hold": 0.5,
+   "start": 76.833,
+   "end": 80.899
+  },
+  {
+   "scene": 3,
+   "say": "Split by structure. / Sections first, / then paragraphs, / then sentences. / Word counts only as a fallback.",
+   "cap": "Split by structure. Sections first, then paragraphs, then sentences. Word counts only as a fallback.",
+   "hold": 0,
+   "start": 84.399,
+   "end": 92.485
+  },
+  {
+   "scene": 3,
+   "say": "Answers that span two paragraphs keep missing? / Keep the section together, / or add overlap.",
+   "cap": "Answers that span two paragraphs keep missing? Keep the section together, or add overlap.",
+   "hold": 0.5,
+   "start": 93.035,
+   "end": 99.036
+  },
+  {
+   "scene": 3,
+   "say": "Never cut a table or a function in half. / Keep them whole, / or repeat the table's header.",
+   "cap": "Never cut a table or a function in half. Keep them whole, or repeat the table's header.",
+   "hold": 0.5,
+   "start": 100.086,
+   "end": 106.066
+  },
+  {
+   "scene": 4,
+   "say": "Self describing chunks. / A chunk says: / it must be renewed every twelve months. / What must?",
+   "cap": "Self-describing chunks. A chunk says: \"It must be renewed every 12 months.\" What must?",
+   "hold": 0.5,
+   "start": 109.566,
+   "end": 116.126
+  },
+  {
+   "scene": 4,
+   "say": "Prefix the title and heading path: / security policy, A P I keys. / Now it stands alone, / for the search and for the model.",
+   "cap": "Prefix the title and heading path: \"Security policy > API keys\". Now it stands alone, for the search and for the model.",
+   "hold": 0.5,
+   "start": 117.176,
+   "end": 125.503
+  },
+  {
+   "scene": 4,
+   "say": "Store the source and position too, / to cite it and update it.",
+   "cap": "Store the source and position too, to cite it and update it.",
+   "hold": 0.5,
+   "start": 126.553,
+   "end": 130.278
+  },
+  {
+   "scene": 5,
+   "say": "Test to pick a size. / A whole document as one chunk / is one blurry vector: / it matches many questions weakly, / and costs many tokens.",
+   "cap": "Test to pick a size. A whole document as one chunk is one blurry vector: it matches many questions weakly, and costs many tokens.",
+   "hold": 0.5,
+   "start": 133.778,
+   "end": 143.236
+  },
+  {
+   "scene": 5,
+   "say": "Tiny chunks match precisely, / but lose context.",
+   "cap": "Tiny chunks match precisely, but lose context.",
+   "hold": 0.3,
+   "start": 144.286,
+   "end": 147.74
+  },
+  {
+   "scene": 5,
+   "say": "So map real questions to the chunks that answer them. / Try two sizes, / and keep the one that brings those chunks back.",
+   "cap": "So map real questions to the chunks that answer them. Try two sizes, and keep the one that brings those chunks back.",
+   "hold": 1,
+   "start": 148.59,
+   "end": 156.137
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / The step is size minus overlap. / Stop at the chunk that reaches the end.",
+   "cap": "Recap. The step is size \u2212 overlap. Stop at the chunk that reaches the end.",
+   "hold": 0,
+   "start": 160.137,
+   "end": 166.028
+  },
+  {
+   "scene": 6,
+   "say": "Split on structure, / and label each chunk with its heading path.",
+   "cap": "Split on structure, and label each chunk with its heading path.",
+   "hold": 0,
+   "start": 166.578,
+   "end": 170.504
+  },
+  {
+   "scene": 6,
+   "say": "Test sizes on real questions. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Test sizes on real questions. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 171.054,
+   "end": 177.461
+  }
+ ]
+}

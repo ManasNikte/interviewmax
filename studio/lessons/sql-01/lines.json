@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson one. / Select and from.",
+  "cap": "Lesson 1: SELECT / FROM.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / picking columns, / expressions and aliases, / how null spreads, / the order a query runs in, / and two habits.",
+  "cap": "In this lesson: picking columns, expressions and aliases, how NULL spreads, the order a query runs in, and two habits.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Select and from. / Every query starts by naming a table, and the columns you want.",
+  "cap": "SELECT and FROM. Every query starts by naming a table, and the columns you want.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Select name, salary, from employees.",
+  "cap": "SELECT name, salary FROM employees;",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The table is read row by row, / and only the two columns you asked for come out.",
+  "cap": "The table is read row by row, and only the two columns you asked for come out.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Select star returns every column. / Fine for exploring, but name your columns in real code.",
+  "cap": "SELECT * returns every column. Fine for exploring, but name your columns in real code.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Expressions. / Salary over twelve, as monthly. / Lower case name, then at corp dot I O, as email.",
+  "cap": "Expressions: salary / 12 AS monthly, lower(name) || '@corp.io' AS email",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "As names each new column. / The double bar joins text in sequel lite and Postgres; / My sequel uses con cat.",
+  "cap": "AS names each new column. || joins text in SQLite and PostgreSQL; MySQL uses CONCAT().",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "One fifty over twelve gives twelve: / both sides are whole numbers. / Divide by twelve point oh to get twelve point five.",
+  "cap": "150 / 12 gives 12: both sides are integers. Divide by 12.0 to get 12.5.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "A literal works too: / active, as status, on every row.",
+  "cap": "A literal works too: 'active' AS status, on every row.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Null spreads. / Arithmetic or joining text with null gives null.",
+  "cap": "NULL spreads. Arithmetic or concatenation with NULL gives NULL.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Ada has no manager, / so manager I D plus one is null for her. / And hi, joined to null, is null.",
+  "cap": "Ada has no manager, so manager_id + 1 is NULL for her. And 'Hi ' || NULL is NULL.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Null means unknown. / Coalesce supplies a fallback.",
+  "cap": "NULL means unknown. COALESCE(manager_id, 0) supplies a fallback.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "The order a query runs in: / from, where, group by, having, / then select, distinct, order by, limit.",
+  "cap": "Run order: FROM \u2192 WHERE \u2192 GROUP BY \u2192 HAVING \u2192 SELECT \u2192 DISTINCT \u2192 ORDER BY \u2192 LIMIT",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Where runs before select, / so where annual is above fifteen hundred fails in Postgres. / The alias doesn't exist yet.",
+  "cap": "WHERE runs before SELECT, so WHERE annual > 1500 fails in PostgreSQL. The alias doesn't exist yet.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Repeat the expression, / or wrap the query in a sub query. / Sequel lite allows the alias, but don't rely on it.",
+  "cap": "Repeat the expression, or wrap the query in a subquery. SQLite allows the alias, but don't rely on it.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Order by runs after select, / so it can use the alias.",
+  "cap": "ORDER BY runs after SELECT, so ORDER BY annual works.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Two habits. / First: without order by, row order is not guaranteed.",
+  "cap": "Two habits. First: without ORDER BY, row order is not guaranteed.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "The same query can return a new order next time, / after a parallel scan or a page change. / Only order by promises one.",
+  "cap": "The same query can return a new order next time, after a parallel scan or a page change. Only ORDER BY promises one.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Second: name your columns. / Select star breaks when columns change, / and ships data nobody reads.",
+  "cap": "Second: name your columns. SELECT * breaks when columns change, and ships data nobody reads.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "And an index holding every column you ask for can answer alone. / Select star asks for all of them.",
+  "cap": "An index holding every column you ask for (a covering index) can answer alone. SELECT * asks for all of them.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Select picks and computes columns, and as names them. / Null in, null out.",
+  "cap": "Recap. SELECT picks and computes columns, and AS names them. NULL in, NULL out.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Where can't see an alias; / order by can.",
+  "cap": "WHERE can't see an alias; ORDER BY can.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Only order by fixes the order. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Only ORDER BY fixes the order. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

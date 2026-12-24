@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson sixteen. / Orchestration, with Kubernetes.",
+  "cap": "Lesson 16: Orchestration (Kubernetes).",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / declaring what you want, / picking a node, / limits and probes, / and rollouts and autoscaling.",
+  "cap": "In this lesson: declaring what you want, picking a node, limits and probes, and rollouts and autoscaling.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Orchestration. / Hundreds of containers need a conductor: Kubernetes.",
+  "cap": "Orchestration. Hundreds of containers need a conductor: Kubernetes.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "You declare what you want: three copies of payments. / It schedules them onto nodes.",
+  "cap": "You declare what you want: three copies of payments. It schedules them onto nodes.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "A container crashes? / It restarts it. / A node dies? It moves the work.",
+  "cap": "A container crashes? It restarts it. A node dies? It moves the work.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "It scales on load, / and rolls out new versions without downtime.",
+  "cap": "It scales on load, and rolls out new versions without downtime.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Filter, then score. / The scheduler drops nodes that can't fit a pod's C P U and memory requests, / or that taints or affinity rule out.",
+  "cap": "Filter, then score. The scheduler drops nodes that can't fit a pod's CPU and memory requests, or that taints or affinity rule out.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Node one: two thousand milli cores. / Node two: four thousand. / Pods: ay pee eye, five hundred; / D B, eighteen hundred; / web, three hundred.",
+  "cap": "n1: 2000m CPU, 4096 Mi. n2: 4000m, 8192 Mi. Pods: api 500m, db 1800m, web 300m.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "With first fit, / ay pee eye goes to node one, leaving fifteen hundred. / D B doesn't fit there, so node two. / Web fits node one again.",
+  "cap": "First-fit: api \u2192 n1, leaving 1500m. db doesn't fit there \u2192 n2. web fits n1 again: [n1, n2, n1].",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Best fit packs pods tight, / leaving whole nodes empty, to remove. / Spread picks the emptiest node, / for resilience.",
+  "cap": "Best-fit (bin packing) packs pods tight, leaving whole nodes empty to remove. Spread picks the emptiest node, for resilience.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "If no node fits, / the pod stays pending: / insufficient memory.",
+  "cap": "If no node fits, the pod stays Pending: \"0/5 nodes are available: insufficient memory\".",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Limits and probes. / Requests decide placement. / Limits cap what a container may use.",
+  "cap": "Limits and probes. Requests decide placement. Limits cap what a container may use.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Go over the memory limit, / and it is O O M killed, then restarted. / Go over the C P U limit, / and it is only throttled.",
+  "cap": "Go over the memory limit, and it is OOMKilled, then restarted. Go over the CPU limit, and it is only throttled.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "A liveness probe restarts a container that is stuck.",
+  "cap": "A liveness probe restarts a container that is stuck.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A readiness probe keeps a pod out of the service / until it is ready, / like a pod warming its cache for sixty seconds.",
+  "cap": "A readiness probe keeps a pod out of the Service until it is ready, like a pod warming its cache for 60 seconds.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Rollouts and autoscaling. / A pod is the unit that gets scheduled. / A deployment manages replica sets of identical pods.",
+  "cap": "Rollouts and autoscaling. A pod is the unit that gets scheduled. A Deployment manages ReplicaSets of identical pods.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A new version gets a new replica set. / It scales up as the old one scales down: / a rolling update.",
+  "cap": "A new version gets a new replica set. It scales up as the old one scales down: a rolling update.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "The horizontal pod autoscaler adds replicas / when C P U or requests per second climb.",
+  "cap": "The Horizontal Pod Autoscaler adds replicas when CPU or requests per second climb.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Stuck pending, or crash loop back off? / Start with kube control describe and the events, / then the logs.",
+  "cap": "Stuck Pending, or CrashLoopBackOff? Start with kubectl describe and the events, then the logs.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / You declare the desired state, / and controllers loop until reality matches.",
+  "cap": "Recap. You declare the desired state, and controllers loop until reality matches.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "The scheduler filters nodes by requests, / then scores them: pack or spread.",
+  "cap": "The scheduler filters nodes by requests, then scores them: pack or spread.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Memory over the limit is killed; C P U is throttled. / Liveness restarts, readiness holds back traffic.",
+  "cap": "Memory over the limit is killed; CPU is throttled. Liveness restarts, readiness holds back traffic.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

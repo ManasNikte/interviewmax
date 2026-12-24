@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson fourteen. / M C P servers.",
+  "cap": "Lesson 14: MCP servers.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / what M C P is, / hosts, clients, and the three primitives, / the messages, / and errors and trust.",
+  "cap": "In this lesson: what MCP is, hosts, clients and the three primitives, the messages, and errors and trust.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "M C P servers. / The Model Context Protocol / is an open standard for connecting AI apps to tools and data.",
+  "cap": "MCP servers. The Model Context Protocol is an open standard for connecting AI apps to tools and data.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A server exposes three things: / tools to call, / resources to read, / and prompt templates.",
+  "cap": "A server exposes three things: tools to call, resources to read, and prompt templates.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Any M C P client can use it. / Build the integration once, / use it in many apps.",
+  "cap": "Any MCP client can use it. Build the integration once, use it in many apps.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Servers run locally, over standard input and output, / or remotely, over H T T P. / Each one is code you choose to trust.",
+  "cap": "Servers run locally, over standard input and output (stdio), or remotely, over HTTP. Each one is code you choose to trust.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Three roles. / The host is the AI app, / like a code editor.",
+  "cap": "Three roles. The host is the AI app, like a code editor.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Inside it, one client per server.",
+  "cap": "Inside it, one client per server.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "Tools are actions the model chooses to call, / like create ticket.",
+  "cap": "Tools are actions the model chooses to call, like create_ticket.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "Resources are data the app reads, by U R I, / like a notes file.",
+  "cap": "Resources are data the app reads, by URI, like notes://plan.md.",
+  "hold": 0.7
+ },
+ {
+  "scene": 2,
+  "say": "Prompts are templates the user picks, / like summarise this file.",
+  "cap": "Prompts are templates the user picks, like summarise this file.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Every message is Jason R P C two point oh: / a method, params, and an I D.",
+  "cap": "Every message is JSON-RPC 2.0: a method, its params, and an id.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "First, initialize. / Client and server agree on the protocol version, / and their capabilities.",
+  "cap": "First, initialize. Client and server agree on the protocol version, and their capabilities.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Then a notification: / initialized. / It has no I D, / so no response comes back.",
+  "cap": "Then a notification: initialized. It has no id, so no response comes back.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Tools list returns each tool's name, description, and input schema.",
+  "cap": "tools/list returns each tool's name, description and input schema.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Tools call, add, with a two and b three, / returns the text, five, / with is error, false.",
+  "cap": "tools/call add {a: 2, b: 3} returns the text \"5\", with isError: false.",
+  "hold": 0.7
+ },
+ {
+  "scene": 3,
+  "say": "Over standard I O or H T T P, / the messages are the same.",
+  "cap": "Over stdio or over HTTP, the messages are the same.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Two kinds of errors.",
+  "cap": "Two kinds of errors.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Protocol errors are Jason R P C errors: / invalid request, / method not found, / or unknown tool, / each with its own code.",
+  "cap": "Protocol errors are JSON-RPC errors: invalid request, method not found, or unknown tool, each with its own code.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "But bad arguments to a real tool come back as a tool result, / with is error, true, / and a message the model can read.",
+  "cap": "But bad arguments to a real tool come back as a tool result, with isError: true, and a message the model can read.",
+  "hold": 0.7
+ },
+ {
+  "scene": 4,
+  "say": "An I D can be zero, / so check that the key exists, / not that it's truthy.",
+  "cap": "An id can be 0, so check that the key exists, not that it's truthy.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Give each server least privilege, / validate every input, / and require auth for remote servers.",
+  "cap": "Give each server least privilege, validate every input, and require auth for remote servers.",
+  "hold": 0.7
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / One client per server. / Tools for the model, / resources for the app, / prompts for the user.",
+  "cap": "Recap. One client per server. Tools for the model, resources for the app, prompts for the user.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Initialize, list, call, / in Jason R P C.",
+  "cap": "Initialize, list, call, in JSON-RPC, over stdio or HTTP.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Tool failures are results, / protocol failures are errors. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Tool failures are results, protocol failures are errors. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

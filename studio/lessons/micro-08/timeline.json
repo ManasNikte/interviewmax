@@ -1,0 +1,229 @@
+{
+ "total": 187.324,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.186
+  },
+  {
+   "n": 1,
+   "start": 17.186,
+   "end": 41.851
+  },
+  {
+   "n": 2,
+   "start": 41.851,
+   "end": 89.292
+  },
+  {
+   "n": 3,
+   "start": 89.292,
+   "end": 123.621
+  },
+  {
+   "n": 4,
+   "start": 123.621,
+   "end": 157.158
+  },
+  {
+   "n": 5,
+   "start": 157.158,
+   "end": 187.324
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson eight. / Load balancing.",
+   "cap": "Lesson 8: Load balancing.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.797
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / spreading requests, / smooth weighted round robin, / adapting to slow instances, / and layer four versus layer seven.",
+   "cap": "In this lesson: spreading requests, smooth weighted round robin, adapting to slow instances, and layer 4 vs layer 7.",
+   "hold": 1,
+   "start": 5.347,
+   "end": 14.486
+  },
+  {
+   "scene": 1,
+   "say": "Load balancing. / A service runs as several identical instances.",
+   "cap": "Load balancing. A service runs as several identical instances.",
+   "hold": 0,
+   "start": 18.486,
+   "end": 23.081
+  },
+  {
+   "scene": 1,
+   "say": "Spread requests across them: / round robin, or least connections.",
+   "cap": "Spread requests across them: round robin, or least connections.",
+   "hold": 1.5,
+   "start": 23.631,
+   "end": 27.799
+  },
+  {
+   "scene": 1,
+   "say": "Server side, a balancer sits in front. / Client side, the caller picks from the registry list.",
+   "cap": "Server side, a balancer sits in front. Client side, the caller picks from the registry list.",
+   "hold": 0,
+   "start": 29.849,
+   "end": 36.079
+  },
+  {
+   "scene": 1,
+   "say": "Unhealthy instances / are taken out of rotation.",
+   "cap": "Unhealthy instances are taken out of rotation.",
+   "hold": 0,
+   "start": 36.629,
+   "end": 40.151
+  },
+  {
+   "scene": 2,
+   "say": "Smooth weighted round robin. / Servers A, B and C have weights five, one and one.",
+   "cap": "Smooth weighted round robin. Servers A, B and C have weights 5, 1 and 1.",
+   "hold": 0,
+   "start": 43.151,
+   "end": 48.683
+  },
+  {
+   "scene": 2,
+   "say": "Plain weighted round robin sends bursts: / A five times in a row, then B, then C.",
+   "cap": "Plain weighted round robin sends bursts: A A A A A B C.",
+   "hold": 0.5,
+   "start": 49.233,
+   "end": 54.749
+  },
+  {
+   "scene": 2,
+   "say": "The smooth version keeps a score per server. / For each request, add every weight to its score, / pick the highest, the earliest on a tie, / and subtract the total, seven, from the winner.",
+   "cap": "Smooth: a score per server. Each request: add every weight, pick the highest (earliest on a tie), subtract the total, 7.",
+   "hold": 2,
+   "start": 55.799,
+   "end": 67.12
+  },
+  {
+   "scene": 2,
+   "say": "The result: / A, / A, / B, / A, / C, / A, / A. / The same five to one to one ratio, without bursts.",
+   "cap": "The result: A A B A C A A. The same 5 : 1 : 1 ratio, without bursts.",
+   "hold": 1,
+   "start": 69.67,
+   "end": 80.075
+  },
+  {
+   "scene": 2,
+   "say": "A weight of zero drains a server: / no new requests, / while the ones in flight finish.",
+   "cap": "A weight of zero drains a server: no new requests, while the ones in flight finish.",
+   "hold": 0.5,
+   "start": 81.625,
+   "end": 87.092
+  },
+  {
+   "scene": 3,
+   "say": "Uneven requests. / Some take ten milliseconds, / others take two seconds.",
+   "cap": "Uneven requests. Some take 10 ms, others take 2 s.",
+   "hold": 0,
+   "start": 90.592,
+   "end": 95.689
+  },
+  {
+   "scene": 3,
+   "say": "Round robin assumes every request costs the same, / so slow ones can pile up on one instance.",
+   "cap": "Round robin assumes every request costs the same, so slow ones can pile up on one instance.",
+   "hold": 1,
+   "start": 96.239,
+   "end": 102.238
+  },
+  {
+   "scene": 3,
+   "say": "Least connections picks the instance with the fewest requests in flight.",
+   "cap": "Least connections picks the instance with the fewest requests in flight.",
+   "hold": 0.5,
+   "start": 103.788,
+   "end": 107.718
+  },
+  {
+   "scene": 3,
+   "say": "Power of two choices samples two at random, / and takes the less busy one.",
+   "cap": "Power of two choices samples two at random, and takes the less busy one.",
+   "hold": 1,
+   "start": 108.768,
+   "end": 113.451
+  },
+  {
+   "scene": 3,
+   "say": "Health checks take failing instances out, / and outlier detection ejects the ones returning errors.",
+   "cap": "Health checks take failing instances out, and outlier detection ejects the ones returning errors.",
+   "hold": 0.5,
+   "start": 115.001,
+   "end": 121.421
+  },
+  {
+   "scene": 4,
+   "say": "Layer four or layer seven. / A layer four balancer spreads connections, / and never looks inside them.",
+   "cap": "Layer 4 or layer 7. A layer 4 balancer spreads connections, and never looks inside them.",
+   "hold": 0,
+   "start": 124.921,
+   "end": 131.349
+  },
+  {
+   "scene": 4,
+   "say": "G R P C sends many requests over one long lived HTTP two connection, / so they all land on one pod.",
+   "cap": "gRPC sends many requests over one long-lived HTTP/2 connection, so they all land on one pod.",
+   "hold": 1,
+   "start": 131.899,
+   "end": 140.249
+  },
+  {
+   "scene": 4,
+   "say": "A layer seven balancer sees each request, / so it spreads them, / and can route by path or header.",
+   "cap": "A layer 7 balancer sees each request, so it spreads them, and can route by path or header.",
+   "hold": 1,
+   "start": 141.799,
+   "end": 148.078
+  },
+  {
+   "scene": 4,
+   "say": "And avoid sticky sessions: / keep services stateless, / with sessions in a shared store.",
+   "cap": "And avoid sticky sessions: keep services stateless, with sessions in a shared store.",
+   "hold": 0.5,
+   "start": 149.628,
+   "end": 154.958
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Smooth weighted round robin: / add the weights, pick the max, subtract the total.",
+   "cap": "Recap. Smooth weighted round robin: add the weights, pick the max, subtract the total.",
+   "hold": 0,
+   "start": 158.458,
+   "end": 164.557
+  },
+  {
+   "scene": 5,
+   "say": "When requests cost different amounts, / least connections or two choices beat round robin.",
+   "cap": "When requests cost different amounts, least connections or two choices beat round robin.",
+   "hold": 0,
+   "start": 165.107,
+   "end": 170.668
+  },
+  {
+   "scene": 5,
+   "say": "Weight zero drains. / Multiplexed connections need layer seven balancing.",
+   "cap": "Weight 0 drains. Multiplexed connections need layer 7 balancing.",
+   "hold": 0,
+   "start": 171.218,
+   "end": 176.242
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 176.792,
+   "end": 180.824
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+{
+ "total": 193.194,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.959
+  },
+  {
+   "n": 1,
+   "start": 16.959,
+   "end": 45.74
+  },
+  {
+   "n": 2,
+   "start": 45.74,
+   "end": 79.788
+  },
+  {
+   "n": 3,
+   "start": 79.788,
+   "end": 109.947
+  },
+  {
+   "n": 4,
+   "start": 109.947,
+   "end": 137.543
+  },
+  {
+   "n": 5,
+   "start": 137.543,
+   "end": 166.328
+  },
+  {
+   "n": 6,
+   "start": 166.328,
+   "end": 193.194
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson seventeen. / Common table expressions.",
+   "cap": "Lesson 17: CTE (WITH).",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.666
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / naming a step, / chaining steps, / recursion with depth, / cycles, / and the life of a C T E.",
+   "cap": "In this lesson: naming a step, chaining steps, recursion with depth, cycles, and the life of a CTE.",
+   "hold": 0.5,
+   "start": 6.216,
+   "end": 14.759
+  },
+  {
+   "scene": 1,
+   "say": "Common table expressions. / Name a subquery with with, and use it like a table.",
+   "cap": "Common table expressions. Name a subquery with WITH, and use it like a table.",
+   "hold": 0,
+   "start": 18.259,
+   "end": 23.704
+  },
+  {
+   "scene": 1,
+   "say": "With department averages as a query, / select from it, as if it were real.",
+   "cap": "WITH dept_avg AS (SELECT ...) SELECT * FROM dept_avg ...",
+   "hold": 0,
+   "start": 24.254,
+   "end": 29.172
+  },
+  {
+   "scene": 1,
+   "say": "A recursive C T E can walk a hierarchy: / start at Ada, then repeatedly add each person's reports.",
+   "cap": "A recursive CTE can walk a hierarchy: start at Ada, then repeatedly add each person's reports.",
+   "hold": 2,
+   "start": 29.722,
+   "end": 36.949
+  },
+  {
+   "scene": 1,
+   "say": "C T Es make long queries readable, / one named step at a time.",
+   "cap": "CTEs make long queries readable, one named step at a time.",
+   "hold": 0,
+   "start": 39.499,
+   "end": 44.04
+  },
+  {
+   "scene": 2,
+   "say": "Chaining steps. / Each C T E can read the ones before it.",
+   "cap": "Chaining steps. Each CTE can read the ones before it.",
+   "hold": 0,
+   "start": 47.04,
+   "end": 51.102
+  },
+  {
+   "scene": 2,
+   "say": "Step one, dept pay: / payroll per department: / three sixty five, one sixty, one forty.",
+   "cap": "Step 1, dept_pay: payroll per department. Eng 365, Sales 160, Ops 140.",
+   "hold": 0.5,
+   "start": 51.652,
+   "end": 58.206
+  },
+  {
+   "scene": 2,
+   "say": "Step two, total: / read dept pay, and add it up. / Six sixty five.",
+   "cap": "Step 2, total: SELECT SUM(pay) FROM dept_pay \u2192 665.",
+   "hold": 0.5,
+   "start": 59.256,
+   "end": 64.685
+  },
+  {
+   "scene": 2,
+   "say": "The final select uses both: / Engineering's share is about fifty five percent.",
+   "cap": "The final SELECT uses both: Eng's share is 365 / 665, about 55%.",
+   "hold": 1,
+   "start": 65.735,
+   "end": 70.887
+  },
+  {
+   "scene": 2,
+   "say": "Nested, it reads inside out. / Named steps read top to bottom, / just as fast.",
+   "cap": "Nested, the same logic reads inside out. Named steps read top to bottom, and run about as fast.",
+   "hold": 0,
+   "start": 72.437,
+   "end": 78.088
+  },
+  {
+   "scene": 3,
+   "say": "A recursive walk, with depth.",
+   "cap": "A recursive walk, with depth.",
+   "hold": 0,
+   "start": 81.088,
+   "end": 82.848
+  },
+  {
+   "scene": 3,
+   "say": "The anchor finds Ada, at depth zero.",
+   "cap": "The anchor: SELECT id, name, 0 FROM employees WHERE name = 'Ada'.",
+   "hold": 0.5,
+   "start": 83.398,
+   "end": 86.009
+  },
+  {
+   "scene": 3,
+   "say": "Union all, the recursive part: / join employees to the rows found so far, / on manager I D, / and add one to the depth.",
+   "cap": "UNION ALL the recursive part: JOIN tree t ON e.manager_id = t.id, with t.depth + 1.",
+   "hold": 0.5,
+   "start": 87.059,
+   "end": 95.729
+  },
+  {
+   "scene": 3,
+   "say": "Round one adds Ben, Dee, and Finn, at depth one. / Round two adds Cy, Eve, and Gus, at depth two.",
+   "cap": "Round 1 adds Ben, Dee and Finn at depth 1. Round 2 adds Cy, Eve and Gus at depth 2.",
+   "hold": 0.5,
+   "start": 96.779,
+   "end": 103.332
+  },
+  {
+   "scene": 3,
+   "say": "Round three adds nothing, / so the recursion stops.",
+   "cap": "Round 3 adds no rows, so the recursion stops.",
+   "hold": 0.5,
+   "start": 104.382,
+   "end": 107.746
+  },
+  {
+   "scene": 4,
+   "say": "Stopping cycles.",
+   "cap": "Stopping cycles.",
+   "hold": 0,
+   "start": 111.246,
+   "end": 112.488
+  },
+  {
+   "scene": 4,
+   "say": "Now a data mistake: / Cy manages Ben, / and Ben manages Cy.",
+   "cap": "Now a data mistake: Cy manages Ben, and Ben manages Cy.",
+   "hold": 0.5,
+   "start": 113.038,
+   "end": 118.022
+  },
+  {
+   "scene": 4,
+   "say": "Every round finds the same two people again. / With union all, it never stops.",
+   "cap": "Every round finds the same two people again. With UNION ALL, it never stops.",
+   "hold": 1,
+   "start": 119.072,
+   "end": 124.155
+  },
+  {
+   "scene": 4,
+   "say": "Guard it. / Cap the depth, / say, where depth is less than ten. / Or, without a depth column, / use union, which drops rows already seen.",
+   "cap": "Guard it: cap the depth (WHERE t.depth < 10). Or, with no depth column, use UNION: it drops rows already seen.",
+   "hold": 1,
+   "start": 125.705,
+   "end": 134.843
+  },
+  {
+   "scene": 5,
+   "say": "The life of a C T E.",
+   "cap": "The life of a CTE.",
+   "hold": 0,
+   "start": 138.843,
+   "end": 140.577
+  },
+  {
+   "scene": 5,
+   "say": "A C T E lives only for its own statement. / To reuse it, / create a view.",
+   "cap": "A CTE exists only for the statement that defines it. To reuse it in other queries, CREATE VIEW.",
+   "hold": 1,
+   "start": 141.127,
+   "end": 147.0
+  },
+  {
+   "scene": 5,
+   "say": "The engine may inline it, like a sub query, / or materialise it once.",
+   "cap": "The engine may inline it like a subquery, or materialise it once, as a temporary result.",
+   "hold": 0.5,
+   "start": 148.55,
+   "end": 153.369
+  },
+  {
+   "scene": 5,
+   "say": "Postgres twelve and up inlines by default. / Sequel lite decides, / and since three point three five, / you can say materialized, or not.",
+   "cap": "PostgreSQL 12+ inlines by default. SQLite decides itself; since 3.35 you can write AS MATERIALIZED or AS NOT MATERIALIZED.",
+   "hold": 1,
+   "start": 154.419,
+   "end": 163.628
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / With names a step, / and later steps read earlier ones.",
+   "cap": "Recap. WITH names a step, and later steps read earlier ones.",
+   "hold": 0,
+   "start": 167.628,
+   "end": 172.172
+  },
+  {
+   "scene": 6,
+   "say": "A recursive C T E: an anchor, / union all a part that joins itself, / until a round adds no rows. / Guard against cycles.",
+   "cap": "A recursive CTE: an anchor, UNION ALL a part that joins itself, until a round adds no rows. Guard against cycles.",
+   "hold": 0,
+   "start": 172.722,
+   "end": 182.112
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 182.662,
+   "end": 186.694
+  }
+ ]
+}

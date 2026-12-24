@@ -1,0 +1,128 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson seven. / Database indexing.",
+  "cap": "Lesson 7: Database indexing.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / range scans, in code, / composite and covering indexes, / and what every index costs.",
+  "cap": "In this lesson: range scans in code, composite and covering indexes, and what every index costs.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Database indexing. / Without an index, a lookup scans every row.",
+  "cap": "Database indexing. Without an index, a lookup scans every row.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A B tree keeps keys sorted, / so a lookup walks down a few levels instead.",
+  "cap": "A B-tree keeps keys sorted, so a lookup walks down a few levels instead.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "A million rows, / about three hops instead of a million reads.",
+  "cap": "A million rows: about 3 hops instead of a million reads.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The cost: / every write must update the index too, / and it takes space.",
+  "cap": "The cost: every write must update the index too, and it takes space.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "At the bottom of a B tree, / the leaves are a sorted list of key and row I D pairs.",
+  "cap": "At the bottom of a B-tree, the leaves are a sorted list of (key, rowId) pairs.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Price between four and eight: / binary search for the first key at least four. / That's the five, at position one.",
+  "cap": "WHERE price BETWEEN 4 AND 8: binary search for the first key \u2265 4. That's the 5, at position 1.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Then walk forward while the key is at most eight: / rows eleven, fourteen, twelve. / Stop at nine.",
+  "cap": "Then walk forward while key \u2264 8: rows 11, 14, 12. Stop at 9.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Log n to seek, / plus the matches. / Even a billion rows is only three to five levels deep.",
+  "cap": "O(log n) to seek, plus the matches. Even a billion rows is only 3\u20135 levels deep.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "B trees serve equality, ranges, and order by. / A hash index serves only equality.",
+  "cap": "B-trees serve =, ranges and ORDER BY. A hash index serves only =.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Composite indexes. / An index on country, then created at, / is sorted by country first.",
+  "cap": "Composite indexes. An index on (country, created_at) is sorted by country first.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Country equals India, and created after January: / one seek, then a short range. / Fast.",
+  "cap": "WHERE country = 'IN' AND created_at > '2026-01-01': one seek, then a short range. Fast.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Created at alone? / The dates are scattered across every country. / The index can't help. / That's the leftmost prefix rule.",
+  "cap": "created_at alone? The dates are scattered across every country. The index can't help: the leftmost-prefix rule.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "If the index holds every column the query needs, / it's covering: / the table is never read.",
+  "cap": "If the index holds every column the query needs, it's covering: the table is never read.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Every index costs writes. / Nine indexes means each insert updates nine B trees.",
+  "cap": "Every index costs writes. 9 indexes means each insert updates 9 B-trees.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Low selectivity columns, like a true or false flag, / rarely help: / the planner scans anyway.",
+  "cap": "Low-selectivity columns, like a true/false flag, rarely help: the planner scans anyway.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "So index real query patterns, / and foreign keys used in joins, / and check the plan with explain.",
+  "cap": "So index real query patterns and foreign keys used in joins, and check the plan with EXPLAIN.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Seek with a binary search, / then scan while the key is in range.",
+  "cap": "Recap. Seek with a binary search, then scan while the key is in range.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Composite indexes follow the leftmost prefix; / covering indexes skip the table.",
+  "cap": "Composite indexes follow the leftmost prefix; covering indexes skip the table.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Each index slows every write. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Each index slows every write. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

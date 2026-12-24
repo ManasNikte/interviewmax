@@ -1,0 +1,210 @@
+{
+ "total": 186.664,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.977
+  },
+  {
+   "n": 1,
+   "start": 16.977,
+   "end": 46.413
+  },
+  {
+   "n": 2,
+   "start": 46.413,
+   "end": 72.352
+  },
+  {
+   "n": 3,
+   "start": 72.352,
+   "end": 97.098
+  },
+  {
+   "n": 4,
+   "start": 97.098,
+   "end": 129.08
+  },
+  {
+   "n": 5,
+   "start": 129.08,
+   "end": 158.996
+  },
+  {
+   "n": 6,
+   "start": 158.996,
+   "end": 186.664
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson twenty. / Documentation and error design.",
+   "cap": "Lesson 20: Documentation and error design.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.967
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / docs and errors, / spec first, / one error shape, / validation and leaks, / and colliding errors.",
+   "cap": "In this lesson: docs and errors, spec first, one error shape, validation and leaks, and colliding errors.",
+   "hold": 0,
+   "start": 6.517,
+   "end": 15.277
+  },
+  {
+   "scene": 1,
+   "say": "Documentation and error design. / An A P I nobody understands / is an A P I nobody uses.",
+   "cap": "Documentation and error design. An API nobody understands is an API nobody uses.",
+   "hold": 0.5,
+   "start": 18.277,
+   "end": 25.263
+  },
+  {
+   "scene": 1,
+   "say": "An open A P I spec describes every endpoint, / and generates docs, clients and tests.",
+   "cap": "An OpenAPI spec describes every endpoint, and generates docs, clients and tests.",
+   "hold": 1,
+   "start": 26.313,
+   "end": 32.265
+  },
+  {
+   "scene": 1,
+   "say": "Errors should look the same everywhere: / a code, a message, / and details.",
+   "cap": "Errors should look the same everywhere: a code, a message, and details.",
+   "hold": 1.5,
+   "start": 33.815,
+   "end": 38.781
+  },
+  {
+   "scene": 1,
+   "say": "Write the error a tired developer / needs at two in the morning.",
+   "cap": "Write the error a tired developer needs at 2 a.m.",
+   "hold": 0,
+   "start": 40.831,
+   "end": 44.713
+  },
+  {
+   "scene": 2,
+   "say": "Spec first. / Write the open A P I file before the code, / and review it like code.",
+   "cap": "Spec first. Write the OpenAPI file before the code, and review it like code.",
+   "hold": 0.5,
+   "start": 47.713,
+   "end": 53.455
+  },
+  {
+   "scene": 2,
+   "say": "It generates reference docs, / client S D Ks, / a mock server for the front end, / and contract tests.",
+   "cap": "It generates reference docs, client SDKs, a mock server for the front end, and contract tests.",
+   "hold": 1,
+   "start": 54.505,
+   "end": 61.974
+  },
+  {
+   "scene": 2,
+   "say": "Then add a five minute quick start, / copy and paste examples, / and every error, with what to do.",
+   "cap": "Then add a 5-minute quick start, copy-paste examples, and every error, with what to do.",
+   "hold": 1,
+   "start": 63.524,
+   "end": 69.652
+  },
+  {
+   "scene": 3,
+   "say": "One error shape: / problem details, R F C ninety four fifty seven. / Type, title, status, and detail.",
+   "cap": "One error shape: Problem Details, RFC 9457. type, title, status, and detail.",
+   "hold": 0.5,
+   "start": 73.652,
+   "end": 81.465
+  },
+  {
+   "scene": 3,
+   "say": "Add a stable code, / and a request I D to quote to support.",
+   "cap": "Add a stable code, and a request_id to quote to support.",
+   "hold": 0.5,
+   "start": 82.515,
+   "end": 86.57
+  },
+  {
+   "scene": 3,
+   "say": "Clients branch on the code, / never the message. / Messages get reworded. / Codes don't.",
+   "cap": "Clients branch on the code, never the message. Messages get reworded; codes don't.",
+   "hold": 1.5,
+   "start": 87.62,
+   "end": 93.898
+  },
+  {
+   "scene": 4,
+   "say": "Validation and leaks. / Two bad fields? / One four twenty two, / with an errors list sorted by field: / age, then email.",
+   "cap": "Validation and leaks. Two bad fields? One 422, with an errors list sorted by field: age, then email.",
+   "hold": 0.5,
+   "start": 98.398,
+   "end": 107.105
+  },
+  {
+   "scene": 4,
+   "say": "The detail says two validation errors, / or one validation error, singular.",
+   "cap": "detail: \"2 validation errors\", or \"1 validation error\", singular.",
+   "hold": 1,
+   "start": 108.155,
+   "end": 113.311
+  },
+  {
+   "scene": 4,
+   "say": "A five hundred must never show a stack trace, S Q L, or host names. / Say an unexpected error occurred, / give the request I D, / and keep the details in your logs.",
+   "cap": "A 500 never shows stack traces, SQL or hosts. Say \"An unexpected error occurred\", give the request_id, log the rest.",
+   "hold": 1,
+   "start": 114.861,
+   "end": 126.38
+  },
+  {
+   "scene": 5,
+   "say": "When errors collide, return one. / Priority: / internal, / unauthenticated, / forbidden, / not found, / conflict, / then validation.",
+   "cap": "Collisions: return one. Priority: internal > unauthenticated > forbidden > not_found > conflict > validation.",
+   "hold": 0.5,
+   "start": 130.38,
+   "end": 141.251
+  },
+  {
+   "scene": 5,
+   "say": "Order forty two is missing, / plus a bad field? / Not found wins: / four oh four, order forty two was not found.",
+   "cap": "Order 42 is missing, plus a bad field? not_found wins: 404, \"order 42 was not found\".",
+   "hold": 1,
+   "start": 142.301,
+   "end": 150.408
+  },
+  {
+   "scene": 5,
+   "say": "An error of unknown kind counts as internal: / a five hundred.",
+   "cap": "An unknown error kind counts as internal: a 500.",
+   "hold": 1,
+   "start": 151.958,
+   "end": 156.296
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / One open A P I spec for docs, S D Ks, mocks, and tests.",
+   "cap": "Recap. One OpenAPI spec for docs, SDKs, mocks and tests.",
+   "hold": 0,
+   "start": 160.296,
+   "end": 166.26
+  },
+  {
+   "scene": 6,
+   "say": "One error shape, with a stable code and a request I D. / No internals in a five hundred, / and the highest priority error wins.",
+   "cap": "One error shape, with a stable code and a request_id. No internals in a 500; the highest-priority error wins.",
+   "hold": 0,
+   "start": 166.81,
+   "end": 175.582
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 176.132,
+   "end": 180.164
+  }
+ ]
+}

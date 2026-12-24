@@ -1,0 +1,170 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson thirteen. / Aggregates.",
+  "cap": "Lesson 13: Aggregates.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / many rows to one, / three counts, / nulls, / empty input, / and bare columns.",
+  "cap": "In this lesson: many rows to one value, three kinds of COUNT, NULLs, an empty input, and bare columns.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Aggregates. / Collapse many rows into one number.",
+  "cap": "Aggregates. Collapse many rows into one number.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Count, sum, average, minimum, and maximum.",
+  "cap": "COUNT, SUM, AVG, MIN and MAX.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Seven salaries fold down into a single row. / The average is ninety five.",
+  "cap": "7 salaries fold down into a single row. The average is 95.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Count star counts rows. / Count of a column skips nulls, and so do the others.",
+  "cap": "COUNT(*) counts rows. COUNT(column) skips NULLs, and so do the others.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Three kinds of count.",
+  "cap": "Three kinds of COUNT.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Count star counts rows: / seven.",
+  "cap": "COUNT(*) counts rows: 7.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Count manager I D counts values that are not null. / Ada has no manager, / so six.",
+  "cap": "COUNT(manager_id) counts non-NULL values. Ada has no manager, so 6.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Count distinct department I D counts different values: / one, two, and three. / Three.",
+  "cap": "COUNT(DISTINCT dept_id) counts different non-NULL values: 1, 2 and 3. So 3.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Who has a manager? / Count the column, not the rows.",
+  "cap": "How many people have a manager? COUNT(manager_id), not COUNT(*).",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Nulls are skipped, not counted as zero.",
+  "cap": "NULLs are skipped, not counted as zero.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Three salaries: / one hundred, / null, / and two hundred.",
+  "cap": "Three salaries: 100, NULL and 200.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Average skips the null. / Three hundred, divided by two values, / is one fifty.",
+  "cap": "AVG skips the NULL: 300 / 2 values = 150.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "If null should count as zero, / say so: / coalesce it to zero, / and the average is one hundred.",
+  "cap": "If NULL should count as 0, say so: AVG(COALESCE(salary, 0)) = 300 / 3 = 100.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "In sequel lite, / average always returns a real: / one fifty point zero.",
+  "cap": "In SQLite, AVG always returns a REAL: 150.0, even over integers.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "An empty input still gives one row.",
+  "cap": "An empty input still gives one row.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Sum the salaries in Legal. / Legal has no one, / so zero rows go in.",
+  "cap": "SELECT SUM(salary) FROM employees WHERE dept_id = 4;  Legal has no one: zero rows go in.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "With no group by, / the whole input is one group, / so you still get exactly one row.",
+  "cap": "With no GROUP BY, the whole input is one group, so you still get exactly one row.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Count says zero. / But the sum, the average, the minimum, and the maximum / all say null, not zero.",
+  "cap": "COUNT says 0. But SUM, AVG, MIN and MAX say NULL, not 0.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Wrap it in coalesce, with zero, / or use sequel lite's total, / which gives zero point zero.",
+  "cap": "Wrap it: COALESCE(SUM(salary), 0). Or SQLite's TOTAL(salary), which returns 0.0.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Bare columns. / Who earns the most?",
+  "cap": "Bare columns. Who earns the most?",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Select name, and max salary. / Name is not aggregated, and not grouped, / so which name should it show?",
+  "cap": "SELECT name, MAX(salary) FROM employees;  name is neither aggregated nor grouped. Which name?",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Postgres rejects it. / Sequel lite allows it, / and takes the name from the max row: Ada.",
+  "cap": "PostgreSQL rejects it. SQLite allows it: with MAX it takes the name from the max row, Ada.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "The portable way: / order by salary, descending, / limit one.",
+  "cap": "Portable: SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 1;",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Count star counts rows, / count of a column skips nulls, / and count distinct counts different values.",
+  "cap": "Recap. COUNT(*) counts rows, COUNT(col) skips NULLs, COUNT(DISTINCT col) counts different values.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "The others skip nulls, / return null over no rows, / and want coalesce. / No bare columns beside them.",
+  "cap": "The others skip NULLs and return NULL over no rows: wrap them in COALESCE. No bare columns beside them.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

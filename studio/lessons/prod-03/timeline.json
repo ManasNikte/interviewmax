@@ -1,0 +1,221 @@
+{
+ "total": 183.891,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.787
+  },
+  {
+   "n": 1,
+   "start": 16.787,
+   "end": 42.185
+  },
+  {
+   "n": 2,
+   "start": 42.185,
+   "end": 83.158
+  },
+  {
+   "n": 3,
+   "start": 83.158,
+   "end": 121.404
+  },
+  {
+   "n": 4,
+   "start": 121.404,
+   "end": 153.803
+  },
+  {
+   "n": 5,
+   "start": 153.803,
+   "end": 183.891
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson three. / A P I integration.",
+   "cap": "Lesson 3: API integration.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.298
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / timeouts, retries and keys, / what to retry, / backoff with jitter, / and why retries multiply.",
+   "cap": "In this lesson: timeouts, retries and keys, what to retry, backoff with jitter, and why retries multiply.",
+   "hold": 1,
+   "start": 5.848,
+   "end": 14.087
+  },
+  {
+   "scene": 1,
+   "say": "Calling another A P I. / Assume it will be slow, or fail.",
+   "cap": "Calling another API. Assume it will be slow, or fail.",
+   "hold": 0,
+   "start": 18.087,
+   "end": 21.854
+  },
+  {
+   "scene": 1,
+   "say": "Set a timeout, say two seconds, / so slow calls can't pile up.",
+   "cap": "Set a timeout, say 2 seconds, so slow calls can't pile up.",
+   "hold": 0.5,
+   "start": 22.404,
+   "end": 26.569
+  },
+  {
+   "scene": 1,
+   "say": "Retry with exponential backoff, / one, two, four seconds, / plus random jitter.",
+   "cap": "Retry with exponential backoff, 1, 2, 4 seconds, plus random jitter.",
+   "hold": 0.5,
+   "start": 27.619,
+   "end": 33.255
+  },
+  {
+   "scene": 1,
+   "say": "For payments, send an idempotency key. / A repeated request is charged once.",
+   "cap": "For payments, send an idempotency key. A repeated request is charged once.",
+   "hold": 1,
+   "start": 34.305,
+   "end": 39.485
+  },
+  {
+   "scene": 2,
+   "say": "What to retry. / Only what might pass next time: / a timeout, four twenty nine, / or a five oh two, three, or four.",
+   "cap": "What to retry: only what might pass next time. Timeout, 408, 429, 500, 502, 503, 504.",
+   "hold": 0,
+   "start": 43.485,
+   "end": 51.347
+  },
+  {
+   "scene": 2,
+   "say": "Four hundred, four oh four, or four twenty two / will fail the same way again. / Stop right away.",
+   "cap": "400, 401, 404, 422 fail the same way again. Stop right away.",
+   "hold": 0.5,
+   "start": 51.897,
+   "end": 58.384
+  },
+  {
+   "scene": 2,
+   "say": "Is repeating safe? / Get, put and delete are. / A post is not, / unless it carries an idempotency key.",
+   "cap": "Is repeating safe? GET, HEAD, PUT, DELETE, OPTIONS are. A POST is not, unless it carries an idempotency key.",
+   "hold": 0.5,
+   "start": 59.434,
+   "end": 66.528
+  },
+  {
+   "scene": 2,
+   "say": "A keyless post that timed out may already have charged the card. / Stop. / Only a four twenty nine means nothing was done.",
+   "cap": "A keyless POST that timed out may already have charged the card: stop. Only a 429 means nothing was done.",
+   "hold": 1,
+   "start": 67.578,
+   "end": 75.842
+  },
+  {
+   "scene": 2,
+   "say": "And if the server sends retry after, / wait that long.",
+   "cap": "And if the server sends Retry-After, wait that long.",
+   "hold": 0.5,
+   "start": 77.392,
+   "end": 80.958
+  },
+  {
+   "scene": 3,
+   "say": "Backoff with jitter. / Retry number r waits up to base times two to the r, / but never more than the cap.",
+   "cap": "Backoff with jitter. Retry r waits up to min(cap, base \u00d7 2^r).",
+   "hold": 0,
+   "start": 84.458,
+   "end": 91.598
+  },
+  {
+   "scene": 3,
+   "say": "With a base of a hundred milliseconds, and a cap of two seconds: / one hundred, two hundred, four hundred, eight hundred, sixteen hundred, / then two thousand.",
+   "cap": "Base 100 ms, cap 2 s: 100, 200, 400, 800, 1600, then 2000 ms.",
+   "hold": 0.5,
+   "start": 92.148,
+   "end": 102.559
+  },
+  {
+   "scene": 3,
+   "say": "Full jitter picks a random point below that ceiling. / Jitter one half on the second retry waits one hundred.",
+   "cap": "Full jitter picks a random point below that ceiling: floor(0.5 \u00d7 200) = 100 ms on the second retry.",
+   "hold": 1,
+   "start": 103.609,
+   "end": 110.542
+  },
+  {
+   "scene": 3,
+   "say": "Without jitter, / clients that failed together retry together, / in waves. / Jitter spreads them out.",
+   "cap": "Without jitter, clients that failed together retry together, in waves. Jitter spreads them out.",
+   "hold": 1,
+   "start": 112.092,
+   "end": 118.704
+  },
+  {
+   "scene": 4,
+   "say": "Retries multiply. / You call B, B calls C, / and each layer tries three times.",
+   "cap": "Retries multiply. You call B, B calls C, and each layer tries three times.",
+   "hold": 0.5,
+   "start": 122.704,
+   "end": 128.526
+  },
+  {
+   "scene": 4,
+   "say": "When C is down, / one user request becomes nine calls at C. / Add a third retrying layer, and it's twenty seven.",
+   "cap": "When C is down, one user request becomes 9 calls at C. Add a third retrying layer: 27.",
+   "hold": 1,
+   "start": 129.576,
+   "end": 137.354
+  },
+  {
+   "scene": 4,
+   "say": "So retry at one layer, / cap the attempts, / and set a deadline for the whole call.",
+   "cap": "So retry at one layer, cap the attempts, and set a deadline for the whole call.",
+   "hold": 0.5,
+   "start": 138.904,
+   "end": 144.347
+  },
+  {
+   "scene": 4,
+   "say": "A circuit breaker stops calling a dependency that keeps failing, / then tests it again later.",
+   "cap": "A circuit breaker stops calling a dependency that keeps failing, then tests it again later.",
+   "hold": 1,
+   "start": 145.397,
+   "end": 151.103
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Always set timeouts. / Many clients wait forever by default.",
+   "cap": "Recap. Always set timeouts. Many clients wait forever by default.",
+   "hold": 0,
+   "start": 155.103,
+   "end": 160.184
+  },
+  {
+   "scene": 5,
+   "say": "Retry transient failures only, / and only when repeating is safe, or keyed.",
+   "cap": "Retry transient failures only, and only when repeating is safe, or keyed.",
+   "hold": 0,
+   "start": 160.734,
+   "end": 165.736
+  },
+  {
+   "scene": 5,
+   "say": "Back off exponentially, capped, with full jitter, / and honour retry after.",
+   "cap": "Back off exponentially, capped, with full jitter, and honour Retry-After.",
+   "hold": 0,
+   "start": 166.286,
+   "end": 171.051
+  },
+  {
+   "scene": 5,
+   "say": "Retry in one layer. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Retry in one layer. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 171.601,
+   "end": 177.391
+  }
+ ]
+}

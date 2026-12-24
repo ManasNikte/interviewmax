@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson five. / Hashing.",
+  "cap": "Lesson 5: Hashing.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / complement lookup, / check before insert, / counting, / grouping by a key, / and the costs.",
+  "cap": "In this lesson: complement lookup, check before insert, counting, grouping by a key, and the costs.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Hashing. / The cue: have I seen this before? Duplicates, anagrams, counts.",
+  "cap": "Hashing. The cue: have I seen this before? Duplicates, anagrams, counts.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "A hash map answers that in constant time, on average.",
+  "cap": "A hash map answers that in constant time, on average.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Two sum, target nine. / At each number, look up nine minus it.",
+  "cap": "Two Sum, target 9. At each number, look up 9 \u2212 it.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "At seven, two is already in the map. / Found in one pass: O of n.",
+  "cap": "At 7, 2 is already in the map. Found in one pass: O(n).",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Check before insert. / The map stores each value with its index.",
+  "cap": "Check before insert. The map stores each value with its index.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Three, two, four, target six. / Insert three first, then look up three: / it finds itself. Wrong.",
+  "cap": "[3, 2, 4], target 6. Insert 3 first, then look up 6 \u2212 3 = 3: it finds itself. Wrong.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Look up first. / At three, the map is empty: store three. / At two, need four: no. Store it.",
+  "cap": "Look up first. At 3 the map is empty: store 3 \u2192 0. At 2, need 4: no. Store 2 \u2192 1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "At four, need two: index one. / Answer: one, two.",
+  "cap": "At 4, need 2: index 1. Answer: [1, 2].",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Only earlier numbers can be partners. / O of n time and space, not O of n squared.",
+  "cap": "Only earlier numbers can be partners. O(n) time and O(n) space, not the O(n\u00b2) double loop.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Counting. / How many times, in one pass.",
+  "cap": "Counting. How many times, in one pass.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "First unique letter in swiss. / Counts: s three, w one, i one.",
+  "cap": "The first unique letter in \"swiss\". Counts: s 3, w 1, i 1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Scan again for the first count of one: / w, at index one.",
+  "cap": "Scan again for the first count of 1: w, at index 1.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Anagrams have equal counts: listen, silent. / A majority's count passes n over two.",
+  "cap": "Anagrams have equal counts: listen, silent. A majority element's count passes n / 2.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Grouping. / One key for every item in a group.",
+  "cap": "Grouping. One key for every item in a group.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Eat, tea, ate, tan, nat, bat. / Key each word by its twenty six letter counts.",
+  "cap": "eat, tea, ate, tan, nat, bat. Key each word by its 26 letter counts.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Eat, tea and ate share a key. / Tan and nat share another. / Bat is alone.",
+  "cap": "Eat, tea and ate share a key. Tan and nat share another. Bat is alone.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Counts build in O of k. / Sorted letters work too, at k log k. / Letter sums collide: a d and b c both make five.",
+  "cap": "Counts build in O(k). Sorted letters work too, at O(k log k). Letter sums collide: ad and bc both make 5.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "The costs. / O of n extra space.",
+  "cap": "The costs. O(n) extra space.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "O of one is only the average. / If keys collide into one bucket, / it's a chain, and a lookup is O of n.",
+  "cap": "O(1) is only the average. If keys collide into one bucket, it's a chain: O(n) per lookup.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Keys must be hashable and unchanging. / In JavaScript, use Map: / on a plain object, a key like proto hits inherited properties.",
+  "cap": "Keys must be hashable and unchanging. In JavaScript use Map: on a plain {}, a key like __proto__ hits inherited properties.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Sorted input, and O of one space? / Use two pointers.",
+  "cap": "Sorted input and O(1) space? Use two pointers.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Store what you've seen. / Ask for target minus x, / before you insert x.",
+  "cap": "Recap. Store what you've seen. Ask for target \u2212 x before you insert x.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Count with a map, / and group under a canonical key.",
+  "cap": "Count with a map, and group under a canonical key.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "O of one on average, O of n space. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "O(1) on average, O(n) space. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

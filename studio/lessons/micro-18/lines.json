@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eighteen. / Distributed tracing.",
+  "cap": "Lesson 18: Distributed tracing.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / one trace across services, / spans as a tree, / the critical path, / and propagation and sampling.",
+  "cap": "In this lesson: one trace across services, spans as a tree, the critical path, and propagation and sampling.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Distributed tracing. / One click can touch ten services. / Where did the time go?",
+  "cap": "Distributed tracing. One click can touch ten services. Where did the time go?",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "The gateway stamps a trace I D. / Every service passes it along and records a span.",
+  "cap": "The gateway stamps a trace ID. Every service passes it along and records a span.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Jaeger lines the spans up on a timeline. / The slow one stands out.",
+  "cap": "Jaeger lines the spans up on a timeline. The slow one stands out.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Open Telemetry is the standard way / to instrument your services.",
+  "cap": "OpenTelemetry is the standard way to instrument your services.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Spans form a tree. / Each span has an I D, a parent I D, / a service, a start and an end.",
+  "cap": "Spans form a tree. Each span: [spanId, parentId, service, start, end].",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Span ay is the gateway, / zero to a hundred and twenty milliseconds. It is the root: no parent.",
+  "cap": "a: gateway, 0-120 ms. It is the root: parentId null.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Its children: / orders, five to sixty; / users, five to thirty; / payments, sixty two to one eighteen. / Orders calls the database.",
+  "cap": "Children of a: b orders 5-60, c users 5-30, e payments 62-118. b has a child: d db 10-55.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The longest chain, a, b, d, / gives a depth of three.",
+  "cap": "The longest chain a \u2192 b \u2192 d gives depth 3.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "A span whose parent is missing is an orphan. / Leave it out, and fix the propagation, / or the trace lies.",
+  "cap": "A span whose parent is missing is an orphan. Leave it out, and fix the propagation, or the trace lies.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The critical path. / From the root, keep stepping to the child that ends last.",
+  "cap": "The critical path. From the root, keep stepping to the child that ends last.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Payments ends at one eighteen, latest of all, / so the path is a, then e.",
+  "cap": "payments (e) ends at 118, latest of all, so the path is [a, e]: gateway \u2192 payments.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Users runs in parallel with orders, / and finishes long before it. / Make users faster, and nothing changes.",
+  "cap": "users (c) runs in parallel with orders (b), and finishes long before it. Make users faster, and nothing changes.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "But orders ran before payments started, / so it blocks too. / Full tools walk back through it. / Speed up orders or payments.",
+  "cap": "But orders ended before payments started, so it blocks too. Full tools walk back through it. Speed up orders or payments.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Propagation and sampling. / Open Telemetry is vendor neutral: / Jaeger, Tempo or Zipkin can store its spans. / The context travels in the trace parent header, on every hop.",
+  "cap": "Propagation and sampling. OpenTelemetry is vendor-neutral: Jaeger, Tempo or Zipkin can store its spans. Context travels in the W3C traceparent header, every hop.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Through a message queue too: / put it in the message headers. / Otherwise the email service starts a brand new trace.",
+  "cap": "Through a message queue too: put it in the message headers. Otherwise the email service starts a brand new trace.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Keeping every trace is costly, so you sample. / Head sampling decides at the start, / and drops most of the rare failures.",
+  "cap": "Keeping every trace is costly, so you sample. Head sampling decides at the start, and drops most of the rare failures.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Tail sampling decides after the trace ends, / so it keeps the slow ones and the failed ones.",
+  "cap": "Tail sampling decides after the trace ends, so it keeps the slow ones and the failed ones.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / A trace is a tree of spans / sharing one trace I D.",
+  "cap": "Recap. A trace is a tree of spans sharing one trace ID.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Follow the spans that blocked the response: / speed up the critical path, nothing else.",
+  "cap": "Follow the spans that blocked the response: speed up the critical path, nothing else.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Pass trace parent through every hop, queues included, / and tail sample to keep the failures.",
+  "cap": "Pass traceparent through every hop, queues included, and tail-sample to keep the failures.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

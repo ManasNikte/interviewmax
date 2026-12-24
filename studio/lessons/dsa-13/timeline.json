@@ -1,0 +1,250 @@
+{
+ "total": 194.467,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.27
+  },
+  {
+   "n": 1,
+   "start": 15.27,
+   "end": 41.13
+  },
+  {
+   "n": 2,
+   "start": 41.13,
+   "end": 72.315
+  },
+  {
+   "n": 3,
+   "start": 72.315,
+   "end": 99.773
+  },
+  {
+   "n": 4,
+   "start": 99.773,
+   "end": 128.804
+  },
+  {
+   "n": 5,
+   "start": 128.804,
+   "end": 165.224
+  },
+  {
+   "n": 6,
+   "start": 165.224,
+   "end": 194.467
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson thirteen. / Graph traversal.",
+   "cap": "Lesson 13: Graph traversal.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.047
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / islands, / grids, / marking on push, / shortest paths, / and many sources.",
+   "cap": "In this lesson: islands, grids as graphs, marking on push, shortest paths, and many sources at once.",
+   "hold": 0.5,
+   "start": 5.597,
+   "end": 13.07
+  },
+  {
+   "scene": 1,
+   "say": "Graph traversal. / The cue: grids, islands, connected pieces.",
+   "cap": "Graph traversal. The cue: grids, islands, connected pieces.",
+   "hold": 0,
+   "start": 16.57,
+   "end": 20.891
+  },
+  {
+   "scene": 1,
+   "say": "Scan the grid. / Each unvisited piece of land starts a new search.",
+   "cap": "Scan the grid. Each unvisited piece of land starts a new search.",
+   "hold": 0,
+   "start": 21.441,
+   "end": 25.915
+  },
+  {
+   "scene": 1,
+   "say": "The search floods the whole island / and marks it visited, so nothing is counted twice.",
+   "cap": "The search floods the whole island and marks it visited, so nothing is counted twice.",
+   "hold": 2.5,
+   "start": 26.465,
+   "end": 31.912
+  },
+  {
+   "scene": 1,
+   "say": "Three islands. / Every cell and edge once: O of V plus E.",
+   "cap": "3 islands. Every cell and edge once: O(V + E).",
+   "hold": 0,
+   "start": 34.962,
+   "end": 39.43
+  },
+  {
+   "scene": 2,
+   "say": "Grids are graphs you never build. / A cell's neighbours are up, down, left and right, inside the grid.",
+   "cap": "Grids are graphs you never build. A cell's neighbours are (r\u00b11, c) and (r, c\u00b11), inside the grid.",
+   "hold": 0.5,
+   "start": 42.43,
+   "end": 48.746
+  },
+  {
+   "scene": 2,
+   "say": "Flood fill is the code problem: / repaint every one connected to the middle, as a two.",
+   "cap": "Flood fill is the code problem: repaint every 1 connected to (1, 1) as a 2.",
+   "hold": 1,
+   "start": 49.796,
+   "end": 55.333
+  },
+  {
+   "scene": 2,
+   "say": "Only shared edges count. / The bottom right one touches at a corner, so it stays.",
+   "cap": "Only shared edges count. The bottom-right 1 touches only at a corner, so it stays 1.",
+   "hold": 0.5,
+   "start": 56.883,
+   "end": 62.079
+  },
+  {
+   "scene": 2,
+   "say": "One trap: / if the start already has the new colour, return it unchanged, / or the check never stops.",
+   "cap": "Trap: if the start already has the new colour, return the image unchanged, or the same-colour check never stops.",
+   "hold": 0.5,
+   "start": 63.129,
+   "end": 70.115
+  },
+  {
+   "scene": 3,
+   "say": "Mark when you push. / A reaches B and C, / and both reach D.",
+   "cap": "Mark when you push. A reaches B and C, and both reach D.",
+   "hold": 0,
+   "start": 73.615,
+   "end": 78.068
+  },
+  {
+   "scene": 3,
+   "say": "Mark only on pop, / and B and C both push D: / D is queued twice.",
+   "cap": "Mark only on pop, and B and C both push D: D is queued twice.",
+   "hold": 1,
+   "start": 78.618,
+   "end": 83.846
+  },
+  {
+   "scene": 3,
+   "say": "On a dense graph, those copies blow up time and memory.",
+   "cap": "On a dense graph, those copies blow up time and memory.",
+   "hold": 0,
+   "start": 85.396,
+   "end": 89.043
+  },
+  {
+   "scene": 3,
+   "say": "Mark on push, and C sees D is taken: one entry per node. / In flood fill, repainting on push is the mark.",
+   "cap": "Mark on push, and C sees D is taken: one entry per node. In flood fill, repainting on push is the mark.",
+   "hold": 1,
+   "start": 89.593,
+   "end": 97.073
+  },
+  {
+   "scene": 4,
+   "say": "Shortest paths. / With equal edge costs, / breadth first search reaches nodes in order of distance.",
+   "cap": "Shortest paths. With equal edge costs, BFS reaches nodes in order of distance.",
+   "hold": 0,
+   "start": 101.073,
+   "end": 107.617
+  },
+  {
+   "scene": 4,
+   "say": "So its first visit to the target is the fewest moves, / like a knight crossing a chessboard.",
+   "cap": "So its first visit to the target is the fewest moves, like a knight crossing a chessboard.",
+   "hold": 0.5,
+   "start": 108.167,
+   "end": 113.828
+  },
+  {
+   "scene": 4,
+   "say": "Depth first search finds a path, / but not the shortest.",
+   "cap": "DFS finds a path, but not the shortest.",
+   "hold": 1,
+   "start": 114.878,
+   "end": 118.433
+  },
+  {
+   "scene": 4,
+   "say": "Both cost O of V plus E with adjacency lists. / A matrix makes it O of V squared.",
+   "cap": "Both cost O(V + E) with adjacency lists: each node queued once, each list read once. A matrix makes it O(V\u00b2).",
+   "hold": 1,
+   "start": 119.983,
+   "end": 126.104
+  },
+  {
+   "scene": 5,
+   "say": "Many sources at once. / Rotting oranges: / rot spreads to fresh neighbours each minute.",
+   "cap": "Many sources at once. Rotting oranges: each minute, rot spreads to fresh neighbours.",
+   "hold": 0,
+   "start": 130.104,
+   "end": 135.912
+  },
+  {
+   "scene": 5,
+   "say": "Start with every rotten orange in the queue, at minute zero. / Each round is one minute.",
+   "cap": "Start with every rotten orange in the queue, at minute zero. Each round is one minute.",
+   "hold": 0.5,
+   "start": 136.462,
+   "end": 142.054
+  },
+  {
+   "scene": 5,
+   "say": "Mark oranges rotten as you enqueue them. / Minute one, / two, / three, / four.",
+   "cap": "Mark oranges rotten as you enqueue them. Minute 1, 2, 3, 4: done in 4.",
+   "hold": 0.5,
+   "start": 143.104,
+   "end": 149.484
+  },
+  {
+   "scene": 5,
+   "say": "A fresh orange walled off by empty cells never rots: / return minus one. / Cost: O of rows times columns.",
+   "cap": "A fresh orange walled off by empty cells never rots: return \u22121. Cost: O(rows \u00d7 cols).",
+   "hold": 0.5,
+   "start": 150.534,
+   "end": 158.448
+  },
+  {
+   "scene": 5,
+   "say": "Depth first search would follow one chain, / and get the minutes wrong.",
+   "cap": "DFS would follow one chain, and get the minutes wrong.",
+   "hold": 0,
+   "start": 159.498,
+   "end": 163.524
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Search with a visited set, marked on push: / every node and edge once, O of V plus E.",
+   "cap": "Recap. Search with a visited set, marked on push: every node and edge once, O(V + E).",
+   "hold": 0,
+   "start": 166.524,
+   "end": 173.614
+  },
+  {
+   "scene": 6,
+   "say": "Count islands by counting the starts. / A grid's edges are the four neighbours.",
+   "cap": "Count islands by counting the starts. A grid's edges are the 4 neighbours inside the bounds.",
+   "hold": 0,
+   "start": 174.164,
+   "end": 178.867
+  },
+  {
+   "scene": 6,
+   "say": "Breadth first search for shortest paths; / seed every source at once. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "BFS for equal-cost shortest paths; seed every source at once. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 179.417,
+   "end": 187.967
+  }
+ ]
+}

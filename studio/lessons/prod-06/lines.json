@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson six. / State management on the front end.",
+  "cap": "Lesson 6: State management on the front end.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / one source of truth, / a pure reducer, / derived, not stored, / and where state lives.",
+  "cap": "In this lesson: one source of truth, a pure reducer, derived, not stored, and where state lives.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Front end state. / The classic bug: / the same data in two places, disagreeing.",
+  "cap": "Front-end state. The classic bug: the same data in two places, disagreeing.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Keep one source of truth. / Derive the rest: / a cart total is computed, not stored.",
+  "cap": "Keep one source of truth. Derive the rest: a cart total is computed, not stored.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Keep cached server data / apart from U I state, like which tab is open.",
+  "cap": "Keep cached server data apart from UI state, like which tab is open.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Data flows one way: / an action updates the store, / and the view re renders.",
+  "cap": "Data flows one way: an action updates the store, and the view re-renders.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A pure reducer. / It takes the state and an action, / and returns the next state.",
+  "cap": "A pure reducer. It takes the state and an action, and returns the next state.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Start empty. / Add write tests, then ship: / ids one and two.",
+  "cap": "Start empty. add \"write tests\", then \"ship\": ids 1 and 2.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Toggle one: it's done. / Set the filter to active, / and visible is just two.",
+  "cap": "toggle 1: it's done. setFilter \"active\", and visible = [2].",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Trim the text. / Ignore an empty add, / a bad filter, or an unknown action.",
+  "cap": "Trim the text. Ignore an empty add, an unknown filter value, or an unknown action type.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "And return a new object. / Mutate the old one, and its reference doesn't change, / so the view misses the update, and undo breaks.",
+  "cap": "Return a new object. Mutate the old one and its reference doesn't change: the view misses the update, undo breaks.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Derived, not stored. / A cart keeps its items, / and a total, updated by hand in three places.",
+  "cap": "Derived, not stored. A cart keeps its items, and a total, updated by hand in three places.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Miss one place, / and the total says thirty five dollars, / while the items add up to forty seven.",
+  "cap": "Miss one place, and the total says $35, while the items add up to $47.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Store only the items. / Compute the total when you render, / and memoize it if it's expensive.",
+  "cap": "Store only the items. Compute the total when you render, and memoize it if it's expensive.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Same with props. / Copy a prop into state, / and one fact now has two owners.",
+  "cap": "Same with props. Copy a prop into state, and one fact now has two owners.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Where state lives. / Server data, like your list of projects, / belongs in a query cache, like TanStack Query, or S W R.",
+  "cap": "Where state lives. Server data, like your list of projects, belongs in a query cache: TanStack Query or SWR.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "It handles staleness, refetching, duplicate requests, / and invalidation after you save.",
+  "cap": "It handles staleness, refetching, duplicate requests, and invalidation after you save.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "U I state, like an open modal, stays local, / lifted only to the nearest parent that needs it.",
+  "cap": "UI state, like an open modal, stays local, lifted only to the nearest parent that needs it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Shareable state, like filters or the page, / goes in the U R L, / so reload, back, and links all work.",
+  "cap": "Shareable state, like filters or the page, goes in the URL, so reload, back and links all work.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / One owner per fact. / Derive the rest.",
+  "cap": "Recap. One owner per fact. Derive the rest.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Actions go through a pure reducer / that returns new objects.",
+  "cap": "Actions go through a pure reducer that returns new objects.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Server data in a query cache, / U I state local, / shareable state in the U R L.",
+  "cap": "Server data in a query cache, UI state local, shareable state in the URL.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson seven. / Reddis.",
+  "cap": "Lesson 7: Redis.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / structures in memory, / a sorted set leaderboard, / atomic commands, / and one thread, one queue.",
+  "cap": "In this lesson: structures in memory, a sorted-set leaderboard, atomic commands, one thread, one queue.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Reddis. / Data structures in memory, / so most commands take well under a millisecond.",
+  "cap": "Redis. Data structures in memory, so most commands take well under a millisecond.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Strings for counters, hashes for objects, / and sorted sets, ordered by score: a leaderboard.",
+  "cap": "Strings for counters, hashes for objects, and sorted sets, ordered by score: a leaderboard.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Give a key a time to live, / and it expires on its own.",
+  "cap": "Give a key a time to live, and it expires on its own.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "One thread runs commands one at a time, so each is atomic. / Snapshots or an append only log persist it.",
+  "cap": "One thread runs commands one at a time, so each is atomic. Snapshots or an append-only log persist it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "A leaderboard on a sorted set. / Ana scores a hundred and twenty, / raj three hundred, / lee a hundred and twenty.",
+  "cap": "A sorted-set leaderboard. ZADD ana 120, raj 300, li 120.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Range zero to minus one, highest first: / raj, lee, ana. / Equal scores sort by name, in reverse.",
+  "cap": "ZREVRANGE 0 -1, highest first: raj, li, ana. Equal scores sort by name, in reverse.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "So ana's rank is two, counting from zero. / Both ends of a range are inclusive, / and minus one means the last.",
+  "cap": "So ZREVRANK ana = 2, counting from 0. Both ends of a range are inclusive; -1 means the last.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Set ana to five hundred. / Zed add returns zero: she already existed. / Now the top two are ana and raj.",
+  "cap": "ZADD ana 500 returns 0: she already existed. Now ZREVRANGE 0 1 = ana, raj.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Zed incr by adds to a score, / and every update or rank costs log of n.",
+  "cap": "ZINCRBY adds to a score, and every update or rank lookup costs O(log n).",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Atomic commands. / Two servers read a counter of forty one, / add one, / and both write forty two.",
+  "cap": "Atomic commands. Two servers GET a counter of 41, add 1, and both SET 42.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "One update is lost. / I N C R reads and writes in one command: / forty three.",
+  "cap": "One update is lost. INCR reads and writes in one command: 43.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Set with N X, E X thirty: / write only if new, / expire in thirty seconds. / A simple lock, or a do once flag.",
+  "cap": "SET lock:job42 1 NX EX 30: write only if new, expire in 30 s. A simple lock, or a do-once flag.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A hash updates one field at a time.",
+  "cap": "HSET updates one field of a hash at a time, without rewriting the object.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "For a cache, set max memory, / and an eviction policy, like all keys L R U.",
+  "cap": "For a cache, set maxmemory and an eviction policy, like allkeys-lru.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "One thread, one queue. / Keys star walks every key, / and nothing else runs until it's done.",
+  "cap": "One thread, one queue. KEYS * walks every key, and nothing else runs until it's done.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Scan walks the same keys in small batches, / so other clients get their turn.",
+  "cap": "SCAN walks the same keys in small batches, so other clients get their turn.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Snapshots restart fast, but can lose minutes. / The append only log, synced every second, / loses about a second.",
+  "cap": "RDB snapshots restart fast, but can lose minutes. The append-only log, fsynced every second, loses about 1 s.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Replication is asynchronous, / so a failover can lose the last writes.",
+  "cap": "Replication is asynchronous, so a failover can lose the last writes.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Pick the structure: / counters, hashes, sorted sets.",
+  "cap": "Recap. Pick the structure: counters, hashes, sorted sets.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Use atomic commands, not get then set, / and give keys a time to live.",
+  "cap": "Use atomic commands, not GET then SET, and give keys a time to live.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Never block the one thread: / scan, not keys.",
+  "cap": "Never block the one thread: SCAN, not KEYS.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Choose persistence by the loss you can accept. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Choose persistence by the loss you can accept. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

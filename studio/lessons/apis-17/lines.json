@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson seventeen. / Rate limiting.",
+  "cap": "Lesson 17: Rate limiting and throttling.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / a budget per client, / the fixed window's edge, / the sliding log, / the token bucket, / and many servers.",
+  "cap": "In this lesson: a budget per client, the fixed window's edge, the sliding log, the token bucket, and many servers.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Rate limiting. / One client can flood a server / and ruin it for everyone.",
+  "cap": "Rate limiting. One client can flood a server and ruin it for everyone.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "So each client gets a budget, / say a hundred requests a minute, / like a turnstile.",
+  "cap": "So each client gets a budget, say 100 requests a minute, like a turnstile.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Go over, and you get four twenty nine, too many requests, / with a retry after header.",
+  "cap": "Go over, and you get 429 Too Many Requests, with a Retry-After header.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Good clients wait, / and back off a little more each time.",
+  "cap": "Good clients wait, and back off a little more each time.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The fixed window's edge. / Count requests per clock minute, then reset. / It's one cheap counter per client.",
+  "cap": "The fixed window's edge. Count requests per clock minute, then reset. It's one cheap counter per client.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "But a hundred requests at zero fifty nine, / and a hundred more at one o'clock, / is two hundred in two seconds.",
+  "cap": "But 100 requests at 0:59, and 100 more at 1:00, is 200 in 2 seconds.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A sliding window always looks at the last sixty seconds, / so it catches that.",
+  "cap": "A sliding window always looks at the last 60 seconds, so it catches that.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "The sliding log keeps each client's accepted timestamps. / Limit three per ten seconds: / zero, one, and two are allowed.",
+  "cap": "The sliding log keeps each client's accepted timestamps. Limit 3 per 10 s: t=0, 1 and 2 are allowed.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "At three, the window is full. / Reject, with retry after seven: / when the oldest, zero, leaves. / Rejections aren't recorded.",
+  "cap": "At t=3 the window is full: 429, Retry-After 7, when the oldest (0) leaves. Rejections aren't recorded.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "At ten, drop timestamps at or before ten minus ten. / Zero is gone, so ten is allowed.",
+  "cap": "At t=10, drop timestamps \u2264 10 \u2212 10. 0 is gone, so t=10 is allowed.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "It's exact, / but costs one timestamp per request, / and each client has its own log.",
+  "cap": "It's exact, but costs one timestamp per request, and each client has its own log.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "The token bucket, / the most common choice. / It holds up to ten tokens, / and gains one every second.",
+  "cap": "The token bucket, the most common choice. It holds up to 10 tokens (capacity), and gains 1 every second (rate).",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Each request spends one. / A burst of ten goes straight through, / then one per second.",
+  "cap": "Each request spends one. A burst of 10 goes straight through, then 1 per second.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Capacity is the burst. / Refill rate is the average.",
+  "cap": "Capacity is the burst. Refill rate is the average.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Many servers. / Twenty instances, / each allowing a hundred a minute in memory, / let one client make two thousand.",
+  "cap": "Many servers. 20 instances, each allowing 100/min in memory, let one client make 2,000.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "So share counters in a store like Redis, / updated by an atomic script. / And decide: if it's down, / fail open, or closed?",
+  "cap": "So share counters in a store like Redis, updated by an atomic script. If it's down: fail open, or closed?",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Key limits by A P I key, user, or I P, / tighter on expensive search, / and send rate limit headers.",
+  "cap": "Key limits by API key, user or IP, tighter on expensive search, and send RateLimit-* headers.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Clients back off with random jitter, / so they don't all retry at once.",
+  "cap": "Clients back off with random jitter, so they don't all retry at once.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Fixed windows allow double bursts at the edge. / Sliding logs are exact: / retry after is oldest plus window minus now.",
+  "cap": "Recap. Fixed windows allow double bursts at the edge. Sliding logs are exact: Retry-After = oldest + window \u2212 now.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Token buckets allow bursts at an average rate. / Share counters, answer four twenty nine, / and back off with jitter.",
+  "cap": "Token buckets allow bursts at an average rate. Share counters, answer 429, and back off with jitter.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

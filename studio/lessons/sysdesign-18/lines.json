@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eighteen. / Latency versus throughput.",
+  "cap": "Lesson 18: Latency vs throughput.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the two numbers, / percentiles by rank, / Little's law and load, / and how fan-out finds the tail.",
+  "cap": "In this lesson: the two numbers, percentiles by rank, Little's law and load, and how fan-out finds the tail.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Latency versus throughput. / Latency is the time for one request.",
+  "cap": "Latency versus throughput. Latency is the time for one request.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Throughput is how many requests per second.",
+  "cap": "Throughput is how many requests per second.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Look at percentiles, not averages. / P fifty is typical. / P ninety nine is your slowest one percent.",
+  "cap": "Look at percentiles, not averages. p50 is typical. p99 is your slowest 1%.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Batching raises throughput, / but each request waits longer.",
+  "cap": "Batching raises throughput, but each request waits longer.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Percentiles, by nearest rank. / Ten requests: / ten, twenty, thirty, and so on up to ninety milliseconds, / and one that takes a thousand.",
+  "cap": "Percentiles, by nearest rank. Ten requests: 10, 20, 30 \u2026 up to 90 ms, and one that takes 1000 ms.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Sort them. / The p-th percentile is the value at rank p times n over a hundred, / rounded up.",
+  "cap": "Sort them. The p-th percentile is the value at rank p \u00d7 n / 100, rounded up.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "P fifty is rank five: fifty milliseconds. / P ninety is rank nine: ninety. / P ninety nine rounds up to rank ten: a thousand.",
+  "cap": "p50 is rank 5: 50 ms. p90 is rank 9: 90 ms. p99 rounds up to rank 10: 1000 ms.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "The mean is a hundred forty five. / No real request took that long, / and it hides the slow one.",
+  "cap": "The mean is 145 ms. No real request took that long, and it hides the slow one.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "So report p fifty, p ninety five, p ninety nine, / and the max.",
+  "cap": "So report p50, p95, p99, and the max.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Little's law. / Requests in flight equal the arrival rate, / times the time each one spends inside.",
+  "cap": "Little's law: in-flight requests L = arrival rate \u03bb \u00d7 time inside W.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Two thousand requests a second, / at fifty milliseconds each: / a hundred in flight, on average.",
+  "cap": "2,000 requests a second \u00d7 0.05 s each = 100 in flight, on average.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "That is how many threads, or connections, you need to hold them.",
+  "cap": "That is how many threads, or connections, you need to hold them.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Now load it up. / Past about seventy or eighty percent utilisation, / requests start to queue, / and latency climbs steeply.",
+  "cap": "Now load it up. Past about 70\u201380% utilisation, requests start to queue, and latency climbs steeply.",
+  "hold": 1.5
+ },
+ {
+  "scene": 4,
+  "say": "Fan-out. / One page calls a hundred backends in parallel, / and waits for the slowest.",
+  "cap": "Fan-out. One page calls a hundred backends in parallel, and waits for the slowest.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Each backend is slow just one percent of the time.",
+  "cap": "Each backend is slow just 1% of the time.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "The chance all hundred are fast: / point nine nine to the power of a hundred, / about thirty seven percent.",
+  "cap": "The chance all hundred are fast: 0.99\u00b9\u2070\u2070 \u2248 37%.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "So about sixty three percent of pages are slow. / Fan-out turns a rare tail into the common case.",
+  "cap": "So about 63% of pages are slow. Fan-out turns a rare tail into the common case.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Fixes: tight timeouts, / hedged requests to a second replica, / and fewer calls per page. / Each costs extra load, or complexity.",
+  "cap": "Fixes: tight timeouts, hedged requests to a second replica, fewer calls per page. Each costs extra load or complexity.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Latency is one request's time. / Throughput is requests per second.",
+  "cap": "Recap. Latency is one request's time. Throughput is requests per second.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Read the tail: / p ninety nine by nearest rank, not the mean.",
+  "cap": "Read the tail: p99 by nearest rank, not the mean.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "In flight equals rate times latency, / and queues explode near full utilisation.",
+  "cap": "In flight equals rate times latency, and queues explode near full utilisation.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Fan-out makes the tail common. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Fan-out makes the tail common. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

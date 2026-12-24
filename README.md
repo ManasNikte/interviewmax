@@ -1,23 +1,24 @@
 <p align="center"><img src="assets/favicon.svg" width="72" height="72" alt=""></p>
 
-# Learning Auto Pilot
+# InterviewMax
 
 <sub>Built by <a href="https://www.linkedin.com/in/manasnikte">Manas Nikte</a> · the learning sibling of
 <a href="https://github.com/ManasNikte/job-autopilot">Job Autopilot</a> ·
 <a href="https://github.com/ManasNikte">GitHub</a> · <a href="https://www.linkedin.com/in/manasnikte">LinkedIn</a></sub>
 
-**A personal course platform for seven subjects of software engineering:** DSA, SQL, APIs, system design,
-microservices, production engineering and AI engineering. 140 concepts, each taught as a short **narrated 3D film scene**, followed by
-**exercises**, a hands-on **assignment** and a **LeetCode-style coding problem** with hidden tests, all on a
-**weekly plan** that tells you whether you're on track.
+**Interview prep for seven subjects of software engineering:** DSA, SQL, APIs, system design, microservices,
+production engineering and AI engineering. 140 lessons, each with its **own 2.5 to 3 minute narrated 3D video**,
+followed by **exercises**, a hands-on **assignment** and a **LeetCode-style coding problem** with hidden tests, all on
+a **weekly plan** that tells you whether you're on track. Several people can learn on one browser, each with their own
+progress (local profiles), or sign in with an account when cloud sync is set up.
 
-> 🌐 **Open it: [manasnikte.github.io/learning-auto-pilot](https://manasnikte.github.io/learning-auto-pilot/)**. No sign-up:
-> it works without an account and keeps progress in your browser; sign in to sync progress across devices.
+> 🌐 **Open it: [manasnikte.github.io/interviewmax](https://manasnikte.github.io/interviewmax/)**. Pick or create a
+> profile on the "Who's learning?" screen; your progress stays in your browser.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
 > 📄 **[Project report](docs/REPORT.md)** · 🗺️ **[Flowcharts](docs/FLOWCHARTS.md)** · 🧩 **[Content spec](docs/CONTENT_SPEC.md)** ·
-> 🤖 **[CLAUDE.md](CLAUDE.md): how Claude Code builds new courses with this pipeline** · 🎬 **[Studio](studio/README.md)**
+> 🤖 **[CLAUDE.md](CLAUDE.md): how Claude Code builds new courses with this pipeline** · 🎬 **[Studio (v2 films)](studio/README.md)**
 >
 > Screenshots show demo progress.
 
@@ -27,12 +28,12 @@ microservices, production engineering and AI engineering. 140 concepts, each tau
 
 | | |
 | --- | --- |
-| 🎬 **7 films, 140 scenes** | Narrated 3D explainers (three.js + Kokoro voice) at 1080p, 60 fps, captions burned in, each course in its own visual style (blueprint, isometric, keynote, hologram) with motion-graphics titles and pixel effects at the moments that matter. A lesson opens at its scene; scrub anywhere in the film. |
+| 🎬 **A video per lesson** | Each lesson's own narrated 3D video (three.js + Kokoro voice, 1080p, captions burned in): an intro, 3 to 5 beats that teach everything the lesson's practice tests, and a recap. Each course has its own visual style (blueprint, isometric, keynote, hologram). Chapters for every beat, a clickable transcript, resume where you stopped, and Play all per course. Videos are rolling out lesson by lesson; the rest say "Video coming soon". |
 | ✅ **560 exercises** | Four questions per lesson, an explanation for every answer, and spaced review after 3, 7 and 21 days. |
 | 📝 **140 assignments** | Trace it by hand, design it with numbers, write the runbook. Deliverables, a self-check rubric, and your work saved with the lesson. |
 | 💻 **140 coding problems** | JavaScript or Python for 120, SQL (SQLite) for 20. **Run** checks the samples, **Submit** runs the hidden tests. You get LeetCode's verdicts: Accepted, Wrong Answer, Runtime Error, Compile Error, Time Limit Exceeded. |
 | 📅 **A weekly plan** | Choose a pace (5–20 lessons a week) and study days. You get this week's goal, overdue lessons, a Monday check-in, and a calendar file for your study sessions. |
-| ☁️ **Optional account** | Sign in (Supabase) to keep your profile, courses and progress in the cloud and pick up on any device; two devices merge instead of overwriting. |
+| 👥 **Profiles or accounts** | Out of the box: local profiles on this browser (a name and an optional 4-digit PIN), each with its own progress. With a free Supabase project: email and password (or a magic link) accounts, each learner's progress in their own rows, synced across devices. |
 
 | Course | Lessons |
 | --- | --- |
@@ -54,30 +55,33 @@ lesson, problem, course or page, and **?** lists every shortcut.
 | --- | --- |
 | ![This week](docs/screenshots/dashboard.png) | ![This week, dark](docs/screenshots/dashboard-dark.png) |
 
-- **This week**: the next lesson with its film still and its four steps, the week day by day (planned and done,
+- **This week**: the next lesson with its video still and its four steps, the week day by day (planned and done,
   rest days, today marked), course progress, reviews due, a 16-week study record with your streak, and a banner when
   lessons from earlier weeks are still open.
 - **Courses**: each course page lays its lessons out as a path in four parts, current lesson marked, each lesson's
-  steps shown. **Full film** plays the whole course film with a chapter list and resumes where you stopped.
+  steps shown. **Play all** plays the course's finished lesson videos as a playlist, going on to the next one
+  (a setting).
+- **Who's learning?**: pick your profile (or add one) when the site opens; switch from the sidebar or Settings.
 
-| Course | Full film |
+| Course | Play all |
 | --- | --- |
-| ![Course](docs/screenshots/course.png) | ![Full film](docs/screenshots/film.png) |
+| ![Course](docs/screenshots/course.png) | ![Play all](docs/screenshots/play-all.png) |
+
+![Who's learning?](docs/screenshots/profiles.png)
 
 ## A lesson
 
 Every lesson has four steps, like a Coursera module: **watch, exercises, assignment, code**, with a sticky stepper
 that ticks each one off and a short confirmation when the lesson is complete.
 
-| Film | Exercises |
+| Video | Exercises |
 | --- | --- |
-| ![Film](docs/screenshots/lesson-film.png) | ![Exercises](docs/screenshots/exercises.png) |
+| ![Video](docs/screenshots/lesson-video.png) | ![Exercises](docs/screenshots/exercises.png) |
 
-- **Watch**: the lesson opens at its scene of the course film. You can scrub, skip and jump anywhere in the whole film
-  (Space or K play, ← → 5 s, J L 10 s, F full screen). The scrubber marks every lesson as a chapter and this lesson's
-  scene as a range. "Pause at the end of each lesson" (on by default, in the player and in Settings) stops once when
-  the scene ends; play continues into the next scene. A lesson counts as watched after 80% of its scene has actually
-  played.
+- **Watch**: the lesson's own video. Seek anywhere (Space or K play, ← → 5 s, J L 10 s, F full screen); the scrubber
+  marks each beat as a chapter, the chapter buttons and the transcript lines jump to their moment, and the video
+  resumes where you stopped. It counts as watched once 80% of it has actually played (over one or more sittings).
+  Lessons whose video is not finished yet say "Video coming soon" and show the key points; the other steps work.
 - **Exercises**: one question at a time, with right or wrong feedback and the reason, then a results summary.
 - **Assignment**: the brief and checklists on one side, your work (autosaved, with a word count) on the other.
 
@@ -101,49 +105,82 @@ time limit.
 - **Monday check-in**: what went well, what was hard, and how confident you feel (1 to 5).
 - **Spaced review**: finished lessons come back for a quiz after 3, 7 and 21 days.
 - **Calendar**: one click downloads an `.ics` file with repeating study sessions until the plan ends.
-- **Backup**: download and restore your progress from Settings.
+- **Backup**: download and restore your progress from Settings (per profile).
 
 ## Run it locally
 
 ```bash
-git clone https://github.com/ManasNikte/learning-auto-pilot.git
-cd learning-auto-pilot
+git clone https://github.com/ManasNikte/interviewmax.git
+cd interviewmax
 python3 tools/serve.py          # open http://127.0.0.1:8080
 ```
 
 No build step and no dependencies. `tools/serve.py` is a tiny static server that supports video seeking (range
-requests). The full-quality 1080p60 masters are attached to the
-[latest release](https://github.com/ManasNikte/learning-auto-pilot/releases/latest); the site uses 1080p60 web copies in `videos/`.
+requests).
 
-### Cloud sync (optional)
-1. Create a free project at [supabase.com](https://supabase.com), open **SQL editor**, paste [`docs/supabase.sql`](docs/supabase.sql) and run it
-   (tables for profiles, enrolments, per-lesson progress and the app state, each with row-level security).
-2. In **Authentication → URL configuration**, add your site URL (and `http://127.0.0.1:8080` for local use) as a redirect URL.
-3. Put the project URL and the public **anon** key in [`assets/js/config.js`](assets/js/config.js). The anon key is meant to be
-   public; the security rules keep each learner's rows private. Leave the values empty to run fully offline.
+### Lesson videos
+One file per lesson, `<lesson-id>.mp4` (about 10 to 15 MB each). They are **not in git**: the live site streams them
+from the GitHub release [`lessons-v3`](https://github.com/ManasNikte/interviewmax/releases/tag/lessons-v3)
+(`VIDEO_BASE` in [`assets/js/config.js`](assets/js/config.js)). On `localhost` / `127.0.0.1` the app plays local copies
+from `videos/lessons/` and falls back to the release for any it doesn't have.
+
+```bash
+python3 tools/build_catalog.py ../studio     # catalog.json (durations, chapters, transcripts), posters, videos/lessons/
+gh release upload lessons-v3 videos/lessons/*.mp4 --clobber   # then publish the new videos
+```
+
+The catalog lists a video only when its file is finished, so build the catalog, upload the new files to the release,
+then commit `content/` (catalog and posters). A lesson whose video isn't uploaded yet would show "This video didn't
+load", so upload before you push.
+
+### Who's learning: local profiles or accounts
+**Without any setup** (`SUPABASE_URL` empty in `assets/js/config.js`), the site opens on **Who's learning?**: each
+person makes a profile (a name, optionally a 4-digit PIN) and gets their own progress, saved only in that browser.
+A PIN only stops someone opening a profile by accident; it is not security (anyone with the browser can read its
+storage). Progress from before profiles (the old `lap.v1` record) becomes the first profile automatically.
+
+**Accounts (optional, free).** With a Supabase project the site opens on a sign-in screen instead (email and
+password, or a magic link), and each account's progress is stored in its own rows and synced across devices:
+1. Create a free project at [supabase.com](https://supabase.com). Open **SQL editor**, paste
+   [`docs/supabase.sql`](docs/supabase.sql) and **Run** it (tables for profiles, enrolments, per-lesson progress and the
+   app state, each with row-level security so a user can only read and write their own rows).
+2. **Authentication → Sign In / Providers → Email**: keep Email enabled. "Confirm email" on means new users click a
+   link before their first sign-in (recommended).
+3. **Authentication → URL configuration**: set **Site URL** to `https://manasnikte.github.io/interviewmax/` and add
+   it to **Redirect URLs**, plus `http://127.0.0.1:8080/` and `http://localhost:8080/` for local use. Magic links and
+   confirmation links only go to these addresses.
+4. **Project settings → API**: copy the **Project URL** and the **anon public** key into `SUPABASE_URL` and
+   `SUPABASE_ANON_KEY` in [`assets/js/config.js`](assets/js/config.js), commit and push.
+
+The anon key is public by design: row-level security is what protects the data. **Never put the `service_role`
+key in this repo or in the site**: it bypasses row-level security. Local profiles are not used when accounts are on;
+on a learner's first sign-in the app offers to add progress from before accounts (`lap.v1`) to their account, and
+signing out removes that account's synced progress from the browser.
 
 ## Quality checks
 
 ```bash
 node tools/validate.mjs         # schema + every JavaScript solution against every test
 python3 tools/validate.py       # every Python solution + every SQL solution (SQLite)
-npm i puppeteer-core && node tools/e2e.mjs   # real Chrome: every page renders, every solution Accepted, no starter passes
+npm i puppeteer-core && node tools/e2e.mjs   # real Chrome: profiles kept apart, every page renders, lesson videos load and seek, every solution Accepted, no starter passes
+node tools/e2e-accounts.mjs                  # accounts mode against a fake Supabase: sign up/in/out, accounts never see each other's progress
+npm run e2e                                  # both of the above
 node tools/screenshots.mjs                   # regenerate docs/screenshots (demo progress, light, dark and phone)
 ```
 
 ## Make your own course
 
-[`CLAUDE.md`](CLAUDE.md) is written for Claude Code. It explains how to plan 20 concepts, make the narrated 3D film,
-generate lessons and tested problems, and register the course. It also lists the checks a course must pass before
-it's done. Open this repo in Claude Code and ask, for example, *"Build a Kafka course for Learning Auto Pilot"*.
+[`CLAUDE.md`](CLAUDE.md) is written for Claude Code. It explains how to plan 20 lessons, make each lesson's narrated
+3D video, generate lessons and tested problems, and register the course. It also lists the checks a course must pass before
+it's done. Open this repo in Claude Code and ask, for example, *"Build a Kafka course for InterviewMax"*.
 
 ## Project layout
 
 ```
-index.html, assets/        the app (ES modules, no build): views, store, runners, styles
-content/                   catalog.json (lesson ↔ film scene), lessons/*.json, problems/*.json, posters/
-videos/                    1080p60 web films, one per course
-studio/                    the film pipeline: three.js scenes, Kokoro narration, Whisper check, renderer
+index.html, assets/        the app (ES modules, no build): views, store, session (profiles/accounts), player, runners, styles
+content/                   catalog.json (each lesson's video, chapters, transcript), lessons/*.json, problems/*.json, posters/
+videos/lessons/            local copies of the lesson videos (not in git; the site streams them from the release)
+studio/                    snapshot of the v2 course-film pipeline (the live studio is ../studio, next to this repo)
 tools/                     validators, e2e test, catalog builder, content build scripts, local server
 docs/                      report, flowcharts, content spec, screenshots
 ```

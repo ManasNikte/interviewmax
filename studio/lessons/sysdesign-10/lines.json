@@ -1,0 +1,128 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson ten. / Consistent hashing.",
+  "cap": "Lesson 10: Consistent hashing.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the ring lookup in code, / what moves when a node joins or dies, / and virtual nodes and weights.",
+  "cap": "In this lesson: the ring lookup in code, what moves when a node joins or dies, and virtual nodes and weights.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Consistent hashing. / With hash mod n, adding one server moves almost every key.",
+  "cap": "Consistent hashing. With hash mod N, adding one server moves almost every key.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Instead, put servers and keys on a ring. / Each key belongs to the next server clockwise.",
+  "cap": "Instead, put servers and keys on a ring. Each key belongs to the next server clockwise.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Add a server, / and only the keys just behind it move: / about one in n.",
+  "cap": "Add a server, and only the keys just behind it move: about 1/N.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Use virtual nodes, / many points per server, / so the load stays even.",
+  "cap": "Use virtual nodes, many points per server, so the load stays even.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The ring, in code. / Each virtual node is a hash of the name, a hash sign, and a number, / like cache A hash zero.",
+  "cap": "The ring, in code. Each virtual node sits at fnv1a(name + \"#\" + i), like \"cache-a#0\".",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Keep them in one list, / sorted by position, / then by name for ties.",
+  "cap": "Keep them in one list, sorted by position, then by name for ties.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "To find a key's owner, / hash the key, / and binary search for the first position at or after it.",
+  "cap": "To find a key's owner, hash the key, and binary search for the first position \u2265 it.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Ran off the end? / Wrap around to the first one. / An empty ring returns null. / Lookup is log V.",
+  "cap": "Ran off the end? Wrap around to the first one. An empty ring returns null. Lookup is O(log V).",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "What moves. / Ten cache nodes, / and one dies.",
+  "cap": "What moves. 10 cache nodes, and one dies.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Only its keys move: / about ten percent. / Every other key keeps its owner.",
+  "cap": "Only its keys move: about 10%. Every other key keeps its owner.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "With hash mod n, / going from ten to nine would move about nine keys in ten.",
+  "cap": "With hash mod N, going from 10 to 9 would move about 9 keys in 10.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "And because a node's virtual points are scattered, / its keys spread over many survivors, / not onto one neighbour.",
+  "cap": "And because a node's virtual points are scattered, its keys spread over many survivors, not onto one neighbour.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Virtual nodes. / With one point per server, / the arcs are random, / and one server can own far more than its share.",
+  "cap": "Virtual nodes. With one point per server, the arcs are random, and one server can own far more than its share.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "With a hundred to two hundred points each, / the arcs average out.",
+  "cap": "With 100\u2013200 points each, the arcs average out.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "A server with twice the memory / gets twice the virtual nodes, / and about twice the keys.",
+  "cap": "A server with twice the memory gets twice the virtual nodes, and about twice the keys.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Dynamo, Cassandra and memcached clients all work this way, / and copy each key to the next few nodes clockwise.",
+  "cap": "Dynamo, Cassandra and memcached clients all work this way, and copy each key to the next few nodes clockwise.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Hash keys and nodes onto one ring; / a key belongs to the next node clockwise.",
+  "cap": "Recap. Hash keys and nodes onto one ring; a key belongs to the next node clockwise.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Find it with a binary search, and wrap at the end. / A join or a failure moves about one in n.",
+  "cap": "Find it with a binary search, and wrap at the end. A join or a failure moves about 1/N.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Virtual nodes even the load, / and weights are just more of them. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Virtual nodes even the load; weights are more of them. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

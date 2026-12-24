@@ -1,0 +1,205 @@
+{
+ "total": 190.856,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.834
+  },
+  {
+   "n": 1,
+   "start": 15.834,
+   "end": 41.387
+  },
+  {
+   "n": 2,
+   "start": 41.387,
+   "end": 83.513
+  },
+  {
+   "n": 3,
+   "start": 83.513,
+   "end": 124.874
+  },
+  {
+   "n": 4,
+   "start": 124.874,
+   "end": 160.548
+  },
+  {
+   "n": 5,
+   "start": 160.548,
+   "end": 190.856
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson ten. / Authentication.",
+   "cap": "Lesson 10: Authentication.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.775
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / keys, cookies and tokens, / where credentials go, / Basic and Bearer, / and keys and certificates.",
+   "cap": "In this lesson: keys, cookies and tokens, where credentials go, Basic and Bearer, and keys and certificates.",
+   "hold": 0.5,
+   "start": 5.325,
+   "end": 13.634
+  },
+  {
+   "scene": 1,
+   "say": "Authentication. / Who is calling?",
+   "cap": "Authentication. Who is calling?",
+   "hold": 0.5,
+   "start": 17.134,
+   "end": 19.602
+  },
+  {
+   "scene": 1,
+   "say": "An A P I key is a simple shared secret, / good for server to server.",
+   "cap": "An API key is a simple shared secret, good for server to server.",
+   "hold": 0.5,
+   "start": 20.652,
+   "end": 25.337
+  },
+  {
+   "scene": 1,
+   "say": "Sessions keep a cookie in the browser. / A J W T is a signed token / the server can check without a database lookup.",
+   "cap": "Sessions keep a cookie in the browser. A JWT is a signed token the server can check without a database lookup.",
+   "hold": 1,
+   "start": 26.387,
+   "end": 34.395
+  },
+  {
+   "scene": 1,
+   "say": "Send it as a bearer token, / and keep tokens short lived.",
+   "cap": "Send it as a Bearer token, and keep tokens short-lived.",
+   "hold": 0,
+   "start": 35.945,
+   "end": 39.687
+  },
+  {
+   "scene": 2,
+   "say": "Where do credentials go? / In one header: / authorization, / then a scheme, / then the credentials.",
+   "cap": "Where do credentials go? One header: Authorization: <scheme> <credentials>.",
+   "hold": 0.5,
+   "start": 42.687,
+   "end": 49.87
+  },
+  {
+   "scene": 2,
+   "say": "Never in the U R L. / A key in the query string lands in server logs, / proxy logs, / browser history, / and the referer header of the next page.",
+   "cap": "Never in the URL. ?api_key=abc123 lands in server logs, proxy logs, browser history, and the Referer of the next page.",
+   "hold": 1,
+   "start": 50.92,
+   "end": 60.893
+  },
+  {
+   "scene": 2,
+   "say": "No credentials, or bad ones? / Four oh one, / with a www authenticate header, / naming the scheme to use.",
+   "cap": "No credentials, or bad ones? 401, with a WWW-Authenticate header naming the scheme to use.",
+   "hold": 1,
+   "start": 62.443,
+   "end": 70.935
+  },
+  {
+   "scene": 2,
+   "say": "Four oh one asks: who are you? / Four oh three says: I know you, but no. / Authentication comes first, / then authorisation.",
+   "cap": "401 asks: who are you? 403 says: I know you, but no. Authentication comes first, then authorisation.",
+   "hold": 0.5,
+   "start": 72.485,
+   "end": 81.313
+  },
+  {
+   "scene": 3,
+   "say": "Basic and Bearer. / Basic sends user, colon, password, / in base sixty four.",
+   "cap": "Basic and Bearer. Basic sends user:password in base64.",
+   "hold": 0.5,
+   "start": 84.813,
+   "end": 90.766
+  },
+  {
+   "scene": 3,
+   "say": "Base sixty four is an encoding, not encryption. / Anyone who sees it can decode it. / So use it only over T L S, / and prefer tokens.",
+   "cap": "Base64 is an encoding, not encryption: YWxpY2U6czNjcmV0 \u2192 alice:s3cret. Use it only over TLS, and prefer tokens.",
+   "hold": 1,
+   "start": 91.816,
+   "end": 101.623
+  },
+  {
+   "scene": 3,
+   "say": "To parse it, / split at the first space, / ignore the scheme's case, / check the base sixty four, / then split at the first colon, / because passwords may contain colons.",
+   "cap": "To parse it: split at the first space, ignore the scheme's case, check the base64, then split at the first colon (passwords may contain colons).",
+   "hold": 1,
+   "start": 103.173,
+   "end": 114.011
+  },
+  {
+   "scene": 3,
+   "say": "Bearer means whoever holds the token can use it. / Keep it short-lived, / and get new ones with a refresh token.",
+   "cap": "Bearer means whoever holds the token can use it. Keep it short-lived, and get new ones with a refresh token.",
+   "hold": 0.5,
+   "start": 115.561,
+   "end": 122.674
+  },
+  {
+   "scene": 4,
+   "say": "Keys and certificates. / An A P I key identifies an application, / not a person.",
+   "cap": "Keys and certificates. An API key identifies an application, not a person.",
+   "hold": 0.5,
+   "start": 126.174,
+   "end": 132.234
+  },
+  {
+   "scene": 4,
+   "say": "Store only its hash, / like a password. / Show the full key once, / and keep a short prefix to recognise it.",
+   "cap": "Store only its hash, like a password. Show the full key once, and keep a short prefix to recognise it.",
+   "hold": 1,
+   "start": 133.284,
+   "end": 140.576
+  },
+  {
+   "scene": 4,
+   "say": "Scope each key, and rotate it: / issue a new key, / let both work for a while, / then revoke the old one.",
+   "cap": "Scope each key, and rotate it: issue a new key, let both work for a while, then revoke the old one.",
+   "hold": 1,
+   "start": 142.126,
+   "end": 149.193
+  },
+  {
+   "scene": 4,
+   "say": "Between your own services, use mutual T L S: / both sides prove who they are, / with certificates.",
+   "cap": "Between your own services, use mutual TLS: both sides prove who they are, with certificates.",
+   "hold": 1,
+   "start": 150.743,
+   "end": 157.848
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Credentials go in the authorization header, / never in the U R L.",
+   "cap": "Recap. Credentials go in the Authorization header, never in the URL.",
+   "hold": 0,
+   "start": 161.848,
+   "end": 167.383
+  },
+  {
+   "scene": 5,
+   "say": "Basic is only base sixty four, / so T L S only. / And keep bearer tokens short-lived.",
+   "cap": "Basic is only base64, so TLS only. And keep Bearer tokens short-lived.",
+   "hold": 0,
+   "start": 167.933,
+   "end": 174.222
+  },
+  {
+   "scene": 5,
+   "say": "Hash keys at rest, and rotate them. / Missing or bad credentials: four oh one. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Hash keys at rest, and rotate them. Missing or bad credentials: 401. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 174.772,
+   "end": 184.356
+  }
+ ]
+}

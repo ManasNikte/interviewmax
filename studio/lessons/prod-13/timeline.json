@@ -1,0 +1,226 @@
+{
+ "total": 192.31,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.367
+  },
+  {
+   "n": 1,
+   "start": 16.367,
+   "end": 39.829
+  },
+  {
+   "n": 2,
+   "start": 39.829,
+   "end": 75.86
+  },
+  {
+   "n": 3,
+   "start": 75.86,
+   "end": 105.518
+  },
+  {
+   "n": 4,
+   "start": 105.518,
+   "end": 139.877
+  },
+  {
+   "n": 5,
+   "start": 139.877,
+   "end": 162.372
+  },
+  {
+   "n": 6,
+   "start": 162.372,
+   "end": 192.31
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson thirteen. / The testing pyramid.",
+   "cap": "Lesson 13: The testing pyramid.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.201
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the three levels, / what each one catches, / sorting a test, / the ice cream cone, / and contract tests.",
+   "cap": "In this lesson: the three levels, what each one catches, sorting a test, the ice-cream cone, and contract tests.",
+   "hold": 0,
+   "start": 5.752,
+   "end": 14.667
+  },
+  {
+   "scene": 1,
+   "say": "The testing pyramid. / Many unit tests: / one function, in milliseconds.",
+   "cap": "The testing pyramid. Many unit tests: one function, in milliseconds.",
+   "hold": 0,
+   "start": 17.667,
+   "end": 22.722
+  },
+  {
+   "scene": 1,
+   "say": "Fewer integration tests: / your code with a real database.",
+   "cap": "Fewer integration tests: your code with a real database.",
+   "hold": 0,
+   "start": 23.272,
+   "end": 27.434
+  },
+  {
+   "scene": 1,
+   "say": "A few end to end tests: / a real browser, through the whole app.",
+   "cap": "A few end-to-end tests: a real browser, through the whole app.",
+   "hold": 0.5,
+   "start": 27.984,
+   "end": 32.07
+  },
+  {
+   "scene": 1,
+   "say": "Lower is faster and cheaper. / Higher gives more confidence, but is slower.",
+   "cap": "Lower is faster and cheaper. Higher gives more confidence, but is slower.",
+   "hold": 0.5,
+   "start": 33.12,
+   "end": 37.629
+  },
+  {
+   "scene": 2,
+   "say": "A unit test checks one module, in memory. / When it fails, it points at the broken function.",
+   "cap": "A unit test checks one module, in memory. When it fails, it points at the broken function.",
+   "hold": 1,
+   "start": 41.129,
+   "end": 46.854
+  },
+  {
+   "scene": 2,
+   "say": "An integration test runs your code against a real database, / started in a container.",
+   "cap": "An integration test runs your code against a real database, started in a container.",
+   "hold": 0.5,
+   "start": 48.404,
+   "end": 54.496
+  },
+  {
+   "scene": 2,
+   "say": "It catches a query that uses a column the real schema doesn't have. / A mock would just return what you told it.",
+   "cap": "It catches a query that uses a column the real schema doesn't have. A mock would just return what you told it.",
+   "hold": 1,
+   "start": 55.546,
+   "end": 62.836
+  },
+  {
+   "scene": 2,
+   "say": "An end to end test drives the whole system, / through the browser or the public A P I. / Keep those for critical journeys, like checkout.",
+   "cap": "An end-to-end test drives the whole system, through a browser or the public API. Keep it for key journeys, like checkout.",
+   "hold": 1,
+   "start": 64.386,
+   "end": 73.16
+  },
+  {
+   "scene": 3,
+   "say": "To sort a test, look at what it really touches. / A browser, or a deployed system? / End to end, even if it also hits the database.",
+   "cap": "Sort a test by what it really touches. A browser, or a deployed system? End-to-end, even if it also hits the database.",
+   "hold": 1,
+   "start": 77.16,
+   "end": 86.042
+  },
+  {
+   "scene": 3,
+   "say": "Otherwise, a database, network, file system or queue: / integration. / Anything else, mocks included: unit.",
+   "cap": "Otherwise, a database, network, filesystem or queue: integration. Anything else, mocks included: unit.",
+   "hold": 1,
+   "start": 87.592,
+   "end": 95.32
+  },
+  {
+   "scene": 3,
+   "say": "Here: three unit, one integration, one end to end. / More unit than the rest: a pyramid.",
+   "cap": "Here: 3 unit, 1 integration, 1 end-to-end. Unit \u2265 integration \u2265 end-to-end, and more unit than e2e: a pyramid.",
+   "hold": 1,
+   "start": 96.87,
+   "end": 102.818
+  },
+  {
+   "scene": 4,
+   "say": "Forty browser tests, ten unit tests, / and a fifty minute build that fails at random. / That's an ice cream cone.",
+   "cap": "40 browser tests, 10 unit tests, and a 50-minute build that fails at random. That's an ice-cream cone.",
+   "hold": 1,
+   "start": 106.818,
+   "end": 114.325
+  },
+  {
+   "scene": 4,
+   "say": "First move: push logic checks down into unit and integration tests, / and keep a few end to end journeys.",
+   "cap": "First move: push logic checks down into unit and integration tests, and keep a few end-to-end journeys.",
+   "hold": 1,
+   "start": 115.875,
+   "end": 123.102
+  },
+  {
+   "scene": 4,
+   "say": "Shapes are a guide, not a law. / When most bugs live in wiring, / some teams favor integration tests: a trophy.",
+   "cap": "Shapes are a guide, not a law. When most bugs live in wiring, some teams favor integration tests: a trophy.",
+   "hold": 1,
+   "start": 124.652,
+   "end": 132.359
+  },
+  {
+   "scene": 4,
+   "say": "Aim for the whole suite, on every pull request, in minutes.",
+   "cap": "Aim for the whole suite, on every pull request, in minutes.",
+   "hold": 0.5,
+   "start": 133.909,
+   "end": 137.677
+  },
+  {
+   "scene": 5,
+   "say": "Contract tests. / Two teams own two services. / The consumer records what it relies on.",
+   "cap": "Contract tests. Two teams own two services. The consumer records what it relies on.",
+   "hold": 0.5,
+   "start": 141.177,
+   "end": 147.386
+  },
+  {
+   "scene": 5,
+   "say": "The provider checks that contract in its own pipeline, / without running both together.",
+   "cap": "The provider checks that contract in its own pipeline, without running both together.",
+   "hold": 1,
+   "start": 148.436,
+   "end": 153.485
+  },
+  {
+   "scene": 5,
+   "say": "Rename a field the consumer reads, / and the provider's build fails first.",
+   "cap": "Rename a field the consumer reads, and the provider's build fails first.",
+   "hold": 1,
+   "start": 155.035,
+   "end": 159.672
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Unit tests are fast and precise. / Integration tests catch real query bugs. / End to end covers key journeys.",
+   "cap": "Recap. Unit tests are fast and precise. Integration tests catch real query bugs. End-to-end covers key journeys.",
+   "hold": 0,
+   "start": 163.672,
+   "end": 172.333
+  },
+  {
+   "scene": 6,
+   "say": "Sort by what a test touches: browser first, then real dependencies.",
+   "cap": "Sort by what a test touches: browser first, then real dependencies.",
+   "hold": 0,
+   "start": 172.883,
+   "end": 177.644
+  },
+  {
+   "scene": 6,
+   "say": "Avoid the cone, and check contracts between teams. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Avoid the cone, and check contracts between teams. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.194,
+   "end": 185.81
+  }
+ ]
+}

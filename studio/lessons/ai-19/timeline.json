@@ -1,0 +1,205 @@
+{
+ "total": 193.317,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.043
+  },
+  {
+   "n": 1,
+   "start": 16.043,
+   "end": 51.498
+  },
+  {
+   "n": 2,
+   "start": 51.498,
+   "end": 102.343
+  },
+  {
+   "n": 3,
+   "start": 102.343,
+   "end": 128.117
+  },
+  {
+   "n": 4,
+   "start": 128.117,
+   "end": 165.515
+  },
+  {
+   "n": 5,
+   "start": 165.515,
+   "end": 193.317
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson nineteen. / Cost and latency.",
+   "cap": "Lesson 19: Cost and latency.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.189
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / where the money goes, / the cost formula and caching, / latency, / and cost per solved task.",
+   "cap": "In this lesson: where the money goes, the cost formula and caching, latency, and cost per solved task.",
+   "hold": 0.6,
+   "start": 5.739,
+   "end": 13.743
+  },
+  {
+   "scene": 1,
+   "say": "Cost and latency. / You pay per token, in and out, / and output tokens usually cost more.",
+   "cap": "Cost and latency. You pay per token, in and out, and output tokens usually cost more.",
+   "hold": 0,
+   "start": 17.343,
+   "end": 23.697
+  },
+  {
+   "scene": 1,
+   "say": "Two thousand tokens in, / five hundred out, / a million requests a day: / two and a half billion tokens.",
+   "cap": "2,000 tokens in, 500 out, 1 million requests a day: 2.5 billion tokens.",
+   "hold": 1,
+   "start": 24.247,
+   "end": 31.401
+  },
+  {
+   "scene": 1,
+   "say": "Stream the reply, so users see it start right away. / Cache a long prompt prefix that repeats.",
+   "cap": "Stream the reply, so users see it start right away. Cache a long prompt prefix that repeats.",
+   "hold": 1.5,
+   "start": 32.951,
+   "end": 39.279
+  },
+  {
+   "scene": 1,
+   "say": "Send easy tasks to smaller models, / batch work that can wait, / and quantize models you host yourself.",
+   "cap": "Send easy tasks to smaller models, batch work that can wait, and quantize models you host yourself.",
+   "hold": 1.5,
+   "start": 41.329,
+   "end": 48.298
+  },
+  {
+   "scene": 2,
+   "say": "The cost formula. / Input tokens times the input price, / plus output tokens times the output price.",
+   "cap": "The cost formula. Input tokens times the input price, plus output tokens times the output price.",
+   "hold": 0.5,
+   "start": 52.798,
+   "end": 59.914
+  },
+  {
+   "scene": 2,
+   "say": "With made up prices, / three dollars per million in, / fifteen out, / ten thousand in and five hundred out / cost three point seven five cents.",
+   "cap": "Made-up prices: $3 per million in, $15 per million out. 10,000 in + 500 out = $0.0375.",
+   "hold": 0.7,
+   "start": 60.964,
+   "end": 70.803
+  },
+  {
+   "scene": 2,
+   "say": "Now eight thousand input tokens hit the cache, / at thirty cents per million. / Only two thousand pay full price: / one point five nine cents.",
+   "cap": "Now 8,000 input tokens hit the cache, at $0.30 per million. Only 2,000 pay full price: $0.0159.",
+   "hold": 0.7,
+   "start": 72.053,
+   "end": 81.217
+  },
+  {
+   "scene": 2,
+   "say": "Caching saved two point one six cents. / A fifty percent batch discount / halves both.",
+   "cap": "Caching saved $0.0216. A 50% batch discount halves both the cost and the saving.",
+   "hold": 0.7,
+   "start": 82.467,
+   "end": 88.245
+  },
+  {
+   "scene": 2,
+   "say": "The cache needs an identical prefix. / Six thousand fixed tokens first, / the two hundred token question last. / Question first, and nothing is reused.",
+   "cap": "The cache needs an identical prefix: 6,000 fixed tokens first, the 200-token question last. Question first: no reuse.",
+   "hold": 0.7,
+   "start": 89.495,
+   "end": 99.943
+  },
+  {
+   "scene": 3,
+   "say": "Latency is time to first token, / queueing plus prefill, / then decoding, / one output token after another.",
+   "cap": "Latency is time to first token, queueing plus prefill, then decoding, one output token after another.",
+   "hold": 0.7,
+   "start": 103.643,
+   "end": 111.216
+  },
+  {
+   "scene": 3,
+   "say": "Streaming shows words as soon as they exist. / It feels faster, / but the total time is the same.",
+   "cap": "Streaming shows words as soon as they exist. It feels faster, but the total time is the same.",
+   "hold": 0.7,
+   "start": 112.466,
+   "end": 118.942
+  },
+  {
+   "scene": 3,
+   "say": "If answers take forever to start, / stream them, / and shrink the prompt to shorten prefill.",
+   "cap": "If answers take forever to start, stream them, and shrink the prompt to shorten prefill.",
+   "hold": 0.7,
+   "start": 120.192,
+   "end": 125.718
+  },
+  {
+   "scene": 4,
+   "say": "Cheaper per solved task. / Route easy requests to a small model, / hard ones to a large one, / and check both with evals.",
+   "cap": "Cheaper per solved task. Route easy requests to a small model, hard ones to a large one; check both with evals.",
+   "hold": 0.7,
+   "start": 129.417,
+   "end": 137.691
+  },
+  {
+   "scene": 4,
+   "say": "A nightly job over a million documents can wait: / a discounted batch, and a small model.",
+   "cap": "A nightly job over a million documents can wait: a discounted batch, and a small model.",
+   "hold": 0.7,
+   "start": 138.941,
+   "end": 144.692
+  },
+  {
+   "scene": 4,
+   "say": "Self hosting? / Quantize to eight or four bits: / less memory, often faster, / some quality lost.",
+   "cap": "Self hosting? Quantize to eight or four bits: less memory, often faster, some quality lost.",
+   "hold": 0.7,
+   "start": 145.942,
+   "end": 153.08
+  },
+  {
+   "scene": 4,
+   "say": "And count cost per solved task, not per call. / A cheap model that fails, / and needs retries or a person's fix, / can cost more.",
+   "cap": "Count cost per solved task, not per call: a cheap model that fails and needs retries or a person can cost more.",
+   "hold": 0.7,
+   "start": 154.33,
+   "end": 163.115
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Cost is tokens times price, / with cheaper cached and batch tokens.",
+   "cap": "Recap. Cost is tokens times price, with cheaper cached and batch tokens.",
+   "hold": 0,
+   "start": 166.815,
+   "end": 172.301
+  },
+  {
+   "scene": 5,
+   "say": "Static prompt first, so the cache hits. / Stream, so answers start sooner.",
+   "cap": "Static prompt first, so the cache hits. Stream, so answers start sooner.",
+   "hold": 0,
+   "start": 172.851,
+   "end": 177.58
+  },
+  {
+   "scene": 5,
+   "say": "Route, batch, and quantize, / and judge by cost per solved task. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Route, batch, quantize, and judge by cost per solved task. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.13,
+   "end": 186.817
+  }
+ ]
+}

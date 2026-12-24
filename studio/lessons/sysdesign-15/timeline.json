@@ -1,0 +1,253 @@
+{
+ "total": 194.63,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.525
+  },
+  {
+   "n": 1,
+   "start": 15.525,
+   "end": 41.008
+  },
+  {
+   "n": 2,
+   "start": 41.008,
+   "end": 86.279
+  },
+  {
+   "n": 3,
+   "start": 86.279,
+   "end": 121.968
+  },
+  {
+   "n": 4,
+   "start": 121.968,
+   "end": 162.025
+  },
+  {
+   "n": 5,
+   "start": 162.025,
+   "end": 194.63
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson fifteen. / Rate limiting.",
+   "cap": "Lesson 15: Rate limiting.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.841
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the token bucket, / burst and refill, / windows and their edges, / and limits across servers.",
+   "cap": "In this lesson: the token bucket, burst and refill, windows and their edges, and limits across servers.",
+   "hold": 0.5,
+   "start": 5.392,
+   "end": 13.325
+  },
+  {
+   "scene": 1,
+   "say": "Rate limiting. / One client is flooding your A P I.",
+   "cap": "Rate limiting. One client is flooding your API.",
+   "hold": 0,
+   "start": 16.825,
+   "end": 20.282
+  },
+  {
+   "scene": 1,
+   "say": "Token bucket: / tokens drip in at a steady rate. / Each request spends one.",
+   "cap": "Token bucket: tokens drip in at a steady rate. Each request spends one.",
+   "hold": 1,
+   "start": 20.832,
+   "end": 25.983
+  },
+  {
+   "scene": 1,
+   "say": "Bucket empty? / The request is rejected, / with error four twenty nine.",
+   "cap": "Bucket empty? The request is rejected, with error 429.",
+   "hold": 1.5,
+   "start": 27.533,
+   "end": 32.403
+  },
+  {
+   "scene": 1,
+   "say": "Across many servers, / the counters must live in shared state, like Reddis.",
+   "cap": "Across many servers, the counters must live in shared state, like Redis.",
+   "hold": 0,
+   "start": 34.453,
+   "end": 39.308
+  },
+  {
+   "scene": 2,
+   "say": "Burst and refill: / capacity is the burst; / refill is the steady rate.",
+   "cap": "Burst and refill: capacity is the burst; refill is the steady rate.",
+   "hold": 0,
+   "start": 42.308,
+   "end": 47.408
+  },
+  {
+   "scene": 2,
+   "say": "Capacity two, / refill one a second. / A new client starts full.",
+   "cap": "Capacity 2, refill 1 a second. A new client starts full.",
+   "hold": 0,
+   "start": 47.958,
+   "end": 52.676
+  },
+  {
+   "scene": 2,
+   "say": "Three requests at time zero: / two pass, / the third gets four twenty nine.",
+   "cap": "Three requests at t = 0: two pass, the third gets 429.",
+   "hold": 0.5,
+   "start": 53.226,
+   "end": 58.331
+  },
+  {
+   "scene": 2,
+   "say": "At nine nine nine milliseconds, / point nine nine nine of a token. / Not enough.",
+   "cap": "At 999 ms: 0.999 of a token. Not enough.",
+   "hold": 0.5,
+   "start": 59.381,
+   "end": 65.019
+  },
+  {
+   "scene": 2,
+   "say": "At one thousand, / a whole token. / It passes.",
+   "cap": "At 1000 ms, a whole token. It passes.",
+   "hold": 0.5,
+   "start": 66.069,
+   "end": 69.907
+  },
+  {
+   "scene": 2,
+   "say": "No timer: / on each request, add elapsed time times rate, / cap at capacity, / and spend one if you can.",
+   "cap": "No timer: on each request, add elapsed time times rate, cap at capacity, and spend one if you can.",
+   "hold": 0,
+   "start": 70.957,
+   "end": 78.557
+  },
+  {
+   "scene": 2,
+   "say": "So a bucket of ten, idle for a minute, / allows ten at once, / never sixty.",
+   "cap": "So a bucket of 10, idle for a minute, allows 10 at once, never 60.",
+   "hold": 0,
+   "start": 79.107,
+   "end": 84.579
+  },
+  {
+   "scene": 3,
+   "say": "Fixed windows. / Count requests per minute, / and reset the count when the minute turns.",
+   "cap": "Fixed windows. Count requests per minute, and reset the count when the minute turns.",
+   "hold": 0,
+   "start": 87.579,
+   "end": 92.954
+  },
+  {
+   "scene": 3,
+   "say": "The limit is one hundred. / A client sends a hundred at zero fifty nine, / and a hundred more at one oh oh.",
+   "cap": "The limit is 100. A client sends 100 at 0:59, and 100 more at 1:00.",
+   "hold": 0.5,
+   "start": 93.504,
+   "end": 100.654
+  },
+  {
+   "scene": 3,
+   "say": "Each window says fine. / But that is two hundred requests in two seconds.",
+   "cap": "Each window says fine. But that is 200 requests in 2 seconds.",
+   "hold": 0.5,
+   "start": 101.704,
+   "end": 106.084
+  },
+  {
+   "scene": 3,
+   "say": "A sliding window counts the last sixty seconds from now, / so the second hundred is rejected.",
+   "cap": "A sliding window counts the last 60 seconds from now, so the second 100 is rejected.",
+   "hold": 0.5,
+   "start": 107.134,
+   "end": 113.029
+  },
+  {
+   "scene": 3,
+   "say": "A leaky bucket goes further: / it lets requests out at one steady rate, / and smooths every burst.",
+   "cap": "A leaky bucket goes further: it lets requests out at one steady rate, and smooths every burst.",
+   "hold": 0,
+   "start": 114.079,
+   "end": 120.268
+  },
+  {
+   "scene": 4,
+   "say": "Reject with four twenty nine and retry after. / A five hundred invites retries, and more overload.",
+   "cap": "Reject with 429 and Retry-After. A 500 invites retries, and more overload.",
+   "hold": 0,
+   "start": 123.268,
+   "end": 129.972
+  },
+  {
+   "scene": 4,
+   "say": "Key it by A P I key, user, or I P, / and check it early, at the gateway.",
+   "cap": "Key it by API key, user or IP, and check it early, at the gateway.",
+   "hold": 0,
+   "start": 130.522,
+   "end": 135.18
+  },
+  {
+   "scene": 4,
+   "say": "Twenty gateways share one limit of a thousand a second. / Alone, they would allow twenty thousand.",
+   "cap": "20 gateways share one limit of 1,000 a second. Alone, they would allow 20,000.",
+   "hold": 0,
+   "start": 135.73,
+   "end": 141.394
+  },
+  {
+   "scene": 4,
+   "say": "So keep one counter per key and window in Reddis, / updated atomically: / increment and expire, or a Lua script.",
+   "cap": "So keep one counter per key and window in Redis, updated atomically: INCR + EXPIRE, or a Lua script.",
+   "hold": 0.5,
+   "start": 141.944,
+   "end": 150.02
+  },
+  {
+   "scene": 4,
+   "say": "Or give each node fifty a second: / simpler, less precise. / And decide in advance: if Reddis is down, fail open, or closed.",
+   "cap": "Or give each node 50 a second: simpler, less precise. And decide: if Redis is down, fail open or closed?",
+   "hold": 0.5,
+   "start": 151.07,
+   "end": 159.825
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Capacity sets the burst, / refill sets the rate, / and idle time buys only one burst.",
+   "cap": "Recap. Capacity sets the burst, refill sets the rate, and idle time buys only one burst.",
+   "hold": 0,
+   "start": 163.325,
+   "end": 170.469
+  },
+  {
+   "scene": 5,
+   "say": "Fixed windows allow double at the edges. / Sliding windows and buckets do not.",
+   "cap": "Fixed windows allow double at the edges. Sliding windows and buckets do not.",
+   "hold": 0,
+   "start": 171.019,
+   "end": 176.125
+  },
+  {
+   "scene": 5,
+   "say": "Answer four twenty nine with retry after, / and count atomically across nodes.",
+   "cap": "Answer 429 with Retry-After, and count atomically across nodes.",
+   "hold": 0,
+   "start": 176.675,
+   "end": 181.782
+  },
+  {
+   "scene": 5,
+   "say": "Limit early, at the edge. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Limit early, at the edge. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 182.332,
+   "end": 188.13
+  }
+ ]
+}

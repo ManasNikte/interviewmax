@@ -1,0 +1,146 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eleven. / Authorisation and oh auth.",
+  "cap": "Lesson 11: Authorisation and OAuth 2.0.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / scopes, / P K C E, / client credentials, / four oh one or four oh three, / and object checks.",
+  "cap": "In this lesson: scopes, PKCE, Client Credentials, 401 or 403, and object-level checks.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Authorisation and oh auth. / Knowing who you are / is not the same as what you may do.",
+  "cap": "Authorisation and OAuth 2.0. Knowing who you are is not the same as what you may do.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Roles and scopes decide that: / read orders, yes. / Delete users, no.",
+  "cap": "Roles and scopes decide that: read orders, yes. Delete users, no.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "With oh auth, you sign in at the provider, / and the app gets a token with only the scopes you approved.",
+  "cap": "With OAuth, you sign in at the provider, and the app gets a token with only the scopes you approved.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "The app acts for you / without ever seeing your password.",
+  "cap": "The app acts for you without ever seeing your password.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Authorization code with P K C E: / the flow for web and phone apps, / which can't keep a secret.",
+  "cap": "Authorization Code + PKCE: the flow for web and phone apps, which can't keep a secret.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The app keeps a random code verifier, / and sends only its hash, the challenge. / After you approve, / a short lived code comes back.",
+  "cap": "The app keeps a random code_verifier and sends only its hash, the code_challenge. You approve; a short-lived code comes back.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "A stolen code is useless: / trading it for a token needs the verifier.",
+  "cap": "A stolen code is useless: trading it for a token needs the code_verifier.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The real app gets an access token, / and with open I D connect, an I D token too. / Implicit and password grants are deprecated.",
+  "cap": "The real app gets an access token, and with OpenID Connect an ID token too. Implicit and Password grants are deprecated.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Client credentials: / a service gets a token for itself, / with no user.",
+  "cap": "Client Credentials: a service gets a token for itself, with no user.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "A nightly billing job sends its client I D and secret, / gets a token for invoices read, / and calls the A P I.",
+  "cap": "A nightly billing job sends its client_id and client_secret, gets a token for invoices:read, and calls the API.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "No browser, no consent. / When the token expires, / it asks again.",
+  "cap": "No browser, no consent. When the token expires, it asks again.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Four oh one, or four oh three? / No valid token: / four oh one, invalid token.",
+  "cap": "401 or 403? No valid token: 401 invalid_token.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A valid token missing a scope: / four oh three, insufficient scope, / listing what's missing.",
+  "cap": "A valid token missing a scope: 403 insufficient_scope, listing what's missing.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Scopes nest. / Repo covers repo colon read, / but rep does not cover repo. / Match the name, / or the name plus a colon.",
+  "cap": "Scopes nest: repo covers repo:read, but rep does not cover repo. Match the name, or the name + \":\".",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Least privilege: / keep read separate from write.",
+  "cap": "Least privilege: keep read separate from write.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Object level checks. / Anna's token has orders read. / She asks for order ninety nine, / which belongs to Ben.",
+  "cap": "Object-level checks. Ana's token has orders:read. She asks for GET /orders/99, which belongs to Ben.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "The scope check passes, / so without another check, / Anna reads Ben's order.",
+  "cap": "The scope check passes, so without another check, Ana reads Ben's order.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "That's broken object level authorization, / number one on the oh wasp A P I top ten.",
+  "cap": "That's Broken Object Level Authorization (BOLA): #1 on the OWASP API Security Top 10.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Check ownership on every object: / return four oh three, / or four oh four to hide it.",
+  "cap": "Check ownership on every object: return 403, or 404 to hide that it exists.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Scopes limit each token. / Users' apps use code with P K C E, / services use client credentials.",
+  "cap": "Recap. Scopes limit each token. Users' apps use Code + PKCE; services use Client Credentials.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "No valid token is four oh one, / a missing scope is four oh three, / and always check ownership.",
+  "cap": "No valid token: 401. A missing scope: 403. And always check ownership.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

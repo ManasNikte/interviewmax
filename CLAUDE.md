@@ -1,23 +1,34 @@
-# CLAUDE.md: how to build learning content for Learning Auto Pilot
+# CLAUDE.md: how to build learning content for InterviewMax
 
-You are working in **Learning Auto Pilot**, a single-user course platform (static site, no build step, no server code)
-built by Manas Nikte. A course here is a **narrated 3D film** cut into lessons, plus, for every lesson, **exercises**,
-an **assignment** and a **tested coding problem**, scheduled into a **weekly plan**. This file tells you how to add or
-change a course so it meets the same bar as the five that ship (DSA, SQL, APIs, system design, microservices).
+You are working in **InterviewMax** (formerly Learning Auto Pilot; repo `ManasNikte/interviewmax`, site
+https://manasnikte.github.io/interviewmax/), a course platform (static site, no build step, no server code) built by
+Manas Nikte. A course is 20 lessons; every lesson has **its own narrated 3D video** (2.5 to 3 minutes), **exercises**,
+an **assignment** and a **tested coding problem**, scheduled into a **weekly plan**. Learners are **local profiles**
+on one browser, or **accounts** when Supabase is configured. This file tells you how to add or change a course so it
+meets the same bar as the seven that ship (DSA, SQL, APIs, system design, microservices, production, AI engineering).
 
-Read these first, in order: `docs/CONTENT_SPEC.md` (the JSON schema), `docs/FLOWCHARTS.md` (how the pieces connect),
-`studio/README.md` (the film pipeline), then one finished course end to end, e.g. `studio/films/dsa/` and
-`content/lessons/dsa.json` + `content/problems/dsa.json`.
+Read these first, in order: `docs/CONTENT_SPEC.md` (the JSON schemas, including `content/catalog.json`),
+`docs/FLOWCHARTS.md` (how the pieces connect), `../studio/BRIEF_v3.md` (how a lesson video is made; summarised
+below), then one finished lesson end to end: `../studio/lessons/sql-04/` (`lines.py`, `scenes.js`) with
+`content/lessons/sql.json` + `content/problems/sql.json` (lesson `sql-04`).
+
+The studio lives **next to this repo** in `../studio` (shared with other agents rendering videos: don't edit its
+`common/` or `kits/`). `studio/` inside this repo is a snapshot of the older one-film-per-course pipeline.
 
 ## The definition of done (check all of it before you say a course is finished)
 
 1. `npm run validate` prints `0 errors` (schema + every reference solution, JS and Python, + SQL against SQLite).
 2. `npm run e2e` prints `all end-to-end checks passed` (every page renders; every solution is Accepted and every starter
    is not, inside real Chrome using the same Web Worker, Pyodide and sql.js runners learners use).
-3. The film: every narration line re-transcribed by Whisper (`studio/common/check.py`), real garbles reworded; stills
-   of every scene inspected (`studio/common/stills.sh`): nothing cut off by the frame, no label over another label or
-   the caption band, the animation visible when the narration describes it.
-4. You looked at the course in a browser (`npm run serve`, open http://127.0.0.1:8080) at desktop and phone width.
+3. Each lesson video: every narration line re-transcribed by Whisper (`common/check.py`), real garbles reworded; stills
+   of every beat inspected (`common/stills.sh`): nothing cut off by the frame, no label over another label, a panel,
+   the key tag or the caption band, the animation visible when the narration describes it; length 150–195 s.
+4. `python3 tools/build_catalog.py ../studio` run after the videos render; the new files uploaded to the GitHub
+   release `lessons-v3` (`gh release upload lessons-v3 videos/lessons/*.mp4 --clobber`) before the catalog is pushed.
+5. You looked at the course in a browser (`npm run serve`, open http://127.0.0.1:8080) at desktop and phone width:
+   a lesson with its video (plays, seeks, chapters), a lesson without one ("Video coming soon").
+
+`npm run e2e` needs puppeteer-core: `export PUPPETEER_CORE="$(cd ../studio/node_modules/puppeteer-core && pwd -P)"`.
 
 Never report a step as done that you did not run. If a check fails, say which and why.
 
@@ -25,42 +36,48 @@ Never report a step as done that you did not run. If a check fails, say which an
 
 Pick a course id (lowercase, no spaces, e.g. `kafka`). Then:
 
-### 1. Plan 20 concepts
-Twenty is the unit: lesson N is scene N of the film (scene 0 = intro, scene 21 = recap). Order them so each builds on
-the last. For each: the cue (when you'd reach for it), the mechanism, one concrete example with numbers, the trade-off.
+### 1. Plan 20 lessons
+Twenty is the unit (`<id>-01` … `<id>-20`). Order them so each builds on the last. For each: the cue (when you'd reach
+for it), the mechanism, one concrete example with numbers, the trade-off. Write the content (step 3) before the
+videos: a lesson's video must teach everything its practice tests.
 
-### 2. Make the film (`studio/`)
-- Copy `studio/films/dsa/` to `studio/films/<id>/` and replace `lines.py` and `scenes.js`.
-- `lines.py`: 3–4 short lines per scene. `say` is what Kokoro speaks (`/` = a short pause; spell numbers and symbols
-  as words: "O of n", "sequel" for SQL); `cap` is the burned-in caption (digits and symbols). `hold` adds seconds
-  after a line when an animation needs time.
-- `scenes.js`: one `SC[n] = { group, update(u, lt) }` per scene, using `studio/common/lib.js` (cells, servers,
-  databases, packets, arrows, glass boxes, labels, `camKeys`, `keyTag`). **Every frame must be a pure function of
-  time** (no state carried between frames): chunks render in parallel and must match the narration exactly. Key
-  every animation to `lt(i)`, the start of narration line i, so it moves when the voice says it.
-- Visual rules: one idea per shot; show the mechanism moving (packets flow, rows drop, pointers step), never a slide of
-  text; numbers live on objects as labels; the scene's key fact (complexity, trade-off) goes in `keyTag(...)`
-  (top-right); keep 3D labels out of the bottom ~170 px (captions) and the top-right corner (progress chip, key tag).
-- **Look** (one visual style per course, after the Lemo-Opuscar style library): `films/<id>/look.js` exports
-  `{ look, accent, title }`. Looks: `blueprint` (white outlines on blue drafting paper), `iso` (light paper, long-lens
-  near-orthographic camera, matte pastels, dark ink labels), `keynote` (dark stage, glossy, soft shadows, bloom), `holo`
-  (cyan wireframe, additive glow, scanlines). `common/lib.js` adapts every material, light and label to the look, so
-  scenes need nothing per look. Pick the look that suits the subject; don't give two neighbouring courses the same one
-  without a reason. Text on a light cell needs the `ink` label class.
-- **Shots** (after Video ShotCraft's grammar) are automatic in `run()`: an opening wordmark lockup (scene 0, first ~4.7 s),
-  a kinetic concept title (top-left, first ~7.5 s of each scene), a chapter card that slides across the last/first 0.5 s
-  of each scene, a light sweep and sparkle on the key tag, an end-card lockup. Keep important motion out of those windows.
-- **Pixel effects** (after PixelFX: seeded, low-res, pure function of time; `common/fx.js`): call
-  `fx(kind, at, u, t0, opts)` in `update()` at moments that carry meaning: `spark` impact, `boom` failure, `zap` fast
-  path/push (`opts.to`), `sparkle` success, `ring` broadcast/fan-out, `poof` removal, `spawn` creation, `fire` overload
-  (`opts.until`). 4–10 per film, never decoration. Details: `studio/BRIEF_v2.md`.
-- Rendering: physical materials, 4× MSAA, ACES, 60 fps, BT.709; `films/<id>/film.html` is a copy of
-  `common/film.html`: copy it again whenever the common one changes.
-- Pipeline (run inside `studio/films/<id>/`, heavy steps through `../../common/heavy.sh` on small machines):
-  `python3 lines.py` → `../../kvenv/bin/python ../../common/tts.py` (voice.wav + timeline.json) →
-  `../../kvenv/bin/python ../../common/check.py` → `../../common/stills.sh .` (look at `stills/sheet*.jpg`) →
-  mix (`../../common/mix.py`) → `../../common/build.sh .` (film.mp4, 1080p) → `../../common/web.sh <id>` (1080p60 web copy).
-- Voice: Kokoro `am_michael`, speed 0.95. Target 8–10 minutes per film.
+### 2. Make one video per lesson (`../studio/lessons/<lesson-id>/`; full rules in `../studio/BRIEF_v3.md`)
+- **Coverage first.** From `content/lessons/<course>.json` (summary, keyPoints, every quiz `why`, the assignment) and
+  the lesson's problem in `content/problems/<course>.json`, list what the learner must know; every item is said in
+  the narration *and* shown on screen. Anything borrowed from another lesson is explained briefly. The learner should
+  be able to answer every quiz question and start the code problem from this video alone.
+- **Shape: 2.5–3.2 minutes (150–195 s).** Scene 0 = intro (2 lines: "Lesson n. / Title." then "In this lesson: / beat
+  1, / beat 2, / …"), scenes 1..k = beats (k = 3–5, one idea each, 3–6 lines, one concrete example with numbers),
+  scene k+1 = recap (3–4 lines, first starts "Recap.", last ends "Now: the quiz, the exercises, the assignment, and
+  the code problem.").
+- **Files per lesson:** `look.js` (copy of `films/<course>/look.js`), `film.html` (copy of `common/film.html`),
+  `lines.py` (`l(scene, say, cap, hold)`: `say` is what Kokoro speaks, `/` = a short pause, numbers and symbols spelled
+  as words, "sequel" for SQL; `cap` is the burned-in caption, ≤ ~110 characters), `scenes.js`.
+- **`scenes.js`:** imports `lessonRun` from `../../common/lesson.js` and the course kit `../../kits/<course>/kit.js`
+  (its helpers and `SC`, the 20 original concept scenes). Beat 1 reuses `SC[n]` with its four original narration lines
+  copied verbatim (or a new scene, with a comment saying why). Beats 2..k are new scenes `{ group, update(u, lt, s) }`.
+  Call `lessonRun({ course, n, title, color, takeaway, beats: [{ t: "Beat title" (≤ 24 chars), scene }, …] })`. **The
+  beat titles become the chapter names in the app**, so make them read well on their own.
+- **Every frame is a pure function of time** (no state between frames: chunks render in parallel). Key every
+  animation to `lt(i)`, the start of narration line i. Show the mechanism moving, never a slide of text; numbers live
+  on objects; one key fact per beat in `keyTag()` (≤ 34 chars).
+- **Layout (1920×1080):** code panel top-left (x ≈ 110–760; keep 3D right of x ≈ 800 while it shows); top-left
+  y < 230 is the beat title for its first ~7.5 s; top-right is the progress chip and key tag; the bottom ~210 px holds
+  captions and the InterviewMax watermark; the first/last 0.5 s of each beat is the chapter card; scene 0's first
+  ~4.7 s is the title lockup. 1–4 pixel effects per lesson (`fx(kind, …)`, meanings in `../studio/BRIEF_v2.md`), only
+  where they mean something. Looks per course stay as in `films/<course>/look.js`.
+- **Workflow** (inside the lesson folder, every heavy step through `../../common/heavy.sh`, never two at once: the
+  machine is shared with a render queue): `python3 lines.py` → `heavy.sh ../../kvenv/bin/python ../../common/tts.py`
+  (voice.wav + timeline.json; check `total` is 150–195) → `heavy.sh ../../kvenv/bin/python ../../common/check.py` →
+  `heavy.sh ../../common/stills.sh .` and look at every `stills/sheet*.jpg` (plus `render.js . preview t…` for exact
+  moments) → fix and repeat → `rm -rf stills clips` → `echo <id> >> ../READY.txt`. The render queue
+  (`common/lesson_queue.sh` → `lesson_build.sh`) mixes, renders 1080p30 and writes `../player/lessons/<id>.mp4`.
+  Don't run `lesson_build.sh` yourself; append the id again if you change a lesson after it was marked ready.
+- **Into the site:** `python3 tools/build_catalog.py ../studio` picks up every finished `../player/lessons/<id>.mp4`
+  with its `timeline.json` and beat titles: duration, chapters (Intro, beats, Recap), transcript (the captions), a
+  poster from the middle of beat 1 (960×540, `content/posters/<id>.jpg`), and a local copy in `videos/lessons/`
+  (gitignored). Lessons without a finished video stay `video: null` ("Video coming soon"). Then upload the new mp4s
+  to the release `lessons-v3`: the live site plays `https://github.com/ManasNikte/interviewmax/releases/download/lessons-v3/<id>.mp4`.
 
 ### 3. Write the content (`content/`)
 - `content/lessons/<id>.json`: 20 lessons (`<id>-01` … `<id>-20`) with summary, keyPoints, 4 quiz questions with
@@ -75,21 +92,35 @@ the last. For each: the cue (when you'd reach for it), the mechanism, one concre
 ### 4. Register the course
 - Add it to `COURSES` in `assets/js/data.js` (id, title, short, unit, colour, blurb) and a colour variable
   (`--c-<id>`, light and dark) in `assets/css/app.css`.
-- Add it to the course list in `tools/build_catalog.py`, `tools/validate.mjs`, `tools/validate.py`, `tools/e2e.mjs`.
+- Add it to the course list in `tools/build_catalog.py`, `tools/validate.mjs`, `tools/validate.py`, `tools/e2e.mjs`,
+  and a kit in `../studio/kits/<course>/` (ask the owner: kits are shared studio code).
 - Decide where it goes in the study order in `sequence()` (`assets/js/data.js`).
-- `python3 tools/build_catalog.py ../studio` (or wherever the studio lives) to cut lessons from the film, make poster
-  frames and copy the web film into `videos/`.
+- `python3 tools/build_catalog.py ../studio` (or wherever the studio lives) whenever videos have finished rendering.
 
 ### 5. Verify, then commit
-Run the full definition of done above. Keep each web film under 50 MB (GitHub's warning size); full-quality films go
-in a GitHub Release, not the repo.
+Run the full definition of done above. Videos never go in git (`videos/` is ignored): they live in the GitHub release.
+Don't commit or push unless the owner asks.
 
 ## How the platform works (so you don't break it)
 
-- `index.html` + ES modules in `assets/js/`: `main.js` (hash router, sidebar), `store.js` (all progress in one
-  localStorage record `lap.v1`; single user, no accounts), `data.js` (content loading, weekly plan), `views/*`.
-- A lesson is complete when its 4 steps are: film watched (auto at 80% of the scene, or the button), quiz all right,
-  assignment submitted (deliverables ticked + work written), code Accepted.
+- `index.html` + ES modules in `assets/js/`: `main.js` (hash router, sidebar), `session.js` (who is learning: the
+  "Who's learning?" / sign-in screen, local profiles, accounts), `store.js` (the open learner's progress record),
+  `cloud.js` (Supabase auth + sync), `player.js` (the lesson video player), `config.js` (Supabase URL + anon key,
+  `VIDEO_BASE`), `data.js` (content loading, weekly plan), `views/*`.
+- **Learners.** `config.js` empty → local profiles: index `im.profiles` (names, optional PIN hashes), one record per
+  profile `im.p.<id>`. Supabase configured → sign-in screen; the account's record is cached as `im.u.<user id>` and
+  synced to its own rows (`docs/supabase.sql`, row-level security). Exactly one record is open at a time
+  (`store.openRecord`); views must only read progress through `state()` and never cache it across a profile switch.
+  The pre-profiles record `lap.v1` is migrated into the first profile (and left in place). Never put the Supabase
+  `service_role` key anywhere; the anon key is public by design.
+- **Videos.** `catalog.json` gives each lesson `video` (file name or null), `duration`, `chapters`, `transcript`,
+  `poster`. The player plays `VIDEO_BASE + video` (localhost: `videos/lessons/`, falling back to the release), seeks
+  freely, shows chapter ticks, resumes per lesson (`state().pos`) and credits "watched" at 80% of the video actually
+  played (`state().seen`, kept across sittings). Course pages have Play all (`#/course/<id>/play`), a playlist of the
+  finished videos that goes on to the next one when `profile.autoNext` is on.
+- A lesson is complete when its 4 steps are: video watched (auto at 80%, or the button; the button also covers
+  lessons whose video is not out yet), quiz all right, assignment submitted (deliverables ticked + work written),
+  code Accepted.
 - The weekly plan chunks the study sequence by the chosen pace; earlier weeks' unfinished lessons are "overdue"; each
   new week opens a check-in; finished lessons come back for quiz review after 3, 7 and 21 days.
 - Runners (`assets/js/runner/`): `harness.js` / `harness.py` are the single source of truth for running tests and

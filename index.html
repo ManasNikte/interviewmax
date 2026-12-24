@@ -2,17 +2,16 @@
 <html lang="en" data-theme="system">
 <head>
 <meta charset="utf-8">
-<title>Learning Auto Pilot</title>
+<title>InterviewMax</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Learning Auto Pilot: 100 engineering concepts taught with narrated 3D films, exercises, assignments and a LeetCode-style code editor, on a weekly plan that keeps you on track. Built by Manas Nikte.">
+<meta name="description" content="InterviewMax: 140 interview-grade engineering lessons, each with its own narrated 3D video, exercises, an assignment and a LeetCode-style coding problem, on a weekly plan that keeps you on track. Built by Manas Nikte.">
 <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>
-  // theme and sidebar state before first paint (no flash)
+  // theme (of whoever learned here last) and sidebar state before first paint (no flash)
   try {
-    const s = JSON.parse(localStorage.getItem("lap.v1") || "{}");
-    document.documentElement.dataset.theme = (s.profile && s.profile.theme) || "system";
+    document.documentElement.dataset.theme = localStorage.getItem("im.theme") || "system";
     if (localStorage.getItem("lap.rail") === "1") document.documentElement.classList.add("sb-rail");
   } catch (e) {}
 </script>
@@ -28,9 +27,9 @@
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="sb-brand">
-      <a class="brand-home" href="#/" aria-label="Learning Auto Pilot home"><img class="logo" src="assets/favicon.svg" alt="" width="32" height="32"></a>
+      <a class="brand-home" href="#/" aria-label="InterviewMax home"><img class="logo" src="assets/favicon.svg" alt="" width="32" height="32"></a>
       <div class="brand-text">
-        <a class="brand-name" href="#/">Learning Auto Pilot</a>
+        <a class="brand-name" href="#/">InterviewMax</a>
         <span class="brand-tag">Built by <a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer" title="Manas Nikte on LinkedIn">Manas Nikte</a></span>
       </div>
     </div>
@@ -51,11 +50,12 @@
   </aside>
   <div class="page">
     <header class="topbar">
-      <a class="brand-home" href="#/" aria-label="Learning Auto Pilot home"><img class="logo" src="assets/favicon.svg" alt="" width="28" height="28"></a>
-      <div class="brand-text"><a class="brand-name" href="#/">Learning Auto Pilot</a><span class="brand-tag">Built by <a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer">Manas Nikte</a></span></div>
+      <a class="brand-home" href="#/" aria-label="InterviewMax home"><img class="logo" src="assets/favicon.svg" alt="" width="28" height="28"></a>
+      <div class="brand-text"><a class="brand-name" href="#/">InterviewMax</a><span class="brand-tag">Built by <a href="https://www.linkedin.com/in/manasnikte" target="_blank" rel="noopener noreferrer">Manas Nikte</a></span></div>
       <span class="spacer"></span>
       <button type="button" class="btn ghost icon-only" id="tb-search" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button type="button" class="btn ghost icon-only" id="tb-theme" aria-label="Switch theme"></button>
+      <a class="btn ghost icon-only tb-me" id="tb-me" href="#/settings" hidden></a>
     </header>
     <main id="view" tabindex="-1">
       <div class="skel-page" aria-busy="true" aria-label="Loading your courses">
@@ -69,7 +69,7 @@
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-<noscript><p style="padding:24px">Learning Auto Pilot needs JavaScript to run.</p></noscript>
+<noscript><p style="padding:24px">InterviewMax needs JavaScript to run.</p></noscript>
 <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

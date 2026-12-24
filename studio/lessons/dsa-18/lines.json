@@ -1,0 +1,158 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson eighteen. / Backtracking.",
+  "cap": "Lesson 18: Backtracking.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the template, / copy and undo, / N queens, / and duplicates.",
+  "cap": "In this lesson: choose, explore, un-choose, the template, copy and undo, N-Queens, and duplicate choices.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Backtracking. / The cue: all combinations, all orders, all boards.",
+  "cap": "Backtracking. The cue: all combinations, all orders, all boards.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Choose. / Explore. / Un-choose, and try the next option.",
+  "cap": "Choose. Explore. Un-choose, and try the next option.",
+  "hold": 3
+ },
+ {
+  "scene": 1,
+  "say": "Prune: / stop a branch as soon as it can't work.",
+  "cap": "Prune: stop a branch as soon as it can't work.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "It's exponential, / so pruning is everything.",
+  "cap": "It's exponential, so pruning is everything.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The template: / record a complete candidate. / Otherwise, for each valid option: choose, recurse, undo.",
+  "cap": "The template. If the candidate is complete, record it. Otherwise, for each valid option: choose, recurse, undo.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Permutations of one, two, three: / three choices, / then two, / then one.",
+  "cap": "Permutations of [1, 2, 3]: 3 choices, then 2, then 1.",
+  "hold": 1.5
+ },
+ {
+  "scene": 2,
+  "say": "One, three, six, six: / sixteen nodes, / six complete orders.",
+  "cap": "1 + 3 + 6 + 6 = 16 nodes, and 6 complete orders.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The results bound the time: / n times n factorial for orders, / n times two to the n for subsets.",
+  "cap": "The results bound the time: O(n \u00b7 n!) for orders, O(n \u00b7 2\u207f) for subsets, since each one is copied.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Copy, and undo exactly. / Append the path itself, / and you store one list, six times.",
+  "cap": "Copy, and undo exactly. Append the path itself, and you store the same list object again and again.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "After all the undos it is empty: / six empty lists.",
+  "cap": "After all the undos that list is empty: result = six empty lists.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Append a copy: / path slice, or list of path.",
+  "cap": "Append a copy: result.append(path[:]) or list(path).",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "And undo exactly what you did. / Leave a used mark behind, / and the next branch cannot use that number.",
+  "cap": "And undo exactly what you did. Leave a used mark behind, and the next branch can't use that number.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "The code problem: N queens. / One queen per row: / each choice is a column.",
+  "cap": "The code problem: N-Queens. One queen per row, so each choice is a column.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "A square is attacked through its column, / its diagonal, / or its anti-diagonal.",
+  "cap": "A square is attacked through its column, its diagonal, or its anti-diagonal.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Down and right, row and column both grow, / so row minus column is fixed on a diagonal, / and row plus column on an anti-diagonal.",
+  "cap": "Step down-right: row and col both grow by 1. So row \u2212 col is fixed on a diagonal, row + col on an anti-diagonal.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Keep three sets, skip attacked squares, / and remove the queen from all three after the call.",
+  "cap": "Keep three sets (cols, row \u2212 col, row + col), skip attacked squares, and remove the queen from all three after the call.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Four by four has two solutions: / one, three, zero, two, / and two, zero, three, one.",
+  "cap": "4 \u00d7 4 has 2 solutions: columns [1, 3, 0, 2] and [2, 0, 3, 1].",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Duplicate choices. / Combination sum: two, two, three, / target five.",
+  "cap": "Duplicate choices. Combination sum: [2, 2, 3], target 5.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "The first two plus three makes five, / and so does the second two: / a duplicate.",
+  "cap": "The first 2 plus 3 makes 5, and so does the second 2: a duplicate.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Sort, then skip a candidate equal to the one before it, / at the same level.",
+  "cap": "Sort, then skip a candidate equal to the one before it, at the same level.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Two, three appears once. / Prune at the source; don't filter afterwards.",
+  "cap": "[2, 3] appears once. Prune at the source; don't filter afterwards.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Choose, explore, un-choose. / Record complete candidates, and undo exactly what you did.",
+  "cap": "Recap. Choose, explore, un-choose. Record complete candidates, and undo exactly what you did.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Append a copy of the path, / and prune early: / both diagonals for queens, equal siblings after sorting.",
+  "cap": "Append a copy of the path. Prune early: columns, row \u2212 col and row + col for queens; equal siblings after sorting.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "The results bound the time. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "The results bound the time. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

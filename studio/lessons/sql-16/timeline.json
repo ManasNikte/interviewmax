@@ -1,0 +1,250 @@
+{
+ "total": 193.89,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.43
+  },
+  {
+   "n": 1,
+   "start": 15.43,
+   "end": 46.732
+  },
+  {
+   "n": 2,
+   "start": 46.732,
+   "end": 85.247
+  },
+  {
+   "n": 3,
+   "start": 85.247,
+   "end": 108.182
+  },
+  {
+   "n": 4,
+   "start": 108.182,
+   "end": 135.614
+  },
+  {
+   "n": 5,
+   "start": 135.614,
+   "end": 166.633
+  },
+  {
+   "n": 6,
+   "start": 166.633,
+   "end": 193.89
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson sixteen. / Queries inside queries.",
+   "cap": "Lesson 16: Subqueries.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.691
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / correlated queries, / the one row rule, / exists, / and derived tables.",
+   "cap": "In this lesson: a query in a query, correlated subqueries, the one-row rule, EXISTS vs NOT IN, and derived tables.",
+   "hold": 0.5,
+   "start": 6.241,
+   "end": 13.23
+  },
+  {
+   "scene": 1,
+   "say": "A sub query / is a query inside another query.",
+   "cap": "Subqueries: a query inside another query.",
+   "hold": 0,
+   "start": 16.73,
+   "end": 20.283
+  },
+  {
+   "scene": 1,
+   "say": "Who earns more than average? / Salary greater than, select average salary from employees.",
+   "cap": "Who earns more than average? WHERE salary > (SELECT AVG(salary) FROM employees)",
+   "hold": 0,
+   "start": 20.833,
+   "end": 26.789
+  },
+  {
+   "scene": 1,
+   "say": "The inner query runs first, and returns ninety five. / The outer query compares every row to it.",
+   "cap": "The inner query runs first, and returns 95. The outer query compares every row to it.",
+   "hold": 1.5,
+   "start": 27.339,
+   "end": 33.556
+  },
+  {
+   "scene": 1,
+   "say": "Only Ada and Cy clear the bar. / Ben earns exactly ninety five, which is not greater. / Sub queries also work with in, and with exists.",
+   "cap": "Only Ada and Cy clear the bar. Ben earns exactly 95, which is not greater. Subqueries also work with IN and EXISTS.",
+   "hold": 0,
+   "start": 35.606,
+   "end": 45.032
+  },
+  {
+   "scene": 2,
+   "say": "Correlated sub queries. / Who earns more than their own department's average?",
+   "cap": "Correlated subqueries. Who earns more than their own department's average?",
+   "hold": 0,
+   "start": 48.032,
+   "end": 52.931
+  },
+  {
+   "scene": 2,
+   "say": "The inner query uses the outer row's department, / so in effect, it re-runs for every row.",
+   "cap": "Inner: \u2026 WHERE x.dept_id = e.dept_id. It uses the outer row, so it is, in effect, re-run for every row.",
+   "hold": 1,
+   "start": 53.481,
+   "end": 60.043
+  },
+  {
+   "scene": 2,
+   "say": "Engineering averages about one twenty two, / Sales eighty, / and Ops seventy.",
+   "cap": "Eng averages about 121.7, Sales 80, and Ops 70.",
+   "hold": 0.5,
+   "start": 61.593,
+   "end": 67.086
+  },
+  {
+   "scene": 2,
+   "say": "Ada, Eve, and Finn beat their own department. / Cy's one twenty is just below Engineering's.",
+   "cap": "Ada, Eve and Finn beat their own department's average. Cy's 120 is just below Eng's.",
+   "hold": 0.5,
+   "start": 68.136,
+   "end": 74.843
+  },
+  {
+   "scene": 2,
+   "say": "Jay has no department. / Nothing matches null, / so his average is null, / and he's left out.",
+   "cap": "And Jay, with dept_id NULL? x.dept_id = NULL matches nothing, the AVG is NULL, and he is left out.",
+   "hold": 1,
+   "start": 75.893,
+   "end": 82.547
+  },
+  {
+   "scene": 3,
+   "say": "The one row rule.",
+   "cap": "The one-row rule.",
+   "hold": 0,
+   "start": 86.547,
+   "end": 87.803
+  },
+  {
+   "scene": 3,
+   "say": "A sub query used as a value / must return at most one row.",
+   "cap": "A subquery used as a value must return at most one row.",
+   "hold": 0,
+   "start": 88.353,
+   "end": 92.585
+  },
+  {
+   "scene": 3,
+   "say": "If it returns no rows, / the value is null.",
+   "cap": "No rows \u2192 the value is NULL.",
+   "hold": 0.5,
+   "start": 93.135,
+   "end": 96.41
+  },
+  {
+   "scene": 3,
+   "say": "If it returns several, / Postgres raises an error, / but sequel lite silently takes the first one. / That hides bugs.",
+   "cap": "Several rows \u2192 PostgreSQL raises an error; SQLite silently takes the first. That hides bugs.",
+   "hold": 1,
+   "start": 97.46,
+   "end": 105.482
+  },
+  {
+   "scene": 4,
+   "say": "Exists, and not in.",
+   "cap": "EXISTS and NOT IN.",
+   "hold": 0,
+   "start": 109.482,
+   "end": 110.892
+  },
+  {
+   "scene": 4,
+   "say": "In tests membership in a list. / Exists asks if any row matches, / and stops at the first one.",
+   "cap": "IN tests membership in a list. EXISTS asks if the inner query finds any row, and stops at the first match.",
+   "hold": 1,
+   "start": 111.442,
+   "end": 117.605
+  },
+  {
+   "scene": 4,
+   "say": "Departments with no employees: / not exists finds Legal.",
+   "cap": "Departments with no employees: WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.id) \u2192 Legal.",
+   "hold": 1,
+   "start": 119.155,
+   "end": 123.222
+  },
+  {
+   "scene": 4,
+   "say": "Not in fails. / Jay's null department lands in the list, / and comparing with null is never true, / so it returns nothing.",
+   "cap": "NOT IN fails: Jay's NULL lands in the list, comparing with NULL is never true, so it returns nothing.",
+   "hold": 1,
+   "start": 124.772,
+   "end": 132.915
+  },
+  {
+   "scene": 5,
+   "say": "Derived tables, and faster rewrites.",
+   "cap": "Derived tables, and faster rewrites.",
+   "hold": 0,
+   "start": 136.915,
+   "end": 139.328
+  },
+  {
+   "scene": 5,
+   "say": "A sub query in from acts like a table. / Compute each department's average once, / then join it back.",
+   "cap": "A subquery in FROM acts like a table: compute each department's average once, then join it back.",
+   "hold": 1,
+   "start": 139.878,
+   "end": 146.77
+  },
+  {
+   "scene": 5,
+   "say": "Same three people, / but three averages, not one per row: / linear work, instead of up to n squared.",
+   "cap": "Same three people, but 3 averages instead of one per row: O(n), where a correlated subquery can approach O(n\u00b2).",
+   "hold": 1,
+   "start": 148.32,
+   "end": 155.273
+  },
+  {
+   "scene": 5,
+   "say": "A C T E or a window function says it more clearly. / Explain query plan shows what sequel lite does.",
+   "cap": "A CTE or AVG() OVER (PARTITION BY dept_id) says it more clearly. EXPLAIN QUERY PLAN shows what SQLite does.",
+   "hold": 1,
+   "start": 156.823,
+   "end": 163.933
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / As a value, a sub query returns at most one row. / A correlated one uses the outer row, / and runs once per row.",
+   "cap": "Recap. As a value, a subquery returns at most one row. A correlated one uses the outer row and runs per row.",
+   "hold": 0,
+   "start": 167.933,
+   "end": 177.166
+  },
+  {
+   "scene": 6,
+   "say": "Use not exists, not not in. / For speed, compute once per group, and join.",
+   "cap": "Use NOT EXISTS, not NOT IN. For speed, compute once per group and join.",
+   "hold": 0,
+   "start": 177.716,
+   "end": 182.808
+  },
+  {
+   "scene": 6,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 183.358,
+   "end": 187.39
+  }
+ ]
+}

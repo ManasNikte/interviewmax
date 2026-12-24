@@ -1,0 +1,237 @@
+{
+ "total": 193.54,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 14.405
+  },
+  {
+   "n": 1,
+   "start": 14.405,
+   "end": 40.245
+  },
+  {
+   "n": 2,
+   "start": 40.245,
+   "end": 85.33
+  },
+  {
+   "n": 3,
+   "start": 85.33,
+   "end": 121.7
+  },
+  {
+   "n": 4,
+   "start": 121.7,
+   "end": 161.273
+  },
+  {
+   "n": 5,
+   "start": 161.273,
+   "end": 193.54
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson one. / Two pointers.",
+   "cap": "Lesson 1: Two pointers.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.657
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / pair sum, / why skipping is safe, / read and write pointers, / and the cost.",
+   "cap": "In this lesson: pair sum, why skipping is safe, read and write pointers, and the cost.",
+   "hold": 0.5,
+   "start": 5.207,
+   "end": 12.205
+  },
+  {
+   "scene": 1,
+   "say": "Two pointers. / The cue: a sorted array, and you need a pair.",
+   "cap": "Two pointers. The cue: a sorted array, and you need a pair.",
+   "hold": 0,
+   "start": 15.705,
+   "end": 19.764
+  },
+  {
+   "scene": 1,
+   "say": "Find two numbers that add up to thirteen. / Put one pointer at each end.",
+   "cap": "Find two numbers that add up to 13. Put one pointer at each end.",
+   "hold": 0,
+   "start": 20.314,
+   "end": 24.784
+  },
+  {
+   "scene": 1,
+   "say": "Sum too big? Move the right pointer in. / Too small? Move the left pointer up.",
+   "cap": "Sum too big? Move the right pointer in. Too small? Move the left pointer up.",
+   "hold": 2.5,
+   "start": 25.334,
+   "end": 30.516
+  },
+  {
+   "scene": 1,
+   "say": "Every move rules out a number for good, / so it takes one pass: O of n.",
+   "cap": "Every move rules out a number for good, so it takes one pass: O(n).",
+   "hold": 0,
+   "start": 33.566,
+   "end": 38.545
+  },
+  {
+   "scene": 2,
+   "say": "Why skipping is safe.",
+   "cap": "Why skipping is safe.",
+   "hold": 0,
+   "start": 41.545,
+   "end": 43.002
+  },
+  {
+   "scene": 2,
+   "say": "Target fourteen. / One plus twelve is thirteen: too small. / Twelve is the biggest partner one will ever get, / so one is in no pair. Drop it.",
+   "cap": "Target 14. 1 + 12 = 13: too small. 12 is the biggest partner 1 will ever get, so 1 is in no pair. Drop it.",
+   "hold": 0.5,
+   "start": 43.552,
+   "end": 53.287
+  },
+  {
+   "scene": 2,
+   "say": "Three plus twelve is fifteen: too big. / Three is the smallest partner left, / so twelve is in no pair either.",
+   "cap": "3 + 12 = 15: too big. 3 is the smallest partner left, so 12 is in no pair either.",
+   "hold": 0.5,
+   "start": 54.337,
+   "end": 61.462
+  },
+  {
+   "scene": 2,
+   "say": "The invariant: / every pair outside low and high is proven impossible. / When they meet, return an empty list.",
+   "cap": "The invariant: every pair outside [lo, hi] is proven impossible. When lo meets hi, return [].",
+   "hold": 2,
+   "start": 62.512,
+   "end": 70.041
+  },
+  {
+   "scene": 2,
+   "say": "The proof needs sorted order. / Shuffle the array, and aim for thirteen. / Four plus three is too small, so four gets dropped, / but four plus nine was the answer.",
+   "cap": "The proof needs sorted order. Shuffled, target 13: 4 + 3 is too small, so 4 is dropped, but 4 + 9 was the answer.",
+   "hold": 0.5,
+   "start": 72.591,
+   "end": 83.13
+  },
+  {
+   "scene": 3,
+   "say": "Read and write pointers. / Both move the same way, to rewrite an array in place.",
+   "cap": "Read and write pointers. Both move the same way, to rewrite an array in place.",
+   "hold": 0,
+   "start": 86.63,
+   "end": 92.065
+  },
+  {
+   "scene": 3,
+   "say": "Remove the duplicates from one, one, two, two, two, three, five.",
+   "cap": "Remove the duplicates in place: [1, 1, 2, 2, 2, 3, 5].",
+   "hold": 0,
+   "start": 92.615,
+   "end": 96.861
+  },
+  {
+   "scene": 3,
+   "say": "Read scans every number. / Write moves only when read finds a new value, / and copies it there.",
+   "cap": "Read scans every number. Write moves only when read finds a new value, and copies it there.",
+   "hold": 3,
+   "start": 97.411,
+   "end": 103.74
+  },
+  {
+   "scene": 3,
+   "say": "Everything before write is the answer: / one, two, three, five. / Return the length, four.",
+   "cap": "Everything before write is the answer: 1, 2, 3, 5. Return the length: 4.",
+   "hold": 0.5,
+   "start": 107.29,
+   "end": 113.066
+  },
+  {
+   "scene": 3,
+   "say": "The same shape moves zeroes to the end, / or splits an array around a value.",
+   "cap": "The same shape moves zeroes to the end, or splits an array around a value.",
+   "hold": 1,
+   "start": 114.116,
+   "end": 119.0
+  },
+  {
+   "scene": 4,
+   "say": "What it costs. / At most n steps: O of n time, / and two indices: O of one space.",
+   "cap": "What it costs. At most n steps: O(n) time. Two indices: O(1) extra space.",
+   "hold": 0,
+   "start": 123.0,
+   "end": 129.606
+  },
+  {
+   "scene": 4,
+   "say": "The brute force double loop tries every pair: / for seven numbers, twenty one pairs. / Two pointers needs at most six steps.",
+   "cap": "Brute force tries every pair: 7 numbers, 21 pairs. Two pointers: at most 6 steps.",
+   "hold": 1,
+   "start": 130.156,
+   "end": 137.982
+  },
+  {
+   "scene": 4,
+   "say": "A hash map also finds the pair in O of n time, / but it stores up to n numbers.",
+   "cap": "A hash map also finds the pair in O(n) time, but it stores up to n numbers: O(n) space.",
+   "hold": 0,
+   "start": 139.532,
+   "end": 144.876
+  },
+  {
+   "scene": 4,
+   "say": "Unsorted input? Sort first: O of n log n.",
+   "cap": "Unsorted input? Sort first: O(n log n).",
+   "hold": 0,
+   "start": 145.426,
+   "end": 148.846
+  },
+  {
+   "scene": 4,
+   "say": "Three sum: sort, fix each number in turn, / and run two pointers on the rest. / n scans of O of n: / O of n squared, not n cubed.",
+   "cap": "3-sum: sort, fix each number in turn, run two pointers on the rest. n scans \u00d7 O(n) = O(n\u00b2), not O(n\u00b3).",
+   "hold": 1,
+   "start": 149.396,
+   "end": 158.573
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Sorted, and a pair to find: / start at both ends.",
+   "cap": "Recap. Sorted, and a pair to find: start at both ends.",
+   "hold": 0,
+   "start": 162.573,
+   "end": 166.879
+  },
+  {
+   "scene": 5,
+   "say": "Too small, move left up. / Too big, move right down. / Every skipped pair is proven impossible.",
+   "cap": "Too small, move left up. Too big, move right down. Every skipped pair is proven impossible.",
+   "hold": 0,
+   "start": 167.429,
+   "end": 173.632
+  },
+  {
+   "scene": 5,
+   "say": "Read and write pointers rewrite an array in place.",
+   "cap": "Read and write pointers rewrite an array in place.",
+   "hold": 0,
+   "start": 174.182,
+   "end": 177.628
+  },
+  {
+   "scene": 5,
+   "say": "O of n time, O of one space, / and three sum in O of n squared. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "O(n) time, O(1) space, 3-sum in O(n\u00b2). Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.178,
+   "end": 187.04
+  }
+ ]
+}

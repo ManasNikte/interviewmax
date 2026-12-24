@@ -1,0 +1,221 @@
+{
+ "total": 194.613,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.332
+  },
+  {
+   "n": 1,
+   "start": 17.332,
+   "end": 45.113
+  },
+  {
+   "n": 2,
+   "start": 45.113,
+   "end": 88.033
+  },
+  {
+   "n": 3,
+   "start": 88.033,
+   "end": 121.568
+  },
+  {
+   "n": 4,
+   "start": 121.568,
+   "end": 166.028
+  },
+  {
+   "n": 5,
+   "start": 166.028,
+   "end": 194.613
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson one. / Monolith versus microservices.",
+   "cap": "Lesson 1: Monolith vs microservices.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 6.277
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the two shapes, / when to split, / the strangler fig, / and deploy order and blast radius.",
+   "cap": "In this lesson: the two shapes, when to split, the strangler fig, and deploy order and blast radius.",
+   "hold": 1,
+   "start": 6.827,
+   "end": 14.632
+  },
+  {
+   "scene": 1,
+   "say": "Monolith versus microservices. / A monolith is one deployable: one build, one database.",
+   "cap": "Monolith versus microservices. A monolith is one deployable: one build, one database.",
+   "hold": 0,
+   "start": 18.632,
+   "end": 25.91
+  },
+  {
+   "scene": 1,
+   "say": "Change one line, / and you redeploy and scale the whole thing.",
+   "cap": "Change one line, and you redeploy and scale the whole thing.",
+   "hold": 0,
+   "start": 26.46,
+   "end": 30.281
+  },
+  {
+   "scene": 1,
+   "say": "Microservices deploy and scale independently. / Only the busy service gets more copies.",
+   "cap": "Microservices deploy and scale independently. Only the busy service gets more copies.",
+   "hold": 1.5,
+   "start": 30.831,
+   "end": 37.164
+  },
+  {
+   "scene": 1,
+   "say": "The price: network calls, / and data spread across many stores.",
+   "cap": "The price: network calls, and data spread across many stores.",
+   "hold": 0,
+   "start": 39.214,
+   "end": 43.413
+  },
+  {
+   "scene": 2,
+   "say": "When does splitting pay off? / When teams block each other.",
+   "cap": "When does splitting pay off? When teams block each other.",
+   "hold": 0,
+   "start": 46.413,
+   "end": 49.86
+  },
+  {
+   "scene": 2,
+   "say": "Conway's law: / systems copy the shape of the teams that build them. / Three teams on one weekly release wait on each other.",
+   "cap": "Conway's law: systems copy the shape of the teams that build them. Three teams on one weekly release wait on each other.",
+   "hold": 0.5,
+   "start": 50.41,
+   "end": 58.635
+  },
+  {
+   "scene": 2,
+   "say": "Each function call that becomes a network call / adds latency, / a new way to fail, / and a contract you must version.",
+   "cap": "Each function call that becomes a network call adds latency, a new way to fail, and a contract you must version.",
+   "hold": 0.5,
+   "start": 59.685,
+   "end": 67.559
+  },
+  {
+   "scene": 2,
+   "say": "And availability multiplies. / Four hops at ninety nine point nine percent / give about ninety nine point six.",
+   "cap": "And availability multiplies: four hops at 99.9% give 0.999\u2074 \u2248 99.6%.",
+   "hold": 1,
+   "start": 68.609,
+   "end": 75.952
+  },
+  {
+   "scene": 2,
+   "say": "So a small startup with fuzzy boundaries / should start with a modular monolith: / clear modules, no shared internals.",
+   "cap": "So a small startup with fuzzy boundaries should start with a modular monolith: clear modules, no shared internals.",
+   "hold": 1,
+   "start": 77.502,
+   "end": 85.333
+  },
+  {
+   "scene": 3,
+   "say": "The strangler fig. / Put a routing facade in front of the monolith, / so users keep one entry point.",
+   "cap": "The strangler fig. Put a routing facade in front of the monolith, so users keep one entry point.",
+   "hold": 0,
+   "start": 89.333,
+   "end": 95.946
+  },
+  {
+   "scene": 3,
+   "say": "Extract one capability, say catalog, / and route slash catalog to the new service. / Everything else still reaches the monolith.",
+   "cap": "Extract one capability, say catalog, and route /catalog to the new service. Everything else still reaches the monolith.",
+   "hold": 1,
+   "start": 96.496,
+   "end": 104.642
+  },
+  {
+   "scene": 3,
+   "say": "Every step has a rollback: / flip the route back.",
+   "cap": "Every step has a rollback: flip the route back.",
+   "hold": 1,
+   "start": 106.192,
+   "end": 109.307
+  },
+  {
+   "scene": 3,
+   "say": "Beware the distributed monolith: / if a feature needs services released together, / you kept the coupling and added the network.",
+   "cap": "Beware the distributed monolith: if a feature needs services released together, you kept the coupling and added the network.",
+   "hold": 1,
+   "start": 110.857,
+   "end": 118.868
+  },
+  {
+   "scene": 4,
+   "say": "Deploy order and blast radius. / Services form a dependency graph.",
+   "cap": "Deploy order and blast radius. Services form a dependency graph.",
+   "hold": 0,
+   "start": 122.868,
+   "end": 127.758
+  },
+  {
+   "scene": 4,
+   "say": "Web depends on orders. / Orders depends on payments and the database. / Payments depends on the database.",
+   "cap": "Web depends on orders. Orders depends on payments and the database. Payments depends on the database.",
+   "hold": 0,
+   "start": 128.308,
+   "end": 135.661
+  },
+  {
+   "scene": 4,
+   "say": "To deploy from scratch, / count what each service waits on. / Deploy the ones at zero, / alphabetical on a tie, / then update the counts.",
+   "cap": "To deploy from scratch, count what each service waits on. Deploy those at 0 (alphabetical on a tie), then update the counts.",
+   "hold": 1,
+   "start": 136.211,
+   "end": 145.465
+  },
+  {
+   "scene": 4,
+   "say": "Database, payments, orders, web. / A cycle means no order exists.",
+   "cap": "db \u2192 payments \u2192 orders \u2192 web. A cycle means no order exists.",
+   "hold": 1,
+   "start": 147.015,
+   "end": 151.609
+  },
+  {
+   "scene": 4,
+   "say": "Now payments fails. / Follow the arrows backwards: / orders and web are hit. / That is the blast radius, / so keep the graph shallow and free of cycles.",
+   "cap": "Now payments fails. Follow the arrows backwards: orders and web are hit. That's the blast radius: keep it shallow, acyclic.",
+   "hold": 1,
+   "start": 153.159,
+   "end": 163.328
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Split for teams, / and pay in network calls and spread data.",
+   "cap": "Recap. Split for teams, and pay in network calls and spread data.",
+   "hold": 0,
+   "start": 167.328,
+   "end": 172.347
+  },
+  {
+   "scene": 5,
+   "say": "Start with a modular monolith, / then strangle it one capability at a time.",
+   "cap": "Start with a modular monolith, then strangle it one capability at a time.",
+   "hold": 0,
+   "start": 172.897,
+   "end": 178.021
+  },
+  {
+   "scene": 5,
+   "say": "Deploy dependencies first, / and follow arrows backwards for the blast radius. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Deploy dependencies first; arrows backwards = blast radius. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 178.571,
+   "end": 188.113
+  }
+ ]
+}

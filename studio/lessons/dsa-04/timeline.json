@@ -1,0 +1,242 @@
+{
+ "total": 188.324,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.692
+  },
+  {
+   "n": 1,
+   "start": 16.692,
+   "end": 40.418
+  },
+  {
+   "n": 2,
+   "start": 40.418,
+   "end": 74.359
+  },
+  {
+   "n": 3,
+   "start": 74.359,
+   "end": 108.676
+  },
+  {
+   "n": 4,
+   "start": 108.676,
+   "end": 132.222
+  },
+  {
+   "n": 5,
+   "start": 132.222,
+   "end": 162.339
+  },
+  {
+   "n": 6,
+   "start": 162.339,
+   "end": 188.324
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson four. / Prefix sums.",
+   "cap": "Lesson 4: Prefix sums.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.724
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / running totals, / the leading zero, / sums equal to k, / difference arrays, / and two D tables, and updates.",
+   "cap": "In this lesson: running totals, the leading zero, sums equal to k, difference arrays, and 2D tables and updates.",
+   "hold": 0.5,
+   "start": 5.274,
+   "end": 14.492
+  },
+  {
+   "scene": 1,
+   "say": "Prefix sums. / The cue: many questions about the sum of a range.",
+   "cap": "Prefix sums. The cue: many questions about the sum of a range.",
+   "hold": 0,
+   "start": 17.992,
+   "end": 22.36
+  },
+  {
+   "scene": 1,
+   "say": "Build a running total once. / Each tower holds the sum of everything before it.",
+   "cap": "Build a running total once. Each tower holds the sum of everything before it.",
+   "hold": 0,
+   "start": 22.91,
+   "end": 27.86
+  },
+  {
+   "scene": 1,
+   "say": "Now any range is one subtraction. / Index two to five: twenty three minus four, nineteen.",
+   "cap": "Now any range is one subtraction. Index 2 to 5: 23 \u2212 4 = 19.",
+   "hold": 0,
+   "start": 28.41,
+   "end": 34.682
+  },
+  {
+   "scene": 1,
+   "say": "O of n to build, / then constant time per question.",
+   "cap": "O(n) to build, then O(1) per question.",
+   "hold": 0,
+   "start": 35.232,
+   "end": 38.718
+  },
+  {
+   "scene": 2,
+   "say": "The leading zero. / Prefix of i sums the first i numbers, / so prefix of zero is zero.",
+   "cap": "The leading zero. prefix[i] = the sum of the first i numbers, so prefix[0] = 0.",
+   "hold": 0,
+   "start": 41.718,
+   "end": 48.186
+  },
+  {
+   "scene": 2,
+   "say": "Four, minus one, two, six, three / gives zero, four, three, five, eleven, fourteen: / n plus one entries.",
+   "cap": "[4, \u22121, 2, 6, 3] gives prefix = [0, 4, 3, 5, 11, 14]: n + 1 entries.",
+   "hold": 0.5,
+   "start": 48.736,
+   "end": 55.738
+  },
+  {
+   "scene": 2,
+   "say": "The sum from l to r is prefix of r plus one, minus prefix of l. / One to three: eleven minus four, seven.",
+   "cap": "sum(l, r) = prefix[r + 1] \u2212 prefix[l]. sum(1, 3) = 11 \u2212 4 = 7.",
+   "hold": 0.5,
+   "start": 56.788,
+   "end": 64.982
+  },
+  {
+   "scene": 2,
+   "say": "Zero to two: five minus zero. / No special case for l equals zero.",
+   "cap": "sum(0, 2) = 5 \u2212 0 = 5. No special case for l = 0.",
+   "hold": 1.5,
+   "start": 66.032,
+   "end": 71.159
+  },
+  {
+   "scene": 3,
+   "say": "Sums equal to k. / A subarray ending here sums to k / when an earlier prefix equals this prefix, minus k.",
+   "cap": "Sums equal to k. A subarray ending here sums to k when an earlier prefix = this prefix \u2212 k.",
+   "hold": 0,
+   "start": 75.659,
+   "end": 83.463
+  },
+  {
+   "scene": 3,
+   "say": "Two, minus one, one, two, and k is two. / A hash map counts each prefix seen, / starting with zero, once.",
+   "cap": "[2, \u22121, 1, 2], k = 2. A hash map counts each prefix seen, starting with {0: 1}.",
+   "hold": 0,
+   "start": 84.013,
+   "end": 90.79
+  },
+  {
+   "scene": 3,
+   "say": "Prefix two: zero seen once, count one. / Prefix one: nothing. / Prefix two: count two. / Prefix four: two seen twice, count four.",
+   "cap": "p = 2: 0 seen once \u2192 1. p = 1: none. p = 2: \u2192 2. p = 4: 2 seen twice \u2192 4.",
+   "hold": 1.5,
+   "start": 91.34,
+   "end": 100.635
+  },
+  {
+   "scene": 3,
+   "say": "One pass, O of n, / even with negatives, where windows fail.",
+   "cap": "One pass, O(n), even with negatives, where sliding windows fail.",
+   "hold": 0,
+   "start": 102.685,
+   "end": 106.976
+  },
+  {
+   "scene": 4,
+   "say": "Difference arrays: / add to a whole range in constant time.",
+   "cap": "Difference arrays: add to a whole range in constant time.",
+   "hold": 0,
+   "start": 109.976,
+   "end": 113.778
+  },
+  {
+   "scene": 4,
+   "say": "Add five to indices one to three: / plus five at one, / minus five at four.",
+   "cap": "Add 5 to indices 1..3: d[1] += 5, d[4] \u2212= 5.",
+   "hold": 0.5,
+   "start": 114.328,
+   "end": 119.737
+  },
+  {
+   "scene": 4,
+   "say": "One prefix sum pass spreads it: / zero, five, five, five, zero, zero.",
+   "cap": "One prefix-sum pass spreads it: [0, 5, 5, 5, 0, 0].",
+   "hold": 1,
+   "start": 120.787,
+   "end": 125.484
+  },
+  {
+   "scene": 4,
+   "say": "O of one per range, / then one O of n pass.",
+   "cap": "O(1) per range, then one O(n) pass.",
+   "hold": 0,
+   "start": 127.034,
+   "end": 130.522
+  },
+  {
+   "scene": 5,
+   "say": "Two D: / each cell holds the sum above it, and to its left.",
+   "cap": "2D: each cell holds the sum of the rectangle above it and to its left.",
+   "hold": 0,
+   "start": 133.522,
+   "end": 137.693
+  },
+  {
+   "scene": 5,
+   "say": "A rectangle is four lookups: / the big corner, minus the strip above, / minus the strip on the left, / plus the overlap, taken twice.",
+   "cap": "A rectangle is four lookups: the big corner, minus the strip above, minus the strip on the left, plus the overlap, taken twice.",
+   "hold": 1,
+   "start": 138.243,
+   "end": 147.137
+  },
+  {
+   "scene": 5,
+   "say": "Prefix sums suit static data. / One change rewrites every later prefix: O of n.",
+   "cap": "Prefix sums suit static data. One change rewrites every later prefix: O(n).",
+   "hold": 0.5,
+   "start": 148.687,
+   "end": 154.373
+  },
+  {
+   "scene": 5,
+   "say": "With updates, use a Fenwick tree, or a segment tree: / O of log n for both.",
+   "cap": "With updates, use a Fenwick tree or a segment tree: O(log n) for both.",
+   "hold": 0,
+   "start": 155.423,
+   "end": 160.639
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Pad with a zero, / and subtract two prefixes.",
+   "cap": "Recap. Pad with a 0: sum(l, r) = prefix[r + 1] \u2212 prefix[l].",
+   "hold": 0,
+   "start": 163.639,
+   "end": 167.881
+  },
+  {
+   "scene": 6,
+   "say": "Sums equal to k: / a hash map of prefix counts.",
+   "cap": "Sums equal to k: a hash map of prefix counts.",
+   "hold": 0,
+   "start": 168.431,
+   "end": 172.025
+  },
+  {
+   "scene": 6,
+   "say": "Difference arrays for range updates. / Values changing? A Fenwick tree. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Difference arrays for range updates; a Fenwick tree if values change. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 172.575,
+   "end": 181.824
+  }
+ ]
+}

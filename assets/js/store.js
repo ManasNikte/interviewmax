@@ -1,27 +1,42 @@
-// All progress lives in one localStorage record (single user, no server). Export/import keeps a backup.
-const KEY = "lap.v1";
+// Progress for whoever is learning: one localStorage record per learner. The record that is open depends on who is
+// signed in (assets/js/session.js): a local profile ("im.p.<profile id>") or a cloud account's local cache
+// ("im.u.<user id>"). Nothing reads or writes progress until a record is open, so two learners never share one.
+// "lap.v1" is the single-user record from before profiles; session.js migrates it into the first profile.
+export const LEGACY_KEY = "lap.v1";
 const today = () => localDate(new Date());
 export function localDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 export function parseDate(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
 function mondayOf(d) { const x = new Date(d); const k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); x.setHours(0, 0, 0, 0); return x; }
 
-const fresh = () => ({
-  version: 1,
-  profile: { name: "Manas", theme: "system", lang: "javascript", fontSize: 14, pauseAtEnd: true },
+const fresh = (name = "there") => ({
+  version: 2,
+  profile: { name, theme: "system", lang: "javascript", fontSize: 14, autoNext: true },
   plan: { start: localDate(mondayOf(new Date())), perWeek: 10, days: [1, 2, 3, 4, 5], minutes: 60, time: "19:00" },
-  lessons: {}, problems: {}, activity: {}, reviews: {}, film: {}, last: null, created: Date.now(),
+  lessons: {}, problems: {}, activity: {}, reviews: {}, pos: {}, seen: {}, last: null, created: Date.now(),
 });
 let S;
+let KEY = null;
 let memoryOnly = false;
-function load() {
+function readKey(key) {
   let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { memoryOnly = true; }
-  try { S = JSON.parse(raw || "null"); } catch (e) {
+  try { raw = localStorage.getItem(key); } catch (e) { memoryOnly = true; return null; }
+  if (raw == null) return null;
+  try { const d = JSON.parse(raw); return d && typeof d === "object" ? d : null; } catch (e) {
     // a corrupt record: keep a copy so nothing is lost, then start clean
-    S = null; try { localStorage.setItem(KEY + ".corrupt-" + Date.now(), raw); } catch (e2) { /* ignore */ }
+    try { localStorage.setItem(key + ".corrupt-" + Date.now(), raw); } catch (e2) { /* ignore */ }
+    return null;
   }
-  S = sanitize(S && typeof S === "object" ? S : {});
 }
+const lessonId = /^[a-z0-9]+-\d{2}$/;
+// seconds of a lesson video that were actually played, as merged [from, to) ranges of whole seconds
+export function mergeRanges(rs) {
+  const v = (Array.isArray(rs) ? rs : []).filter((r) => Array.isArray(r) && r.length === 2 && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] > r[0] && r[1] < 36000)
+    .map((r) => [r[0], r[1]]).sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const r of v) { const l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push(r); }
+  return out;
+}
+export const rangesLength = (rs) => (rs || []).reduce((a, r) => a + (r[1] - r[0]), 0);
 // coerce a stored or imported record to the shape the app expects (bad values fall back to defaults)
 function sanitize(d) {
   const f = fresh(), obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
@@ -36,18 +51,36 @@ function sanitize(d) {
   if (!plan.days.length) plan.days = f.plan.days;
   const profile = { name: String(pr.name || "there").slice(0, 60), theme: ["system", "light", "dark"].includes(pr.theme) ? pr.theme : "system",
     lang: ["javascript", "python"].includes(pr.lang) ? pr.lang : "javascript", fontSize: Math.min(22, Math.max(11, +pr.fontSize || 14)),
-    pauseAtEnd: pr.pauseAtEnd !== false };   // optional (added later): pause the film at the end of each lesson's scene
-  // optional (added later): last position in each course's full film, in seconds
-  const film = Object.fromEntries(Object.entries(obj(d.film)).filter(([k, v]) => /^\w+$/.test(k) && Number.isFinite(+v) && +v >= 0).map(([k, v]) => [k, +v]));
-  return { ...f, ...d, profile, plan, lessons: obj(d.lessons), problems: obj(d.problems), activity: obj(d.activity), reviews: obj(d.reviews), film, version: 1 };
+    autoNext: pr.autoNext !== false };   // "Play all": go on to the next lesson's video when one ends
+  // resume position (seconds) and the seconds actually played, per lesson video
+  const pos = Object.fromEntries(Object.entries(obj(d.pos)).filter(([k, v]) => lessonId.test(k) && Number.isFinite(+v) && +v >= 0).map(([k, v]) => [k, +v]));
+  const seen = Object.fromEntries(Object.entries(obj(d.seen)).filter(([k]) => lessonId.test(k)).map(([k, v]) => [k, mergeRanges(v)]).filter(([, v]) => v.length));
+  const { film, ...rest } = d;          // v1 kept positions in whole course films, which no longer exist
+  return { ...f, ...rest, profile, plan, lessons: obj(d.lessons), problems: obj(d.problems), activity: obj(d.activity), reviews: obj(d.reviews), pos, seen, version: 2 };
 }
-load();
+S = sanitize({});   // a throwaway record until a learner's record is opened (views never run before that)
 const subs = new Set();
 export const state = () => S;
 export const isMemoryOnly = () => memoryOnly;
+export const recordKey = () => KEY;
+// open a learner's record (creating it with `name` if it does not exist yet); `seed` is used instead when given
+export function openRecord(key, { name, seed } = {}) {
+  KEY = key;
+  const d = seed || readKey(key);
+  S = sanitize(d || fresh(name));
+  if (!d || seed) save(); else rememberTheme();
+  return S;
+}
+export function closeRecord() { KEY = null; S = sanitize({}); }
+// read someone's record without opening it (profile picker summaries)
+export function peekRecord(key) { const d = readKey(key); return d ? sanitize(d) : null; }
+export const blankRecord = (name) => sanitize(fresh(name));
+function rememberTheme() { try { localStorage.setItem("im.theme", S.profile.theme); } catch (e) { /* ignore */ } }
 export function save() {
+  if (!KEY) return;          // no learner open: nothing to save to
   S.savedAt = Date.now();   // newest-wins for settings when two devices sync (assets/js/cloud.js)
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { memoryOnly = true; }
+  rememberTheme();
   subs.forEach((f) => f());
 }
 export const onChange = (f) => subs.add(f);
@@ -100,16 +133,25 @@ export function streak() {
   return n;
 }
 
+// ---------- a short summary (settings, profile picker) ----------
+export function summary(R = S, lessonIds = null) {
+  const ls = Object.entries(R.lessons || {}).filter(([id]) => !lessonIds || lessonIds.includes(id));
+  const steps = (k) => ls.filter(([, l]) => (k === "video" ? l.video : k === "quiz" ? l.quiz?.passedAt : k === "assignment" ? l.assignment?.doneAt : l.code)).length;
+  const days = Object.keys(R.activity || {}).filter((k) => R.activity[k] > 0).sort();
+  return { lessons: ls.filter(([, l]) => l.completedAt).length, videos: steps("video"), quizzes: steps("quiz"), assignments: steps("assignment"),
+    code: steps("code"), solved: Object.values(R.problems || {}).filter((p) => p.solvedAt).length, activeDays: days.length, lastActive: days[days.length - 1] || null };
+}
+
 // ---------- backup ----------
 export function exportJson() { return JSON.stringify(S, null, 2); }
 export function importJson(text) {
   let d;
   try { d = JSON.parse(text); } catch (e) { throw new Error("That file is not valid JSON."); }
-  if (!d || typeof d !== "object" || typeof d.lessons !== "object" || typeof d.plan !== "object") throw new Error("This file is not a Learning Auto Pilot backup.");
+  if (!d || typeof d !== "object" || typeof d.lessons !== "object" || typeof d.plan !== "object") throw new Error("This file is not an InterviewMax backup.");
   replaceState(d);   // validate everything before anything is saved
 }
 // The one entry point for swapping in a whole record (backup restore, or a future sync layer pulling from the cloud).
 // A sync layer can push with onChange(() => push(exportJson())) and pull with replaceState(remoteRecord).
 export function replaceState(d) { S = sanitize(d && typeof d === "object" ? d : {}); save(); }
-export function resetAll() { S = fresh(); save(); }
+export function resetAll() { S = sanitize(fresh(S.profile.name)); save(); }
 export { today, mondayOf };

@@ -1,0 +1,226 @@
+{
+ "total": 182.194,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.021
+  },
+  {
+   "n": 1,
+   "start": 16.021,
+   "end": 38.797
+  },
+  {
+   "n": 2,
+   "start": 38.797,
+   "end": 64.779
+  },
+  {
+   "n": 3,
+   "start": 64.779,
+   "end": 97.942
+  },
+  {
+   "n": 4,
+   "start": 97.942,
+   "end": 123.147
+  },
+  {
+   "n": 5,
+   "start": 123.147,
+   "end": 155.08
+  },
+  {
+   "n": 6,
+   "start": 155.08,
+   "end": 182.194
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson three. / Fast and slow pointers.",
+   "cap": "Lesson 3: Fast and slow pointers.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.361
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / detecting a loop, / why they meet, / the entrance, / the middle, / and pointers in arrays.",
+   "cap": "In this lesson: detecting a loop, why they meet, the entrance, the middle, and pointers in arrays.",
+   "hold": 0.5,
+   "start": 5.911,
+   "end": 13.821
+  },
+  {
+   "scene": 1,
+   "say": "Fast and slow pointers. / The cue: a loop in a linked list, or its middle.",
+   "cap": "Fast and slow pointers. The cue: a loop in a linked list, or its middle.",
+   "hold": 0,
+   "start": 17.321,
+   "end": 22.152
+  },
+  {
+   "scene": 1,
+   "say": "One runner takes one step at a time. / The other takes two.",
+   "cap": "One runner takes one step at a time. The other takes two.",
+   "hold": 0,
+   "start": 22.702,
+   "end": 26.476
+  },
+  {
+   "scene": 1,
+   "say": "If there's a loop, / the fast one laps the slow one, and they meet.",
+   "cap": "If there's a loop, the fast one laps the slow one, and they meet.",
+   "hold": 2.5,
+   "start": 27.026,
+   "end": 31.124
+  },
+  {
+   "scene": 1,
+   "say": "O of n time, / and no extra memory.",
+   "cap": "O(n) time, and no extra memory.",
+   "hold": 0,
+   "start": 34.174,
+   "end": 37.097
+  },
+  {
+   "scene": 2,
+   "say": "Why they must meet. / Inside the loop, fast gains one node per step.",
+   "cap": "Why they must meet. Inside the loop, fast gains one node per step.",
+   "hold": 0,
+   "start": 40.097,
+   "end": 44.793
+  },
+  {
+   "scene": 2,
+   "say": "Fast is four behind. / Then three, two, one, zero: / the gap can't jump past zero. They meet.",
+   "cap": "Fast is 4 behind slow. Then 3, 2, 1, 0: the gap can't jump past zero. They meet.",
+   "hold": 1.5,
+   "start": 45.343,
+   "end": 51.901
+  },
+  {
+   "scene": 2,
+   "say": "No loop? Fast hits the end. / Check fast, and fast dot next, before each double step, / and return minus one.",
+   "cap": "No loop? Fast hits the end. Check fast and fast.next before each double step, and return \u22121.",
+   "hold": 1.5,
+   "start": 53.951,
+   "end": 61.579
+  },
+  {
+   "scene": 3,
+   "say": "Finding the entrance. / The tail has a nodes. / They meet b nodes into a loop of length c.",
+   "cap": "Finding the entrance. The tail has a nodes. They meet b nodes into a loop of length c.",
+   "hold": 0,
+   "start": 66.079,
+   "end": 72.088
+  },
+  {
+   "scene": 3,
+   "say": "Here a is two, c is five, / and they meet at node five: b is three.",
+   "cap": "Here a = 2, c = 5, and they meet at node 5: b = 3.",
+   "hold": 0.5,
+   "start": 72.638,
+   "end": 77.081
+  },
+  {
+   "scene": 3,
+   "say": "Fast walked twice as far. / Two times a plus b, equals a plus b plus k c. / So a equals k c, minus b.",
+   "cap": "Fast walked twice as far: 2(a + b) = a + b + kc. So a = kc \u2212 b.",
+   "hold": 0.5,
+   "start": 78.132,
+   "end": 86.291
+  },
+  {
+   "scene": 3,
+   "say": "So restart one pointer at the head, / step both by one, / and they meet at the entrance: node two.",
+   "cap": "So restart one pointer at the head, step both by one, and they meet at the entrance: node 2.",
+   "hold": 2.5,
+   "start": 87.341,
+   "end": 93.742
+  },
+  {
+   "scene": 4,
+   "say": "The middle of a list. / When fast runs out, / slow is halfway: node three of five.",
+   "cap": "The middle of a list. When fast runs out, slow is halfway: node 3 of 5.",
+   "hold": 1.5,
+   "start": 99.242,
+   "end": 105.066
+  },
+  {
+   "scene": 4,
+   "say": "With six nodes, loop while fast and fast dot next exist, / and slow ends on the second middle: four.",
+   "cap": "With 6 nodes, loop while fast and fast.next exist: slow ends on the second middle, 4.",
+   "hold": 1,
+   "start": 107.116,
+   "end": 114.025
+  },
+  {
+   "scene": 4,
+   "say": "Check fast dot next dot next instead, / and it stops on the first: three.",
+   "cap": "Check fast.next.next instead, and it stops on the first middle, 3.",
+   "hold": 1,
+   "start": 115.575,
+   "end": 120.447
+  },
+  {
+   "scene": 5,
+   "say": "Pointers in arrays. / Any next function works, even happy numbers.",
+   "cap": "Pointers in arrays. Any next function works, even happy numbers.",
+   "hold": 0,
+   "start": 124.447,
+   "end": 128.983
+  },
+  {
+   "scene": 5,
+   "say": "Find the duplicate in one, three, four, two, two. / Index i points to nums of i: / zero, one, three, two, four, back to two.",
+   "cap": "Find the duplicate in [1, 3, 4, 2, 2]. i \u2192 nums[i]: 0 \u2192 1 \u2192 3 \u2192 2 \u2192 4 \u2192 back to 2.",
+   "hold": 0.5,
+   "start": 129.533,
+   "end": 137.748
+  },
+  {
+   "scene": 5,
+   "say": "Two values point at two, / so the loop's entrance is the duplicate.",
+   "cap": "Two values point at two, so the loop's entrance is the duplicate.",
+   "hold": 1,
+   "start": 138.798,
+   "end": 142.968
+  },
+  {
+   "scene": 5,
+   "say": "Sorting changes the array. / The sum trick fails past two copies. / A visited set costs O of n space. / Floyd: O of one.",
+   "cap": "Sorting changes the array. The sum trick fails past two copies. A visited set costs O(n) space. Floyd: O(1).",
+   "hold": 0.5,
+   "start": 144.518,
+   "end": 152.88
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / One step and two: / they meet if, and only if, there's a loop.",
+   "cap": "Recap. One step and two: they meet if and only if there's a loop.",
+   "hold": 0,
+   "start": 156.38,
+   "end": 161.313
+  },
+  {
+   "scene": 6,
+   "say": "A equals k c minus b: / restart from the head to find the entrance.",
+   "cap": "a = kc \u2212 b: restart from the head to find the entrance.",
+   "hold": 0,
+   "start": 161.863,
+   "end": 166.719
+  },
+  {
+   "scene": 6,
+   "say": "When fast runs out, slow is in the middle. / O of one space. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "When fast runs out, slow is in the middle. O(1) space. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 167.269,
+   "end": 175.694
+  }
+ ]
+}

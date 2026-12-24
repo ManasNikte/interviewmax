@@ -1,0 +1,205 @@
+{
+ "total": 178.549,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.02
+  },
+  {
+   "n": 1,
+   "start": 17.02,
+   "end": 43.577
+  },
+  {
+   "n": 2,
+   "start": 43.577,
+   "end": 82.111
+  },
+  {
+   "n": 3,
+   "start": 82.111,
+   "end": 112.919
+  },
+  {
+   "n": 4,
+   "start": 112.919,
+   "end": 147.148
+  },
+  {
+   "n": 5,
+   "start": 147.148,
+   "end": 178.549
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson five. / Asynchronous communication.",
+   "cap": "Lesson 5: Asynchronous communication.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.453
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / publishing events, / queues and topics, / duplicates, / and ordering, poison messages and lag.",
+   "cap": "In this lesson: publishing events, queues and topics, duplicates, and ordering, poison messages and lag.",
+   "hold": 1,
+   "start": 6.003,
+   "end": 14.32
+  },
+  {
+   "scene": 1,
+   "say": "Asynchronous communication. / Services publish events to a broker, like Kafka or Rabbit M Q.",
+   "cap": "Asynchronous communication. Services publish events to a broker, like Kafka or RabbitMQ.",
+   "hold": 0,
+   "start": 18.32,
+   "end": 25.172
+  },
+  {
+   "scene": 1,
+   "say": "Orders publishes: order placed. / It doesn't wait for anyone.",
+   "cap": "Orders publishes: order placed. It doesn't wait for anyone.",
+   "hold": 0,
+   "start": 25.722,
+   "end": 29.714
+  },
+  {
+   "scene": 1,
+   "say": "Email, billing and analytics each consume the event / in their own time.",
+   "cap": "Email, billing and analytics each consume the event in their own time.",
+   "hold": 1.5,
+   "start": 30.264,
+   "end": 34.907
+  },
+  {
+   "scene": 1,
+   "say": "Decoupled and resilient, / but eventually consistent, and harder to trace.",
+   "cap": "Decoupled and resilient, but eventually consistent, and harder to trace.",
+   "hold": 0,
+   "start": 36.957,
+   "end": 41.877
+  },
+  {
+   "scene": 2,
+   "say": "Queues and topics. / A queue hands each message to one of several competing workers.",
+   "cap": "Queues and topics. A queue hands each message to one of several competing workers.",
+   "hold": 0.5,
+   "start": 44.877,
+   "end": 50.624
+  },
+  {
+   "scene": 2,
+   "say": "A topic gives every subscriber its own copy, / in its own queue, / read at its own pace.",
+   "cap": "A topic gives every subscriber its own copy, in its own queue, read at its own pace.",
+   "hold": 0.5,
+   "start": 51.674,
+   "end": 57.859
+  },
+  {
+   "scene": 2,
+   "say": "Subscribers can match by pattern. / Orders dot star matches orders dot paid / and orders dot e u dot paid, / but not plain orders. / A lone star matches everything.",
+   "cap": "Patterns: orders.* matches orders.paid and orders.eu.paid, but not plain orders. A lone * matches everything.",
+   "hold": 1,
+   "start": 58.909,
+   "end": 70.47
+  },
+  {
+   "scene": 2,
+   "say": "Each subscriber gets a message once, / even if two of its patterns match, / and never sees messages from before it subscribed.",
+   "cap": "Each subscriber gets a message once, even if two of its patterns match, and never sees messages from before it subscribed.",
+   "hold": 0.5,
+   "start": 72.02,
+   "end": 79.911
+  },
+  {
+   "scene": 3,
+   "say": "Events and commands. / An event states a past fact: order placed. / A command asks someone to act: charge card.",
+   "cap": "Events and commands. An event states a past fact: OrderPlaced. A command asks someone to act: ChargeCard.",
+   "hold": 0.5,
+   "start": 83.411,
+   "end": 91.1
+  },
+  {
+   "scene": 3,
+   "say": "Most brokers deliver at least once. / After a crash or a retry, / the same message can arrive twice.",
+   "cap": "Most brokers deliver at least once. After a crash or a retry, the same message can arrive twice.",
+   "hold": 1,
+   "start": 92.15,
+   "end": 98.987
+  },
+  {
+   "scene": 3,
+   "say": "So consumers must be idempotent. / Billing remembers the message I Ds it has handled, / and skips payment captured number seven the second time.",
+   "cap": "So consumers must be idempotent: billing remembers handled message IDs and skips PaymentCaptured #7 the second time.",
+   "hold": 1,
+   "start": 100.537,
+   "end": 110.219
+  },
+  {
+   "scene": 4,
+   "say": "Ordering. / Kafka keeps order only within a partition.",
+   "cap": "Ordering. Kafka keeps order only within a partition.",
+   "hold": 0,
+   "start": 114.219,
+   "end": 117.975
+  },
+  {
+   "scene": 4,
+   "say": "Key by order I D, / and all of order forty two's events land in one partition, in order, / while other orders run in parallel.",
+   "cap": "Key by orderId: all of order 42's events land in one partition, in order, while other orders run in parallel.",
+   "hold": 1,
+   "start": 118.525,
+   "end": 127.36
+  },
+  {
+   "scene": 4,
+   "say": "A poison message fails on every retry / and blocks the queue. / After three attempts, / move it to a dead letter queue, and alert.",
+   "cap": "A poison message fails on every retry and blocks the queue. After three attempts, move it to a dead letter queue, and alert.",
+   "hold": 1,
+   "start": 128.91,
+   "end": 137.259
+  },
+  {
+   "scene": 4,
+   "say": "Watch consumer lag. / If it keeps growing, / add consumers, or do less work per message.",
+   "cap": "Watch consumer lag. If it keeps growing, add consumers, or do less work per message.",
+   "hold": 0.5,
+   "start": 138.809,
+   "end": 144.948
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / Queues share work; / topics give every subscriber a copy.",
+   "cap": "Recap. Queues share work; topics give every subscriber a copy.",
+   "hold": 0,
+   "start": 148.448,
+   "end": 153.398
+  },
+  {
+   "scene": 5,
+   "say": "Events are past facts, commands are requests. / Delivery is at least once, / so handle duplicates.",
+   "cap": "Events are past facts, commands are requests. Delivery is at least once, so handle duplicates.",
+   "hold": 0,
+   "start": 153.948,
+   "end": 160.778
+  },
+  {
+   "scene": 5,
+   "say": "Key by what needs order, / park poison messages in a dead letter queue, / and watch the lag.",
+   "cap": "Key by what needs order, park poison messages in a dead letter queue, and watch the lag.",
+   "hold": 0,
+   "start": 161.328,
+   "end": 167.468
+  },
+  {
+   "scene": 5,
+   "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 168.017,
+   "end": 172.049
+  }
+ ]
+}

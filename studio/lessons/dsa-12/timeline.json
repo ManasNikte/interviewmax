@@ -1,0 +1,242 @@
+{
+ "total": 194.532,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.818
+  },
+  {
+   "n": 1,
+   "start": 15.818,
+   "end": 41.254
+  },
+  {
+   "n": 2,
+   "start": 41.254,
+   "end": 72.137
+  },
+  {
+   "n": 3,
+   "start": 72.137,
+   "end": 102.871
+  },
+  {
+   "n": 4,
+   "start": 102.871,
+   "end": 135.909
+  },
+  {
+   "n": 5,
+   "start": 135.909,
+   "end": 165.878
+  },
+  {
+   "n": 6,
+   "start": 165.878,
+   "end": 194.532
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson twelve. / Tree depth first search.",
+   "cap": "Lesson 12: Tree DFS.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.183
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / going deep, / return values, / negative gains, / ranges, / and deep stacks.",
+   "cap": "In this lesson: go deep, return one thing up, negative gains, pass a range down, and leaves and deep stacks.",
+   "hold": 0.5,
+   "start": 5.733,
+   "end": 13.618
+  },
+  {
+   "scene": 1,
+   "say": "Depth first search on a tree. / The cue: paths, depths, or checking a property everywhere.",
+   "cap": "Depth first search on a tree. The cue: paths, depths, or checking a property everywhere.",
+   "hold": 0,
+   "start": 17.118,
+   "end": 22.753
+  },
+  {
+   "scene": 1,
+   "say": "Go as deep as you can, / then back up and try the next branch.",
+   "cap": "Go as deep as you can, then back up and try the next branch.",
+   "hold": 3,
+   "start": 23.303,
+   "end": 27.205
+  },
+  {
+   "scene": 1,
+   "say": "Pre-order, in-order, or post-order / is just when you do the work.",
+   "cap": "Pre-order, in-order or post-order is just when you do the work.",
+   "hold": 0,
+   "start": 30.755,
+   "end": 34.861
+  },
+  {
+   "scene": 1,
+   "say": "O of n time. / The recursion stack is as deep as the tree.",
+   "cap": "O(n) time. The recursion stack is as deep as the tree.",
+   "hold": 0,
+   "start": 35.411,
+   "end": 39.554
+  },
+  {
+   "scene": 2,
+   "say": "Return one thing up, / keep the best on the side. / The code problem: the diameter.",
+   "cap": "Return one thing up, keep the best on the side. Code problem: the diameter, the longest path between two nodes, in edges.",
+   "hold": 0,
+   "start": 42.554,
+   "end": 48.217
+  },
+  {
+   "scene": 2,
+   "say": "Each call returns its height. / An empty child returns zero.",
+   "cap": "Each call returns its height (nodes on its longest path down). An empty child returns 0, so a leaf returns 1.",
+   "hold": 1,
+   "start": 48.767,
+   "end": 52.793
+  },
+  {
+   "scene": 2,
+   "say": "A node needs both children first: post-order. / At node two: one plus one, two edges.",
+   "cap": "A node needs both children's heights first: post-order. At node 2: 1 + 1 = 2 edges.",
+   "hold": 0.5,
+   "start": 54.343,
+   "end": 60.904
+  },
+  {
+   "scene": 2,
+   "say": "At the root: two plus one, three edges. / Keep the best in its own variable: the longest path may skip the root.",
+   "cap": "At the root: 2 + 1 = 3 edges (4 \u2192 2 \u2192 1 \u2192 3). Keep best in its own variable: the longest path may skip the root.",
+   "hold": 1,
+   "start": 61.954,
+   "end": 69.437
+  },
+  {
+   "scene": 3,
+   "say": "Negative gains. / Maximum path sum has the same shape, with values.",
+   "cap": "Negative gains. Maximum path sum has the same shape, with values: [-10, 9, 20, null, null, 15, 7].",
+   "hold": 0,
+   "start": 73.437,
+   "end": 78.49
+  },
+  {
+   "scene": 3,
+   "say": "Each call returns its best gain down one side. / A negative gain only hurts, so clamp it to zero.",
+   "cap": "Each call returns its best gain down one side. A negative gain only hurts: clamp it, max(gain, 0).",
+   "hold": 0.5,
+   "start": 79.04,
+   "end": 85.847
+  },
+  {
+   "scene": 3,
+   "say": "At twenty: fifteen plus twenty plus seven is forty two, the best. / It returns thirty five upward.",
+   "cap": "At 20: 15 + 20 + 7 = 42, the best. It returns 20 + 15 = 35 upward.",
+   "hold": 0.5,
+   "start": 86.897,
+   "end": 93.483
+  },
+  {
+   "scene": 3,
+   "say": "At the root: nine, minus ten, plus thirty five is thirty four. / The answer stays forty two.",
+   "cap": "At the root: 9 \u2212 10 + 35 = 34, less than 42. The answer stays 42.",
+   "hold": 0.5,
+   "start": 94.533,
+   "end": 100.671
+  },
+  {
+   "scene": 4,
+   "say": "Pass a range down: / in a search tree, left is smaller, right is bigger.",
+   "cap": "Pass a range down. In a binary search tree (BST), the left side is smaller and the right side bigger.",
+   "hold": 0,
+   "start": 104.171,
+   "end": 108.825
+  },
+  {
+   "scene": 4,
+   "say": "Checked only against its children, every node here passes. / But three sits right of five, and is smaller.",
+   "cap": "Check each node only against its children and [5, 1, 6, null, null, 3, 7] passes. But 3 sits right of 5, and 3 < 5.",
+   "hold": 0.5,
+   "start": 109.375,
+   "end": 116.127
+  },
+  {
+   "scene": 4,
+   "say": "Pre-order fixes it: pass the allowed range down. / Six gets five to infinity. / Three gets five to six, and fails.",
+   "cap": "Pre-order fixes it: pass (low, high) down. 6 gets (5, \u221e); 3 gets (5, 6), and fails.",
+   "hold": 0.5,
+   "start": 117.177,
+   "end": 124.954
+  },
+  {
+   "scene": 4,
+   "say": "Or use in-order: a valid tree reads out sorted, and gives the k-th smallest. / Here: one, five, three.",
+   "cap": "Or in-order: a valid BST reads out sorted (and finds the k-th smallest). Here: 1, 5, 3 \u2026 not sorted.",
+   "hold": 0.5,
+   "start": 126.004,
+   "end": 133.709
+  },
+  {
+   "scene": 5,
+   "say": "Leaves and deep stacks. / Root to leaf paths end at real leaves.",
+   "cap": "Leaves and deep stacks. A root-to-leaf path must end at a real leaf.",
+   "hold": 0,
+   "start": 137.209,
+   "end": 141.479
+  },
+  {
+   "scene": 5,
+   "say": "Tree one, two; target one. / If an empty child counts as a leaf, / one alone passes. Wrong.",
+   "cap": "Tree [1, 2], target 1. Count an empty child as the end, and 1's missing right side passes as a leaf: wrong.",
+   "hold": 0.5,
+   "start": 142.029,
+   "end": 148.604
+  },
+  {
+   "scene": 5,
+   "say": "A leaf has no left child and no right child. / Check both.",
+   "cap": "A leaf has no left child AND no right child: check both.",
+   "hold": 0.5,
+   "start": 149.654,
+   "end": 153.958
+  },
+  {
+   "scene": 5,
+   "say": "The stack is as deep as the tree: / log n when balanced, n when skewed. / Thousands of levels overflow it: use your own stack.",
+   "cap": "Stack depth = tree height: O(log n) balanced, O(n) skewed. Thousands of levels overflow it: use an explicit stack.",
+   "hold": 0.5,
+   "start": 155.008,
+   "end": 163.678
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Pre-order passes state down, post-order combines answers up, / and in-order sorts a search tree.",
+   "cap": "Recap. Pre-order passes state down, post-order combines answers up, in-order reads a BST in sorted order.",
+   "hold": 0,
+   "start": 167.178,
+   "end": 174.54
+  },
+  {
+   "scene": 6,
+   "say": "Return one value up, / keep the best aside, / and clamp negative gains.",
+   "cap": "Return one value up, keep the best on the side, and clamp negative gains to 0.",
+   "hold": 0,
+   "start": 175.09,
+   "end": 180.251
+  },
+  {
+   "scene": 6,
+   "say": "Pass a range down, and check for real leaves. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Pass a range down, check for real leaves, mind the stack. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 180.801,
+   "end": 188.032
+  }
+ ]
+}

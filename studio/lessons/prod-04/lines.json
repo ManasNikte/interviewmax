@@ -1,0 +1,134 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson four. / Webhooks.",
+  "cap": "Lesson 4: Webhooks.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / verify, dedupe, queue, / signed bytes and time, / the receiver step by step, / and slow handlers and order.",
+  "cap": "In this lesson: verify, dedupe, queue; signed bytes and time; the receiver step by step; slow handlers, order.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Webhooks. / The provider calls your U R L when an event happens.",
+  "cap": "Webhooks. The provider calls your URL when an event happens.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Verify the H mac signature, / made with a shared secret. / Reject anything else.",
+  "cap": "Verify the HMAC signature, made with a shared secret. Reject anything else.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Delivery is at least once, / so store each event I D, and skip duplicates.",
+  "cap": "Delivery is at least once, so store each event ID, and skip duplicates.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Reply two hundred fast, / and do the slow work from a queue.",
+  "cap": "Reply 200 fast, and do the slow work from a queue.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Signed bytes and time. / The provider signs the timestamp and the raw body, / with the shared secret.",
+  "cap": "Signed bytes and time. The provider signs timestamp + \".\" + raw body with the shared secret: HMAC-SHA256.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Check the raw bytes. / Parse and re-serialise the Jason, / and one changed space breaks the match.",
+  "cap": "Check the raw bytes. Parse and re-serialise the JSON, and one changed space breaks the match.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "The timestamp is signed too, so a replay can't refresh it. / Reject anything older than a tolerance, / like Stripe's five minutes.",
+  "cap": "The timestamp is signed, so a replay can't refresh it. Reject anything older than a tolerance (Stripe: 5 min).",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Compare in constant time. / To rotate the secret, / accept the old one and the new one for a while.",
+  "cap": "Compare in constant time. To rotate the secret, accept the old one and the new one for a while.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "The receiver, step by step. / Signature first. / A bad one gets: invalid signature.",
+  "cap": "The receiver, step by step. Signature first. A bad one gets \"invalid-signature\".",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Then freshness. / Signed at one thousand, received at fourteen hundred: / four hundred seconds old. / The tolerance is three hundred, so: stale.",
+  "cap": "Then freshness. Signed at 1000, received at 1400: 400 s old. Tolerance 300, so \"stale\".",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Then duplicates. / Event one arrives again: / answer two hundred, / but don't process it twice.",
+  "cap": "Then duplicates. evt_1 arrives again: answer 2xx (\"duplicate\"), but don't process it twice.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Otherwise, accept: / remember the I D, and queue it. / A worker drains the queue in arrival order.",
+  "cap": "Otherwise \"accepted\": remember the ID and queue it. A worker drains the queue in arrival order.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Slow handlers. / Yours spends forty seconds on a P D F. / The provider gives up at thirty.",
+  "cap": "Slow handlers. Yours spends 40 s on a PDF. The provider gives up at 30 s.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "It marks the delivery failed, and sends it again. / Now you build the invoice twice.",
+  "cap": "It marks the delivery failed, and sends it again. Now you build the invoice twice.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Order isn't guaranteed either. / A retried created event can land after updated.",
+  "cap": "Order isn't guaranteed either. A retried \"created\" event can land after \"updated\".",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "When order matters, / fetch the current object from the provider's A P I.",
+  "cap": "When order matters, fetch the current object from the provider's API.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / Verify the H mac over the raw body, in constant time.",
+  "cap": "Recap. Verify the HMAC over the raw body, in constant time.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Sign the timestamp, / and reject stale events.",
+  "cap": "Sign the timestamp, and reject stale events.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Expect duplicates, in any order: / dedupe by event I D.",
+  "cap": "Expect duplicates, in any order: dedupe by event ID.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Ack fast, and work from a queue. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Ack fast, and work from a queue. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

@@ -1,0 +1,237 @@
+{
+ "total": 193.976,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.28
+  },
+  {
+   "n": 1,
+   "start": 15.28,
+   "end": 41.831
+  },
+  {
+   "n": 2,
+   "start": 41.831,
+   "end": 79.104
+  },
+  {
+   "n": 3,
+   "start": 79.104,
+   "end": 112.106
+  },
+  {
+   "n": 4,
+   "start": 112.106,
+   "end": 160.073
+  },
+  {
+   "n": 5,
+   "start": 160.073,
+   "end": 193.976
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson twenty. / Observability.",
+   "cap": "Lesson 20: Observability.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.847
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / the three signals, / what to measure, / S L Os and error budgets, / and alert rules.",
+   "cap": "In this lesson: the three signals, what to measure, SLOs and error budgets, and alert rules.",
+   "hold": 0.5,
+   "start": 5.397,
+   "end": 13.08
+  },
+  {
+   "scene": 1,
+   "say": "Observability. / Something is slow, and you need to know where.",
+   "cap": "Observability. Something is slow, and you need to know where.",
+   "hold": 0,
+   "start": 16.58,
+   "end": 20.582
+  },
+  {
+   "scene": 1,
+   "say": "Logs say what happened. / Metrics say how much. / Traces follow one request across every service.",
+   "cap": "Logs say what happened. Metrics say how much. Traces follow one request across every service.",
+   "hold": 1.5,
+   "start": 21.132,
+   "end": 27.779
+  },
+  {
+   "scene": 1,
+   "say": "Alerts wake someone up / when a metric crosses a line.",
+   "cap": "Alerts wake someone up when a metric crosses a line.",
+   "hold": 1,
+   "start": 29.829,
+   "end": 33.207
+  },
+  {
+   "scene": 1,
+   "say": "The cost: / storage, / and noise. / Alert on symptoms users feel.",
+   "cap": "The cost: storage, and noise. Alert on symptoms users feel.",
+   "hold": 0,
+   "start": 34.757,
+   "end": 40.131
+  },
+  {
+   "scene": 2,
+   "say": "What to measure. / For every service, R E D: / rate, errors, duration.",
+   "cap": "What to measure. For every service, RED: rate, errors, duration.",
+   "hold": 0,
+   "start": 43.131,
+   "end": 48.289
+  },
+  {
+   "scene": 2,
+   "say": "For every resource, like a disk, U S E: / utilisation, saturation, and errors.",
+   "cap": "For every resource, like a disk, USE: utilisation, saturation, and errors.",
+   "hold": 0,
+   "start": 48.839,
+   "end": 54.591
+  },
+  {
+   "scene": 2,
+   "say": "Keep metric labels small: route, status code. / Never a user I D: / each new value is a new time series.",
+   "cap": "Keep metric labels small: route, status code. Never a user ID: each new value is a new time series.",
+   "hold": 0.5,
+   "start": 55.141,
+   "end": 63.007
+  },
+  {
+   "scene": 2,
+   "say": "Put user I Ds in logs and traces. / A trace has a timed span per hop, / so you see which service is slow.",
+   "cap": "Put user IDs in logs and traces. A trace has a timed span per hop, so you see which service is slow.",
+   "hold": 0,
+   "start": 64.057,
+   "end": 71.564
+  },
+  {
+   "scene": 2,
+   "say": "Tag every log line with the trace I D, / to jump from the slow span to its logs.",
+   "cap": "Tag every log line with the trace ID, to jump from the slow span to its logs.",
+   "hold": 0,
+   "start": 72.114,
+   "end": 77.404
+  },
+  {
+   "scene": 3,
+   "say": "S L I, S L O, error budget. / The S L I is what you measure: / say, requests served OK in under three hundred milliseconds.",
+   "cap": "SLI, SLO, error budget. The SLI is what you measure: say, requests served OK in under 300 ms.",
+   "hold": 0,
+   "start": 80.404,
+   "end": 88.859
+  },
+  {
+   "scene": 3,
+   "say": "The S L O is the target: / ninety nine point nine percent, over thirty days.",
+   "cap": "The SLO is the target: 99.9%, over 30 days.",
+   "hold": 0.5,
+   "start": 89.409,
+   "end": 94.938
+  },
+  {
+   "scene": 3,
+   "say": "The error budget is the rest, point one percent: / about forty three minutes of full outage in thirty days.",
+   "cap": "The error budget is the rest, 0.1%: 30 \u00d7 1,440 min \u00d7 0.001 \u2248 43 minutes of full outage.",
+   "hold": 0.5,
+   "start": 95.988,
+   "end": 102.667
+  },
+  {
+   "scene": 3,
+   "say": "Budget left? Ship features. / Budget spent? / Slow down, and fix reliability first.",
+   "cap": "Budget left? Ship features. Budget spent? Slow down, and fix reliability first.",
+   "hold": 0.5,
+   "start": 103.717,
+   "end": 109.906
+  },
+  {
+   "scene": 4,
+   "say": "Alert on symptoms users feel, like checkout errors above two percent, / not on one host's C P U.",
+   "cap": "Alert on symptoms users feel, like checkout errors above 2%, not on one host's CPU.",
+   "hold": 0,
+   "start": 113.406,
+   "end": 120.321
+  },
+  {
+   "scene": 4,
+   "say": "Average the last few samples, / and fire only after several breaches in a row: / the for clause.",
+   "cap": "Average the last few samples, and fire only after several breaches in a row: the 'for' clause.",
+   "hold": 0,
+   "start": 120.871,
+   "end": 127.486
+  },
+  {
+   "scene": 4,
+   "say": "Window two, / threshold five, / for two. / The values: one, nine, nine, nine, one, one.",
+   "cap": "window = 2, threshold = 5, for = 2. Values: 1, 9, 9, 9, 1, 1.",
+   "hold": 0.5,
+   "start": 128.036,
+   "end": 135.001
+  },
+  {
+   "scene": 4,
+   "say": "At time one, the average is five: / not above. / At time two, nine: / breaching, so pending. / At time three, a second breach: / firing.",
+   "cap": "t = 1: average 5, not above. t = 2: 9, breaching \u2192 pending. t = 3: second breach \u2192 FIRING.",
+   "hold": 0.5,
+   "start": 136.051,
+   "end": 145.876
+  },
+  {
+   "scene": 4,
+   "say": "At time four, nine and one average five. / The streak resets, / and the alert resolves.",
+   "cap": "t = 4: (9 + 1) / 2 = 5. The streak resets, and the alert RESOLVES.",
+   "hold": 0.5,
+   "start": 146.926,
+   "end": 153.054
+  },
+  {
+   "scene": 4,
+   "say": "A single spike never fires, / and every page needs a clear action.",
+   "cap": "A single spike never fires, and every page needs a clear action.",
+   "hold": 0,
+   "start": 154.104,
+   "end": 158.373
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / R E D for services, U S E for resources, / and no user I Ds in metric labels.",
+   "cap": "Recap. RED for services, USE for resources, and no user IDs in metric labels.",
+   "hold": 0,
+   "start": 161.373,
+   "end": 169.486
+  },
+  {
+   "scene": 5,
+   "say": "Traces find the slow hop. / Logs, tagged with the trace I D, say why.",
+   "cap": "Traces find the slow hop. Logs, tagged with the trace ID, say why.",
+   "hold": 0,
+   "start": 170.036,
+   "end": 174.675
+  },
+  {
+   "scene": 5,
+   "say": "An S L O leaves an error budget. / Alert on symptoms, over a window, with a for clause.",
+   "cap": "An SLO leaves an error budget. Alert on symptoms, over a window, with a 'for' clause.",
+   "hold": 0,
+   "start": 175.225,
+   "end": 181.171
+  },
+  {
+   "scene": 5,
+   "say": "That completes the course. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "That completes the course. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 181.721,
+   "end": 187.476
+  }
+ ]
+}

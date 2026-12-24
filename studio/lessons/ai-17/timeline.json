@@ -1,0 +1,229 @@
+{
+ "total": 194.332,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 15.815
+  },
+  {
+   "n": 1,
+   "start": 15.815,
+   "end": 49.199
+  },
+  {
+   "n": 2,
+   "start": 49.199,
+   "end": 92.033
+  },
+  {
+   "n": 3,
+   "start": 92.033,
+   "end": 129.374
+  },
+  {
+   "n": 4,
+   "start": 129.374,
+   "end": 167.632
+  },
+  {
+   "n": 5,
+   "start": 167.632,
+   "end": 194.332
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson seventeen. / Evals.",
+   "cap": "Lesson 17: Evals.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.724
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / test sets and checks, / scoring each case, / finding regressions, / and judges and clean test sets.",
+   "cap": "In this lesson: test sets and checks, scoring each case, finding regressions, and judges and clean test sets.",
+   "hold": 0.6,
+   "start": 5.274,
+   "end": 13.515
+  },
+  {
+   "scene": 1,
+   "say": "Evals. / You changed a prompt. / Did it get better, / or did something else break?",
+   "cap": "Evals. You changed a prompt. Did it get better, or did something else break?",
+   "hold": 0,
+   "start": 17.115,
+   "end": 22.726
+  },
+  {
+   "scene": 1,
+   "say": "Keep a test set of real inputs. / Use exact checks where you can: / valid Jason, the right label, the right number.",
+   "cap": "Keep a test set of real inputs. Use exact checks where you can: valid JSON, the right label, the right number.",
+   "hold": 1,
+   "start": 23.276,
+   "end": 30.598
+  },
+  {
+   "scene": 1,
+   "say": "For open ended answers, / grade against a rubric, / by people, or by a model acting as judge.",
+   "cap": "For open-ended answers, grade against a rubric, by people, or by a model acting as judge (LLM-as-judge).",
+   "hold": 1,
+   "start": 32.148,
+   "end": 38.912
+  },
+  {
+   "scene": 1,
+   "say": "Run the evals on every change, like unit tests, / to catch regressions.",
+   "cap": "Run the evals on every change, like unit tests, to catch regressions.",
+   "hold": 2,
+   "start": 40.462,
+   "end": 45.499
+  },
+  {
+   "scene": 2,
+   "say": "Scoring each case. / First normalise: / lowercase, trim, / and collapse runs of spaces.",
+   "cap": "Scoring each case. First normalise: lowercase, trim, and collapse runs of spaces.",
+   "hold": 0.5,
+   "start": 50.499,
+   "end": 56.967
+  },
+  {
+   "scene": 2,
+   "say": "Output equals the expected answer? / Score one. / Paris, with stray spaces, still matches.",
+   "cap": "Output equals the expected answer? Score one. Paris, with stray spaces, still matches.",
+   "hold": 0.7,
+   "start": 58.017,
+   "end": 64.273
+  },
+  {
+   "scene": 2,
+   "say": "With no exact answer, use a simple rubric: / the fraction of must include phrases found. / Thirty days, yes. / Receipt, no. / One half.",
+   "cap": "No exact answer? A simple rubric: the fraction of mustInclude phrases found. \"30 days\" yes, \"receipt\" no: 0.5.",
+   "hold": 0.7,
+   "start": 65.523,
+   "end": 75.553
+  },
+  {
+   "scene": 2,
+   "say": "A must not include phrase, / like guaranteed, / vetoes the case to zero.",
+   "cap": "A mustNotInclude phrase, like \"guaranteed\", vetoes the case to 0.",
+   "hold": 0.7,
+   "start": 76.803,
+   "end": 81.962
+  },
+  {
+   "scene": 2,
+   "say": "The run's score is the weighted mean: / one, plus a half, over two, / is zero point seven five.",
+   "cap": "The run's score is the weighted mean: (1 + 0.5) / 2 = 0.75.",
+   "hold": 0.7,
+   "start": 83.212,
+   "end": 89.633
+  },
+  {
+   "scene": 3,
+   "say": "Finding regressions. / You change the prompt, / and the average stays at zero point eight.",
+   "cap": "Finding regressions. You change the prompt, and the average stays at 0.8.",
+   "hold": 0.5,
+   "start": 93.333,
+   "end": 98.952
+  },
+  {
+   "scene": 3,
+   "say": "Look case by case. / Case three fell from one to zero. / Case four rose from zero to one. / The average hid both.",
+   "cap": "Look case by case. Case three fell from one to zero. Case four rose from zero to one. The average hid both.",
+   "hold": 0.7,
+   "start": 100.002,
+   "end": 107.951
+  },
+  {
+   "scene": 3,
+   "say": "A regression is any case that scores lower than in the last run. / List them by I D.",
+   "cap": "A regression is any case that scores lower than in the last run. List them by id.",
+   "hold": 0.7,
+   "start": 109.201,
+   "end": 114.853
+  },
+  {
+   "scene": 3,
+   "say": "Weights matter too. / A weight two case passes, / a weight one case fails: / two thirds.",
+   "cap": "Weights matter too. A weight-2 case passes, a weight-1 case fails: 2/3.",
+   "hold": 0.7,
+   "start": 116.103,
+   "end": 122.2
+  },
+  {
+   "scene": 3,
+   "say": "Ship only with no regressions on the cases that matter.",
+   "cap": "Ship only with no regressions on the cases that matter.",
+   "hold": 0.7,
+   "start": 123.45,
+   "end": 126.974
+  },
+  {
+   "scene": 4,
+   "say": "For open ended answers, / a model can judge, / with care.",
+   "cap": "For open-ended answers, a model can judge, with care.",
+   "hold": 0,
+   "start": 130.674,
+   "end": 135.16
+  },
+  {
+   "scene": 4,
+   "say": "Give it the rubric, / and ask for its reason before the score.",
+   "cap": "Give it the rubric, and ask for its reason before the score.",
+   "hold": 0.5,
+   "start": 135.71,
+   "end": 139.572
+  },
+  {
+   "scene": 4,
+   "say": "Judges have biases: / they favour the answer shown first, / and longer answers. / Check their grades against people's.",
+   "cap": "Judges have biases: they favour the answer shown first, and longer answers. Check their grades against people's.",
+   "hold": 0.7,
+   "start": 140.622,
+   "end": 148.373
+  },
+  {
+   "scene": 4,
+   "say": "Start with twenty to fifty real cases, / including known failures and edge cases. / Every production bug becomes a new case.",
+   "cap": "Start with 20 to 50 real cases, including known failures and edge cases. Every production bug becomes a new case.",
+   "hold": 0.7,
+   "start": 149.623,
+   "end": 157.899
+  },
+  {
+   "scene": 4,
+   "say": "And keep eval cases out of the prompt and the few shot examples, / or the score measures copying.",
+   "cap": "Keep eval cases out of the prompt and few-shot examples, or the score measures copying.",
+   "hold": 0.7,
+   "start": 159.149,
+   "end": 165.232
+  },
+  {
+   "scene": 5,
+   "say": "Recap. / A fixed set of real cases, / run on every change.",
+   "cap": "Recap. A fixed set of real cases, run on every change.",
+   "hold": 0,
+   "start": 168.932,
+   "end": 173.501
+  },
+  {
+   "scene": 5,
+   "say": "Exact checks first, / then rubrics, / then a judge you've checked against people.",
+   "cap": "Exact checks first, then rubrics, then a judge you've checked against people.",
+   "hold": 0,
+   "start": 174.051,
+   "end": 179.478
+  },
+  {
+   "scene": 5,
+   "say": "Compare case by case, / and ship without regressions. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Compare case by case, and ship without regressions. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 180.028,
+   "end": 187.832
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson seventeen. / Availability and redundancy.",
+  "cap": "Lesson 17: Availability and redundancy.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / nines and redundancy, / parts in series, / parts in parallel, / and recovering faster.",
+  "cap": "In this lesson: nines and redundancy, parts in series, parts in parallel, and recovering faster.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Availability and redundancy. / Find every single point of failure.",
+  "cap": "Availability and redundancy. Find every single point of failure.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Run two of everything, / so when one dies, the other takes over.",
+  "cap": "Run two of everything, so when one dies, the other takes over.",
+  "hold": 1.5
+ },
+ {
+  "scene": 1,
+  "say": "Three nines, ninety nine point nine percent, / still allows almost nine hours down a year.",
+  "cap": "Three nines, 99.9%, still allows almost 9 hours down a year.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Four nines: under an hour. / Each extra nine costs far more.",
+  "cap": "Four nines: under an hour. Each extra nine costs far more.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Parts in series. / A request must pass through every one of them.",
+  "cap": "Parts in series. A request must pass through every one of them.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "A load balancer at ninety nine point nine nine, / an app at ninety nine point nine, / and a database at ninety nine point nine five.",
+  "cap": "A load balancer at 99.99%, an app at 99.9%, and a database at 99.95%.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Multiply them: / about ninety nine point eight four percent. / Lower than the weakest part.",
+  "cap": "Multiply them: about 99.84%. Lower than the weakest part.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Every hop you add / is one more way to fail.",
+  "cap": "Every hop you add is one more way to fail.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Downtime is one minus availability, / times five hundred twenty five thousand six hundred minutes a year. / Here, about eight hundred forty.",
+  "cap": "Downtime = (1 \u2212 availability) \u00d7 525,600 minutes a year. Here, about 840 minutes.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Parts in parallel. / With failover, the system is down only when every copy is down.",
+  "cap": "Parts in parallel. With failover, the system is down only when every copy is down.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Two servers at ninety nine percent. / Each is down one percent of the time.",
+  "cap": "Two servers at 99%. Each is down 1% of the time.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Both down together: / one percent of one percent. / Availability: ninety nine point nine nine.",
+  "cap": "Both down together: 1% of 1%. Availability: 99.99%.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "But that assumes independent failures. / Put both in one rack, on one power feed, / and one outage takes both.",
+  "cap": "But that assumes independent failures. Put both in one rack, on one power feed, and one outage takes both.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "Spread copies across zones and power feeds, / and roll deploys out gradually.",
+  "cap": "Spread copies across zones and power feeds, and roll deploys out gradually.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Availability is about M T B F, over M T B F plus M T T R: / time between failures, and time to repair.",
+  "cap": "Availability \u2248 MTBF \u00f7 (MTBF + MTTR): time between failures, and time to repair.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Fail once a month, / and take an hour to recover: / about ninety nine point eight six percent.",
+  "cap": "Fail once a month (720 h) and take an hour to recover: about 99.86%.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Recover in six minutes instead: / ninety nine point nine eight six. / Faster repair counts as much as fewer failures.",
+  "cap": "Recover in 6 minutes instead: 99.986%. Faster repair counts as much as fewer failures.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "Repair time is detection plus recovery. / Health checks, automatic failover, / and one-click rollback shrink both.",
+  "cap": "Repair time is detection plus recovery. Health checks, automatic failover, and one-click rollback shrink both.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "A provider at ninety nine point nine caps you there, / unless you add a second one, / or retry later and degrade gracefully.",
+  "cap": "A provider at 99.9% caps you there, unless you add a second one, or retry later and degrade gracefully.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Recap. / In series, multiply availabilities. / In parallel, multiply the chances of being down.",
+  "cap": "Recap. In series, multiply availabilities. In parallel, multiply the chances of being down.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Redundancy only helps when failures are independent.",
+  "cap": "Redundancy only helps when failures are independent.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Downtime is one minus availability, times the minutes in a year.",
+  "cap": "Downtime = (1 \u2212 A) \u00d7 525,600 minutes a year.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Detect and recover fast. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Detect and recover fast. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

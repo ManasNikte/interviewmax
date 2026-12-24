@@ -1,0 +1,234 @@
+{
+ "total": 193.212,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 17.362
+  },
+  {
+   "n": 1,
+   "start": 17.362,
+   "end": 43.116
+  },
+  {
+   "n": 2,
+   "start": 43.116,
+   "end": 78.298
+  },
+  {
+   "n": 3,
+   "start": 78.298,
+   "end": 99.647
+  },
+  {
+   "n": 4,
+   "start": 99.647,
+   "end": 134.417
+  },
+  {
+   "n": 5,
+   "start": 134.417,
+   "end": 168.889
+  },
+  {
+   "n": 6,
+   "start": 168.889,
+   "end": 193.212
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson one. / Select and from.",
+   "cap": "Lesson 1: SELECT / FROM.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 4.752
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / picking columns, / expressions and aliases, / how null spreads, / the order a query runs in, / and two habits.",
+   "cap": "In this lesson: picking columns, expressions and aliases, how NULL spreads, the order a query runs in, and two habits.",
+   "hold": 1,
+   "start": 5.302,
+   "end": 14.662
+  },
+  {
+   "scene": 1,
+   "say": "Select and from. / Every query starts by naming a table, and the columns you want.",
+   "cap": "SELECT and FROM. Every query starts by naming a table, and the columns you want.",
+   "hold": 0,
+   "start": 18.662,
+   "end": 24.303
+  },
+  {
+   "scene": 1,
+   "say": "Select name, salary, from employees.",
+   "cap": "SELECT name, salary FROM employees;",
+   "hold": 0,
+   "start": 24.853,
+   "end": 27.313
+  },
+  {
+   "scene": 1,
+   "say": "The table is read row by row, / and only the two columns you asked for come out.",
+   "cap": "The table is read row by row, and only the two columns you asked for come out.",
+   "hold": 1.5,
+   "start": 27.863,
+   "end": 32.853
+  },
+  {
+   "scene": 1,
+   "say": "Select star returns every column. / Fine for exploring, but name your columns in real code.",
+   "cap": "SELECT * returns every column. Fine for exploring, but name your columns in real code.",
+   "hold": 0,
+   "start": 34.903,
+   "end": 41.416
+  },
+  {
+   "scene": 2,
+   "say": "Expressions. / Salary over twelve, as monthly. / Lower case name, then at corp dot I O, as email.",
+   "cap": "Expressions: salary / 12 AS monthly, lower(name) || '@corp.io' AS email",
+   "hold": 1.5,
+   "start": 44.416,
+   "end": 51.608
+  },
+  {
+   "scene": 2,
+   "say": "As names each new column. / The double bar joins text in sequel lite and Postgres; / My sequel uses con cat.",
+   "cap": "AS names each new column. || joins text in SQLite and PostgreSQL; MySQL uses CONCAT().",
+   "hold": 0,
+   "start": 53.658,
+   "end": 61.259
+  },
+  {
+   "scene": 2,
+   "say": "One fifty over twelve gives twelve: / both sides are whole numbers. / Divide by twelve point oh to get twelve point five.",
+   "cap": "150 / 12 gives 12: both sides are integers. Divide by 12.0 to get 12.5.",
+   "hold": 1.5,
+   "start": 61.809,
+   "end": 69.823
+  },
+  {
+   "scene": 2,
+   "say": "A literal works too: / active, as status, on every row.",
+   "cap": "A literal works too: 'active' AS status, on every row.",
+   "hold": 1,
+   "start": 71.873,
+   "end": 75.598
+  },
+  {
+   "scene": 3,
+   "say": "Null spreads. / Arithmetic or joining text with null gives null.",
+   "cap": "NULL spreads. Arithmetic or concatenation with NULL gives NULL.",
+   "hold": 0,
+   "start": 79.598,
+   "end": 84.04
+  },
+  {
+   "scene": 3,
+   "say": "Ada has no manager, / so manager I D plus one is null for her. / And hi, joined to null, is null.",
+   "cap": "Ada has no manager, so manager_id + 1 is NULL for her. And 'Hi ' || NULL is NULL.",
+   "hold": 1,
+   "start": 84.59,
+   "end": 91.565
+  },
+  {
+   "scene": 3,
+   "say": "Null means unknown. / Coalesce supplies a fallback.",
+   "cap": "NULL means unknown. COALESCE(manager_id, 0) supplies a fallback.",
+   "hold": 1.5,
+   "start": 93.115,
+   "end": 96.447
+  },
+  {
+   "scene": 4,
+   "say": "The order a query runs in: / from, where, group by, having, / then select, distinct, order by, limit.",
+   "cap": "Run order: FROM \u2192 WHERE \u2192 GROUP BY \u2192 HAVING \u2192 SELECT \u2192 DISTINCT \u2192 ORDER BY \u2192 LIMIT",
+   "hold": 1.5,
+   "start": 100.947,
+   "end": 107.459
+  },
+  {
+   "scene": 4,
+   "say": "Where runs before select, / so where annual is above fifteen hundred fails in Postgres. / The alias doesn't exist yet.",
+   "cap": "WHERE runs before SELECT, so WHERE annual > 1500 fails in PostgreSQL. The alias doesn't exist yet.",
+   "hold": 1,
+   "start": 109.508,
+   "end": 117.364
+  },
+  {
+   "scene": 4,
+   "say": "Repeat the expression, / or wrap the query in a sub query. / Sequel lite allows the alias, but don't rely on it.",
+   "cap": "Repeat the expression, or wrap the query in a subquery. SQLite allows the alias, but don't rely on it.",
+   "hold": 1,
+   "start": 118.914,
+   "end": 126.373
+  },
+  {
+   "scene": 4,
+   "say": "Order by runs after select, / so it can use the alias.",
+   "cap": "ORDER BY runs after SELECT, so ORDER BY annual works.",
+   "hold": 1,
+   "start": 127.923,
+   "end": 131.717
+  },
+  {
+   "scene": 5,
+   "say": "Two habits. / First: without order by, row order is not guaranteed.",
+   "cap": "Two habits. First: without ORDER BY, row order is not guaranteed.",
+   "hold": 0,
+   "start": 135.717,
+   "end": 140.705
+  },
+  {
+   "scene": 5,
+   "say": "The same query can return a new order next time, / after a parallel scan or a page change. / Only order by promises one.",
+   "cap": "The same query can return a new order next time, after a parallel scan or a page change. Only ORDER BY promises one.",
+   "hold": 1.5,
+   "start": 141.255,
+   "end": 149.51
+  },
+  {
+   "scene": 5,
+   "say": "Second: name your columns. / Select star breaks when columns change, / and ships data nobody reads.",
+   "cap": "Second: name your columns. SELECT * breaks when columns change, and ships data nobody reads.",
+   "hold": 1,
+   "start": 151.56,
+   "end": 158.235
+  },
+  {
+   "scene": 5,
+   "say": "And an index holding every column you ask for can answer alone. / Select star asks for all of them.",
+   "cap": "An index holding every column you ask for (a covering index) can answer alone. SELECT * asks for all of them.",
+   "hold": 1,
+   "start": 159.785,
+   "end": 166.189
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Select picks and computes columns, and as names them. / Null in, null out.",
+   "cap": "Recap. SELECT picks and computes columns, and AS names them. NULL in, NULL out.",
+   "hold": 0,
+   "start": 170.189,
+   "end": 176.44
+  },
+  {
+   "scene": 6,
+   "say": "Where can't see an alias; / order by can.",
+   "cap": "WHERE can't see an alias; ORDER BY can.",
+   "hold": 0,
+   "start": 176.99,
+   "end": 179.73
+  },
+  {
+   "scene": 6,
+   "say": "Only order by fixes the order. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "Only ORDER BY fixes the order. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 180.28,
+   "end": 186.712
+  }
+ ]
+}

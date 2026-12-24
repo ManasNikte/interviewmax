@@ -1,7 +1,16 @@
--- Learning Auto Pilot: cloud storage for accounts, courses and progress (Supabase / Postgres).
--- Run once in the Supabase dashboard: SQL editor -> New query -> paste -> Run.
--- Every table has row-level security: a signed-in learner can read and write only their own rows.
+-- InterviewMax: accounts and per-user progress (Supabase / Postgres).
+-- Run once in the Supabase dashboard: SQL editor -> New query -> paste -> Run. Safe to run again (idempotent).
+-- Every table has row-level security: a signed-in learner can read and write only their own rows, so several
+-- people can use the same site (or the same browser, one after another) without ever seeing each other's progress.
 -- The browser uses the project's public "anon" key; it is safe to ship because of these policies.
+-- Never put the service_role key in the site or the repo: it bypasses row-level security.
+--
+-- What the app does with these tables (assets/js/cloud.js):
+--   sign up      -> auth.users row; the trigger below creates the profiles row (display_name from sign-up)
+--   sign in      -> select app_state where user_id = me; merge with this browser's cache of the same account
+--   any change   -> update app_state (optimistic: where rev = last rev seen), then upsert changed
+--                   lesson_progress rows and the enrollments for courses with progress
+--   rename       -> upsert profiles (display_name, timezone)
 
 -- 1. Profile: one row per learner, created automatically at sign-up.
 create table if not exists public.profiles (
@@ -20,7 +29,8 @@ create table if not exists public.enrollments (
   primary key (user_id, course_id)
 );
 
--- 3. Progress per lesson: which of the 4 steps are done (film, exercises, assignment, code) and when.
+-- 3. Progress per lesson: which of the 4 steps are done ({video, quiz, assignment, code}: booleans) and when the
+--    lesson was completed. A queryable summary; the full record is app_state.
 create table if not exists public.lesson_progress (
   user_id       uuid not null references auth.users (id) on delete cascade,
   lesson_id     text not null check (lesson_id ~ '^[a-z0-9-]{1,40}$'),
@@ -30,8 +40,9 @@ create table if not exists public.lesson_progress (
   primary key (user_id, lesson_id)
 );
 
--- 4. The full app state (the same record the app keeps in the browser as "lap.v1"):
---    plan, settings, quiz results, assignment drafts, code, reviews, streak. Synced as one document.
+-- 4. The full progress record of one account (the app caches it in the browser as "im.u.<user id>"):
+--    profile settings, plan, quiz results, assignment drafts, code, reviews, activity, video positions ("pos") and
+--    seconds watched ("seen"). Synced as one document; rev increases on every save so two devices merge, not clobber.
 create table if not exists public.app_state (
   user_id     uuid primary key references auth.users (id) on delete cascade,
   state       jsonb not null,

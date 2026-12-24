@@ -1,0 +1,140 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson fourteen: / how to write good tests.",
+  "cap": "Lesson 14: Writing good tests.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / the shape of a test, / asserting on behavior, / injecting the clock, / why coverage misleads, / and flaky or broken.",
+  "cap": "In this lesson: the shape of a test, asserting on behaviour, injecting the clock, coverage, and flaky or broken.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "Good tests. / Arrange, act, assert: / set up, call once, check.",
+  "cap": "Good tests. Arrange, act, assert: set up, call once, check.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Doubles replace slow parts: / a stub returns an answer, / a mock checks the call, / a fake is a small working version.",
+  "cap": "Doubles replace slow parts: a stub returns an answer, a mock checks the call, a fake is a small working version.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Pass the clock and the random seed in as arguments, / so tests are deterministic. / Flaky tests teach people to ignore red.",
+  "cap": "Pass the clock and the random seed in as arguments, so tests are deterministic. Flaky tests teach people to ignore red.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "And coverage is not correctness: / a line that ran / wasn't necessarily checked.",
+  "cap": "And coverage is not correctness: a line that ran wasn't necessarily checked.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "Name each test for one behavior, / like: rejects expired coupon.",
+  "cap": "Name each test for one behaviour, like: rejects expired coupon.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Assert on outputs and state, / not on internal calls.",
+  "cap": "Assert on outputs and state, not on internal calls.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "Unless the call is the behavior: / sends exactly one email. / Verifying that is a mock's job.",
+  "cap": "Unless the call is the behaviour: sends exactly one email. Verifying that is a mock's job.",
+  "hold": 1
+ },
+ {
+  "scene": 2,
+  "say": "A stub feeds inputs; a spy records calls. / A fake is a working in memory version, / like a repository that really saves and finds.",
+  "cap": "A stub feeds inputs; a spy records calls. A fake is a working in-memory version: a repository that really saves and finds.",
+  "hold": 1
+ },
+ {
+  "scene": 3,
+  "say": "This coupon check reads the clock inside, / so its answer depends on today.",
+  "cap": "This coupon check reads the clock inside (datetime.now()), so its answer depends on today.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Pass the time in. / Now test one second before expiry, / and one second after.",
+  "cap": "Pass the time in. Now test one second before expiry, and one second after.",
+  "hold": 1.5
+ },
+ {
+  "scene": 3,
+  "say": "Same for randomness: pass the seed. / Wait on a condition, never a sleep. / Avoid the real network, and reset shared state.",
+  "cap": "Same for randomness: pass the seed. Wait on a condition, never a sleep. Avoid the real network, and reset shared state.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Ninety five percent line coverage, / and a discount bug still shipped.",
+  "cap": "95% line coverage, and a discount bug still shipped.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "The test ran the code, / but never asserted on the amount.",
+  "cap": "The test ran the code, but never asserted on the amount.",
+  "hold": 1
+ },
+ {
+  "scene": 4,
+  "say": "Mutation testing changes the code, / say a minus into a plus, / and expects some test to fail. / Coverage is a floor, not a goal.",
+  "cap": "Mutation testing changes the code (a minus into a plus) and expects a test to fail. Coverage is a floor, not a goal.",
+  "hold": 1.5
+ },
+ {
+  "scene": 5,
+  "say": "Flaky or broken? / Read the C I history.",
+  "cap": "Flaky or broken? Read the CI history.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Login, on commit c two: / one fail, one pass. / Same code, both results: flaky.",
+  "cap": "test_login on commit c2: one fail, one pass. Same code, both results: flaky.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Cart fails every run on its latest commit: / broken.",
+  "cap": "test_cart fails every run on its latest commit: broken.",
+  "hold": 1
+ },
+ {
+  "scene": 5,
+  "say": "Quarantine the flaky test, and fix its cause: / time, order, concurrency, or environment. / A broken test is a real failure: it blocks the merge.",
+  "cap": "Quarantine the flaky test and fix its cause: time, order, concurrency, environment. A broken test blocks the merge.",
+  "hold": 1
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / Arrange, act, assert one behavior, / on outputs, not internals.",
+  "cap": "Recap. Arrange, act, assert one behaviour, on outputs, not internals.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Inject the clock and the seed. / Never sleep.",
+  "cap": "Inject the clock and the seed. Never sleep.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Coverage is a floor; / mutation testing checks the checks. / Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Coverage is a floor; mutation testing checks the checks. Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

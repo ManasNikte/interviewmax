@@ -1,0 +1,164 @@
+[
+ {
+  "scene": 0,
+  "say": "Lesson twenty. / Indexes, and transactions.",
+  "cap": "Lesson 20: Indexes and transactions.",
+  "hold": 0
+ },
+ {
+  "scene": 0,
+  "say": "In this lesson: / seek, don't scan, / leftmost prefix, / the query plan, / all or nothing, / and concurrency.",
+  "cap": "In this lesson: seek, don't scan; the leftmost prefix; the query plan; all or nothing; and concurrency.",
+  "hold": 0.5
+ },
+ {
+  "scene": 1,
+  "say": "Indexes, and transactions.",
+  "cap": "Indexes and transactions.",
+  "hold": 0
+ },
+ {
+  "scene": 1,
+  "say": "An index is a sorted lookup structure. / Instead of scanning every row, the database jumps straight to the match.",
+  "cap": "An index is a sorted lookup structure. Instead of scanning every row, the database jumps straight to the match.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "A transaction groups changes. / Begin, make them, then commit, and they all stick.",
+  "cap": "A transaction groups changes. BEGIN, make them, then COMMIT, and they all stick.",
+  "hold": 1
+ },
+ {
+  "scene": 1,
+  "say": "Or roll back, and it's as if nothing happened. / All, or nothing.",
+  "cap": "Or ROLLBACK, and it's as if nothing happened. All or nothing.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "The leftmost prefix rule.",
+  "cap": "The leftmost-prefix rule.",
+  "hold": 0
+ },
+ {
+  "scene": 2,
+  "say": "An index on department I D, then salary, / sorts by department first, / then by salary.",
+  "cap": "An index on (dept_id, salary) sorts by dept_id first, and by salary inside each department.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Where department I D is one, / and salary is over a hundred: / one short, sorted stretch / the index can jump to.",
+  "cap": "WHERE dept_id = 1 AND salary > 100: one short, sorted stretch. A seek, O(log n).",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "Where salary is over seventy five, alone, / is scattered across every department. / The index can't seek it.",
+  "cap": "WHERE salary > 75 alone is scattered across every department. The index can't seek it.",
+  "hold": 0.5
+ },
+ {
+  "scene": 2,
+  "say": "It also serves department I D alone, / and ordering by salary inside one.",
+  "cap": "It also serves WHERE dept_id = ? alone, and ORDER BY salary within a department.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Reading the query plan.",
+  "cap": "Reading the query plan.",
+  "hold": 0
+ },
+ {
+  "scene": 3,
+  "say": "Explain query plan: / search, using index, is a seek. / Scan reads every row.",
+  "cap": "EXPLAIN QUERY PLAN shows what SQLite will do: SEARCH \u2026 USING INDEX is a seek; SCAN is a full table scan.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "Where lower of name equals ava / scans, even with an index on name: / it stores name, not lower of name. / Index the expression.",
+  "cap": "WHERE lower(name) = 'ava' scans, even with an index on name: it stores name, not lower(name). Index the expression.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "A covering index holds every column needed, / so the table is never read.",
+  "cap": "A covering index holds every column the query needs, so the table is never read.",
+  "hold": 0.5
+ },
+ {
+  "scene": 3,
+  "say": "But each index costs space, / and slows every write.",
+  "cap": "But every index costs space, and slows every INSERT, UPDATE and DELETE.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "All or nothing.",
+  "cap": "All or nothing.",
+  "hold": 0
+ },
+ {
+  "scene": 4,
+  "say": "Move a hundred from Ada's account to Ben's: / two updates, inside begin and commit.",
+  "cap": "Move 100 from Ada's account to Ben's: two UPDATEs inside BEGIN \u2026 COMMIT.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "It crashes between them. / On restart, the uncommitted work is rolled back. / Neither change applies.",
+  "cap": "The server crashes between them. On restart, the uncommitted transaction is rolled back. Neither change applies.",
+  "hold": 0.5
+ },
+ {
+  "scene": 4,
+  "say": "That's acid: / atomic, all or nothing; / consistent, constraints hold; / isolated, no one sees half-done work; / durable, commits survive crashes.",
+  "cap": "ACID. Atomic: all or nothing. Consistent: constraints hold. Isolated: no one sees half-done work. Durable: commits survive crashes.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Concurrent transactions.",
+  "cap": "Concurrent transactions.",
+  "hold": 0
+ },
+ {
+  "scene": 5,
+  "say": "Sequel lite allows one writer at a time. / In write-ahead log mode, / readers keep reading while it writes.",
+  "cap": "SQLite allows one writer at a time. In WAL mode, readers keep reading while it writes.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Isolation levels trade safety for concurrency. / Weaker levels allow dirty reads, / non-repeatable reads, / phantoms, and write skew.",
+  "cap": "Isolation levels trade safety for concurrency. Weaker levels allow dirty, non-repeatable and phantom reads, and write skew.",
+  "hold": 0.5
+ },
+ {
+  "scene": 5,
+  "say": "Postgres defaults to read committed. / Sequel lite is serializable.",
+  "cap": "PostgreSQL defaults to READ COMMITTED. SQLite is SERIALIZABLE.",
+  "hold": 0.5
+ },
+ {
+  "scene": 6,
+  "say": "Recap. / An index is a sorted B tree: / a seek in log n, not a scan. / It serves its leftmost columns.",
+  "cap": "Recap. An index is a sorted B-tree: a seek in O(log n), not a scan. It serves its leftmost columns.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Check the plan, and keep columns bare. / A transaction commits all, or rolls back all.",
+  "cap": "Check EXPLAIN QUERY PLAN, and keep columns bare. A transaction commits all, or rolls back all.",
+  "hold": 0
+ },
+ {
+  "scene": 6,
+  "say": "Now: the quiz, the exercises, the assignment, and the code problem.",
+  "cap": "Now: quiz, exercises, assignment and the code problem.",
+  "hold": 0
+ }
+]

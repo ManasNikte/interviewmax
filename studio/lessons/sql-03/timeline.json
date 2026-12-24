@@ -1,0 +1,202 @@
+{
+ "total": 178.925,
+ "scenes": [
+  {
+   "n": 0,
+   "start": 0.0,
+   "end": 16.893
+  },
+  {
+   "n": 1,
+   "start": 16.893,
+   "end": 40.858
+  },
+  {
+   "n": 2,
+   "start": 40.858,
+   "end": 70.481
+  },
+  {
+   "n": 3,
+   "start": 70.481,
+   "end": 89.81
+  },
+  {
+   "n": 4,
+   "start": 89.81,
+   "end": 116.389
+  },
+  {
+   "n": 5,
+   "start": 116.389,
+   "end": 151.815
+  },
+  {
+   "n": 6,
+   "start": 151.815,
+   "end": 178.925
+  }
+ ],
+ "lines": [
+  {
+   "scene": 0,
+   "say": "Lesson three. / Order by, and limit.",
+   "cap": "Lesson 3: ORDER BY / LIMIT.",
+   "hold": 0,
+   "start": 2.4,
+   "end": 5.091
+  },
+  {
+   "scene": 0,
+   "say": "In this lesson: / sorting and cutting, / ties, / where nulls sort, / what a top three costs, / and fast deep pages.",
+   "cap": "In this lesson: sorting and cutting, ties, where NULLs sort, what a top 3 costs, and fast deep pages.",
+   "hold": 1,
+   "start": 5.641,
+   "end": 14.193
+  },
+  {
+   "scene": 1,
+   "say": "Order by, and limit. / Sort the result, then keep the first few rows.",
+   "cap": "ORDER BY and LIMIT. Sort the result, then keep the first few rows.",
+   "hold": 0,
+   "start": 18.193,
+   "end": 22.87
+  },
+  {
+   "scene": 1,
+   "say": "Order by salary, descending, / limit three.",
+   "cap": "ORDER BY salary DESC LIMIT 3;",
+   "hold": 0,
+   "start": 23.42,
+   "end": 26.502
+  },
+  {
+   "scene": 1,
+   "say": "The rows re-stack from highest to lowest, / and everything after the third is cut.",
+   "cap": "The rows re-stack from highest to lowest, and everything after the third is cut.",
+   "hold": 2,
+   "start": 27.052,
+   "end": 31.82
+  },
+  {
+   "scene": 1,
+   "say": "Without order by, row order is not guaranteed. / Never rely on it.",
+   "cap": "Without ORDER BY, row order is not guaranteed. Never rely on it.",
+   "hold": 0,
+   "start": 34.37,
+   "end": 39.158
+  },
+  {
+   "scene": 2,
+   "say": "Ties. / Ben and Cara both earn one twenty.",
+   "cap": "Ties. Ben and Cara both earn 120.",
+   "hold": 0,
+   "start": 42.158,
+   "end": 45.425
+  },
+  {
+   "scene": 2,
+   "say": "Sorted by salary alone, / their order can swap between runs. / Page one shows Cara, / and page two shows Cara again. / Ben is never seen.",
+   "cap": "Sorted by salary alone, their order can swap between runs. Page 1 shows Cara, and page 2 shows Cara again. Ben is never seen.",
+   "hold": 1.5,
+   "start": 45.975,
+   "end": 55.797
+  },
+  {
+   "scene": 2,
+   "say": "Add a second key. / Comma, name ascending, / only breaks ties in the first. / End with a unique column, like I D, / and the order is fixed.",
+   "cap": "Add a second key: ORDER BY salary DESC, name ASC only breaks ties in the first. End with a unique column like id, and the order is fixed.",
+   "hold": 1.5,
+   "start": 57.847,
+   "end": 67.281
+  },
+  {
+   "scene": 3,
+   "say": "Where nulls sort. / In sequel lite, null counts as smaller than any value, / so ascending puts nulls first.",
+   "cap": "Where NULLs sort. In SQLite, NULL counts as smaller than any value, so ASC puts NULLs first.",
+   "hold": 1,
+   "start": 71.781,
+   "end": 78.847
+  },
+  {
+   "scene": 3,
+   "say": "Postgres puts them last. / Write nulls last, or nulls first, / and every database agrees.",
+   "cap": "PostgreSQL puts them last. Write NULLS LAST or NULLS FIRST, and every database agrees.",
+   "hold": 1.5,
+   "start": 80.397,
+   "end": 86.61
+  },
+  {
+   "scene": 4,
+   "say": "What a top three costs. / Order by runs after select, so it can sort by an alias. / Limit runs after that, so you get a true top three.",
+   "cap": "What a top 3 costs. ORDER BY runs after SELECT, so it can sort by an alias. LIMIT runs after that: a true top 3.",
+   "hold": 0,
+   "start": 91.11,
+   "end": 100.502
+  },
+  {
+   "scene": 4,
+   "say": "With no index on salary, / every row must still be looked at.",
+   "cap": "With no index on salary, every row must still be looked at.",
+   "hold": 0,
+   "start": 101.052,
+   "end": 104.934
+  },
+  {
+   "scene": 4,
+   "say": "But the engine keeps only the best three as it goes. / That is about n log three, / not a full sort of n log n.",
+   "cap": "But the engine keeps only the best 3 as it goes: about O(n log 3), not a full O(n log n) sort.",
+   "hold": 2,
+   "start": 105.484,
+   "end": 112.689
+  },
+  {
+   "scene": 5,
+   "say": "Paging far down. / Limit twenty, offset a hundred thousand, / still reads a hundred thousand rows, / and throws them away.",
+   "cap": "Paging far down. LIMIT 20 OFFSET 100000 still reads 100,000 rows, and throws them away.",
+   "hold": 1.5,
+   "start": 117.689,
+   "end": 126.311
+  },
+  {
+   "scene": 5,
+   "say": "Keyset pagination remembers the last row you showed: / salary ninety, I D forty two. / Where salary and I D come after it, / limit twenty.",
+   "cap": "Keyset pagination remembers the last row shown: WHERE (salary, id) < (90, 42) ORDER BY salary DESC, id DESC LIMIT 20",
+   "hold": 1.5,
+   "start": 128.361,
+   "end": 138.494
+  },
+  {
+   "scene": 5,
+   "say": "With an index on salary and I D, / it jumps straight to the page. / No offset, and the same speed on page five thousand.",
+   "cap": "With an index on (salary, id), it jumps straight to the page. No OFFSET, and the same speed on page 5,000.",
+   "hold": 1.5,
+   "start": 140.544,
+   "end": 148.615
+  },
+  {
+   "scene": 6,
+   "say": "Recap. / Order by, then limit. / Add keys to break ties, and end with a unique one.",
+   "cap": "Recap. ORDER BY, then LIMIT. Add keys to break ties, and end with a unique one.",
+   "hold": 0,
+   "start": 153.115,
+   "end": 159.359
+  },
+  {
+   "scene": 6,
+   "say": "Say nulls first or last, / and remember a top three still looks at every row.",
+   "cap": "Say NULLS FIRST or LAST, and remember a top 3 still looks at every row.",
+   "hold": 0,
+   "start": 159.909,
+   "end": 164.624
+  },
+  {
+   "scene": 6,
+   "say": "For deep pages, use a keyset, not offset. / Now: the quiz, the exercises, the assignment, and the code problem.",
+   "cap": "For deep pages, use a keyset, not OFFSET. Now: quiz, exercises, assignment and the code problem.",
+   "hold": 0,
+   "start": 165.174,
+   "end": 172.425
+  }
+ ]
+}
