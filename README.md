@@ -152,6 +152,23 @@ password, or a magic link), and each account's progress is stored in its own row
 4. **Project settings → API keys**: copy the **Project URL** and the **publishable** key (or the legacy **anon** key) into `SUPABASE_URL` and
    `SUPABASE_ANON_KEY` in [`assets/js/config.js`](assets/js/config.js), commit and push.
 
+### Security
+- **Accounts:** email + password (10+ characters with lowercase, uppercase and a number, enforced by Supabase and
+  checked live on the sign-up form) or a magic link; email confirmation on; changing the email needs confirming on
+  both addresses; changing the password needs the current one and a recent sign-in; magic links expire after 15 min.
+- **Abuse limits:** 30 sign-in attempts per 5 minutes per IP, 30 sign-ups / magic links / resets per 5 minutes per
+  IP; reused refresh tokens are detected and the session revoked. **Sign out everywhere** (Settings) ends every
+  session of the account.
+- **Data:** row-level security on every table: a signed-in learner reaches only their own rows, signed-out visitors
+  reach nothing (the `anon` role has no table access). Only the public publishable key is in the site.
+- **Browser:** a strict Content-Security-Policy (only this site, its Supabase project and the listed CDNs may run
+  code or receive data; no inline handlers), `strict-origin-when-cross-origin` referrers, and the page refuses to
+  run inside another site's frame. `python3 tools/csp_hash.py` (part of `npm run validate`) checks the inline script's
+  hash after edits.
+- **What stays public:** the site is static on GitHub Pages, so course content (lessons, problems, videos) can be
+  fetched by anyone who knows the URLs, like any open course. What is private is each learner's progress, code,
+  answers and account.
+
 The anon key is public by design: row-level security is what protects the data. **Never put the `service_role`
 key in this repo or in the site**: it bypasses row-level security. Local profiles are not used when accounts are on;
 on a learner's first sign-in the app offers to add progress from before accounts (`lap.v1`) to their account, and

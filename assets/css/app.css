@@ -827,6 +827,11 @@ textarea.fallback { background: var(--ed-bg); color: var(--ed-text); border: 0; 
 .sb-signin { width: 100%; }
 .auth-form { display: grid; gap: 16px; margin-top: 16px; }
 .auth-msg { min-height: 20px; margin: 0; color: var(--text-2); }
+.pw-rules { list-style: none; margin: -6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; color: var(--text-2); }
+.pw-rules li { display: flex; align-items: center; gap: 6px; }
+.pw-rules li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+.pw-rules li.ok { color: var(--good); }
+.pw-rules li.ok::before { background: currentColor; }
 
 /* ---------- who's learning: profiles, sign-in, account ---------- */
 html.gated .shell, html.gated .tabbar { display: none; }

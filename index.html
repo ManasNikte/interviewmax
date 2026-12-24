@@ -2,6 +2,10 @@
 <html lang="en" data-theme="system">
 <head>
 <meta charset="utf-8">
+<!-- Content-Security-Policy: only this site, its Supabase project and the listed CDNs may run code or receive data.
+     The inline script below is allowed by its hash: after editing it, update the sha256 (tools/csp_hash.py prints it). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aDZuWbDbhaJxP+uqhHWcKS9xtaLxBArsNsu8D6/srd0=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://rsms.me https://api.fontshare.com https://cdnjs.cloudflare.com; font-src 'self' data: https://rsms.me https://cdn.fontshare.com; img-src 'self' data: blob:; media-src 'self' blob: https://github.com https://*.githubusercontent.com; connect-src 'self' https://jcptyvztkmrpkwudajtf.supabase.co wss://jcptyvztkmrpkwudajtf.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>InterviewMax</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="InterviewMax: 140 interview-grade engineering lessons, each with its own narrated 3D video, exercises, an assignment and a LeetCode-style coding problem, on a weekly plan that keeps you on track. Built by Manas Nikte.">
@@ -9,6 +13,8 @@
 <meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>
+  // never run inside someone else's frame (clickjacking): GitHub Pages can't send frame-ancestors, so do it here
+  if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location.href; } catch (e) {} }
   // theme (of whoever learned here last) and sidebar state before first paint (no flash)
   try {
     document.documentElement.dataset.theme = localStorage.getItem("im.theme") || "system";

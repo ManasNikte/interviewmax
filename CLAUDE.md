@@ -125,6 +125,9 @@ Don't commit or push unless the owner asks.
   new week opens a check-in; finished lessons come back for quiz review after 3, 7 and 21 days.
 - Runners (`assets/js/runner/`): `harness.js` / `harness.py` are the single source of truth for running tests and
   comparing answers, used by the browser and the validators alike. Change them only together, then run validate + e2e.
+- Security: `index.html` carries a Content-Security-Policy. Never add inline event handlers (`onclick=`, `onerror=`) or
+  new outside origins without updating it; after editing the inline `<script>`, `python3 tools/csp_hash.py` gives the
+  new hash. Sign-up password rules in `session.js` (`PW_RULES`) must match the Supabase project's policy.
 - Design system: the same tokens, sidebar and brand block as Job Autopilot (`assets/css/app.css`). Keep the
   "Built by Manas Nikte" tag in the sidebar, top bar and footer.
 

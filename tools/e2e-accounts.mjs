@@ -38,13 +38,13 @@ check(await until(() => document.querySelector("#au-email")), "sign-in screen sh
 const signUp = async (name, email) => {
   await page.evaluate(() => document.querySelector('[data-tab="up"]').click());
   await until(() => document.querySelector("#au-name"));
-  await page.type("#au-name", name); await page.type("#au-email", email); await page.type("#au-pw", "password123");
+  await page.type("#au-name", name); await page.type("#au-email", email); await page.type("#au-pw", "Password1234");
   await page.click("#au-f button[type=submit]");
   return until(() => !document.documentElement.classList.contains("gated") && document.querySelector(".sb-acct b"));
 };
 const signIn = async (email) => {
   await until(() => document.querySelector("#au-email"));
-  await page.type("#au-email", email); await page.type("#au-pw", "password123");
+  await page.type("#au-email", email); await page.type("#au-pw", "Password1234");
   await page.click("#au-f button[type=submit]");
   return until(() => !document.documentElement.classList.contains("gated") && document.querySelector(".sb-acct b"));
 };

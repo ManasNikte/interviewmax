@@ -13,6 +13,12 @@ import { boot, current } from "./session.js";
 import { mountSidebarAccount, drawAccount } from "./views/account.js";
 import { hairline, wireHairlines } from "./hairline.js";
 
+// broken poster images fall back to the placeholder (no inline onerror: the Content-Security-Policy forbids inline handlers)
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (t instanceof HTMLImageElement && t.dataset.fallback && !t.src.endsWith(t.dataset.fallback)) t.src = t.dataset.fallback;
+}, true);
+
 const view = $("#view");
 const ROUTES = [
   [/^#?\/?$/, () => home()],

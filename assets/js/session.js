@@ -166,14 +166,14 @@ export async function boot({ enter, leave: onLeft } = {}) {
   else showGate();
 }
 export function switchProfile() { if (who) leave(); else showGate(); }
-export async function signOutNow() {
+export async function signOutNow(everywhere = false) {
   if (who?.kind !== "cloud") return switchProfile();
   const key = cloud.keyFor(who.user);
-  const flushed = await cloud.signOut().catch(() => false);
+  const flushed = await cloud.signOut(everywhere).catch(() => false);
   // cloud.signOut's auth event may already have left; make sure we did
   if (who) { save(); closeRecord(); who = null; onLeave(); }
   if (flushed) ls.del(key);        // everything is on the server: don't leave this account's progress in the browser
-  showGate(flushed ? "Signed out." : "Signed out. Some changes had not synced yet; they are kept in this browser and sync when you sign in again.");
+  showGate(flushed ? (everywhere ? "Signed out on every device." : "Signed out.") : "Signed out. Some changes had not synced yet; they are kept in this browser and sync when you sign in again.");
 }
 // rename the current learner (settings)
 export async function renameCurrent(name) {
@@ -293,6 +293,16 @@ function editScreen(p) {
   if (p.pin) pinScreen(p, run, `Edit ${p.name}`); else run();
 }
 
+// Must match the Supabase project's password policy (Authentication -> Sign In / Providers -> Email).
+const PW_MIN = 10;
+const PW_RULES = [
+  { id: "len", label: `At least ${PW_MIN} characters`, test: (v) => v.length >= PW_MIN },
+  { id: "low", label: "A lowercase letter", test: (v) => /[a-z]/.test(v) },
+  { id: "up", label: "An uppercase letter", test: (v) => /[A-Z]/.test(v) },
+  { id: "num", label: "A number", test: (v) => /[0-9]/.test(v) },
+];
+const pwOk = (v) => PW_RULES.every((r) => r.test(v));
+
 function authScreen(tab = "in", note = "") {
   const up = tab === "up";
   paint(`<h1 class="gate-h">${up ? "Create your account" : "Sign in"}</h1>
@@ -302,7 +312,8 @@ function authScreen(tab = "in", note = "") {
     <form class="gate-form" id="au-f" novalidate>
       ${up ? `<label class="field">Name<input id="au-name" type="text" autocomplete="name" maxlength="60" required></label>` : ""}
       <label class="field">Email<input id="au-email" type="email" autocomplete="email" required autofocus></label>
-      <label class="field"><span>Password${up ? ` <span class="muted small">(8 or more characters)</span>` : ""}</span><input id="au-pw" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="8" required></label>
+      <label class="field"><span>Password</span><input id="au-pw" type="password" autocomplete="${up ? "new-password" : "current-password"}" ${up ? `minlength="${PW_MIN}" maxlength="72" aria-describedby="au-rules"` : ""} required></label>
+      ${up ? `<ul class="pw-rules small" id="au-rules" aria-live="polite">${PW_RULES.map((r) => `<li data-rule="${r.id}">${esc(r.label)}</li>`).join("")}</ul>` : ""}
       <p class="auth-msg small" id="au-msg" role="alert"></p>
       <button class="btn primary lg" type="submit">${up ? "Create account" : "Sign in"}</button>
       ${up ? "" : `<div class="gate-or"><span>or</span></div><button class="btn lg" type="button" id="au-link">${icon("bolt", "ic sm")} Email me a sign-in link</button>`}
@@ -312,13 +323,16 @@ function authScreen(tab = "in", note = "") {
   const val = (id) => gate.querySelector(id)?.value.trim() || "";
   const busy = (b) => f.querySelectorAll("button").forEach((x) => { x.disabled = b; });
   gate.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => authScreen(b.dataset.tab)));
+  const pw = gate.querySelector("#au-pw");
+  if (up) pw.addEventListener("input", () => PW_RULES.forEach((r) => gate.querySelector(`[data-rule="${r.id}"]`)?.classList.toggle("ok", r.test(pw.value))));
   gate.querySelector("#au-link")?.addEventListener("click", async () => {
     if (!/^\S+@\S+\.\S+$/.test(val("#au-email"))) { msg.textContent = "Enter your email first."; gate.querySelector("#au-email").focus(); return; }
     busy(true); try { await cloud.magicLink(val("#au-email")); msg.textContent = "Check your inbox: the link signs you in on this browser."; } catch (e) { msg.textContent = e.message; } busy(false);
   });
   f.onsubmit = async (e) => {
     e.preventDefault(); msg.textContent = "";
-    if (!f.checkValidity()) { msg.textContent = up ? "Add your name, a valid email and a password of 8 or more characters." : "Enter your email and password."; return; }
+    if (!f.checkValidity()) { msg.textContent = up ? "Add your name and a valid email." : "Enter your email and password."; return; }
+    if (up && !pwOk(gate.querySelector("#au-pw").value)) { msg.textContent = "Choose a password that meets every rule below."; gate.querySelector("#au-pw").focus(); return; }
     busy(true);
     try {
       if (up) {

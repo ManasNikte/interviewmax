@@ -5,7 +5,7 @@
   "type": "module",
   "description": "InterviewMax: interview-grade engineering courses with a narrated 3D video per lesson, exercises, assignments, a LeetCode-style code editor and local profiles or accounts.",
   "scripts": {
-    "validate": "node tools/validate.mjs && python3 tools/validate.py",
+    "validate": "node tools/validate.mjs && python3 tools/validate.py && python3 tools/csp_hash.py",
     "serve": "python3 tools/serve.py 8080",
     "e2e": "node tools/e2e.mjs && node tools/e2e-accounts.mjs",
     "catalog": "python3 tools/build_catalog.py"

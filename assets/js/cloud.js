@@ -28,6 +28,10 @@ const friendly = (e) => {
   const m = String(e?.message || e || "Something went wrong");
   if (/fetch|network/i.test(m)) return "Can't reach the server. Check your connection and try again.";
   if (/Invalid login/i.test(m)) return "That email and password don't match.";
+  if (/rate limit|too many|429/i.test(m) || e?.status === 429) return "Too many attempts from this network. Wait a few minutes and try again.";
+  if (/weak|password should|characters/i.test(m)) return "That password is too weak. Use at least 10 characters with lowercase, uppercase and a number.";
+  if (/Email not confirmed/i.test(m)) return "Confirm your email first: open the link we sent you, then sign in.";
+  if (/already registered|already exists/i.test(m)) return "Couldn't create that account. If you already have one, sign in instead.";
   return m;
 };
 
@@ -49,12 +53,12 @@ export async function magicLink(email) {
   if (error) throw new Error(friendly(error));
 }
 // push what is pending, then sign out; resolves to true when everything reached the server
-export async function signOut() {
+export async function signOut(everywhere = false) {
   const c = await client();
   clearTimeout(pushT);
   if (mine()) await push();
   const flushed = status !== "error";
-  await c.auth.signOut().catch(() => {});
+  await c.auth.signOut({ scope: everywhere ? "global" : "local" }).catch(() => {});
   detach(); setStatus("signed-out");
   return flushed;
 }

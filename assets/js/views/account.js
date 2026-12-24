@@ -45,7 +45,7 @@ export function mountAccountCard(el) {
       ? `<p class="sub">This is <b>${esc(S.profile.name)}</b>'s local profile. Progress is saved in this browser only${profiles().length > 2 ? `, separately from the other ${profiles().length - 1} profiles here` : profiles().length === 2 ? ", separately from the other profile here" : ""}.</p>`
       : `<p class="sub">Signed in as <b>${esc(w.user.email || S.profile.name)}</b>. Your progress is saved to your account${i.status === "error" ? `, but syncing is paused: ${esc(i.error)}` : " and follows you to any device"}.</p>`;
     el.innerHTML = `<section class="card set-sec acct-card"><div class="acct-top">${avatar(S.profile.name, idOf(w), "avatar lg")}<div><h2>${esc(S.profile.name)}</h2><p class="muted small">${w.kind === "local" ? "Local profile on this browser" : esc(STATUS[i.status] || "")}</p></div>
-        <span class="spacer"></span><div class="row">${w.kind === "cloud" ? `<button type="button" class="btn" id="ac-sync">${icon("reset")} Sync now</button><button type="button" class="btn" id="ac-out">${icon("logout")} Sign out</button>` : `<button type="button" class="btn" id="ac-switch">${icon("users")} Switch or manage profiles</button>`}</div></div>
+        <span class="spacer"></span><div class="row">${w.kind === "cloud" ? `<button type="button" class="btn" id="ac-sync">${icon("reset")} Sync now</button><button type="button" class="btn" id="ac-out">${icon("logout")} Sign out</button><button type="button" class="btn" id="ac-out-all" title="Ends every session of this account, on every device">${icon("lock")} Sign out everywhere</button>` : `<button type="button" class="btn" id="ac-switch">${icon("users")} Switch or manage profiles</button>`}</div></div>
       ${who}
       <dl class="acct-stats">
         <div><dt>Lessons done</dt><dd>${s.lessons}<span>/${total}</span></dd></div>
@@ -59,6 +59,7 @@ export function mountAccountCard(el) {
     </section>`;
     el.querySelector("#ac-switch")?.addEventListener("click", () => switchProfile());
     el.querySelector("#ac-out")?.addEventListener("click", () => signOutNow());
+    el.querySelector("#ac-out-all")?.addEventListener("click", () => { if (confirm("Sign out of this account on every device, this one included?")) signOutNow(true); });
     el.querySelector("#ac-sync")?.addEventListener("click", async () => { await syncNow(); toast(info().status === "synced" ? "Synced" : "Sync paused: " + info().error, info().status === "synced" ? "good" : "bad"); });
   };
   draw();
