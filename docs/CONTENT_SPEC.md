@@ -27,11 +27,19 @@ section at the end): the video must teach everything the lesson's quiz, assignme
     "title": "Short imperative title",
     "brief": "A realistic task, 3 to 6 sentences: design, analyse, explain, or build something by hand.",
     "deliverables": ["2 to 5 concrete things to produce"],
-    "rubric": ["2 to 5 checks the learner ticks to self-grade"]
+    "rubric": ["2 to 5 checks the learner ticks to self-grade"],
+    "steps": ["optional: numbered instructions, one action each, with every rule and convention the learner needs"],
+    "minutes": 25,
+    "template": "optional: starter text the learner can drop into the answer box (a table skeleton, headings)"
   },
   "problem": "dsa-01-pair-sum"
 }
 ```
+
+Assignment: `brief` sets the scene in 1 to 3 sentences; `steps` say exactly what to do (state any algorithm rules,
+return formats and counting conventions, so two learners can't read a step two ways); every deliverable maps to a
+step; every rubric item checks a deliverable. Rubric items may give the answers away: the page hides them under
+"Check your work" until the learner opens it.
 
 Quiz: 3 to 5 questions per lesson; mix concept, scenario and "what is the complexity / trade-off" questions; vary
 the position of the right answer.

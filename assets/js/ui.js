@@ -29,7 +29,7 @@ export function md(text) {
     return out;
   }).join("");
 }
-function inline(s) {
+export function inline(s) {
   return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 }
 

@@ -1,5 +1,5 @@
 // One lesson, Coursera-style: 1 video, 2 exercises, 3 assignment, 4 code challenge, with a sticky stepper.
-import { esc, icon, md, fmtTime, toast, modal, ring } from "../ui.js";
+import { esc, icon, md, inline, fmtTime, toast, modal, ring } from "../ui.js";
 import { state, save, L, stepDone, stepsDone, markStep, unmarkStep, lessonDone, setLast } from "../store.js";
 import { lesson, course, problem, neighbours, nextLesson } from "../data.js";
 import { workspace } from "./workspace.js";
@@ -177,23 +177,30 @@ export function lessonPage(id, step) {
     body = `
     <div class="asg">
       <section class="card asg-brief">
-        <h2 class="asg-title">${esc(a.title)}</h2>
+        <div class="asg-top"><h2 class="asg-title">${esc(a.title)}</h2>${a.minutes ? `<span class="chip">${icon("clock", "ic sm")} About ${a.minutes} min</span>` : ""}</div>
         <div class="md">${md(a.brief)}</div>
-        <h3>What to produce</h3>
-        <div class="checks">${a.deliverables.map((x, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${checks[i] ? "checked" : ""}><span class="cbx">${icon("check")}</span><span>${esc(x)}</span></label>`).join("")}</div>
-        <h3>Check your work</h3>
-        <div class="checks rubric">${a.rubric.map((x, j) => { const i = a.deliverables.length + j; return `<label class="check"><input type="checkbox" data-i="${i}" ${checks[i] ? "checked" : ""}><span class="cbx">${icon("check")}</span><span>${esc(x)}</span></label>`; }).join("")}</div>
+        ${a.steps?.length ? `<h3>Do this</h3><ol class="asg-steps">${a.steps.map((x) => `<li>${inline(x)}</li>`).join("")}</ol>` : ""}
+        <h3>${a.steps?.length ? "Hand in" : "What to produce"}</h3>
+        <p class="muted small asg-hint">Tick each one once it's in your answer. All of them are needed to submit.</p>
+        <div class="checks">${a.deliverables.map((x, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${checks[i] ? "checked" : ""}><span class="cbx">${icon("check")}</span><span>${inline(x)}</span></label>`).join("")}</div>
+        <details class="asg-check"${rec.doneAt ? " open" : ""}>
+          <summary><h3>Check your work</h3><span class="muted small">Open once you've finished: these give the answers away.</span></summary>
+          <div class="checks rubric">${a.rubric.map((x, j) => { const i = a.deliverables.length + j; return `<label class="check"><input type="checkbox" data-i="${i}" ${checks[i] ? "checked" : ""}><span class="cbx">${icon("check")}</span><span>${inline(x)}</span></label>`; }).join("")}</div>
+        </details>
       </section>
       <section class="card asg-work">
         <div class="card-head"><h2><label for="as-notes">Your work</label></h2><span class="spacer"></span>${rec.doneAt ? `<span class="badge done">${icon("check", "ic sm")} Submitted</span>` : ""}</div>
-        <p class="muted small" style="margin:-4px 0 10px">Saved as you type. Paste a link to a doc or repo if you worked elsewhere.</p>
-        <textarea id="as-notes" rows="14" placeholder="Your answer, design or notes">${esc(rec.notes || "")}</textarea>
+        <p class="muted small" style="margin:-4px 0 10px">Saved as you type. Plain-text tables and lists are fine; for a diagram, describe it in words or paste a link to it.</p>
+        ${a.template ? `<button type="button" class="btn small asg-tpl" id="as-tpl"${(rec.notes || "").trim() ? " hidden" : ""}>${icon("list", "ic sm")} Start from the template</button>` : ""}
+        <textarea id="as-notes" rows="14"${a.template ? ' class="mono"' : ""} placeholder="Your answer, design or notes">${esc(rec.notes || "")}</textarea>
         <div class="asg-meta"><span id="as-count"></span><span id="as-saved"></span></div>
         <div class="row" style="margin-top:12px"><button class="btn primary" id="as-done" type="button">${rec.doneAt ? "Update submission" : "Submit assignment"}</button><span class="muted small" id="as-msg" role="status"></span><span class="spacer"></span><a class="btn ghost" href="${nextHref("assignment")}">${esc(nextLabel("assignment"))}</a></div>
       </section>
     </div>`;
     mountStep = (root) => {
       const notes = root.querySelector("#as-notes"); let t;
+      const tpl = root.querySelector("#as-tpl");
+      tpl?.addEventListener("click", () => { if (!notes.value.trim()) { notes.value = a.template; notes.dispatchEvent(new Event("input")); } tpl.hidden = true; notes.focus(); notes.setSelectionRange(0, 0); });
       const boxes = [...root.querySelectorAll(".check input")];   // captured once: the view may change before a timer fires
       const count = root.querySelector("#as-count"), saved = root.querySelector("#as-saved");
       const words = () => { const n = notes.value.trim() ? notes.value.trim().split(/\s+/).length : 0; count.textContent = `${n} word${n === 1 ? "" : "s"}`; };

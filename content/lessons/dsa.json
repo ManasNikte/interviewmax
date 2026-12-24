@@ -57,19 +57,32 @@
       }
     ],
     "assignment": {
-      "title": "Trace and prove pair sum by hand",
-      "brief": "Take numbers = [-4, -1, 1, 2, 5, 8, 11] and target = 3. Trace the two-pointer algorithm step by step on paper, then argue why it can never skip the answer. Finally compare it to the brute-force double loop.",
+      "title": "Trace two-pointer pair sum by hand",
+      "brief": "You'll run the two-pointer pair-sum algorithm by hand on a small sorted array, explain why it can't miss the answer, and compare its work with the brute-force double loop. Write everything in the box below: plain-text tables are fine.",
       "deliverables": [
-        "A table with columns lo, hi, numbers[lo], numbers[hi], sum, action, one row per step",
-        "A one-sentence loop invariant that stays true before every iteration",
-        "A list of at least four edge cases (empty array, one element, duplicates, negatives) and the expected output for each",
-        "The number of comparisons the brute force makes on this input versus the two-pointer version"
+        "The trace table: step, lo, hi, numbers[lo], numbers[hi], sum, action (one row per step)",
+        "The loop invariant, in one sentence",
+        "Why the array must be sorted, with a small unsorted counter-example",
+        "Comparison counts: two pointers vs brute force",
+        "Four edge cases, each with its input and expected return value"
       ],
       "rubric": [
-        "My trace ends at indices 2 and 3 (values 1 and 2) after 6 comparisons",
-        "My invariant mentions that any pair outside [lo, hi] has been ruled out",
-        "I explained why sorted order is essential and what breaks on unsorted input"
-      ]
+        "The trace returns [2, 3] (values 1 and 2) after 6 comparisons",
+        "The brute force needs 12 comparisons to reach the same pair (6 + 5 + 1)",
+        "The invariant says every pair with an index outside lo..hi has already been ruled out",
+        "The counter-example shows a pointer move throwing away the only correct pair",
+        "Edge cases: [] returns []; [5] returns []; [2, 2, 3] with target 4 returns [0, 1]; a no-pair input returns []"
+      ],
+      "steps": [
+        "Use `numbers = [-4, -1, 1, 2, 5, 8, 11]` (indices 0 to 6) and `target = 3`. The function returns the indices `[i, j]` (with `i < j`) of two numbers that add up to `target`, or `[]` if there are none, exactly like this lesson's code problem.",
+        "**Trace it.** Start with `lo = 0` and `hi = 6`. Each step, compute `sum = numbers[lo] + numbers[hi]`: if `sum == target`, return `[lo, hi]`; if `sum < target`, move `lo` one right; if `sum > target`, move `hi` one left. If `lo` reaches `hi`, return `[]`. Write one table row per step.",
+        "**State the invariant.** In one sentence, say what is true at the start of every step that guarantees the answer, if there is one, is still between `lo` and `hi`.",
+        "**Explain why sorting matters.** In two or three sentences, say which step of the trace relies on the order. Then give a small unsorted array and target where the same rules return the wrong answer.",
+        "**Count the work.** A comparison is one check of a sum against the target. Count the comparisons your trace made. Then count the brute force's: it checks the pairs (0,1), (0,2), ... (0,6), then (1,2), (1,3), ... in that order and stops at the first match.",
+        "**List four edge cases** with the input and the expected return value: an empty array, a single element, an array with a duplicate (for example `[2, 2, 3]` with target 4), and an array where no pair adds up."
+      ],
+      "minutes": 25,
+      "template": "Trace (numbers = [-4, -1, 1, 2, 5, 8, 11], target = 3)\nstep | lo | hi | numbers[lo] | numbers[hi] | sum | action\n1    | 0  | 6  | -4          | 11          | 7   | 7 > 3, so hi = 5\n2    |    |    |             |             |     |\n\nInvariant:\n\nWhy it must be sorted (and a counter-example):\n\nComparisons: two pointers =    brute force =\n\nEdge cases (input -> expected return):\n1.\n2.\n3.\n4.\n"
     },
     "problem": "dsa-01-pair-sum"
   },
