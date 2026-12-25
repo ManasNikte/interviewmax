@@ -1,0 +1,15 @@
+Copyright (c) 2026 Manas Nikte. All rights reserved.
+
+InterviewMax, including its source code, course content (lessons, exercises, assignments, coding problems and
+their tests), lesson videos, video scripts and scenes, images and documentation, is the work of Manas Nikte.
+
+You may view this repository on GitHub and use the live site at https://manasnikte.github.io/interviewmax/ to learn.
+You may not copy, modify, redistribute, re-host, sell, or use any part of it in another product, course or service,
+or use it to train machine-learning models, without written permission from Manas Nikte.
+
+Third-party components keep their own licenses:
+- hls.js (assets/vendor/hls-1.5.17.min.js): Apache License 2.0, https://github.com/video-dev/hls.js
+- Libraries loaded from CDNs (CodeMirror, Pyodide, sql.js, supabase-js, Leaflet, jsPDF, three.js) and fonts
+  (Inter, General Sans) are used under their own licenses.
+
+For permission or questions, contact Manas Nikte on LinkedIn: https://www.linkedin.com/in/manasnikte

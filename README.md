@@ -1,6 +1,8 @@
-<p align="center"><img src="assets/favicon.svg" width="72" height="72" alt=""></p>
+<p align="center"><a href="https://manasnikte.github.io/interviewmax/"><img src="assets/og.png" width="840" alt="InterviewMax: interview prep with a 3D video for every lesson"></a></p>
 
 # InterviewMax
+
+**[Open the live site](https://manasnikte.github.io/interviewmax/)** (free account)
 
 <sub>Built by <a href="https://www.linkedin.com/in/manasnikte">Manas Nikte</a> · the learning sibling of
 <a href="https://github.com/ManasNikte/job-autopilot">Job Autopilot</a> ·
@@ -220,3 +222,8 @@ gradients or glows, hairline borders, one accent, a fixed type scale, quiet moti
 [hallmark](https://github.com/nutlope/hallmark) by nutlope, MIT (tokens for every colour and font, focus
 states, reduced motion, checked at 320 to 1920 px); and the line-drawn isometric empty-state figures follow the style
 of [hairline](https://github.com/lucasmarkes/hairline) by lucasmarkes, MIT.
+
+## License
+
+Copyright (c) 2026 Manas Nikte. All rights reserved. You can read the code here and learn on the live site; copying,
+re-hosting or reusing any part of it (code, course content, videos) needs written permission. See [LICENSE](LICENSE).
