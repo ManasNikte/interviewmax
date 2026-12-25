@@ -71,8 +71,8 @@ export function home() {
       <span class="hero-dur">${nx.duration ? fmtTime(nx.duration) : "Video soon"}</span>
     </a>
     <div class="hero-body">
-      <p class="kicker">${cmark(nc)}<span>lesson ${nx.n} of ${nc.lessons.length}</span></p>
       <h2 class="hero-title" id="hero-t">${esc(nx.title)}</h2>
+      <p class="kicker after">${cmark(nc)}<span>lesson ${nx.n} of ${nc.lessons.length}</span></p>
       <p class="hero-sum">${esc(nx.summary || nx.transcript?.slice(0, 200) || "")}</p>
       <ol class="hero-steps" aria-label="${stepsDone(nx.id)} of 4 steps done">${heroSteps}</ol>
       <div class="row hero-cta">
@@ -117,19 +117,22 @@ export function home() {
     }).join("")}</div>
   </section>` : "";
 
-  // ---------- courses: one list, not a row of identical cards ----------
+  // ---------- my courses: the ones this learner chose (all courses are a click away) ----------
+  const mine = COURSES.filter((c) => (S.courses || []).includes(c.id));
+  const others = COURSES.filter((c) => !(S.courses || []).includes(c.id) && (c.lessons || []).length).length;
   const coursesHtml = `
   <section class="card clist" aria-labelledby="co-h">
-    <div class="card-head"><h2 id="co-h">Courses</h2><span class="spacer"></span><a class="btn ghost small" href="#/courses">All courses</a></div>
-    <ul class="crows">${COURSES.map((c) => {
+    <div class="card-head"><h2 id="co-h">My courses</h2><span class="spacer"></span><a class="btn ghost small" href="#/choose">Change</a></div>
+    <ul class="crows">${mine.map((c) => {
       const d = (c.lessons || []).filter((l) => lessonDone(l.id)).length, n = (c.lessons || []).length;
       const nxt = (c.lessons || []).find((l) => !lessonDone(l.id));
       return `<li><a class="crow" href="#/course/${c.id}" style="--cc:${c.color}">
-        ${miniRing(d, n, c.color, 36, `${d} of ${n} lessons`)}
+        <span class="crow-dot" aria-hidden="true"></span>
         <span class="crow-t"><b>${esc(c.title)}</b><span class="muted small">${nxt ? `Next: ${esc(nxt.title)}` : "Complete"}</span></span>
         <span class="crow-bar"><span class="pbar"><i style="width:${pct(d, n)}%"></i></span></span>
-        <span class="crow-n">${d}/${n}</span></a></li>`;
+        <span class="crow-n" aria-label="${d} of ${n} lessons done">${d}/${n}</span></a></li>`;
     }).join("")}</ul>
+    ${others ? `<a class="clist-more" href="#/courses">${icon("plus", "ic sm")} Browse ${others} more course${others === 1 ? "" : "s"}</a>` : ""}
   </section>`;
 
   // ---------- reviews ----------
@@ -151,14 +154,13 @@ export function home() {
     cells.push({ d, n });
   }
   const lvl = (n) => (n < 0 ? "fut" : n === 0 ? "" : n < 3 ? "l1" : n < 6 ? "l2" : n < 12 ? "l3" : "l4");
-  const months = []; for (let w = 0; w < WEEKS; w++) { const d = cells[w * 7].d; const m = d.toLocaleDateString(undefined, { month: "short" }); if (w === 0 || d.getDate() <= 7) months.push(`<span style="grid-column:${w + 1}">${m}</span>`); }
+  const months = []; for (let w = 0; w < WEEKS; w++) { const d = cells[w * 7].d; const m = d.toLocaleDateString(undefined, { month: "short" }); if (w === 0 || d.getDate() <= 7) months.push(`<span style="grid-column:${w + 2}">${m}</span>`); }
   const heat = `
   <section class="card" aria-labelledby="ac-h">
     <div class="card-head"><h2 id="ac-h">Study activity</h2><span class="spacer"></span><span class="muted small">Last 16 weeks</span></div>
     <div class="heat-wrap">
-      <div class="heat-days" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
-      <div><div class="heat-months" aria-hidden="true">${months.join("")}</div>
-      <div class="heat" role="img" aria-label="${active} active days in the last 16 weeks">${cells.map((c) => `<i class="${lvl(c.n)}${+c.d === +today ? " now" : ""}" title="${c.n < 0 ? "" : `${c.d.toDateString()}: ${c.n ? c.n + " study action" + (c.n === 1 ? "" : "s") : "no study"}`}"></i>`).join("")}</div></div>
+      <div class="heat-months" aria-hidden="true">${months.join("")}</div>
+      <div class="heat" role="img" aria-label="${active} active days in the last 16 weeks">${["Mon", "", "Wed", "", "Fri", "", ""].map((d) => `<b aria-hidden="true">${d}</b>`).join("")}${cells.map((c) => `<i class="${lvl(c.n)}${+c.d === +today ? " now" : ""}" title="${c.n < 0 ? "" : `${c.d.toDateString()}: ${c.n ? c.n + " study action" + (c.n === 1 ? "" : "s") : "no study"}`}"></i>`).join("")}</div>
     </div>
     <div class="heat-foot"><dl class="hstats"><div><dt>Streak</dt><dd>${st}</dd></div><div><dt>Best</dt><dd>${bestStreak(S.activity)}</dd></div><div><dt>Active days</dt><dd>${active}</dd></div></dl>
       <span class="legend" aria-hidden="true">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span></div>
@@ -168,7 +170,7 @@ export function home() {
   <header class="page-head">
     <div><h1>${title}</h1><p class="sub"><span>${today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</span>${pl.beforeStart ? `<span>Starts ${dayName(pl.weeks[0].from)}</span>` : pl.finished ? "" : `<span class="state ${pl.overdue.length ? "bad" : "ok"}">${pl.overdue.length ? `${pl.overdue.length} overdue` : "On track"}</span>`}</p></div>
     <div class="row head-actions"><span class="streak" title="Days in a row with study activity">${icon("flame")} ${st}-day streak</span>
-      <button type="button" class="btn search-btn" data-palette>${icon("search")} <span>Search</span> <kbd>${modKey === "⌘" ? "⌘" : "Ctrl"}</kbd><kbd>K</kbd></button></div>
+</div>
   </header>
   ${pl.overdue.length ? `<div class="overdue" role="alert">
     ${icon("alert")}
@@ -176,7 +178,7 @@ export function home() {
     <a class="btn" href="#/lesson/${pl.overdue[0].id}/${firstOpenStep(pl.overdue[0].id)}">Catch up</a></div>` : ""}
   <div class="dash-top">${hero}${goal}</div>
   ${strip}
-  <div class="dash-bottom">${coursesHtml}<div class="dash-side">${reviews}${heat}</div></div>
+  <div class="dash-bottom"><div class="dash-side">${coursesHtml}${heat}</div><div class="dash-side">${reviews}</div></div>
   ${footer()}`;
 
   return { html, title: "This week", mount() {

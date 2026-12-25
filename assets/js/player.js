@@ -149,7 +149,8 @@ export function lessonPlayer(l, opts = {}) {
     wrap.querySelector(".player").addEventListener("contextmenu", (e) => e.preventDefault());
     v.addEventListener("dragstart", (e) => e.preventDefault());
     const wm = wrap.querySelector(".wm"); wm.textContent = watermarkText();
-    const moveWm = () => { wm.style.left = `${6 + Math.random() * 58}%`; wm.style.top = `${8 + Math.random() * 62}%`; };
+    // the upper band only: never over the play button (centre), the captions (bottom) or the progress chip (top right)
+    const moveWm = () => { wm.style.left = `${5 + Math.random() * 50}%`; wm.style.top = `${16 + Math.random() * 16}%`; };
     moveWm(); const wmT = setInterval(moveWm, 20000);
     let started = false;
     v.addEventListener("loadedmetadata", () => {

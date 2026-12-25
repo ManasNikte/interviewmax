@@ -30,7 +30,7 @@ export function planner() {
           <label class="field" style="flex:1">Start time<input type="text" id="pl-time" value="${esc(P.time)}" inputmode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="19:00"></label></div>
       </div>
     </section>
-    <section class="card track">
+    <section class="card plan-track">
       <div class="card-head"><h2>Stay on track</h2></div>
       <div class="track-status ${pl.overdue.length ? "bad" : "ok"}">${icon(pl.overdue.length ? "alert" : "check")}<div><b>${pl.beforeStart ? `Your plan begins ${fmt(pl.weeks[0].from)}` : pl.finished ? "The plan's last week is over" : `Week ${pl.cur + 1}: ${pl.weekDone} of ${pl.week.lessons.length} lessons done`}</b><span>${pl.overdue.length ? `${pl.overdue.length} lesson${pl.overdue.length > 1 ? "s" : ""} overdue from earlier weeks.` : "Nothing overdue."}</span></div></div>
       <ul class="facts">

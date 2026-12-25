@@ -1,7 +1,8 @@
 // Settings: who is learning (with a progress summary), profile, theme, editor, videos, and your data (backup, restore, reset).
 import { esc, toast, modal, icon } from "../ui.js";
 import { state, save, exportJson, importJson, resetAll, localDate } from "../store.js";
-import { footer } from "./home.js";
+import { footer, cmark } from "./home.js";
+import { COURSES } from "../data.js";
 import { mountAccountCard, drawAccount } from "./account.js";
 import { current, renameCurrent } from "../session.js";
 
@@ -15,6 +16,10 @@ export function settings() {
       <label class="field">Your name<input type="text" id="st-name" value="${esc(pr.name)}" maxlength="${current()?.kind === "local" ? 40 : 60}" autocomplete="given-name"></label>
       <div class="flabel" id="th-l" style="margin-top:16px">Theme</div>
       <div class="theme-pick" role="group" aria-labelledby="th-l">${[["system", "System", "monitor"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]].map(([v, n, ic]) => `<button type="button" data-theme-v="${v}" aria-pressed="${pr.theme === v}" class="${pr.theme === v ? "on" : ""}"><span class="tp-prev tp-${v}"><i></i><i></i><i></i></span><span>${icon(ic, "ic sm")} ${n}</span></button>`).join("")}</div>
+    </section>
+    <section class="card set-sec"><div class="set-h">${icon("book")}<div><h2>Your courses</h2><p class="muted small">Your weekly plan is built from these.</p></div></div>
+      ${(S.courses || []).length ? `<ul class="set-courses">${COURSES.filter((c) => S.courses.includes(c.id)).map((c) => `<li style="--cc:${c.color}"><span class="crow-dot" aria-hidden="true"></span><a href="#/course/${c.id}">${esc(c.title)}</a></li>`).join("")}</ul>` : `<p class="sub">No courses chosen yet.</p>`}
+      <div class="row" style="margin-top:12px"><a class="btn" href="#/choose">${icon("plus")} Change your courses</a></div>
     </section>
     <section class="card set-sec"><div class="set-h">${icon("code")}<div><h2>Code editor</h2><p class="muted small">Defaults for the coding problems.</p></div></div>
       <label class="field">Default language<select id="st-lang"><option value="javascript" ${pr.lang === "javascript" ? "selected" : ""}>JavaScript</option><option value="python" ${pr.lang === "python" ? "selected" : ""}>Python 3</option></select></label>

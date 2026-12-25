@@ -19,8 +19,8 @@ function lessonComplete(id) {
   const nx = nb.next && !lessonDone(nb.next.id) ? nb.next : nextLesson();
   modal(`<div class="done-modal" style="--cc:${c.color}">
     <div class="done-badge">${icon("check")}</div>
-    <p class="kicker">${cmark(c)}<span>lesson ${l.n} of ${c.lessons.length}</span></p>
     <h2>Lesson complete</h2>
+    <p class="kicker after">${cmark(c)}<span>lesson ${l.n} of ${c.lessons.length}</span></p>
     <p class="sub"><b>${esc(l.title)}</b>: video, exercises, assignment and code all done. It will come back for a quick review in 3 days.</p>
     <div class="done-prog"><div class="pbar"><i style="width:${(done / c.lessons.length) * 100}%;background:${c.color}"></i></div><span class="muted small">${done} of ${c.lessons.length} lessons in ${esc(c.short)}</span></div>
     <div class="row" style="justify-content:center;margin-top:18px">
@@ -237,7 +237,7 @@ export function lessonPage(id, step) {
   const html = `
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${icon("chevR", "ic xs")}<a href="#/course/${c.id}">${esc(c.short)}</a>${icon("chevR", "ic xs")}<span aria-current="page">Lesson ${l.n}</span></nav>
   <header class="lesson-head" style="--cc:${c.color}">
-    <div><p class="kicker">${cmark(c)}<span>lesson ${l.n} of ${c.lessons.length}</span></p><h1>${esc(l.title)}</h1></div>
+    <div><h1>${esc(l.title)}</h1><p class="kicker after">${cmark(c)}<span>lesson ${l.n} of ${c.lessons.length}</span></p></div>
     <div class="row lh-right">
       <span id="lh-done">${lessonDone(id) ? `<span class="badge done">${icon("check", "ic sm")} Lesson complete</span>` : ""}</span>
       <div class="lnav" role="group" aria-label="Lessons">

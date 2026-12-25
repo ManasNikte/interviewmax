@@ -25,24 +25,37 @@ export function courses() {
   const totalDone = COURSES.reduce((a, c) => a + courseStats(c).done, 0), totalN = COURSES.reduce((a, c) => a + (c.lessons || []).length, 0);
   const html = `
   <header class="page-head"><div><h1>Courses</h1><p class="sub" style="max-width:65ch">${words(COURSES.length)} courses, ${COURSES.reduce((a, c) => a + (c.lessons || []).length, 0)} lessons. Every lesson is a 2 to 3 minute narrated 3D video, four exercises, a hands-on assignment and a tested coding problem.</p></div>
-    <div class="head-stat">${miniRing(totalDone, totalN, "var(--accent)", 44, `${totalDone} of ${totalN} lessons`)}<div><b>${totalDone}/${totalN}</b><span class="muted small">lessons complete</span></div></div></header>
+    <div class="head-stat"><div><b>${totalDone}/${totalN}</b><span class="muted small">lessons complete</span></div></div></header>
   <div class="ccards">${COURSES.map((c, i) => {
     const s = courseStats(c);
     const next = (c.lessons || []).find((l) => !lessonDone(l.id));
-    const nTopics = i === 0 ? 10 : 5;
-    return `<a class="ccard${i === 0 ? " feature" : ""}" href="#/course/${c.id}" style="--cc:${c.color}">
+    const nTopics = i === 0 ? 10 : 5, on = enrolled(c.id);
+    return `<article class="ccard${i === 0 ? " feature" : ""}${on ? " mine" : ""}" style="--cc:${c.color}">
       <div class="ccard-cover" aria-hidden="true"><div class="mosaic">${mosaic(c, i === 0 ? 6 : 3, 1)}</div></div>
       <div class="ccard-b">
-        <p class="kicker">${cmark(c)}<span>${esc(c.unit)}</span></p>
-        <h2>${esc(c.title)}</h2>
+        <h2><a class="ccard-link" href="#/course/${c.id}">${esc(c.title)}</a></h2>
+        <p class="ccard-meta">${cmark(c)}<span>${esc(c.unit)}</span>${on ? `<span class="badge done">${icon("check", "ic xs")} In my plan</span>` : ""}</p>
         <p class="sub">${esc(c.blurb)}</p>
         <ul class="ccard-topics">${(c.lessons || []).slice(0, nTopics).map((l) => `<li>${esc(l.title)}</li>`).join("")}${s.n > nTopics ? `<li class="more">and ${s.n - nTopics} more</li>` : ""}</ul>
         <dl class="meta"><div><dt>Videos</dt><dd>${s.videos}/${s.n}</dd></div><div><dt>Problems</dt><dd>${s.nprobs}</dd></div>${s.acc !== null ? `<div><dt>First-try quiz</dt><dd>${s.acc}%</dd></div>` : ""}</dl>
-        <div class="ccard-foot"><span class="pbar"><i style="width:${pct(s.done, s.n)}%"></i></span><span class="tnum muted small">${s.done}/${s.n}</span></div>
-        <span class="ccard-cta">${s.n && s.done === s.n ? "Review the course" : s.started ? `Continue: ${esc(next?.title || "")}` : "Start the course"}</span>
-      </div></a>`;
+        <div class="ccard-end">
+          <div class="ccard-foot"><span class="pbar"><i style="width:${pct(s.done, s.n)}%"></i></span><span class="tnum muted small">${s.done}/${s.n}</span></div>
+          <div class="ccard-actions"><span class="ccard-cta">${s.n && s.done === s.n ? "Review the course" : s.started ? `Continue: ${esc(next?.title || "")}` : "Start the course"}</span>
+            <button type="button" class="btn small enrol${on ? " on" : ""}" data-enrol="${c.id}" aria-pressed="${on}">${on ? `${icon("check")} In my plan` : `${icon("plus")} Add to my plan`}</button></div>
+        </div>
+      </div></article>`;
   }).join("")}</div>${footer()}`;
-  return { html, title: "Courses" };
+  return { html, title: "Courses", mount(root) {
+    root.querySelectorAll("[data-enrol]").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.enrol, on = !enrolled(id); setEnrolled(id, on);
+      const card = b.closest(".ccard"); card.classList.toggle("mine", on);
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = on ? `${icon("check")} In my plan` : `${icon("plus")} Add to my plan`;
+      const meta = card.querySelector(".ccard-meta"); meta.querySelector(".badge")?.remove();
+      if (on) meta.insertAdjacentHTML("beforeend", `<span class="badge done">${icon("check", "ic xs")} In my plan</span>`);
+      toast(on ? `${course(id).short} is in your weekly plan.` : `${course(id).short} is out of your weekly plan. Your progress in it is kept.`);
+    }));
+  } };
 }
 
 export function coursePage(id) {
@@ -69,8 +82,8 @@ export function coursePage(id) {
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${icon("chevR", "ic xs")}<span aria-current="page">${esc(c.short)}</span></nav>
   <section class="cover" style="--cc:${c.color}">
     <div class="cover-in">
-      <p class="kicker">${cmark(c)}<span>${esc(c.unit)}</span><span>${s.videos ? `${fmtMin(s.videoSec)} of video` : "Videos coming soon"}</span></p>
       <h1>${esc(c.title)}</h1>
+      <p class="kicker after">${cmark(c)}<span>${esc(c.unit)}</span><span>${s.videos ? `${fmtMin(s.videoSec)} of video` : "Videos coming soon"}</span></p>
       <p class="cover-blurb">${esc(c.blurb)}</p>
       <div class="row cover-cta">
         <a class="btn primary lg" href="#/lesson/${next.id}/${firstOpenStep(next.id)}">${icon("play")} ${s.done === s.n ? "Start again" : s.started ? "Continue" : "Start"}: ${esc(next.title)}</a>
@@ -121,8 +134,7 @@ export function chooseCourses(first = false) {
       <label class="choose-card" style="--cc:${x.color}">
         <input type="checkbox" name="c" value="${x.id}" ${mine.has(x.id) ? "checked" : ""}>
         <span class="choose-box">${icon("check")}</span>
-        <span class="choose-main"><span class="kicker">${cmark(x)}<span>${esc(x.unit)}</span><span>${c.lessons.length} lessons</span></span>
-          <b>${esc(x.title)}</b><span class="muted small">${esc(x.blurb)}</span></span>
+        <span class="choose-main"><b>${esc(x.title)}</b><span class="kicker after">${cmark(x)}<span>${esc(x.unit)}</span><span>${c.lessons.length} lessons</span></span><span class="muted small">${esc(x.blurb)}</span></span>
       </label>`; }).join("")}</div>
     <p class="auth-msg small" id="ch-msg" role="alert"></p>
     <div class="row"><button class="btn primary lg" type="submit">${first ? "Build my plan" : "Save"}</button>${first ? "" : `<a class="btn ghost lg" href="#/plan">Cancel</a>`}</div>
@@ -158,7 +170,7 @@ export function playAll(id, startId) {
     onWatched: (lid) => { if (!stepDone(lid, "video")) { markStep(lid, "video"); toast(`Lesson ${l.n} marked as watched`); const it = document.querySelector(`.ch[data-id="${lid}"]`); it?.querySelector(".ch-w")?.removeAttribute("hidden"); } } });
   const html = `
   <nav class="crumbs" aria-label="Breadcrumb"><a href="#/courses">Courses</a>${icon("chevR", "ic xs")}<a href="#/course/${c.id}">${esc(c.short)}</a>${icon("chevR", "ic xs")}<span aria-current="page">Play all</span></nav>
-  <header class="page-head"><div><p class="kicker">${cmark(c)}<span>${vids.length} of ${c.lessons.length} videos ready</span><span>${fmtMin(total)}</span></p><h1>Lesson ${l.n}: ${esc(l.title)}</h1></div>
+  <header class="page-head"><div><h1>Lesson ${l.n}: ${esc(l.title)}</h1><p class="kicker after">${cmark(c)}<span>${vids.length} of ${c.lessons.length} videos ready</span><span>${fmtMin(total)}</span></p></div>
     <div class="row"><a class="btn" href="#/lesson/${l.id}/${firstOpenStep(l.id)}">Open the lesson</a></div></header>
   <div class="film-layout">
     <div>${fp.html}</div>

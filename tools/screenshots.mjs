@@ -16,6 +16,15 @@ const server = spawn("python3", ["tools/serve.py", String(PORT)], { cwd: ROOT, s
 await new Promise((r) => setTimeout(r, 800));
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage();
+// screenshots use local profiles (demo data), whatever accounts setting config.js has
+await page.setRequestInterception(true);
+page.on("request", (r) => {
+  if (r.url().endsWith("/assets/js/config.js")) {
+    const src = fs.readFileSync(path.join(ROOT, "assets/js/config.js"), "utf8").replace(/SUPABASE_URL = "[^"]*"/, 'SUPABASE_URL = ""').replace(/SUPABASE_ANON_KEY = "[^"]*"/, 'SUPABASE_ANON_KEY = ""');
+    return r.respond({ status: 200, contentType: "text/javascript", body: src });
+  }
+  r.continue();
+});
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle0" });
 // demo progress: two weeks in, a few lessons finished, some problems solved
 await page.evaluate(() => {
@@ -53,6 +62,9 @@ const shots = [
   ["code", "#/problem/dsa-01-pair-sum", 1440, 900, "light", false, "run"], ["code-dark", "#/problem/dsa-01-pair-sum", 1440, 900, "dark", false, "run"],
   ["planner", "#/planner", 1440, 1000, "light"], ["problems", "#/practice", 1440, 1000, "dark"], ["palette", "#/", 1440, 900, "dark", false, "palette"],
   ["phone-dashboard", "#/", 390, 844, "light", true], ["phone-lesson", "#/lesson/dsa-07/quiz", 390, 844, "dark", true],
+  ["settings", "#/settings", 1440, 1000, "light"], ["choose", "#/choose", 1440, 1000, "light"], ["lesson-video-light", "#/lesson/dsa-08/video", 1440, 1000, "light"],
+  ["phone-course", "#/course/dsa", 390, 844, "light", true], ["phone-planner", "#/planner", 390, 844, "light", true], ["phone-code", "#/problem/dsa-01-pair-sum", 390, 844, "light", true],
+  ["phone-assignment", "#/lesson/dsa-07/assignment", 390, 844, "light", true], ["phone-courses", "#/courses", 390, 844, "dark", true],
 ];
 const only = process.argv.slice(2);
 for (const [name, hash, w, h, theme, phone, act] of shots) {
@@ -72,7 +84,7 @@ for (const [name, hash, w, h, theme, phone, act] of shots) {
   if (act === "switch") { await page.click("#sb-switch"); await new Promise((r) => setTimeout(r, 400)); }
   if (act === "palette") { await page.keyboard.down("Control"); await page.keyboard.press("k"); await page.keyboard.up("Control"); await page.type("#pal-q", "win"); await new Promise((r) => setTimeout(r, 400)); }
   await page.evaluate(() => document.querySelectorAll(".toast").forEach((t) => t.remove()));
-  await page.screenshot({ path: path.join(OUT, `${name}.png`) });
+  await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: !!process.env.FULL });
   console.log("shot", name);
 }
 await browser.close(); server.kill();
