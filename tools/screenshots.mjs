@@ -66,6 +66,8 @@ const shots = [
   ["phone-course", "#/course/dsa", 390, 844, "light", true], ["phone-planner", "#/planner", 390, 844, "light", true], ["phone-code", "#/problem/dsa-01-pair-sum", 390, 844, "light", true],
   ["phone-assignment", "#/lesson/dsa-07/assignment", 390, 844, "light", true], ["phone-courses", "#/courses", 390, 844, "dark", true],
 ];
+// SHOTS='[["name","#/hash",w,h,"theme",phone,action], …]' replaces the list above (e.g. for portfolio images)
+if (process.env.SHOTS) shots.splice(0, shots.length, ...JSON.parse(process.env.SHOTS));
 const only = process.argv.slice(2);
 for (const [name, hash, w, h, theme, phone, act] of shots) {
   if (only.length && !only.includes(name)) continue;
