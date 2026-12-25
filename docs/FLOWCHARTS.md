@@ -25,7 +25,7 @@ flowchart LR
   H -- ok --> R
   R --> Q[render queue: lesson_build.sh<br/>mix, render 1080p30 → player/lessons/id.mp4]
   Q --> K[build_catalog.py<br/>duration, chapters, transcript, poster, videos/lessons/]
-  K --> UP[gh release upload lessons-v3]
+  K --> UP[encrypt_lessons.py + gh release upload lessons-v4]
   L -- 0 errors --> N{e2e in Chrome<br/>profiles, pages, videos, runners}
   K --> N
   N -- pass --> P[Publish]
@@ -133,7 +133,7 @@ flowchart LR
     PRB[content/problems/*.json] --> MAIN
     POS[content/posters/*.jpg] --> VIEWS
   end
-  subgraph GitHub release lessons-v3
+  subgraph GitHub release lessons-v4
     VID[LESSON-ID.mp4] --> PLAYER
   end
   subgraph Supabase optional

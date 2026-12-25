@@ -320,7 +320,7 @@ function authScreen(tab = "in", note = "") {
       <button class="btn primary lg" type="submit">${up ? "Create account" : "Sign in"}</button>
       ${up ? "" : `<div class="gate-or"><span>or</span></div><button class="btn lg" type="button" id="au-link">${icon("bolt", "ic sm")} Email me a sign-in link</button>`}
     </form>
-    <p class="gate-note">${icon("lock", "ic sm")}<span>Each account sees only its own progress. Signing out removes your synced progress from this browser.</span></p>`, up ? "#au-name" : "#au-email");
+    <p class="gate-note">${icon("lock", "ic sm")}<span>Each account sees only its own progress. Signing out removes your synced progress from this browser.${up ? " When you create an account we save your approximate city (from your internet connection, not GPS) so we can see where InterviewMax is used." : ""}</span></p>`, up ? "#au-name" : "#au-email");
   const f = gate.querySelector("#au-f"), msg = gate.querySelector("#au-msg");
   const val = (id) => gate.querySelector(id)?.value.trim() || "";
   const busy = (b) => f.querySelectorAll("button").forEach((x) => { x.disabled = b; });

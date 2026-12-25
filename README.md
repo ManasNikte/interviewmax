@@ -119,14 +119,16 @@ No build step and no dependencies. `tools/serve.py` is a tiny static server that
 requests).
 
 ### Lesson videos
-One file per lesson, `<lesson-id>.mp4` (about 10 to 15 MB each). They are **not in git**: the live site streams them
-from the GitHub release [`lessons-v3`](https://github.com/ManasNikte/interviewmax/releases/tag/lessons-v3)
-(`VIDEO_BASE` in [`assets/js/config.js`](assets/js/config.js)). On `localhost` / `127.0.0.1` the app plays local copies
-from `videos/lessons/` and falls back to the release for any it doesn't have.
+One video per lesson. They are **not in git** and **never published as plain files**: the live site streams each one
+as AES-128 encrypted HLS from the GitHub release `lessons-v4`, through the media worker ([`workers/media.js`](workers/media.js)),
+to signed-in learners only, with the key handed out by Supabase. On `localhost` / `127.0.0.1` the app plays the plain
+local copies in `videos/lessons/`.
 
 ```bash
-python3 tools/build_catalog.py ../studio     # catalog.json (durations, chapters, transcripts), posters, videos/lessons/
-gh release upload lessons-v3 videos/lessons/*.mp4 --clobber   # then publish the new videos
+python3 tools/build_catalog.py ../studio      # catalog.json (durations, chapters, transcripts), posters, videos/lessons/
+python3 tools/encrypt_lessons.py ../player/lessons ~/im-enc sql-21   # encrypt new lessons (outside the repo)
+gh release upload lessons-v4 ~/im-enc/*.m3u8 ~/im-enc/*.ts --clobber # publish the encrypted files
+# then run ~/im-enc/keys.sql once in the Supabase SQL editor and delete it
 ```
 
 The catalog lists a video only when its file is finished, so build the catalog, upload the new files to the release,
@@ -168,8 +170,13 @@ password, or a magic link), and each account's progress is stored in its own row
   code or receive data; no inline handlers), `strict-origin-when-cross-origin` referrers, and the page refuses to
   run inside another site's frame. `python3 tools/csp_hash.py` (part of `npm run validate`) checks the inline script's
   hash after edits.
+- **Videos:** encrypted (AES-128 HLS, a random key per lesson) and streamed only to signed-in learners through a
+  Cloudflare Worker that verifies their Supabase token; keys come from Supabase, per account, logged and capped at
+  300 a day. The player decrypts in memory (no file address to save), blocks the save/copy menu and picture-in-picture,
+  and shows a faint moving watermark with the learner's email so a screen recording can be traced. Nothing in a
+  browser can stop screen recording itself; that needs paid DRM (Widevine/FairPlay).
 - **What stays public:** the site is static on GitHub Pages, so course content (lessons, problems, videos) can be
-  fetched by anyone who knows the URLs, like any open course. What is private is each learner's progress, code,
+  fetched by anyone who knows the URLs, like any open course (the video files are encrypted). What is private is each learner's progress, code,
   answers and account.
 
 The anon key is public by design: row-level security is what protects the data. **Never put the `service_role`

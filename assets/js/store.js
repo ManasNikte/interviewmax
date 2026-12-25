@@ -12,7 +12,7 @@ const fresh = (name = "there") => ({
   version: 2,
   profile: { name, theme: "system", lang: "javascript", fontSize: 14, autoNext: true },
   plan: { start: localDate(mondayOf(new Date())), perWeek: 10, days: [1, 2, 3, 4, 5], minutes: 60, time: "19:00" },
-  lessons: {}, problems: {}, activity: {}, reviews: {}, pos: {}, seen: {}, last: null, created: Date.now(),
+  courses: [], lessons: {}, problems: {}, activity: {}, reviews: {}, pos: {}, seen: {}, last: null, created: Date.now(),
 });
 let S;
 let KEY = null;
@@ -56,7 +56,12 @@ function sanitize(d) {
   const pos = Object.fromEntries(Object.entries(obj(d.pos)).filter(([k, v]) => lessonId.test(k) && Number.isFinite(+v) && +v >= 0).map(([k, v]) => [k, +v]));
   const seen = Object.fromEntries(Object.entries(obj(d.seen)).filter(([k]) => lessonId.test(k)).map(([k, v]) => [k, mergeRanges(v)]).filter(([, v]) => v.length));
   const { film, ...rest } = d;          // v1 kept positions in whole course films, which no longer exist
-  return { ...f, ...rest, profile, plan, lessons: obj(d.lessons), problems: obj(d.problems), activity: obj(d.activity), reviews: obj(d.reviews), pos, seen, version: 2 };
+  // the courses this learner chose (in the order chosen). Records from before the choice existed enrol the courses
+  // they already have progress in; a new learner starts with none and picks on the "Choose your courses" screen.
+  const courseId = /^[a-z0-9]{1,16}$/;
+  let courses = Array.isArray(d.courses) ? [...new Set(d.courses.filter((c) => typeof c === "string" && courseId.test(c)))] : null;
+  if (!courses) courses = [...new Set(Object.keys(obj(d.lessons)).filter((k) => lessonId.test(k)).map((k) => k.split("-")[0]))];
+  return { ...f, ...rest, profile, plan, courses, lessons: obj(d.lessons), problems: obj(d.problems), activity: obj(d.activity), reviews: obj(d.reviews), pos, seen, version: 2 };
 }
 S = sanitize({});   // a throwaway record until a learner's record is opened (views never run before that)
 const subs = new Set();
@@ -124,6 +129,15 @@ export function recordRun(id, lang, verdict, submit) {
   if (submit) { p.attempts = (p.attempts || 0) + 1; p.lastVerdict = verdict; if (verdict === "Accepted") { p.solvedAt ||= Date.now(); p.solvedLangs = [...new Set([...(p.solvedLangs || []), lang])]; } }
   touch(); save();
 }
+
+// ---------- the courses a learner chose ----------
+export const enrolled = (c) => (S.courses || []).includes(c);
+export function setEnrolled(c, on) {
+  const cur = S.courses || [];
+  S.courses = on ? (cur.includes(c) ? cur : [...cur, c]) : cur.filter((x) => x !== c);
+  touch(); save();
+}
+export function setCourses(list) { S.courses = [...new Set(list)]; touch(); save(); }
 
 // ---------- streak & activity ----------
 export function streak() {

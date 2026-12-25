@@ -8,11 +8,13 @@ const DAYS = [["Mon", 1], ["Tue", 2], ["Wed", 3], ["Thu", 4], ["Fri", 5], ["Sat"
 const fmt = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 export function planner() {
+  if (!(state().courses || []).length) location.replace("#/choose");
   const S = state(), pl = plan(), P = S.plan;
+  if (!pl.weeks.length) return { html: "" };
   const perSession = Math.ceil(P.perWeek / Math.max(1, P.days.length));
   const html = `
   <header class="page-head"><div><h1>Weekly plan</h1>
-    <p class="sub" style="max-width:68ch">InterviewMax spreads every lesson over weeks so you always know what “on track” means. DSA and SQL run side by side first, then APIs, system design, microservices, production engineering and AI engineering. Each Monday it asks how last week went.</p></div>
+    <p class="sub" style="max-width:68ch">InterviewMax spreads the lessons of your courses (${S.courses.map((id) => esc(course(id)?.short || id)).join(", ")}) over weeks so you always know what “on track” means. <a href="#/choose">Change your courses</a></p></div>
     <div class="head-stat">${icon("week")}<div><b>${pl.weeks.length} weeks</b><span class="muted small">finishes ${fmt(pl.weeks.at(-1).to)}</span></div></div></header>
   <div class="plan-top">
     <section class="card">

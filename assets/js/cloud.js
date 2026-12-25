@@ -4,11 +4,12 @@
 // every change is pushed a moment later and the newest copy is pulled when the tab regains focus. Two devices of the
 // same account never overwrite each other's progress: records are merged (a step done on either stays done).
 // Every pull and push checks that the open record belongs to the signed-in user, so accounts never mix.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, MEDIA_BASE } from "./config.js";
 import { state, onChange, replaceState, recordKey, mergeRanges } from "./store.js";
 
 export const configured = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+let lastCourses = null;
 let sb = null, user = null, rev = 0, status = "off", lastError = "", pushT = null, pulling = false, applying = false;
 const lastRows = new Map();          // lesson_id -> JSON of the last pushed row (push only what changed)
 const listeners = new Set();
@@ -62,6 +63,13 @@ export async function signOut(everywhere = false) {
   await c.auth.signOut({ scope: everywhere ? "global" : "local" }).catch(() => {});
   detach(); setStatus("signed-out");
   return flushed;
+}
+// call a Supabase SQL function (admin dashboard, certificates)
+export async function rpc(name, args = {}) {
+  const c = await client();
+  const { data, error } = await c.rpc(name, args);
+  if (error) throw new Error(friendly(error));
+  return data;
 }
 export async function saveProfile(displayName) {
   if (!user) return;
@@ -158,10 +166,18 @@ async function push() {
       rev = data[0].rev;
     }
     // the queryable tables: courses taken and per-lesson progress (only rows that changed)
-    const { lessons, courses } = rowsFrom(S, me);
+    const { lessons } = rowsFrom(S, me);
     const changed = lessons.filter((r) => lastRows.get(r.lesson_id) !== JSON.stringify(r));
     if (changed.length) { const { error } = await c.from("lesson_progress").upsert(changed); if (error) throw error; changed.forEach((r) => lastRows.set(r.lesson_id, JSON.stringify(r))); }
-    if (courses.length) { const { error } = await c.from("enrollments").upsert(courses.map((course_id) => ({ user_id: me.id, course_id })), { ignoreDuplicates: true }); if (error) throw error; }
+    // enrollments = the courses this learner chose (state().courses); sent only when the choice changed
+    const chosen = (S.courses || []).filter((x) => /^[a-z0-9-]{1,32}$/.test(x)), key = chosen.join(",");
+    if (key !== lastCourses) {
+      if (chosen.length) { const { error } = await c.from("enrollments").upsert(chosen.map((course_id) => ({ user_id: me.id, course_id })), { ignoreDuplicates: true }); if (error) throw error; }
+      let del = c.from("enrollments").delete().eq("user_id", me.id);
+      if (chosen.length) del = del.not("course_id", "in", `(${chosen.join(",")})`);
+      const { error } = await del; if (error) throw error;
+      if (still()) lastCourses = key;
+    }
     if (still()) setStatus("synced");
   } catch (e) { if (still()) setStatus("error", friendly(e)); }
 }
@@ -169,7 +185,10 @@ function schedulePush(ms = 1500) { clearTimeout(pushT); pushT = setTimeout(push,
 export const syncNow = () => (mine() ? pull().then(() => push()) : Promise.resolve());
 
 // ---------- session ----------
-let authCb = () => {}, started = false;
+let authCb = () => {}, started = false, token = null;
+// the signed-in learner's current access token (kept fresh by supabase-js) and account, for the video player
+export const accessToken = () => token;
+export const currentUser = () => user;
 // start the client and report the current session's user (or null); later sign-ins and sign-outs (this tab, another
 // tab, a magic link) call onAuth(user)
 export async function init(onAuth) {
@@ -180,6 +199,7 @@ export async function init(onAuth) {
     started = true;
     onChange(() => { if (!applying && mine()) schedulePush(); });
     c.auth.onAuthStateChange((ev, session) => {
+      token = session?.access_token || null;
       const u = session?.user || null;
       if ((u?.id || null) !== (user?.id || null) && !(ev === "INITIAL_SESSION")) setTimeout(() => authCb(u), 0);
     });
@@ -187,14 +207,31 @@ export async function init(onAuth) {
     window.addEventListener("online", () => mine() && syncNow());
   }
   const { data } = await c.auth.getSession();
+  token = data.session?.access_token || null;
   const u = data.session?.user || null;
   setStatus(u ? "syncing" : "signed-out");
   return u;
 }
 // the record for u is open (session.js): start syncing it
 export async function attach(u) {
-  user = u; rev = 0; lastRows.clear(); setStatus("syncing");
+  user = u; rev = 0; lastRows.clear(); lastCourses = null; setStatus("syncing");
   await pull();
+  saveLocation(u).catch(() => {});
+}
+// once per account: the approximate city of the connection (the media worker reads it from Cloudflare's edge; city
+// level, coordinates rounded to ~10 km, never GPS, no IP address kept), so the owner can see where InterviewMax is used
+async function saveLocation(u) {
+  const c = await client();
+  const { data } = await c.from("profiles").select("located_at").eq("id", u.id).maybeSingle();
+  if (!data || data.located_at || user !== u) return;
+  const r = await fetch(MEDIA_BASE + "/geo", { cache: "no-store" });
+  if (!r.ok) return;
+  const g = await r.json();
+  const clip = (x, n) => (typeof x === "string" && x ? x.slice(0, n) : null);
+  const num = (x, lim) => (Number.isFinite(+x) && Math.abs(+x) <= lim && x !== null ? Math.round(+x * 10) / 10 : null);
+  if (user !== u) return;
+  await c.from("profiles").update({ city: clip(g.city, 80), region: clip(g.region, 80), country: clip(g.country, 2),
+    lat: num(g.lat, 90), lon: num(g.lon, 180), located_at: new Date().toISOString() }).eq("id", u.id);
 }
 export function detach() { clearTimeout(pushT); user = null; rev = 0; lastRows.clear(); }
 export const displayName = (u) => u?.user_metadata?.display_name || (u?.email || "").split("@")[0] || "there";

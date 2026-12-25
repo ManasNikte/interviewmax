@@ -23,8 +23,10 @@ The studio lives **next to this repo** in `../studio` (shared with other agents 
 3. Each lesson video: every narration line re-transcribed by Whisper (`common/check.py`), real garbles reworded; stills
    of every beat inspected (`common/stills.sh`): nothing cut off by the frame, no label over another label, a panel,
    the key tag or the caption band, the animation visible when the narration describes it; length 150–195 s.
-4. `python3 tools/build_catalog.py ../studio` run after the videos render; the new files uploaded to the GitHub
-   release `lessons-v3` (`gh release upload lessons-v3 videos/lessons/*.mp4 --clobber`) before the catalog is pushed.
+4. `python3 tools/build_catalog.py ../studio` run after the videos render; then the new videos encrypted and published
+   before the catalog is pushed: `python3 tools/encrypt_lessons.py ../player/lessons <dir outside the repo> <ids>`,
+   `gh release upload lessons-v4 <dir>/*.m3u8 <dir>/*.ts --clobber`, and the printed `keys.sql` run once in the
+   Supabase SQL editor (then deleted). Plain mp4s are never published.
 5. You looked at the course in a browser (`npm run serve`, open http://127.0.0.1:8080) at desktop and phone width:
    a lesson with its video (plays, seeks, chapters), a lesson without one ("Video coming soon").
 
@@ -76,8 +78,9 @@ videos: a lesson's video must teach everything its practice tests.
 - **Into the site:** `python3 tools/build_catalog.py ../studio` picks up every finished `../player/lessons/<id>.mp4`
   with its `timeline.json` and beat titles: duration, chapters (Intro, beats, Recap), transcript (the captions), a
   poster from the middle of beat 1 (960×540, `content/posters/<id>.jpg`), and a local copy in `videos/lessons/`
-  (gitignored). Lessons without a finished video stay `video: null` ("Video coming soon"). Then upload the new mp4s
-  to the release `lessons-v3`: the live site plays `https://github.com/ManasNikte/interviewmax/releases/download/lessons-v3/<id>.mp4`.
+  (gitignored). Lessons without a finished video stay `video: null` ("Video coming soon"). Then encrypt and publish
+  them (definition of done, step 4): the live site streams `<id>.m3u8` / `<id>.ts` from the release `lessons-v4`
+  through the media worker; plain mp4s are never uploaded.
 
 ### 3. Write the content (`content/`)
 - `content/lessons/<id>.json`: 20 lessons (`<id>-01` … `<id>-20`) with summary, keyPoints, 4 quiz questions with
@@ -114,10 +117,20 @@ Don't commit or push unless the owner asks.
   The pre-profiles record `lap.v1` is migrated into the first profile (and left in place). Never put the Supabase
   `service_role` key anywhere; the anon key is public by design.
 - **Videos.** `catalog.json` gives each lesson `video` (file name or null), `duration`, `chapters`, `transcript`,
-  `poster`. The player plays `VIDEO_BASE + video` (localhost: `videos/lessons/`, falling back to the release), seeks
-  freely, shows chapter ticks, resumes per lesson (`state().pos`) and credits "watched" at 80% of the video actually
-  played (`state().seen`, kept across sittings). Course pages have Play all (`#/course/<id>/play`), a playlist of the
-  finished videos that goes on to the next one when `profile.autoNext` is on.
+  `poster`. On the live site the player streams AES-128 encrypted HLS (`lessons-v4` release) through the media worker
+  (`workers/media.js`, Cloudflare): every request carries the signed-in learner's Supabase token, and the key comes
+  from `video_key()` in Supabase (logged in `video_views`, 300 per account per day). hls.js (`assets/vendor/`) decrypts
+  in memory; there is no file URL to save. A faint watermark with the learner's email moves over the picture. On
+  localhost the player plays the plain local copies in `videos/lessons/` (gitignored). It seeks freely, shows chapter
+  ticks, resumes per lesson (`state().pos`) and credits "watched" at 80% of the video actually played
+  (`state().seen`). Course pages have Play all (`#/course/<id>/play`).
+- **Courses are chosen.** A new learner picks courses (`#/choose`, `state().courses`); the weekly plan
+  (`sequence()`) only includes chosen courses, in catalog order; a new course is never added to anyone's plan
+  automatically. Chosen courses sync to the `enrollments` table.
+- **Admin** (`#/admin`): only for emails in `public.admins` (added in the Supabase SQL editor, never in this repo);
+  data from `admin_overview()`, which checks on the server. **Certificates**: `issue_certificate()` checks every lesson
+  of the course is complete; anyone can verify one at `?cert=<id>` (`get_certificate()`). **Location**: once per
+  account, city level from the worker's `/geo` (Cloudflare edge, no GPS, no IP stored), disclosed on the sign-up form.
 - A lesson is complete when its 4 steps are: video watched (auto at 80%, or the button; the button also covers
   lessons whose video is not out yet), quiz all right, assignment submitted (deliverables ticked + work written),
   code Accepted.

@@ -21,6 +21,7 @@ const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on(
 await page.setRequestInterception(true);
 const fake = fs.readFileSync(path.join(ROOT, "tools/fixtures/fake-supabase.js"), "utf8");
 page.on("request", (r) => {
+  if (r.url().endsWith("/geo") && r.url().includes("workers.dev")) return r.respond({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ city: "Testville", region: "Test", country: "US", lat: 42.4, lon: -71.1 }) });
   if (r.url().includes("cdn.jsdelivr.net/npm/@supabase")) return r.respond({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: fake });
   if (r.url().endsWith("/assets/js/config.js")) {
     const src = fs.readFileSync(path.join(ROOT, "assets/js/config.js"), "utf8").replace(/SUPABASE_URL = "[^"]*"/, 'SUPABASE_URL = "https://fake.supabase.test"').replace(/SUPABASE_ANON_KEY = "[^"]*"/, 'SUPABASE_ANON_KEY = "fake-anon"').replace(/TURNSTILE_SITE_KEY = "[^"]*"/, 'TURNSTILE_SITE_KEY = "1x00000000000000000000AA"') // Cloudflare's always-pass test key;
@@ -74,6 +75,14 @@ const name = await page.evaluate(() => document.querySelector(".sb-acct b").text
 check(name === "Alice", `sidebar shows ${name}`);
 const db = await page.evaluate(() => JSON.parse(localStorage.getItem("fake.db")));
 check(db.app_state.length === 2 && db.lesson_progress.every((r) => (r.lesson_id === "sql-03") === (db.users.find((u) => u.id === r.user_id).name === "Bob")), "server rows: one app_state per user, lesson rows owned by the right user");
+// admin dashboard: Alice is the admin in the fake; she sees both learners, Bob would be refused by the server
+await page.evaluate(() => { location.hash = "#/admin"; });
+await sleep(2500);
+const admin = await page.evaluate(() => ({ rows: document.querySelectorAll(".ad-row").length, link: !!document.querySelector('a[href="#/admin"]'), tiles: document.querySelectorAll(".ad-tile").length }));
+if (process.env.SHOT_DIR) { await page.setViewport({ width: 1440, height: 1100 }); await sleep(1500); await page.screenshot({ path: path.join(process.env.SHOT_DIR, "admin.png"), fullPage: true }); }
+check(admin.link && admin.rows === 2 && admin.tiles >= 6, `admin dashboard lists both learners (${JSON.stringify(admin)})`);
+const located = await page.evaluate(() => JSON.parse(localStorage.getItem("fake.db") || "{}").profiles?.filter((p) => p.city === "Testville" && p.located_at).length || 0);
+check(located >= 2, `approximate city saved once per new account (${located})`);
 const caps = +(await page.evaluate(() => localStorage.getItem("fake.captchas") || 0));
 check(caps >= 3, `every sign-in and sign-up sent a Turnstile token (${caps})`);
 check(!errors.length, "no page errors " + errors.join(" | "));

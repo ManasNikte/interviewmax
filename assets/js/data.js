@@ -59,11 +59,16 @@ export function neighbours(id) {
 
 // ---------- the weekly plan ----------
 // Study order: DSA and SQL side by side first (self-contained), then APIs, system design, microservices.
-export function sequence() {
+// Only the courses this learner chose (state().courses) are in it; every course can still be browsed.
+export function fullSequence() {
   const d = course("dsa").lessons, s = course("sql").lessons, out = [];
   for (let i = 0; i < 20; i += 5) out.push(...d.slice(i, i + 5), ...s.slice(i, i + 5));
-  return [...out, ...course("apis").lessons, ...course("sysdesign").lessons, ...course("micro").lessons,
-    ...(course("prod").lessons || []), ...(course("ai").lessons || [])].filter(Boolean);
+  const rest = COURSES.map((c) => c.id).filter((id) => !["dsa", "sql"].includes(id)).flatMap((id) => course(id)?.lessons || []);
+  return [...out, ...rest].filter(Boolean);
+}
+export function sequence() {
+  const mine = new Set(state().courses || []);
+  return fullSequence().filter((l) => mine.has(l.course));
 }
 export function plan() {
   const p = state().plan, seq = sequence(), per = Math.max(1, +p.perWeek || 10);

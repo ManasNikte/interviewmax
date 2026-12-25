@@ -59,18 +59,29 @@
     ],
     "assignment": {
       "title": "Plan the split of an e-commerce monolith",
-      "brief": "You own a Rails monolith with modules for catalog, cart, checkout, payments, inventory, shipping and notifications. Three teams of five keep colliding on the weekly release. Decide which two capabilities to extract first and in what order, using the strangler fig pattern. Draw the target dependency graph and check it has no cycles. Explain what you will deliberately leave in the monolith and why.",
+      "brief": "You'll plan how to pull the first two services out of a shop monolith with the strangler fig pattern, and check the target dependency graph for deploy order, cycles and blast radius. Write everything in the answer box below: plain-text tables are fine.",
       "deliverables": [
-        "A one-page decision record: which services first and the evidence for each",
-        "A dependency diagram of the target state with deploy order",
-        "A step-by-step strangler plan with a rollback point per step"
+        "A table: module, depends on, number of dependents, team; then your two picks with one sentence of evidence each",
+        "The deploy order, the blast radius of `inventory`, and your verdict on the `notifications -> checkout` edge",
+        "A numbered strangler plan with a rollback on every step",
+        "Three costs with an example each, and why `checkout` moves last"
       ],
       "rubric": [
-        "The first extractions have clear ownership and few inbound dependencies",
-        "The graph is acyclic and the deploy order is derivable",
-        "Each step can be rolled back without data loss",
-        "Costs (latency, ops, data consistency) are named, not just benefits"
-      ]
+        "Dependents: catalog 1, cart 1, checkout 0, payments 1, inventory 3, shipping 0, notifications 2. Only catalog, inventory and notifications depend on nothing, so the picks are `catalog` first, then `notifications`",
+        "Deploy order: catalog, inventory, cart, notifications, payments, checkout, shipping",
+        "Blast radius of inventory: cart, checkout, shipping. The new edge creates the cycle notifications -> checkout -> payments -> notifications, so no deploy order would exist",
+        "Every strangler step has a rollback that loses no data (for example the monolith keeps its catalog data until the new route has been stable for a while)",
+        "The costs are concrete (for example `cart -> catalog` becomes a network call that can time out and an API that must stay backward compatible), and checkout moves last because it depends on three other modules"
+      ],
+      "steps": [
+        "**Read the setup.** The monolith has seven modules owned by three teams of five: team A owns `catalog` and `cart`, team B owns `checkout` and `payments`, team C owns `inventory`, `shipping` and `notifications`. In the target state every module is its own service, with these dependencies (`a -> b` means a calls b, so b must be deployed first): `cart -> catalog`, `cart -> inventory`, `checkout -> cart`, `checkout -> payments`, `checkout -> inventory`, `payments -> notifications`, `shipping -> inventory`, `shipping -> notifications`.",
+        "**Pick the first two extractions.** For each module, write what it depends on and how many modules depend on it. A good first extraction depends on nothing (so it never calls back into the monolith) and has few dependents (so few call sites change). Among the modules that depend on nothing, pick the two with the fewest dependents, the one with fewer first, with one sentence of evidence each.",
+        "**Check the target graph.** Compute a deploy order for all seven services: repeatedly deploy a service whose dependencies are all deployed, taking the alphabetically smallest when several are ready. Give the blast radius of `inventory`: every service that depends on it directly or through others. Then someone proposes adding `notifications -> checkout` so emails can show order details: say whether that creates a cycle, and name it.",
+        "**Write the strangler plan** for your two extractions as numbered steps. A routing facade already sits in front of the monolith. Each step is one change (for example: deploy the new service and copy its data, route `/catalog` to it, delete the old module) and names its rollback, such as \"flip the route back to the monolith\".",
+        "**Name the costs and what stays.** Give three costs of the split with one concrete example each from this system: extra latency, a new way to fail, and a contract to version. Then say in one or two sentences why `checkout` should be among the last modules to leave the monolith."
+      ],
+      "minutes": 35,
+      "template": "Modules\nmodule        | depends on          | dependents | team\ncatalog       | (nothing)           | 1 (cart)   | A\ncart          |                     |            |\ncheckout      |                     |            |\npayments      |                     |            |\ninventory     |                     |            |\nshipping      |                     |            |\nnotifications |                     |            |\n\nPicks:\n1.\n2.\n\nDeploy order:\nBlast radius of inventory:\nnotifications -> checkout:\n\nStrangler plan:\n1. change:                         rollback:\n2.\n\nCosts:\n- latency:\n- new way to fail:\n- contract:\nWhy checkout moves last:\n"
     },
     "problem": "micro-01-deploy-order"
   },
@@ -134,17 +145,29 @@
     ],
     "assignment": {
       "title": "Map the bounded contexts of a food-delivery app",
-      "brief": "A food-delivery company has one codebase covering restaurants, menus, orders, couriers, payments, ratings and promotions. List the key terms (order, customer, delivery) and show where their meaning changes. Group the modules into bounded contexts and draw a context map with relationship types. Pick one aggregate per context and state the invariant it protects.",
+      "brief": "You'll find the bounded contexts in a food-delivery monolith from its call counts, show how key words change meaning between them, label the relationships between contexts and pick one aggregate per context. Write it all in the answer box below.",
       "deliverables": [
-        "A glossary showing at least three terms with different meanings per context",
-        "A context map with relationship labels",
-        "One aggregate per context with its invariant"
+        "The groups, each with a context name",
+        "A glossary: three terms, one meaning per context",
+        "A context map, one labelled arrow per line",
+        "One aggregate and its invariant per context"
       ],
       "rubric": [
-        "Contexts follow business capabilities, not layers",
-        "Every cross-context arrow has a named relationship",
-        "Invariants fit inside one aggregate"
-      ]
+        "Groups: [couriers], [menus, restaurants], [orders, promotions], [payments], [ratings]. orders and payments total 95 and couriers and orders 80, both below 100, and the payments self-calls are ignored",
+        "Context names are business capabilities (catalog, ordering, delivery, payments, ratings), not technical layers such as \"database service\"",
+        "Each glossary term has at least two meanings, for example `customer` is a payer with a payment method in payments, and a name and drop-off address in delivery",
+        "Every arrow has one named relationship, and the external card provider sits behind an anti-corruption layer",
+        "No invariant needs data from another context (\"a courier is only assigned to a paid order\" spans two contexts and fails this check)"
+      ],
+      "steps": [
+        "**Group the modules.** The monolith has seven modules: `couriers`, `menus`, `orders`, `payments`, `promotions`, `ratings`, `restaurants`. Profiling recorded these calls (`caller -> callee: count`): menus -> restaurants 640, restaurants -> menus 90, orders -> menus 45, orders -> promotions 260, promotions -> orders 30, orders -> payments 70, payments -> orders 25, couriers -> orders 60, orders -> couriers 20, ratings -> restaurants 20, ratings -> couriers 15, payments -> payments 500. Add both directions of each pair, ignore self-calls, and call a pair coupled when its total is at least 100. Coupling is transitive. List the groups, each sorted alphabetically.",
+        "**Name each group as a context** after the business capability it serves (for example \"Restaurant catalog\"), one line each.",
+        "**Write a glossary** for the terms `order`, `customer` and `delivery`: for each term, one short line per context that uses it, saying what it means there. Show at least two different meanings per term.",
+        "**Draw the context map** as text, one arrow per line: `downstream -> upstream: relationship`, using your context names. Use one of the lesson's relationships: customer/supplier, conformist, or anti-corruption layer. Cover at least: ordering reads menus, ordering asks payments to charge, couriers read orders, ratings read restaurants, and payments calls an external card provider whose API you cannot change.",
+        "**Pick one aggregate per context**: its root entity and one invariant it protects, for example \"Order: the total always equals the sum of its lines\". The invariant must be checkable inside that one aggregate, in one transaction."
+      ],
+      "minutes": 30,
+      "template": "Groups (threshold 100)\n1.                          context:\n2.\n\nGlossary\nterm      | context         | meaning\norder     |                 |\norder     |                 |\ncustomer  |                 |\ndelivery  |                 |\n\nContext map (downstream -> upstream: relationship)\n-\n\nAggregates\ncontext         | aggregate root | invariant\n"
     },
     "problem": "micro-02-bounded-contexts"
   },
@@ -208,17 +231,29 @@
     ],
     "assignment": {
       "title": "Untangle a shared database",
-      "brief": "Five services share one Postgres database. A query log shows which service touches which tables. Classify each shared table as write-write, read-write or read-only, choose an owner for each, and design how the non-owners will get the data (API call, event-fed copy, or merging services). Sequence the migration so that nothing breaks while both paths exist.",
+      "brief": "Five services share one Postgres database. You'll classify the shared tables from a query log, give each one owner, decide how everyone else gets the data, and order a migration that never loses or doubles a write. Write your answers in the answer box below.",
       "deliverables": [
-        "A table ownership matrix",
-        "For each non-owner, the access pattern that replaces the direct query",
-        "A migration sequence with dual-write or backfill steps"
+        "A classification table: table, services, kind",
+        "An ownership table: table, owner, reason",
+        "One access-pattern line per non-owner and table",
+        "A numbered migration with a safety note per step"
       ],
       "rubric": [
-        "Every table has exactly one owner",
-        "Write-write tables are resolved first",
-        "The migration has no step that loses or double-applies writes"
-      ]
+        "Shared tables: currencies (billing, orders) read-only; customers (billing, crm, orders) write-write; invoices (billing, reporting) read-write; orders (billing, orders, reporting, shipping) read-write. shipments is not shared",
+        "Every shared table has exactly one owner: customers -> crm, invoices -> billing, orders -> orders, and currencies has one named maintainer",
+        "billing stops writing customers and calls crm's API instead; reporting reads an event-fed copy instead of querying orders and invoices",
+        "The migration starts with customers and ends with currencies",
+        "Direct access is revoked only after every non-owner has moved, and no step lets two paths write the same row at once"
+      ],
+      "steps": [
+        "**Read the query log.** `r` means read and `w` means write; a service that both reads and writes a table counts as a writer. orders: orders w, customers r, currencies r. billing: invoices w, customers w, orders r, currencies r. crm: customers w. shipping: shipments w, orders r. reporting: orders r, invoices r.",
+        "**Classify every table used by two or more services** as write-write (two or more writers), read-write (exactly one writer) or read-only (no writer), and list the services touching it, sorted. Leave out tables that only one service uses.",
+        "**Choose one owner per shared table**, with one sentence of reason each. The single writer owns a read-write table. For a write-write table, the owner is the service whose business capability the table describes. For a read-only table, name the service that should maintain that reference data.",
+        "**Pick an access pattern for every non-owner**: an API call to the owner (fresh data, low volume), an event-fed local copy (a read model, or reference data cached locally), or merging the two services (only if they are chatty). A service that loses write access sends a command to the owner's API instead. One line per non-owner and table.",
+        "**Order the migration** as numbered steps: write-write tables first, then read-write, then read-only. For each table: name the owner, add the API or event feed, backfill any copy, move the non-owners over one at a time, then revoke their direct access. Next to each step, say why it cannot lose or double a write."
+      ],
+      "minutes": 30,
+      "template": "Classification\ntable       | services                 | kind\ncustomers   |                          |\n\nOwners\ntable       | owner    | reason\n\nAccess for non-owners\nservice -> table: pattern\n\nMigration\n1.                                   safe because:\n"
     },
     "problem": "micro-03-shared-tables"
   },
@@ -282,17 +317,29 @@
     ],
     "assignment": {
       "title": "Set the latency and availability budget for checkout",
-      "brief": "Checkout calls cart, pricing, inventory and payments; pricing and inventory can run in parallel. The product goal is 99.9% availability and p99 under 400 ms. Measure (or assume and state) each dependency's availability and p99, compute the end-to-end numbers, and decide which calls must become async, cached or parallel to meet the goal.",
+      "brief": "You'll compute the end-to-end availability and p99 latency of a synchronous checkout, find the smallest set of changes that meets the goal, and give every call a timeout. Write your numbers in the answer box below, with availability as a percentage to two decimals.",
       "deliverables": [
-        "A call diagram with stages and per-call numbers",
-        "End-to-end availability and latency calculations",
-        "A list of changes with their effect on the numbers"
+        "Today's availability and latency, with the working",
+        "A table of the seven cases: changes, availability, latency, meets goal (yes or no)",
+        "The chosen design, and one sentence on why payments stays synchronous",
+        "A timeout per remaining call, and their sum"
       ],
       "rubric": [
-        "Calculations multiply availabilities and add stage latencies correctly",
-        "Every call has a timeout that fits inside the overall budget",
-        "The final design meets the goal on paper"
-      ]
+        "Today: 99.15% and 620 ms",
+        "A: 99.15%, 500 ms. B: 99.65%, 530 ms. C: 99.24%, 475 ms. A+B: 99.65%, 410 ms. A+C: 99.24%, 470 ms. B+C: 99.74%, 385 ms. A+B+C: 99.74%, 380 ms",
+        "Only B+C and A+B+C meet both goals, so the smallest design is B+C (A+B misses the latency goal by 10 ms)",
+        "Payments stays synchronous because the user waits to know whether the charge worked",
+        "Every timeout is at least its call's p99 and they add up to 400 ms or less (for example cart 65, price cache 10, inventory 125, payments 200)"
+      ],
+      "steps": [
+        "**Read the setup.** Today checkout calls five services one after another, each given as availability and p99 latency: cart 99.95%, 60 ms; pricing 99.9%, 150 ms; inventory 99.9%, 120 ms; payments 99.9%, 200 ms; email 99.5%, 90 ms. The goal is an availability of at least 99.6% and a p99 of at most 400 ms.",
+        "**Compute today's numbers.** Availability is the product of every call's availability, parallel calls included. Latency adds across stages that run one after another; a stage of parallel calls costs its slowest call. Adding p99s gives a safe upper bound: use it as the estimate.",
+        "**Evaluate three changes**, alone and in every combination (seven cases). A: run pricing and inventory in parallel. B: send the email asynchronously from an event, so it leaves the request. C: read prices from a local cache fed by price events, which acts like a call with 99.99% and 5 ms. For each case give availability, latency and whether both goals are met.",
+        "**Pick the design**: the combination with the fewest changes that meets both goals. In one sentence, say why payments cannot go asynchronous like the email.",
+        "**Set a timeout on every call left in the request.** Each timeout must be at least that call's p99, and the timeouts along the request must add up to at most 400 ms so checkout can still answer within its own deadline."
+      ],
+      "minutes": 30,
+      "template": "Today\navailability = 0.9995 x 0.999 x 0.999 x 0.999 x 0.995 =\nlatency      = 60 + 150 + 120 + 200 + 90 =\n\ncase   | availability | latency | meets goal\nA      |              |         |\nB      |              |         |\nC      |              |         |\nA+B    |              |         |\nA+C    |              |         |\nB+C    |              |         |\nA+B+C  |              |         |\n\nChosen design:\nWhy payments stays synchronous:\n\nTimeouts\ncall        | p99    | timeout\n"
     },
     "problem": "micro-04-call-chain"
   },
@@ -356,17 +403,31 @@
     ],
     "assignment": {
       "title": "Turn a synchronous order flow into events",
-      "brief": "Today Order calls Billing, Inventory, Email and Analytics synchronously, and an email outage fails checkouts. Redesign the flow with events: name each event and command, choose topics and partition keys, and decide which calls must stay synchronous. Describe how each consumer stays idempotent and what goes to a dead-letter queue.",
+      "brief": "Today Order calls Billing, Inventory, Email and Analytics synchronously, so an email outage fails checkouts. You'll redesign the flow with events, work out which subscribers receive which topics, and make every consumer safe against duplicates. Write it all in the answer box below.",
       "deliverables": [
-        "An event catalogue (name, producer, consumers, key, payload)",
-        "A sequence diagram of the new flow",
-        "An idempotency and DLQ policy per consumer"
+        "One line per call: sync or async, with the reason",
+        "An event catalogue table",
+        "The subscribers for each of the four topics",
+        "One idempotency line per consumer, and the dead-letter policy",
+        "The numbered flow"
       ],
       "rubric": [
-        "An email outage can no longer fail a checkout",
-        "Events are past-tense facts, commands are imperative",
-        "Every consumer handles duplicates"
-      ]
+        "Email and Analytics are async, so an email outage can no longer fail a checkout; anything kept synchronous has a reason the user must wait for it",
+        "Event names are past tense, command names are imperative, and the partition key is the order ID",
+        "orders.placed: analytics, billing, email, inventory. orders.eu.paid: analytics, email. orders: analytics. users.signup: analytics",
+        "Every consumer stores the message IDs it has processed and skips a repeat, so message 7 has its effect once",
+        "A poison message goes to the dead-letter queue after a fixed number of attempts (for example 3) and raises an alert, and the flow marks which steps run after the confirmation"
+      ],
+      "steps": [
+        "**Decide sync or async** for each of the four calls, one line each with a reason. Keep a call synchronous only if the user must wait for its answer before the order is confirmed; everything else reacts to an event.",
+        "**Write the event catalogue**: one row per message with name, kind (event or command), producer, consumers, partition key and payload fields. Events are past-tense facts (`OrderPlaced`); commands are imperative requests (`ChargeCard`). Choose the key so all messages about one order stay in order.",
+        "**Work out the routing.** Topics are dot-separated. Subscriptions: billing `orders.placed`, inventory `orders.placed`, email `orders.*`, analytics `*`. `orders.*` matches any topic that starts with `orders.`, at any depth; `*` matches everything. For each published topic, `orders.placed`, `orders.eu.paid`, `orders` and `users.signup`, list the subscribers that get a copy, sorted.",
+        "**Make each consumer idempotent.** For each consumer, say which ID it remembers and what it does when that ID arrives again, for example when Billing receives message 7 a second time after a redelivery.",
+        "**Set the dead-letter policy**: after how many failed attempts a message moves to the dead-letter queue, what alert fires, and one example of a poison message in this flow.",
+        "**Write the new flow** as a numbered sequence from the user's click to the email being sent, and mark the steps that happen after the user already sees the confirmation."
+      ],
+      "minutes": 30,
+      "template": "Sync or async\nBilling:\nInventory:\nEmail:\nAnalytics:\n\nEvent catalogue\nname          | kind  | producer | consumers | key | payload\nOrderPlaced   | event | Order    |           |     |\n\nRouting\norders.placed  ->\norders.eu.paid ->\norders         ->\nusers.signup   ->\n\nIdempotency\nDead-letter policy:\n\nFlow\n1.\n"
     },
     "problem": "micro-05-event-bus"
   },
@@ -430,17 +491,28 @@
     ],
     "assignment": {
       "title": "Design the gateway for a banking app",
-      "brief": "A bank has web, iOS and partner-API clients talking to accounts, transactions, cards and notifications services. Design the gateway layer: route table, which concerns live in the gateway, whether you need BFFs, and which screens get aggregation endpoints. Define what each endpoint returns when an optional backend is down.",
+      "brief": "A bank's web, iOS and partner-API clients talk to accounts, transactions, cards and notifications services. You'll predict what the gateway returns for a set of requests, then decide what belongs in the gateway, whether to use BFFs, and how the home screen degrades. Write it all in the answer box below.",
       "deliverables": [
-        "A route table (method, path, backend services)",
-        "A list of gateway concerns and where each is implemented",
-        "A degradation table per aggregated endpoint"
+        "A table: request, status, params, missing",
+        "One line per concern saying where it lives",
+        "The BFF decision in two or three sentences",
+        "A degradation table: backend, essential or optional, response when down"
       ],
       "rubric": [
-        "No business rules in the gateway",
-        "Partner traffic is rate-limited separately from first-party clients",
-        "Every aggregated endpoint states its essential and optional backends"
-      ]
+        "(1) 200, id 42. (2) 405. (3) 200, cardId 9. (4) 404. (5) 206, userId 7, missing notifications. (6) 503, missing accounts, cards, notifications",
+        "The daily transfer limit is business logic and lives in a service (accounts or transactions); TLS, authentication, rate limits, request IDs and CORS live in the gateway",
+        "Partner traffic has its own rate limit, separate from first-party clients",
+        "The home screen marks accounts essential and notifications optional, and returns partial content when only optional data is missing"
+      ],
+      "steps": [
+        "**Read the route table.** Each route is a method, a path pattern and its backend services; a segment starting with `:` captures a parameter. `GET /home/:userId`: accounts, cards, notifications. `GET /accounts/:id`: accounts. `GET /accounts/:id/transactions`: transactions. `GET /cards/:cardId`: cards. `POST /cards/:cardId/freeze`: cards.",
+        "**Predict each response.** Drop the query string and ignore empty segments (so a trailing `/` does not matter); the first matching route wins. No route with that path: 404. The path matches but only with another method: 405. A matched route returns 200 if every backend answers, 206 listing the missing ones if some are down, and 503 if all are down. Requests: (1) `GET /accounts/42/transactions?page=2`, (2) `DELETE /cards/9`, (3) `GET /cards/9/`, (4) `GET /loans/1`, (5) `GET /home/7` with notifications down, (6) `GET /home/7` with all three backends down. Give status, params and missing services.",
+        "**Place each concern** in the gateway or in a service, one line each: TLS termination, authentication, rate limiting, request IDs, CORS, and the rule \"a customer may transfer at most 5,000 a day\". Say how partner traffic is rate-limited.",
+        "**Decide on BFFs.** In two or three sentences, say whether web, iOS and partners get separate gateways, and why.",
+        "**Write the degradation table** for `GET /home/:userId`: mark each backend essential or optional, and say what the response looks like when it is down. This refines the simple rule from step 2: only an essential backend being down should fail the screen."
+      ],
+      "minutes": 30,
+      "template": "Responses\n#  | request                              | status | params | missing\n1  | GET /accounts/42/transactions?page=2 |        |        |\n2  | DELETE /cards/9                      |        |        |\n3  | GET /cards/9/                        |        |        |\n4  | GET /loans/1                         |        |        |\n5  | GET /home/7 (notifications down)     |        |        |\n6  | GET /home/7 (all down)               |        |        |\n\nConcerns\nTLS termination:\n...\n\nBFFs:\n\nHome screen degradation\nbackend        | essential/optional | response when down\naccounts       |                    |\ncards          |                    |\nnotifications  |                    |\n"
     },
     "problem": "micro-06-gateway"
   },
@@ -504,17 +576,30 @@
     ],
     "assignment": {
       "title": "Write the discovery runbook for a zombie instance",
-      "brief": "Users report 1 in 10 requests to the inventory service failing for several minutes after deploys. You suspect old instances stay in the registry after they stop serving. Explain how registration, heartbeats, TTL and readiness checks interact during a rolling deploy, then write a runbook: how to confirm the cause, the immediate mitigation and the permanent fix.",
+      "brief": "After deploys, 1 in 10 requests to the inventory service fail for a while, because an old instance stays in the registry after its process has stopped. You'll trace the registry by hand to measure that window, then write the safe shutdown order, the runbook and your lease settings. Write it all in the answer box below.",
       "deliverables": [
-        "A timeline of one instance through a deploy (register, ready, drain, deregister, exit)",
-        "The runbook with commands or dashboards to check",
-        "Recommended TTL, heartbeat and preStop settings with justification"
+        "The last second `inv-1` is returned and the first second it is gone",
+        "The failing share, with one sentence of reason",
+        "A numbered shutdown timeline",
+        "A runbook in three parts: confirm, mitigate, fix",
+        "A two-row settings comparison and your pick"
       ],
       "rubric": [
-        "Shutdown deregisters before the process stops accepting requests",
-        "TTL trade-offs are stated",
-        "The fix prevents recurrence, not only the current incident"
-      ]
+        "The last heartbeat is at 30, so `inv-1` is still returned at 59 and gone at 60 (60 - 30 = 30, which is not less than 30): 22 seconds of calls to a dead instance",
+        "1 of 10 returned instances is dead, so about 10% of requests fail, which matches the reports",
+        "The instance deregisters before it stops accepting requests, then drains, then exits",
+        "The permanent fix (deregister in a pre-stop hook, and readiness that only passes when the instance can serve) prevents the next incident, not just this one",
+        "With 15 s / 5 s the last heartbeat is at 35 and `inv-1` is gone at 50; heartbeats double from 60 to 120 per minute, and a long garbage-collection pause can expire a healthy instance"
+      ],
+      "steps": [
+        "**Trace the zombie.** The registry uses a 30 s TTL: an instance last seen at time `s` is alive at time `t` while `t - s < 30`. Instance `inv-1` registers at t = 0 and sends a heartbeat every 10 s (at 10, 20 and 30). At t = 38 the deploy kills its process without deregistering. Give the last whole second at which a lookup still returns `inv-1`, and the first second at which it is gone.",
+        "**Explain the 1 in 10.** The service runs 10 instances, and callers spread requests evenly over whatever the registry returns. Say what share of requests fail during the window, and why.",
+        "**Write the safe shutdown timeline** for one instance in a rolling deploy as numbered events: register, report ready, deregister, drain in-flight requests, exit. For each, say what callers see.",
+        "**Write the runbook** in three parts: how to confirm the cause (compare what the registry returns with the instances that are really serving), the immediate mitigation, and the permanent fix. Name the dashboard or command you check in each part.",
+        "**Choose the lease settings.** Compare a 30 s TTL with 10 s heartbeats against a 15 s TTL with 5 s heartbeats: for each, redo the step 1 trace (heartbeats every interval, process killed at t = 38) and count the heartbeats per minute for all 10 instances. Pick one and state the trade-off in one sentence."
+      ],
+      "minutes": 30,
+      "template": "Trace (TTL 30 s, heartbeat 10 s, killed at 38)\nlast heartbeat at:\nlast second returned:\nfirst second gone:\n\nFailing share:\n\nShutdown timeline\n1. register:\n2.\n\nRunbook\nConfirm:\nMitigate:\nFix:\n\nSettings\nTTL / heartbeat | gone at | heartbeats per minute (10 instances)\n30 s / 10 s     |         |\n15 s / 5 s      |         |\nPick:\n"
     },
     "problem": "micro-07-service-registry"
   },
@@ -578,17 +663,31 @@
     ],
     "assignment": {
       "title": "Pick and tune a load-balancing strategy",
-      "brief": "Your search service runs 12 pods on mixed hardware (8 large, 4 small) and receives gRPC traffic with very uneven query cost. Users see p99 spikes when a pod is garbage-collecting. Choose the balancing layer, algorithm, weights, health checks and outlier detection, and explain how you would verify the improvement.",
+      "brief": "Your search service runs 12 pods on mixed hardware and receives gRPC traffic with very uneven query cost, and p99 spikes whenever one pod pauses for garbage collection. You'll set capacity-based weights, run smooth weighted round robin by hand, and choose the layer, algorithm and checks. Write it all in the answer box below.",
       "deliverables": [
-        "A design note naming layer, algorithm and weights",
-        "Health check and outlier-ejection settings",
-        "An experiment plan with the metrics that prove success"
+        "The layer choice in two sentences",
+        "Total capacity, and per-pod load and utilisation at 3,000 requests per second",
+        "A trace table for 5 requests",
+        "The algorithm choice and what happens to a paused pod",
+        "Health-check and outlier settings, and the experiment plan"
       ],
       "rubric": [
-        "The design handles HTTP/2 multiplexing",
-        "Weights reflect capacity",
-        "Success is measured on p99, not only average latency"
-      ]
+        "Layer 7 (or client-side balancing): a layer 4 balancer would pin every request on a connection to one pod",
+        "Capacity 4,000 requests per second; at 3,000 a large pod gets 300 (75%) and a small pod 150 (75%)",
+        "Picks: L1, L2, S1, L1, L2, and every score is back to 0 after request 5",
+        "The algorithm reacts to current load (least connections or two choices), so a paused pod whose requests pile up gets fewer new ones",
+        "Success is judged on p99 latency before and after, not only on the average"
+      ],
+      "steps": [
+        "**Choose the balancing layer**, layer 4 or layer 7, in two sentences. Remember that gRPC sends many requests over one long-lived HTTP/2 connection.",
+        "**Set the weights.** The 8 large pods each handle 400 requests per second and the 4 small pods 200, so use weight 2 for large and 1 for small. Give the total capacity, and the load and utilisation of one large and one small pod when the service gets 3,000 requests per second.",
+        "**Run smooth weighted round robin** by hand on three pods: `L1` weight 2, `L2` weight 2, `S1` weight 1, every score starting at 0. For each request, add each pod's weight to its score, pick the highest score (the earliest in the list on a tie), then subtract the total weight, 5, from the winner. Write one row per request for 5 requests: scores after adding, pick, scores after subtracting.",
+        "**Choose the algorithm** for uneven query cost: weighted round robin, least connections or power of two choices. In two or three sentences, say what your choice does with a pod that is paused for garbage collection.",
+        "**Set health checks and outlier detection** with numbers: the check path, interval and failures before removal; and how many consecutive errors eject a pod, for how long, and the most pods that may be ejected at once.",
+        "**Plan the experiment**: how you roll the change out (for example one change at a time, with weight 0 to drain a pod) and the metrics that prove success, including the latency percentile you compare."
+      ],
+      "minutes": 35,
+      "template": "Layer:\n\nWeights\ntotal capacity:\nat 3,000 rps: large pod =      (  %)   small pod =      (  %)\n\nSmooth weighted round robin (L1=2, L2=2, S1=1, total 5)\nreq | after adding (L1, L2, S1) | pick | after subtracting (L1, L2, S1)\n1   | 2, 2, 1                   | L1   | -3, 2, 1\n2   |                           |      |\n3   |                           |      |\n4   |                           |      |\n5   |                           |      |\n\nAlgorithm:\nHealth checks:\nOutlier detection:\nExperiment:\n"
     },
     "problem": "micro-08-weighted-round-robin"
   },
@@ -652,17 +751,30 @@
     ],
     "assignment": {
       "title": "Protect checkout from a flaky fraud-check service",
-      "brief": "The fraud-check service sometimes hangs for 30 s under load and takes checkout down with it. Design a circuit breaker for the checkout-to-fraud call: thresholds, minimum volume, cooldown, half-open trials, timeout and the fallback policy (allow small orders, hold large ones for manual review). Write the alerting rules and the runbook entry for when the breaker opens.",
+      "brief": "The fraud-check service sometimes hangs for 30 s under load and takes checkout down with it. You'll trace a circuit breaker by hand, then choose its settings, fallback, alert and runbook entry. Write it all in the answer box below.",
       "deliverables": [
-        "Breaker configuration with justification for each number",
-        "A state diagram with transitions labelled",
-        "A fallback policy and the runbook entry"
+        "The trace: one result per event",
+        "The five settings with reasons",
+        "The state diagram, one transition per line",
+        "The fallback policy and what the customer sees",
+        "The alert rule and a three-step runbook entry"
       ],
       "rubric": [
-        "The timeout is shorter than checkout's own deadline",
-        "The breaker cannot trip on a handful of calls",
-        "Fallback behaviour is a business decision written down, not a guess"
-      ]
+        "Trace: closed after the events at 1 to 6 (the success at 3 resets the count); open at 7; `allow` at 10 is false; still open at 26 (19 s); half-open at 27 with the first `allow` true and the second false; open again at 28; `allow` at 40 false; half-open at 48 and `allow` true; closed at 49",
+        "The timeout is well under checkout's 2 s deadline, and the breaker needs a minimum number of calls (for example 20) before a failure rate can trip it",
+        "The diagram has closed -> open (threshold reached), open -> half-open (cooldown passed), half-open -> closed (trial succeeded) and half-open -> open (trial failed)",
+        "The fallback follows the business rule exactly: under 100 goes through, 100 or more is held for review",
+        "Every state change raises an alert, and the runbook starts with fraud-check's error rate and latency"
+      ],
+      "steps": [
+        "**Trace the breaker.** Closed: calls flow, each failure adds 1 to a consecutive-failure count and a success resets it to 0; when the count reaches the threshold it opens and remembers the time. Open: calls are rejected and recorded results are ignored; once `t - openedAt >= cooldown` it is half-open. Half-open: exactly one trial call is allowed; a success closes it, a failure opens it again from that time. Use threshold 4 and cooldown 20 s. Events: failure at t = 1, failure at 2, success at 3, failures at 4, 5, 6 and 7, `allow` at 10, state at 26, `allow` twice at 27, failure at 28, `allow` at 40, state at 48, `allow` at 48, success at 49. Write the state or answer after each event.",
+        "**Choose the production settings**, with one sentence of reason each: per-call timeout (checkout's own deadline is 2 s), failure-rate threshold, minimum number of calls before the rate counts, cooldown, and number of half-open trial calls.",
+        "**Draw the state diagram** as text, one transition per line: `from -> to: condition`.",
+        "**Write the fallback policy** for when the breaker is open. The business has decided: orders under 100 go through without the check, orders of 100 or more are held for manual review. Say what the customer sees in each case.",
+        "**Write the alert and runbook entry**: which state changes alert whom, and the first three things on-call checks when the breaker opens."
+      ],
+      "minutes": 30,
+      "template": "Trace (threshold 4, cooldown 20 s)\nevent               | result\nrecord failure, 1   | closed\nrecord failure, 2   |\nrecord success, 3   |\nrecord failure, 4   |\nrecord failure, 5   |\nrecord failure, 6   |\nrecord failure, 7   |\nallow, 10           |\nstate, 26           |\nallow, 27           |\nallow, 27           |\nrecord failure, 28  |\nallow, 40           |\nstate, 48           |\nallow, 48           |\nrecord success, 49  |\n\nSettings\ntimeout:\nfailure-rate threshold:\nminimum calls:\ncooldown:\nhalf-open trials:\n\nState diagram\nclosed -> open:\n\nFallback:\nAlert:\nRunbook:\n1.\n"
     },
     "problem": "micro-09-circuit-breaker"
   },
@@ -726,17 +838,30 @@
     ],
     "assignment": {
       "title": "Write the retry policy for a payments client",
-      "brief": "Your service calls a payment provider that times out about 0.5% of the time and occasionally returns 503 and 429. Write a retry policy: which operations retry, timeouts per attempt and overall, backoff and jitter parameters, retry budget, and how idempotency keys prevent double charges. Show the actual wait schedule for 5 retries.",
+      "brief": "Your service calls a payment provider that times out about 0.5% of the time and sometimes returns 503 or 429. You'll compute the backoff schedule, check it against a deadline, decide what may retry, and show how an idempotency key stops a double charge. Write it all in the answer box below.",
       "deliverables": [
-        "A written policy (one page)",
-        "A table of the wait schedule with and without jitter",
-        "A sequence diagram of a retried payment with an idempotency key"
+        "The 5 ceilings and the waits left after the budget",
+        "The jittered waits and the waits left after the budget",
+        "The worst-case total and whether it fits the deadline",
+        "One line per operation, the 429 rule and the retry budget",
+        "The numbered double-charge walkthrough"
       ],
       "rubric": [
-        "The overall deadline bounds the sum of waits and attempts",
-        "Non-idempotent calls are never retried without a key",
-        "429 and Retry-After are honoured"
-      ]
+        "Ceilings: 200, 400, 800, 1600, 3000. After the budget: 200, 400, 800, 1600 (total 3,000; adding 3,000 would make 6,000)",
+        "Jittered: 100, 360, 240, 1600, 2100. After the budget: 100, 360, 240, 1600 (total 2,300; adding 2,100 would make 4,400)",
+        "Worst case: 5 attempts x 1,000 ms + 3,000 ms of waits = 8,000 ms, inside the 10 s deadline",
+        "The GET retries; a POST without a key never retries; POSTs with a key may. The 429 is honoured: waiting 30 s does not fit the 10 s deadline, so the client gives up instead of retrying sooner. Retries are capped by a budget (for example 10% of requests)",
+        "The walkthrough ends with exactly one charge, because the retry with the same key gets the stored result"
+      ],
+      "steps": [
+        "**Compute the schedule without jitter.** Base 200 ms, factor 2, cap 3,000 ms, at most 5 retries: the ceiling for retry `i` (counting from 0) is `min(cap, base * factor^i)`. List the 5 ceilings. Then apply a wait budget of 4,000 ms: stop before the first wait that would push the total of waits above 4,000, and leave that wait out.",
+        "**Compute the schedule with full jitter.** Each wait is `floor(ceiling * jitter)`, with jitters 0.5, 0.9, 0.3, 1.0 and 0.7 for retries 0 to 4 (cap first, then apply the jitter). List the waits, then apply the same 4,000 ms budget.",
+        "**Check the deadline.** Each attempt has a 1,000 ms timeout and the whole operation has a 10 s deadline. Using the no-jitter waits left after the budget, compute the worst case: every attempt times out, plus all the waits. Say whether it fits.",
+        "**Decide what may retry**, one line each: `GET /payments/{id}`, `POST /charges` without an idempotency key, `POST /charges` with one, `POST /refunds` with one. Then say what the client does on a 429 with `Retry-After: 30` given the 10 s deadline, and what retry budget (a share of requests) you allow.",
+        "**Write the double-charge walkthrough** as a numbered sequence: the first `POST /charges` succeeds at the provider but the response is lost to a timeout, the client retries with the same key, and the provider answers from what it stored."
+      ],
+      "minutes": 30,
+      "template": "No jitter (base 200, factor 2, cap 3000)\nretry | ceiling | running total of waits\n0     | 200     | 200\n1     |         |\n2     |         |\n3     |         |\n4     |         |\nafter the 4,000 ms budget:\n\nFull jitter (0.5, 0.9, 0.3, 1.0, 0.7)\nretry | ceiling | wait | running total\n0     | 200     | 100  | 100\nafter the 4,000 ms budget:\n\nWorst case:\n\nRetry rules\nGET /payments/{id}:\nPOST /charges (no key):\nPOST /charges (key):\nPOST /refunds (key):\n429 with Retry-After 30:\nRetry budget:\n\nDouble-charge walkthrough\n1.\n"
     },
     "problem": "micro-10-backoff-schedule"
   },
@@ -800,17 +925,29 @@
     ],
     "assignment": {
       "title": "Design the saga for travel booking",
-      "brief": "A travel site books a flight, a hotel and a car, then charges the card and emails a confirmation. Any provider can fail and some cancellations incur fees. Design the saga: step order, compensations, which step is the pivot, retry rules for compensations, and the states a booking passes through. Decide between orchestration and choreography and justify it.",
+      "brief": "A travel site books a flight, a hotel and a car, charges the card and emails a confirmation, and any provider can fail. You'll order the steps around the one that cannot be undone, trace two failures, and define the booking's states. Write it all in the answer box below.",
       "deliverables": [
-        "A step table with action, compensation and whether it is retryable",
-        "A state machine for the booking",
-        "A failure walkthrough for the hotel step failing"
+        "The step table",
+        "The two logs",
+        "The booking state machine",
+        "The orchestration choice and where its state is saved"
       ],
       "rubric": [
-        "Compensations run in reverse order and are idempotent",
-        "The irreversible step comes after all fallible steps",
-        "Users never see a confirmed booking that is later silently undone"
-      ]
+        "Order: holdFlight, bookHotel, bookCar, chargeCard, issueTicket, sendConfirmation; issueTicket is the pivot and has no compensation",
+        "Case 1: do:holdFlight, fail:bookHotel, undo:releaseFlight",
+        "Case 2: do:holdFlight, do:bookHotel, do:bookCar, fail:chargeCard, retry:cancelCar, retry:cancelCar, undo:cancelCar, undo:cancelHotel, undo:releaseFlight",
+        "Compensations are idempotent and retried, and the booking only becomes confirmed after issueTicket",
+        "The choice has a reason (an orchestrator keeps a six-step flow in one visible place) and the saga's state is saved after every step"
+      ],
+      "steps": [
+        "**Read the provider facts.** A flight seat can be held and released for free (`holdFlight`, `releaseFlight`); issuing the ticket (`issueTicket`) is final. Hotel and car bookings cancel for free (`bookHotel`, `cancelHotel`, `bookCar`, `cancelCar`). A card charge can be refunded (`chargeCard`, `refundCard`). The email (`sendConfirmation`) cannot be unsent and needs no undo. Any provider call can fail.",
+        "**Write the step table** in execution order: step, compensation (or none), and whether it can be undone. Keep the order flight, hotel, car, card, put the pivot (the step that cannot be undone) after every step that can still fail, and send the email last.",
+        "**Trace two failures.** The orchestrator undoes completed steps in reverse order and retries a compensation until it succeeds. Write each log as `do:<step>`, `fail:<step>` (a failed step did not complete, so it is not undone), one `retry:<compensation>` per transient failure, then `undo:<compensation>`. Case 1: `bookHotel` fails. Case 2: `chargeCard` fails, and `cancelCar` fails twice before it succeeds.",
+        "**Define the booking states** as a state machine, one transition per line: `from -> to: trigger`. The booking stays pending (a semantic lock) until the pivot succeeds, so nobody ever sees a confirmed booking that is later undone.",
+        "**Choose orchestration or choreography** in two or three sentences, and say where the saga's state is saved so a crashed orchestrator resumes where it stopped."
+      ],
+      "minutes": 30,
+      "template": "Steps\n#  | step         | compensation  | can be undone\n1  | holdFlight   | releaseFlight | yes\n2  |              |               |\n\nCase 1 (bookHotel fails)\ndo:holdFlight\n\nCase 2 (chargeCard fails, cancelCar fails twice)\ndo:holdFlight\n\nStates\npending -> ...\n\nOrchestration or choreography:\n"
     },
     "problem": "micro-11-saga-orchestrator"
   },
@@ -874,17 +1011,29 @@
     ],
     "assignment": {
       "title": "Model a shopping cart with event sourcing",
-      "brief": "Design an event-sourced shopping cart. Define the events, the apply function and the invariants (maximum quantity, cannot check out an empty cart). Show the event stream for a realistic session with an item added, changed, removed and checked out, and the resulting state after each event. Describe your snapshot policy and how you would add a new field to an existing event type.",
+      "brief": "You'll define the events of an event-sourced shopping cart, replay a messy event stream into state by hand, and set the snapshot and schema-change policies. Write it all in the answer box below.",
       "deliverables": [
-        "An event catalogue with payloads",
-        "A worked replay table (event -> state)",
-        "Snapshot and schema-evolution policies"
+        "An event catalogue with payloads and rules",
+        "A replay table: seq, applied or skipped, items, status, version",
+        "The state as of seq 4",
+        "The snapshot policy and the schema-change plan"
       ],
       "rubric": [
-        "Events are past tense and immutable",
-        "State after each event follows only from the previous state and the event",
-        "Old events stay readable after the schema change"
-      ]
+        "All five event names are past-tense facts",
+        "Applied: 1, 2, 3, 4, 6, 7. Skipped: the second seq 3 (duplicate), 5 (mug would reach 6) and 8 (after checkout)",
+        "Final state: mug 3, checked out, version 6",
+        "As of seq 4: mug 3 and tee 1, open, version 4",
+        "Snapshots store the state with its version and replay only later events; old ItemAdded events are upcast on read with a default price, never rewritten"
+      ],
+      "steps": [
+        "**Write the event catalogue**: `CartCreated`, `ItemAdded` (sku, qty), `ItemQuantityChanged` (sku, qty), `ItemRemoved` (sku), `CartCheckedOut`. One line each with its payload and the rule it must pass.",
+        "**Replay the stream.** Events are `[seq, type, payload]` and may arrive out of order or twice: apply them in increasing `seq`, each `seq` once. Rules: the cart must be created first; `ItemAdded` adds qty to that item but no item may go above 5; `ItemQuantityChanged` sets the qty (1 to 5) of an item already in the cart; `ItemRemoved` removes an item that is in the cart; `CartCheckedOut` needs at least one item; after checkout every event is skipped. A skipped event does not count toward the version. Stream: `[1, CartCreated]`, `[2, ItemAdded, mug, 2]`, `[4, ItemQuantityChanged, mug, 3]`, `[3, ItemAdded, tee, 1]`, `[3, ItemAdded, tee, 1]`, `[5, ItemAdded, mug, 3]`, `[6, ItemRemoved, tee]`, `[7, CartCheckedOut]`, `[8, ItemAdded, cap, 1]`. Write one row per event in the order you process it: applied or skipped (and why), items, status, version.",
+        "**Time travel.** Give the cart's state as of seq 4, ignoring every event after it.",
+        "**Set a snapshot policy**: how often you save one, what it holds, and how loading a cart uses it.",
+        "**Add a field to an old event.** Product wants `priceCents` on `ItemAdded`. Say how events written before the change stay readable, and why you never edit old events."
+      ],
+      "minutes": 30,
+      "template": "Events\nCartCreated:\nItemAdded (sku, qty):\nItemQuantityChanged (sku, qty):\nItemRemoved (sku):\nCartCheckedOut:\n\nReplay\nseq | event                     | result   | items      | status | version\n1   | CartCreated               | applied  | (none)     | open   | 1\n2   | ItemAdded mug 2           |          |            |        |\n\nAs of seq 4:\n\nSnapshots:\nAdding priceCents:\n"
     },
     "problem": "micro-12-event-replay"
   },
@@ -948,17 +1097,30 @@
     ],
     "assignment": {
       "title": "Design the read side of an order system",
-      "brief": "An order service emits OrderPlaced, OrderAmended, OrderShipped and OrderCancelled. Three screens need data: customer order history, a warehouse picking list and a finance revenue dashboard. Design one read model per screen: its store, schema, which events update it and how. Explain how you rebuild a read model after a bug and how the UI handles lag.",
+      "brief": "An order service emits OrderPlaced, OrderAmended, OrderShipped and OrderCancelled. You'll design one read model for each of three screens, run a short event stream through them, and plan for rebuilds and lag. Write it all in the answer box below.",
       "deliverables": [
-        "Three read model designs (store, schema, event handlers)",
-        "A rebuild procedure",
-        "A UX note on eventual consistency"
+        "Three read-model designs: store, layout, what each event does",
+        "Ana's history, the picking list and the revenue after the stream",
+        "One or two sentences on idempotency",
+        "A numbered rebuild procedure",
+        "A short note on handling lag"
       ],
       "rubric": [
-        "Each read model answers its query without joins at read time",
-        "Handlers are idempotent",
-        "The rebuild does not need downtime of the write side"
-      ]
+        "Ana's history: o1 70 placed, o3 40 cancelled. Picking list: o1, o4. Revenue: 230 from 3 orders (o1 70, o2 80, o4 80)",
+        "The second `OrderPlaced o1` is the redelivery and changes nothing because o1 exists; `OrderAmended o3 99` is ignored because o3 is cancelled",
+        "Each screen reads one table or document, with no joins at read time",
+        "The rebuild replays the event log into a new read model and then switches reads over, so writes never stop",
+        "The UI returns the new order from the command, or reads that user's own writes from the write model"
+      ],
+      "steps": [
+        "**Design the three read models**: the customer's order history, the warehouse picking list (orders placed but not yet shipped or cancelled) and finance's revenue figure (the total amount of orders that are not cancelled). For each, give the store, the row or document layout, and what each of the four events does to it. Every screen must be answered without a join at read time.",
+        "**Run the stream** through all three models. Rules: `OrderPlaced` is ignored if the order ID already exists; `OrderAmended` sets a new amount and is ignored for unknown or cancelled orders; `OrderShipped` applies only to a placed order; `OrderCancelled` is ignored for unknown or already cancelled orders. Stream: `OrderPlaced o1 ana 50`, `OrderPlaced o2 bo 80`, `OrderPlaced o3 ana 40`, `OrderAmended o1 70`, `OrderPlaced o1 ana 50`, `OrderShipped o2`, `OrderCancelled o3`, `OrderAmended o3 99`, `OrderPlaced o4 cy 80`. Give ana's order history, the picking list and the revenue.",
+        "**Explain the idempotency**: which event in the stream is a redelivery, and which check in your handlers makes it harmless.",
+        "**Write the rebuild procedure** for when a projection bug corrupts one read model, as numbered steps. The write side must keep accepting orders the whole time.",
+        "**Handle lag in the UI.** A customer places an order and reloads at once, before the event reaches the history model. Say how the screen still shows the new order."
+      ],
+      "minutes": 35,
+      "template": "Read models\nscreen          | store | layout | OrderPlaced | OrderAmended | OrderShipped | OrderCancelled\norder history   |       |        |             |              |              |\npicking list    |       |        |             |              |              |\nrevenue         |       |        |             |              |              |\n\nAfter the stream\nana's history:\npicking list:\nrevenue:\n\nIdempotency:\n\nRebuild\n1.\n\nLag:\n"
     },
     "problem": "micro-13-cqrs-projection"
   },
@@ -1022,17 +1184,31 @@
     ],
     "assignment": {
       "title": "Fix the lost-events incident",
-      "brief": "Inventory sometimes shows stock for orders that were never confirmed, because Order writes to Postgres and then calls Kafka in the same request handler. Write the incident analysis and the fix using the outbox pattern: the outbox table schema, the transaction boundaries, the relay design (polling or CDC), ordering, cleanup, and the consumer-side deduplication.",
+      "brief": "Order saves to Postgres and calls Kafka in the same request handler, and Inventory sometimes reserves stock for orders that were never saved. You'll explain the dual-write failure, design the outbox fix, and trace the relay through a crash to plan the tests that prove it. Write it all in the answer box below.",
       "deliverables": [
-        "An incident write-up with the failure timeline",
-        "Outbox table DDL and the relay design",
-        "A consumer inbox design and a test plan that injects crashes"
+        "Two timelines and which one matches the symptom",
+        "The outbox DDL and the transaction boundaries",
+        "The relay design",
+        "The trace: publishes per relay call, unsent rows after the crash, processed IDs, duplicate count",
+        "The inbox design and the numbered test plan"
       ],
       "rubric": [
-        "The business row and event are written in one transaction",
-        "Duplicates are expected and handled",
-        "The test plan covers a crash between publish and mark-sent"
-      ]
+        "Timeline (b) matches the symptom: the event went out for an order that was never saved",
+        "The order row and the outbox row are inserted in one transaction",
+        "Trace: `relay(2)` publishes o1, o2; `relay(2, 1)` publishes o3 and crashes; unsent: o3, o4; `relay(10)` publishes o3, o4; the consumer processed o1, o2, o3, o4 and dropped 1 duplicate",
+        "The relay publishes in insertion order and deletes or archives sent rows",
+        "The inbox insert and the stock change commit together, and the test plan covers a crash between publish and mark-sent"
+      ],
+      "steps": [
+        "**Write two failure timelines** as numbered steps: (a) the order commits, then the process crashes before the Kafka call, so the event is lost; (b) the handler publishes first, then the commit fails, so Inventory reserves stock for an order that does not exist. Say which one matches the reported symptom.",
+        "**Write the outbox table DDL** (columns such as id, aggregate ID, event type, payload, created time, sent time) and the transaction: which inserts happen between `BEGIN` and `COMMIT`.",
+        "**Design the relay**: polling or change data capture (and why), the order in which it publishes, and when sent rows are deleted or archived.",
+        "**Trace the relay through a crash.** `relay(batch, crashAfter)` takes up to `batch` unsent rows, oldest first; for each it publishes, then marks the row sent. With `crashAfter = k` it crashes right after publishing its k-th row of that call, before marking it sent. Ops: write o1, o2, o3, o4; `relay(2, none)`; `relay(2, 1)`; list the unsent rows; `relay(10, none)`. Give what each relay call publishes, the unsent rows after the crash, the IDs the consumer processed, and how many duplicates it dropped.",
+        "**Design the consumer inbox**: its table, and why the inbox insert and the stock change must commit in one transaction.",
+        "**Write the test plan** as a numbered list of crash-injection tests, including a crash between publish and mark-sent."
+      ],
+      "minutes": 40,
+      "template": "Timelines\n(a) 1.\n(b) 1.\nMatches the symptom:\n\nOutbox DDL\nCREATE TABLE outbox (\n);\nTransaction:\nBEGIN;\nCOMMIT;\n\nRelay:\n\nTrace\nrelay(2, none)  publishes:\nrelay(2, 1)     publishes:\nunsent after the crash:\nrelay(10, none) publishes:\nconsumer processed:\nduplicates dropped:\n\nInbox:\nTest plan\n1.\n"
     },
     "problem": "micro-14-outbox-relay"
   },
@@ -1096,17 +1272,30 @@
     ],
     "assignment": {
       "title": "Optimise a slow, bloated image",
-      "brief": "A Python API image is 1.4 GB, runs as root, and takes 6 minutes to build on every commit because dependencies reinstall each time. Rewrite its Dockerfile: layer order, multi-stage build, a pinned slim base, a non-root user and a .dockerignore. Estimate the new image size and which layers rebuild for a source-only change.",
+      "brief": "A Python API image is 1.4 GB, runs as root and reinstalls every dependency on each commit. You'll predict which layers rebuild in the current Dockerfile, rewrite it, and show the cache now works. Write the files in the answer box below; you do not need Docker, but you can build it if you have it.",
       "deliverables": [
-        "The before and after Dockerfiles",
-        "A .dockerignore",
-        "A table of which layers rebuild for a source change, a dependency change and a base image bump"
+        "The rebuilt layers for the three changes in the old Dockerfile",
+        "The `.dockerignore`",
+        "The new Dockerfile",
+        "The rebuilt runtime layers for the four changes",
+        "Two sentences on the size"
       ],
       "rubric": [
-        "Dependencies are installed before the source is copied",
-        "The final image has no build tools and runs as non-root",
-        "Secrets never enter the build context"
-      ]
+        "Old Dockerfile: all three changes rebuild layers 2, 3, 4 and 5, so even a README edit reinstalls every dependency",
+        "The `.dockerignore` excludes `.git/` and `.env`, so secrets never enter the build context",
+        "The base is pinned to a version, not `latest`; dependencies are installed before the source is copied; the runtime stage has no build tools and sets a non-root `USER`",
+        "New cache: a source change rebuilds only the source copy and the layers after it; a `requirements.txt` change also rebuilds the install; a README change rebuilds nothing; a base bump rebuilds the whole stage",
+        "The size explanation names the full base image and the build tools and caches the runtime stage leaves behind"
+      ],
+      "steps": [
+        "**Predict the old cache.** The current Dockerfile, layers numbered from 0: `0 FROM python:latest`, `1 WORKDIR /app`, `2 COPY . .`, `3 RUN pip install -r requirements.txt`, `4 EXPOSE 8000`, `5 CMD [\"gunicorn\", \"app.main:app\"]`. There is no `.dockerignore`. A layer rebuilds when a file it copies changes, and every layer after a rebuilt one rebuilds too. List the layers that rebuild when (a) `app/main.py` changes, (b) `requirements.txt` changes, (c) `README.md` changes.",
+        "**Write the `.dockerignore`**: keep out `.git/`, `.env`, `README.md`, `tests/` and anything else that has no place in the image.",
+        "**Rewrite the Dockerfile** as a multi-stage build: a builder stage on a pinned slim base (for example `python:3.12.7-slim`) that installs the dependencies, and a runtime stage on the same pinned base that copies only the installed packages and the `app/` folder and runs as a non-root user. Copy `requirements.txt` and install before copying the source.",
+        "**Predict the new cache**: number your runtime stage's layers from 0 and list which rebuild for (a) a change to `app/main.py`, (b) a change to `requirements.txt`, (c) a change to `README.md`, (d) a new base image version (layer 0 changes, so the whole stage rebuilds).",
+        "**Explain the size drop** in two sentences: what the old image carried that the new one does not."
+      ],
+      "minutes": 40,
+      "template": "Old cache\n(a) app/main.py:\n(b) requirements.txt:\n(c) README.md:\n\n.dockerignore\n.git/\n\nDockerfile\nFROM python:3.12.7-slim AS builder\n\nNew cache (runtime stage)\n#  | instruction\n0  | FROM python:3.12.7-slim\n(a) app/main.py:\n(b) requirements.txt:\n(c) README.md:\n(d) base bump:\n\nSize:\n"
     },
     "problem": "micro-15-docker-layer-cache"
   },
@@ -1170,17 +1359,31 @@
     ],
     "assignment": {
       "title": "Write the manifests and runbook for a stateless API",
-      "brief": "Deploy a stateless orders API to Kubernetes. Write the Deployment (replicas, resources, probes, rolling update settings), Service and HorizontalPodAutoscaler. Then write a runbook for two failures: pods stuck Pending after a traffic spike, and pods in CrashLoopBackOff after a deploy.",
+      "brief": "You'll write the Kubernetes Deployment, Service and HorizontalPodAutoscaler for a stateless orders API, work out by hand where its pods land when it scales, and write the runbooks for two common failures. Write the YAML in the answer box below; no cluster is needed.",
       "deliverables": [
-        "Deployment, Service and HPA YAML",
-        "Justification for requests, limits and probe timings",
-        "A runbook with diagnostic commands for both failures"
+        "The Deployment YAML",
+        "The Service and HPA YAML",
+        "Where each of the 10 pods goes",
+        "Two numbered runbooks with commands",
+        "Two sentences on the probes"
       ],
       "rubric": [
-        "Readiness and liveness probes check different things",
-        "Requests are based on measured usage",
-        "The runbook starts with kubectl describe and events, then logs"
-      ]
+        "The Deployment requests 500m and 512Mi with a 768Mi memory limit, and `maxUnavailable: 0` keeps all 3 replicas serving during a rollout",
+        "The HPA scales between 3 and 10 replicas at 70% CPU, and the Service selects the Deployment's pod labels",
+        "Pods 1 to 3 go to n1, 4 to 6 to n2, 7 and 8 to n3; pods 9 and 10 stay Pending because no node has 500m CPU left",
+        "Both runbooks start with `kubectl describe` and the events, then logs (`kubectl logs --previous` for the crash loop), and end with a fix or a rollback (`kubectl rollout undo`)",
+        "Readiness on `/ready` keeps the pod out of the Service during the 20 s warm-up; liveness on `/healthz` only restarts a stuck container, so it never kills a pod that is just warming up"
+      ],
+      "steps": [
+        "**Write the Deployment** for `orders-api` (image `registry.example.com/orders-api:1.4.2`, container port 8080, 3 replicas). Measured at peak, one pod uses about 450m CPU and 450Mi memory, so request 500m CPU and 512Mi, and set a memory limit of 768Mi. Add a readiness probe on `GET /ready` (the pod warms a cache for 20 s after start) and a liveness probe on `GET /healthz`, and a rolling update with `maxUnavailable: 0` and `maxSurge: 1`.",
+        "**Write the Service and the HPA**: a ClusterIP Service on port 80 to target port 8080, and an HPA with 3 to 10 replicas that targets 70% CPU utilisation.",
+        "**Place the pods by hand.** After a traffic spike the HPA asks for 10 replicas, each requesting 500m CPU and 512Mi. Free capacity: n1 1500m and 3072Mi, n2 1500m and 3072Mi, n3 1000m and 2048Mi. Place the pods one at a time on the first node, in that order, that still has enough CPU and memory. Say where each pod goes and which stay Pending.",
+        "**Write the Pending runbook** as numbered steps with the commands you run, starting with `kubectl describe pod` and its events, and the fixes (add nodes or let the cluster autoscaler add them; lower requests only if measured usage allows).",
+        "**Write the CrashLoopBackOff runbook** for pods that crash after a deploy: numbered steps with commands, starting with `kubectl describe` and the events, then the logs of the crashed container, and how to roll back.",
+        "**Justify the probes** in two sentences: what each one checks, and what would go wrong if the liveness probe waited for the cache warm-up instead."
+      ],
+      "minutes": 45,
+      "template": "Deployment\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: orders-api\nspec:\n\nService and HPA\n\nPlacement (500m, 512Mi each; first fit in order n1, n2, n3)\npod | node\n1   | n1\n2   |\n...\nPending:\n\nPending runbook\n1. kubectl describe pod <name>\n\nCrashLoopBackOff runbook\n1.\n\nProbes:\n"
     },
     "problem": "micro-16-pod-scheduler"
   },
@@ -1244,17 +1447,30 @@
     ],
     "assignment": {
       "title": "Design configuration and secrets for a payments service",
-      "brief": "A payments service runs in dev, staging and prod and needs a database URL, a provider API key, feature flags and tuning parameters. Design the configuration layers and precedence, which values are secrets, where each lives, how the service receives them at runtime, how rotation works without downtime, and what the startup validation checks.",
+      "brief": "A payments service runs in dev, staging and prod and needs a database URL, a provider API key, a feature flag and tuning settings. You'll resolve its layered configuration by hand, then decide where every value lives, how the key rotates and what startup checks. Write it all in the answer box below.",
       "deliverables": [
-        "A table of every setting with type, default, source and secret flag",
-        "A rotation procedure for the provider key",
+        "A table: key, final value, source; plus the unknown and rejected keys",
+        "The settings table",
+        "Where secrets live and how they arrive",
+        "A numbered rotation procedure",
         "The startup validation rules"
       ],
       "rubric": [
-        "No secret is in the image, the repo or the logs",
-        "Precedence is explicit and testable",
-        "Rotation needs no redeploy or downtime"
-      ]
+        "port 9100 (flag), debug true (flag), db.url **** (env), provider.api_key **** (env), provider.timeout_ms 1500 (file), feature.new_checkout true (file)",
+        "Unknown: region. Rejected: provider.timeout_ms, because `fast` is not an integer, so the file's 1500 stays",
+        "db.url and provider.api_key are secrets: they come from a secrets manager at runtime and never appear in the image, the repo or the logs",
+        "During rotation both keys are valid at once: add the new key, let the service pick it up without a redeploy, confirm traffic uses it, then revoke the old one",
+        "Startup fails fast and names the key when a secret is missing or a value has the wrong type"
+      ],
+      "steps": [
+        "**Resolve the staging config.** Precedence: defaults < file < env < flags. Defaults, which also fix each type: `port` 8080, `debug` false, `db.url` \"\", `provider.api_key` \"\", `provider.timeout_ms` 2000, `feature.new_checkout` false. File: `provider.timeout_ms` 1500, `feature.new_checkout` true. Env: `APP_PORT=9000`, `APP_PROVIDER__API_KEY=test-key-123`, `APP_DB__URL=postgres://pay:pw@db:5432/pay`, `APP_PROVIDER__TIMEOUT_MS=fast`, `APP_REGION=eu`, `HOME=/root`. Flags: `--debug`, `--port=9100`. Only env names starting with `APP_` count: drop the prefix, lower-case the rest and turn `__` into `.`. A flag without `=` means true. A value that does not convert to its default's type is rejected and the lower layer's value stays. Give each key's final value and source, the unknown keys and the rejected keys, with `db.url` and `provider.api_key` masked as `****`.",
+        "**Write the settings table** for the six keys: setting, type, default, where its value comes from in prod, and secret (yes or no).",
+        "**Say where secrets live and how they arrive**: the secrets manager, how the service receives them at runtime, and three places a secret must never appear.",
+        "**Write the rotation procedure** for the provider key as numbered steps, with no redeploy and no downtime.",
+        "**List the startup validation rules**, one per line, and what the service does when one fails."
+      ],
+      "minutes": 35,
+      "template": "Resolved staging config\nkey                   | value | source\nport                  |       |\ndebug                 |       |\ndb.url                |       |\nprovider.api_key      |       |\nprovider.timeout_ms   |       |\nfeature.new_checkout  |       |\nunknown:\nrejected:\n\nSettings\nsetting               | type    | default | prod source | secret\nport                  | integer | 8080    |             | no\n\nSecrets:\nRotation\n1.\n\nStartup validation\n-\n"
     },
     "problem": "micro-17-config-precedence"
   },
@@ -1318,17 +1534,32 @@
     ],
     "assignment": {
       "title": "Diagnose a slow checkout with a trace",
-      "brief": "You are given a trace of a 2.3-second checkout with 14 spans across gateway, cart, pricing, inventory, payments and a database. Build the span tree, find the critical path, compute each service's share of it, and propose the two changes that cut the most latency. Then list the instrumentation gaps you found (orphan spans, missing attributes).",
+      "brief": "You're given a 2.3 s checkout trace with 14 spans. You'll build the span tree, find the critical path, work out which changes would really cut latency, and list the instrumentation gaps. Write it all in the answer box below.",
       "deliverables": [
-        "A drawn span tree with the critical path highlighted",
-        "A table of critical-path time per service",
-        "Two ranked proposals with expected savings, and an instrumentation fix list"
+        "The indented span tree, the orphans and the depth",
+        "The last-finishing-child path",
+        "The root's critical children, and a time-per-service table with shares",
+        "The three savings",
+        "Two ranked proposals and the instrumentation fixes"
       ],
       "rubric": [
-        "Proposals target spans on the critical path",
-        "Expected savings are computed, not guessed",
-        "Propagation gaps are identified"
-      ]
+        "Orphan: l (its parent zz is missing), so l and m are left out; depth 3",
+        "Path: a, g, i",
+        "Critical children: n, b, e, g. Payments 1,370 ms (59.6%), inventory 680 ms (29.6%), cart 200 ms (8.7%), gateway 50 ms (2.2%: n's 6 ms plus 44 ms of gaps)",
+        "Savings: (a) 280 ms, not 300, because pricing still ends at 620; (b) 0 ms, pricing is off the critical path; (c) 500 ms",
+        "The provider call `i` is ranked first and inventory's query `f` second; nothing on pricing is proposed",
+        "Fixes: propagate `traceparent` on the hop that lost l's parent, and put it in the queue message headers so the email consumer joins the same trace"
+      ],
+      "steps": [
+        "**Build the span tree.** Spans are `id, parent, service, start ms, end ms`: `a, none, gateway, 0, 2300`; `n, a, gateway, 2, 8`; `b, a, cart, 10, 210`; `c, b, database, 20, 180`; `j, b, cart, 185, 205`; `d, a, pricing, 220, 620`; `k, d, database, 240, 580`; `e, a, inventory, 220, 900`; `f, e, database, 240, 860`; `g, a, payments, 910, 2280`; `h, g, database, 930, 1100`; `i, g, payments, 1110, 2250`; `l, zz, inventory, 300, 350`; `m, l, database, 305, 340`. Draw the tree as an indented list. Leave out orphans (spans whose parent does not exist) and everything below them, and give the depth (the root alone is depth 1).",
+        "**Follow the last-finishing child.** From the root, repeatedly step to the child that ends last, until you reach a span with no children. List the path.",
+        "**Walk back through the root's children.** Before the path's child of the root started, the root was waiting for the child that ended last before that start; repeat until you reach time 0. List the root's children on the critical path. Then make a table of critical-path time per service: each of those children's full duration goes to its service, and the gateway also gets the gaps between them. Give each service's share of 2,300 ms to one decimal.",
+        "**Compute three savings.** The gateway starts cart at 10 ms, starts pricing and inventory together 10 ms after cart ends, starts payments 10 ms after both have ended, and responds 20 ms after payments ends. How much faster is the response if (a) inventory's query `f` gets 300 ms faster, so `e` ends 300 ms sooner; (b) pricing `d` gets 300 ms faster; (c) the provider call `i` gets 500 ms faster, so `g` ends 500 ms sooner?",
+        "**Propose the two changes** that cut the most latency, ranked, each with its expected saving from step 4.",
+        "**List the instrumentation gaps**: the orphan, its likely cause and the fix. The confirmation email is also sent through a queue and shows up as a separate trace: say how to fix that."
+      ],
+      "minutes": 45,
+      "template": "Span tree\na gateway 0-2300\n  n gateway 2-8\n  b cart 10-210\n    ...\norphans:\ndepth:\n\nLast-finishing-child path:\n\nCritical children of the root:\nservice    | critical-path ms | share of 2,300 ms\npayments   |                  |\ninventory  |                  |\ncart       |                  |\ngateway    |                  |\n\nSavings\n(a) f 300 ms faster:\n(b) d 300 ms faster:\n(c) i 500 ms faster:\n\nProposals\n1.\n2.\n\nInstrumentation fixes\n-\n"
     },
     "problem": "micro-18-trace-critical-path"
   },
@@ -1392,17 +1623,33 @@
     ],
     "assignment": {
       "title": "Build the observability plan for a new service",
-      "brief": "You are launching a notifications service. Define its log format, the RED metrics with names and labels, one SLO with an error budget, two alerts (one page, one ticket) with exact rules, and a Grafana dashboard layout. Explain how an on-call engineer gets from the page to the root cause using logs, metrics and traces.",
+      "brief": "You're launching a notifications service. You'll define its logs, metrics and SLO, check an alert rule by hand against sample traffic, and write how on-call gets from a page to the root cause. Write it all in the answer box below.",
       "deliverables": [
-        "A log schema example",
-        "Metric definitions, the SLO and the two alert rules",
-        "A dashboard sketch and an investigation walkthrough"
+        "An example log line",
+        "Metric definitions with labels",
+        "The SLO and its error budget",
+        "The firing and resolving seconds, and why t = 20 stays quiet",
+        "Two alert rules",
+        "A dashboard sketch and a numbered investigation"
       ],
       "rubric": [
-        "Alerts are symptom-based with volume and duration guards",
-        "No unbounded labels",
-        "Logs, metrics and traces are linked by ids"
-      ]
+        "The log line carries a trace ID and a request ID, and no secret or personal data",
+        "Every metric label has a bounded set of values",
+        "Error budget: 2,000 failed notifications per 30 days (0.1% of 2,000,000)",
+        "Fires at t = 4 (2 errors in 5 requests, 40%) and resolves at t = 9 (1 in 5, 20%); at t = 20 the window holds 1 request, below the minimum of 4",
+        "The paging alert is on a user-facing symptom with volume and duration guards; the cause alert only opens a ticket",
+        "The investigation moves from metrics to logs to a trace using the trace ID"
+      ],
+      "steps": [
+        "**Write one example log line** as structured JSON with at least: time, level, service, trace ID, request ID, message, and one field specific to notifications (such as the channel). No personal data and no secrets.",
+        "**Define the RED metrics**: names, type (counter or histogram) and labels. Every label must have a small, fixed set of values: no user IDs or notification IDs.",
+        "**Set the SLO and error budget.** 99.9% of notifications are delivered over 30 days, and the service sends 2,000,000 in 30 days. Give the error budget as a number of failed notifications.",
+        "**Check an alert rule by hand.** At each distinct second `t` in the logs, the window holds the logs with `t - 5 < time <= t`; an error is a status of 500 or more; the condition holds when the window has at least 4 requests and errors are more than 30% of them. Logs (`time: status`): 0: 200, 1: 200, 2: 500, 3: 200, 4: 503, 5: 500, 6: 200, 7: 200, 8: 200, 9: 200, 10: 200, 11: 200, 12: 502, 13: 200, 20: 500. Give the second it starts firing and the second it resolves, and say why t = 20 does not fire.",
+        "**Write two alerts** with exact rules: one that pages (a symptom users feel, with a minimum volume and a duration) and one that opens a ticket (a cause, such as a growing queue).",
+        "**Sketch the dashboard and the investigation**: the rows of the Grafana dashboard, then a numbered walk from the page to the root cause through metrics, logs and a trace, naming the ID that links each hop."
+      ],
+      "minutes": 40,
+      "template": "Log line\n{\"time\": \"...\", \"level\": \"...\", \"service\": \"notifications\", ...}\n\nMetrics\nname | type | labels\n\nSLO:\nError budget:\n\nAlert check\nt  | requests in window | errors | condition\n0  | 1                  | 0      | no\n1  |                    |        |\nfires at:\nresolves at:\nwhy t = 20 stays quiet:\n\nAlerts\npage:\nticket:\n\nDashboard rows:\nInvestigation\n1.\n"
     },
     "problem": "micro-19-error-rate-alert"
   },
@@ -1466,17 +1713,30 @@
     ],
     "assignment": {
       "title": "Design the delivery pipeline for the orders service",
-      "brief": "Design a CI/CD pipeline for the orders service from commit to 100% production traffic. Include build, test stages, image signing, environment promotion, a canary with explicit weights, metrics and thresholds, automated rollback, and how a database migration ships safely. Write the rollback runbook for when automation fails.",
+      "brief": "You'll design the pipeline that takes the orders service from commit to 100% of production traffic, check a canary's decisions by hand, and plan a column rename that ships safely. Write it all in the answer box below.",
       "deliverables": [
-        "A pipeline diagram with gates",
-        "Canary analysis configuration (weights, metrics, thresholds, minimum sample)",
-        "A database migration plan using expand-and-contract and a rollback runbook"
+        "The pipeline with a gate per stage",
+        "One row per canary observation",
+        "The canary configuration",
+        "A numbered release plan for the rename",
+        "A numbered rollback runbook"
       ],
       "rubric": [
-        "The same artefact is promoted through all environments",
-        "Rollback is automatic on clear failure",
-        "Every schema change is compatible with the previous version"
-      ]
+        "The same signed image digest is promoted through every environment; nothing is rebuilt per environment",
+        "(0) wait at 5, because 300 < 500 requests. (1) pass: 0.5% is under the 2% limit and 210 under 240 ms, so weight 25. (2) pass: 0.75% under 2% and 230 under 246 ms, so weight 50. (3) roll back at weight 50 for latency: 260 > 252 ms",
+        "Rollback is automatic once a threshold is crossed with enough requests",
+        "Every release keeps the schema compatible with the previous version: add buyer_name, write both, backfill, move reads, and drop customer_name only in a later release",
+        "The runbook redeploys the last good digest or switches the flag off"
+      ],
+      "steps": [
+        "**Draw the pipeline** as a numbered list of stages from commit to production, with the gate that must pass to leave each stage. Build the image once, sign it, and promote that same image by digest through dev, staging and production.",
+        "**Run the canary analysis by hand.** Weights 5, 25, 50, 100; the canary starts at 5. Each observation is canary requests, errors, p99 ms; then baseline requests, errors, p99 ms. Rules, in order: if canary requests are below 500, wait at the same weight; roll back for error rate if canary errors / requests > max(baseline errors / requests, 0.01) x 2; else roll back for latency if canary p99 > baseline p99 x 1.2; else advance (passing at 100 promotes). Observations: (0) 300, 2, 190; 15000, 60, 200. (1) 800, 4, 210; 15000, 60, 200. (2) 4000, 30, 230; 12000, 60, 205. (3) 8000, 40, 260; 8000, 32, 210. Write one row per observation: the limits you compared against, the decision, and the weight after it.",
+        "**Write the canary configuration** for production: weights, the metrics compared, thresholds, minimum sample, and how long each step lasts. Say in one sentence why the decision is automated.",
+        "**Plan the column rename** from `customer_name` to `buyer_name` with expand and contract, as numbered releases. For each release, say why the previous version of the service still works.",
+        "**Write the rollback runbook** for when automation fails: numbered steps, including how to find the last good image digest and how a feature flag can switch the feature off without a redeploy."
+      ],
+      "minutes": 40,
+      "template": "Pipeline\n1. build:                 gate:\n2.\n\nCanary (min 500 requests, error ratio 2, latency ratio 1.2)\nobs | error rate (canary / limit) | p99 (canary / limit) | decision | weight after\n0   |                             |                      |          |\n1   |                             |                      |          |\n2   |                             |                      |          |\n3   |                             |                      |          |\n\nCanary configuration:\n\nRename releases\n1.\n\nRollback runbook\n1.\n"
     },
     "problem": "micro-20-canary-analysis"
   }

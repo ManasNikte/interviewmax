@@ -1,6 +1,7 @@
 // Course catalogue, one course's page (cover header + its lessons as a learning path), and Play all (its lesson videos as a playlist).
 import { esc, icon, pct, fmtTime, fmtMin, miniRing, toast } from "../ui.js";
-import { state, save, lessonDone, stepDone, stepsDone, markStep, STEPS } from "../store.js";
+import { state, save, lessonDone, stepDone, stepsDone, markStep, STEPS, enrolled, setEnrolled, setCourses } from "../store.js";
+import { certCard, mountCertCard } from "./cert.js";
 import { lessonPlayer } from "../player.js";
 import { COURSES, course, db, withVideo } from "../data.js";
 import { firstOpenStep, footer, img, STEP_NAMES, cmark } from "./home.js";
@@ -74,6 +75,7 @@ export function coursePage(id) {
       <div class="row cover-cta">
         <a class="btn primary lg" href="#/lesson/${next.id}/${firstOpenStep(next.id)}">${icon("play")} ${s.done === s.n ? "Start again" : s.started ? "Continue" : "Start"}: ${esc(next.title)}</a>
         ${s.videos ? `<a class="btn lg" href="#/course/${c.id}/play">${icon("video")} Play all${s.videos < s.n ? ` (${s.videos})` : ""}</a>` : ""}
+        <button type="button" class="btn lg enrol${enrolled(c.id) ? " on" : ""}" data-enrol="${c.id}" aria-pressed="${enrolled(c.id)}">${enrolled(c.id) ? `${icon("check")} In my plan` : `${icon("plus")} Add to my plan`}</button>
       </div>
       <dl class="cover-stats">
         <div><dt>Lessons</dt><dd>${s.done}/${s.n}</dd></div>
@@ -85,6 +87,7 @@ export function coursePage(id) {
     </div>
     <div class="cover-mosaic" aria-hidden="true">${mosaic(c, 6, 0)}</div>
   </section>
+  ${s.done === s.n ? certCard(c) : ""}
   <div class="path-wrap" style="--cc:${c.color}">
     
     ${parts.map((p, i) => {
@@ -94,7 +97,48 @@ export function coursePage(id) {
     }).join("")}
   </div>
   ${footer()}`;
-  return { html, title: c.title };
+  return { html, title: c.title, mount(root) {
+    const b = root.querySelector("[data-enrol]");
+    b?.addEventListener("click", () => {
+      const on = !enrolled(c.id); setEnrolled(c.id, on);
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = on ? `${icon("check")} In my plan` : `${icon("plus")} Add to my plan`;
+      toast(on ? `${c.short} is in your weekly plan.` : `${c.short} is out of your weekly plan. Your progress in it is kept.`);
+    });
+    if (s.done === s.n) mountCertCard(root, c);
+  } };
+}
+
+// "Choose your courses": shown to a new learner (from home) and from the plan and settings (#/choose).
+export function chooseCourses(first = false) {
+  const mine = new Set(state().courses || []);
+  const live = COURSES.filter((x) => course(x.id)?.lessons?.length);
+  const html = `
+  <header class="page-head"><div><h1>${first ? "Choose your courses" : "Your courses"}</h1>
+    <p class="sub">${first ? "Pick what you want to learn. Your weekly plan is built from these, in this order. You can change it any time, and new courses will show up here as they're added." : "Your weekly plan is built from the courses you pick. Progress in a course you drop is kept."}</p></div></header>
+  <form class="choose" id="ch-f">
+    <div class="choose-grid">${live.map((x) => { const c = course(x.id); return `
+      <label class="choose-card" style="--cc:${x.color}">
+        <input type="checkbox" name="c" value="${x.id}" ${mine.has(x.id) ? "checked" : ""}>
+        <span class="choose-box">${icon("check")}</span>
+        <span class="choose-main"><span class="kicker">${cmark(x)}<span>${esc(x.unit)}</span><span>${c.lessons.length} lessons</span></span>
+          <b>${esc(x.title)}</b><span class="muted small">${esc(x.blurb)}</span></span>
+      </label>`; }).join("")}</div>
+    <p class="auth-msg small" id="ch-msg" role="alert"></p>
+    <div class="row"><button class="btn primary lg" type="submit">${first ? "Build my plan" : "Save"}</button>${first ? "" : `<a class="btn ghost lg" href="#/plan">Cancel</a>`}</div>
+  </form>`;
+  return { html, title: first ? "Choose your courses" : "Your courses", mount(root) {
+    const f = root.querySelector("#ch-f");
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const picked = [...f.querySelectorAll("input[name=c]:checked")].map((i) => i.value);
+      if (!picked.length) { root.querySelector("#ch-msg").textContent = "Pick at least one course."; return; }
+      // keep the order of the catalog, earlier picks first
+      setCourses(COURSES.map((x) => x.id).filter((id) => picked.includes(id)));
+      toast(`Your plan has ${picked.length} course${picked.length === 1 ? "" : "s"}.`);
+      location.hash = "#/";
+    });
+  } };
 }
 
 // Play all: the course's lesson videos one after another, as a playlist. Each video still counts toward its own

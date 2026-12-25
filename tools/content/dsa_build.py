@@ -421,12 +421,38 @@ lesson(2, "Sliding window",
       ["O(n * k)", "O(k)", "O(n log k)", "O(n)"], 3,
       "Each slide adds one element and subtracts one, O(1) per step, so n - k + 1 windows cost O(n) overall.")],
     assignment("Design a window for 'at most K distinct'",
-        "Solve 'longest substring with at most K distinct characters' on paper for s = \"eceba\", K = 2. Decide what the window stores, when it becomes invalid and how it shrinks. Then explain why the same idea does not work for 'subarray sum equals K' with negative numbers.",
-        ["A step-by-step table of lo, hi, the window's character counts and the best length so far",
-         "The rule that marks the window invalid, written as a condition on your counts map",
-         "A short paragraph on monotonicity and why negatives break it"],
-        ["My final answer is 3 (\"ece\")", "Each index enters and leaves the window at most once in my trace",
-         "I named the alternative technique (prefix sums + hash map) for the negative-number case"]),
+        "You'll solve 'longest substring with at most K distinct characters' by hand with a variable-size sliding window, then show why the same idea breaks for sums when numbers can be negative. Write everything in the answer box below: plain-text tables are fine.",
+        ["The trace table: hi, char added, lo after shrinking, counts map, window, best (one row per character)",
+         "The invalid-window rule, written as a condition on the counts map",
+         "The number of times lo moved, and one sentence on why the whole run is O(n)",
+         "The three window sums for [3, -2, 4] and two or three sentences on why negatives break the window, naming the replacement technique"],
+        ["The final answer is 3 (\"ece\"); after the last character the window is \"ba\" with lo = 3",
+         "The rule is 'invalid while the counts map has more than K keys', that is, more than 2 keys",
+         "lo moved 3 times in total (twice when 'b' arrives, once when 'a' arrives), and never moved backwards",
+         "The sums are 3, 1, 5: adding -2 made the sum smaller, so growing the window does not always increase it",
+         "The replacement named is prefix sums plus a hash map of earlier prefix totals"],
+        minutes=25,
+        steps=[
+            "Use `s = \"eceba\"` (indices 0 to 4) and `K = 2`. The answer is the length of the longest contiguous substring that contains at most 2 different characters.",
+            "**Trace the window.** Start with `lo = 0`, an empty counts map and `best = 0`. For each `hi` from 0 to 4: add `s[hi]` to the counts map; then, while the map has more than `K` keys, subtract one from the count of `s[lo]`, delete that key if its count reaches 0, and move `lo` one right; finally set `best = max(best, hi - lo + 1)`. Write one table row per `hi`, showing the state after shrinking.",
+            "**Write the invalid rule** as one condition on the counts map (for example `len(counts) ...`).",
+            "**Count the moves.** Count how many times `lo` moved across the whole trace. In one sentence, say why a `while` loop inside a `for` loop still costs O(n) here.",
+            "**Break it with negatives.** For `nums = [3, -2, 4]`, write the sums of the windows `[3]`, `[3, -2]` and `[3, -2, 4]`. In two or three sentences, explain why a window cannot decide which edge to move when looking for subarrays that sum to a target, and name the technique the lesson uses instead.",
+        ],
+        template="""Trace (s = "eceba", K = 2)
+hi | char | lo | counts         | window | best
+0  | e    | 0  | {e:1}          | e      | 1
+1  |      |    |                |        |
+
+Invalid when:
+
+lo moved    times. Why O(n):
+
+Window sums for [3, -2, 4]:
+[3] =      [3, -2] =      [3, -2, 4] =
+Why negatives break it:
+Use instead:
+"""),
     p02)
 
 # =================================================================================================================
@@ -514,10 +540,47 @@ lesson(3, "Fast and slow pointers",
        "Sum the array and subtract n(n+1)/2", "Binary search on the index of the duplicate"], 1,
       "Sorting modifies the array, and the sum trick fails when the duplicate appears more than twice. Following i -> nums[i] forms a list whose cycle entrance is the duplicate.")],
     assignment("Prove the meeting-point formula",
-        "Draw the list next = [1, 2, 3, 4, 5, 6, 7, 3] (head 0). Run Floyd's algorithm by hand, recording both pointers every step until they meet, then run phase two to find the entrance. Use your numbers to check the equation a = kc - b.",
-        ["A step table of slow and fast positions until they meet", "Values of a (tail length), c (cycle length) and b (meeting offset) for this list",
-         "A short derivation of why phase two lands on the entrance", "Two edge cases: a self-loop at the head, and a list with no cycle"],
-        ["My entrance is node 3", "My derivation uses 2(a + b) = a + b + kc", "I handled the -1 checks so fast never indexes past the end"]),
+        "You'll run Floyd's tortoise and hare by hand on a list with a cycle, find where the cycle starts, and check the formula a = kc - b with your own numbers. Write everything in the answer box below.",
+        ["The phase-one table: step, slow, fast (one row per step until they meet)",
+         "The values of a, c, b and k for this list, and the formula checked with them",
+         "The phase-two table: step, slow, fast (until they meet) and the entrance node",
+         "Two or three sentences explaining why phase two lands on the entrance",
+         "Two edge cases with the expected return value"],
+        ["Phase one meets at node 5 after 5 steps (slow 1, 2, 3, 4, 5; fast 2, 4, 6, 3, 5)",
+         "a = 3, c = 5, b = 2, k = 1, and 3 = 1 * 5 - 2 holds",
+         "Phase two takes 3 steps and both pointers meet at node 3, the entrance",
+         "The explanation starts from 2(a + b) = a + b + kc and ends at a = kc - b",
+         "Edge cases: next = [0] returns 0; next = [1, 2, -1] returns -1, stopped by the -1 check before the double step"],
+        minutes=30,
+        steps=[
+            "Use `next = [1, 2, 3, 4, 5, 6, 7, 3]`: node `i` points to node `next[i]`, the head is node 0, and `-1` means no next node, exactly like this lesson's code problem. Draw it first: 0 -> 1 -> 2 -> 3 -> ... -> 7 -> back to 3.",
+            "**Run phase one.** Start with `slow = fast = 0`. Each step, set `slow = next[slow]` and `fast = next[next[fast]]` (before moving, if `next[fast]` or `next[next[fast]]` is -1, return -1). Stop when `slow == fast`. Write one table row per step.",
+            "**Measure the list.** Write `a` (the number of nodes before the cycle starts), `c` (the cycle length), `b` (how many steps past the entrance the meeting node is) and `k` (the number of whole laps in `a = kc - b`). Check the formula with your numbers.",
+            "**Run phase two.** Put `slow` back at node 0 and leave `fast` at the meeting node. Each step, move both by one. Stop when they are equal: that node is the entrance. Write one table row per step.",
+            "**Explain phase two.** In two or three sentences, start from 'fast walked twice as far as slow' and show why walking `a` steps from the meeting point lands on the entrance.",
+            "**Give two edge cases** with the expected return value: a single node that points to itself (`next = [0]`) and a list with no cycle (`next = [1, 2, -1]`).",
+        ],
+        template="""Phase one (next = [1, 2, 3, 4, 5, 6, 7, 3])
+step | slow | fast
+0    | 0    | 0
+1    | 1    | 2
+2    |      |
+
+a =     c =     b =     k =
+Check: a = kc - b ->
+
+Phase two
+step | slow | fast
+0    | 0    |
+1    |      |
+Entrance:
+
+Why phase two works:
+
+Edge cases (input -> expected return):
+1. next = [0] ->
+2. next = [1, 2, -1] ->
+"""),
     p03)
 
 # =================================================================================================================
@@ -588,12 +651,48 @@ lesson(4, "Prefix sums",
        "Sort the ranges by start and merge them", "Use a heap of range ends"], 1,
       "Each range update is O(1) in the difference array and the final prefix pass is O(n), so the total is O(n + number of ranges).")],
     assignment("Build prefix tables by hand",
-        "For a = [3, -1, 4, 1, -5, 9, 2], build the prefix array on paper. Answer three range queries from it, then use a prefix-count hash map to count the subarrays that sum to 4. Finally sketch how a 2D prefix table answers a rectangle sum.",
-        ["The prefix array with its leading 0", "Answers to sum(0,3), sum(2,5) and sum(4,6) with the subtraction shown",
-         "A trace of the hash-map method for k = 4 listing the map after each element",
-         "A diagram of the 2D inclusion-exclusion formula"],
-        ["My prefix array has n + 1 entries", "My subarray count matches a brute-force double loop on the same array",
-         "I can say when to switch to a Fenwick tree"]),
+        "You'll build a prefix-sum array, answer range queries with one subtraction each, count subarrays that sum to k with a hash map, and use a small 2D prefix table. Write everything in the answer box below.",
+        ["The prefix array with its leading 0",
+         "The three range sums, each with its subtraction shown",
+         "The hash-map trace table for k = 4 and the final count",
+         "The 2D prefix table and the rectangle sum with its four lookups",
+         "One sentence on what to use if values change between queries"],
+        ["prefix = [0, 3, 2, 6, 7, 2, 11, 13]: 8 entries for 7 numbers",
+         "sum(0, 3) = 7 - 0 = 7; sum(2, 5) = 11 - 2 = 9; sum(4, 6) = 13 - 7 = 6",
+         "The count is 3: [-1, 4, 1], [4] and [-5, 9]. Matches happen at indices 2, 3 and 5",
+         "The 2D table's last row is [0, 12, 27, 45], and the rectangle sum is 45 - 6 - 12 + 1 = 28 (5 + 6 + 8 + 9)",
+         "The answer names a Fenwick tree or a segment tree (O(log n) per update and per query), because one change rewrites every later prefix"],
+        minutes=35,
+        steps=[
+            "Use `a = [3, -1, 4, 1, -5, 9, 2]` (indices 0 to 6).",
+            "**Build the prefix array** with a leading 0: `prefix[0] = 0` and `prefix[i + 1] = prefix[i] + a[i]`, so it has 8 entries.",
+            "**Answer three range queries** with `sum(l, r) = prefix[r + 1] - prefix[l]` (both ends inclusive, like this lesson's `RangeSum` problem): `sum(0, 3)`, `sum(2, 5)` and `sum(4, 6)`. Show the subtraction for each.",
+            "**Count subarrays that sum to k = 4.** Start with `running = 0`, `count = 0` and the map `{0: 1}`. For each element: add it to `running`; add `map[running - 4]` (0 if missing) to `count`; then add 1 to `map[running]`. Write one row per element: i, a[i], running, running - 4, matches added, count. Then list the subarrays that were counted.",
+            "**Use a 2D prefix table.** For the grid with rows `[1, 2, 3]`, `[4, 5, 6]`, `[7, 8, 9]`, build a 4 x 4 table `P` where `P[r][c]` is the sum of all cells above and to the left of row `r`, column `c` (row 0 and column 0 are all zeros). Then find the sum of the rectangle with rows 1..2 and columns 1..2 (0-based, inclusive) as `P[3][3] - P[1][3] - P[3][1] + P[1][1]`, writing the four values you looked up.",
+            "**Say what breaks with updates.** In one sentence: if `a[2]` changes between queries, what happens to the prefix array, and which structure would you use instead?",
+        ],
+        template="""a = [3, -1, 4, 1, -5, 9, 2]
+prefix =
+
+sum(0, 3) = prefix[4] - prefix[0] =
+sum(2, 5) =
+sum(4, 6) =
+
+Subarrays summing to 4 (map starts {0: 1})
+i | a[i] | running | running - 4 | matches added | count
+0 | 3    | 3       | -1          | 0             | 0
+1 |      |         |             |               |
+Counted subarrays:
+
+2D prefix table P (4 x 4)
+0  0  0  0
+0
+0
+0
+Rectangle rows 1..2, cols 1..2 = P[3][3] - P[1][3] - P[3][1] + P[1][1] =
+
+If values change:
+"""),
     p04)
 
 # =================================================================================================================
@@ -658,12 +757,44 @@ lesson(5, "Hashing",
        "Objects cannot hold more than 1,000 keys", "Objects sort numeric keys alphabetically"], 1,
       "Plain objects inherit from Object.prototype, so some keys misbehave. Map has no inherited keys, accepts any key type and keeps insertion order.")],
     assignment("Replace a nested loop with a hash map",
-        "Write down the O(n^2) brute force for 'does any pair in nums sum to target' and then the O(n) hash-map version. Trace the hash version on nums = [4, 7, 1, -3, 2], target = 5, then describe one input where hashing is the wrong tool.",
-        ["Both versions in pseudocode with their time and space complexity",
-         "A trace table: index, value, needed complement, map contents after the step",
-         "A case where two pointers beats hashing (hint: sorted input, O(1) space required)"],
-        ["My trace finds a pair that sums to 5 (4 + 1 or 7 + (-3)) and stops", "I stated the space cost of the hash map",
-         "I explained why the map is checked before insertion"]),
+        "You'll write the brute-force and hash-map versions of two sum, trace the hash-map version by hand, and say when hashing is the wrong tool. Write everything in the answer box below: pseudocode and plain-text tables are fine.",
+        ["The brute-force pseudocode with its time and space cost",
+         "The hash-map pseudocode with its time and space cost",
+         "The trace table: i, nums[i], complement, found?, map before the step, and the returned indices",
+         "One or two sentences on why the lookup comes before the insert, using [3, 2, 4] and target 6",
+         "One input where two pointers beats hashing, and why"],
+        ["Brute force: two nested loops over i < j, O(n^2) time and O(1) extra space",
+         "Hash map: one loop that looks up target - x and then stores x -> index, O(n) time and O(n) extra space",
+         "The trace stops at i = 2 and returns [0, 2] (4 + 1 = 5); the map then holds {4: 0, 7: 1}",
+         "With insert first, 3 is stored, then 6 - 3 = 3 finds 3 itself; looking up first means only earlier indices can be partners, giving [1, 2]",
+         "The two-pointer case has sorted input and requires O(1) extra space"],
+        minutes=25,
+        steps=[
+            "The task matches this lesson's code problem: given `nums` and `target`, return the indices `[i, j]` with `i < j` such that `nums[i] + nums[j] == target`.",
+            "**Write the brute force** in pseudocode: check every pair `i < j`. State its time and extra space in big O.",
+            "**Write the hash-map version** in pseudocode: one pass with a map from value to index. For each `nums[i]`, first look up `target - nums[i]`; if it is in the map, return `[map[target - nums[i]], i]`; otherwise store `nums[i] -> i`. State its time and extra space.",
+            "**Trace it** on `nums = [4, 7, 1, -3, 2]` and `target = 5`. Write one row per index until it returns, and write the returned indices.",
+            "**Explain the order.** Run the version that inserts first and then looks up on `nums = [3, 2, 4]`, `target = 6`, and say in one or two sentences what goes wrong and why looking up first fixes it.",
+            "**Name a case for two pointers.** Describe one input and constraint where the lesson's two-pointer approach is the better choice than a hash map, in one or two sentences.",
+        ],
+        template="""Brute force:
+
+Time:        Extra space:
+
+Hash map:
+
+Time:        Extra space:
+
+Trace (nums = [4, 7, 1, -3, 2], target = 5)
+i | nums[i] | complement | found? | map before the step
+0 | 4       | 1          | no     | {}
+1 |         |            |        |
+Returns:
+
+Why look up before inserting ([3, 2, 4], target 6):
+
+When two pointers beats hashing:
+"""),
     p05)
 
 # =================================================================================================================
@@ -743,11 +874,44 @@ lesson(6, "Binary search",
       ["The right half [mid, hi] is sorted", "The left half [lo, mid] is sorted", "The array is not rotated", "The target is in the left half"], 1,
       "No rotation point lies between lo and mid, so that half is in order and you can range-check the target against its ends.")],
     assignment("Binary search on the answer",
-        "Koko eats bananas: piles = [3, 6, 7, 11], she has h = 8 hours and eats at most k bananas per hour from one pile. Find the minimum k by binary searching over k. Write the feasibility function, show each probe, and state the loop invariant.",
-        ["The search range for k and why its ends are correct", "A probe table: lo, hi, mid, hours needed at mid, decision",
-         "The invariant (what is known about lo and hi at every step)", "The complexity in terms of n piles and max pile size"],
-        ["My answer is k = 4", "My loop terminates because the range shrinks every step",
-         "I explained why 'hours needed' is monotonic in k"]),
+        "You'll find the smallest eating speed that finishes on time by binary searching over speeds instead of indices, the same idea as the lesson's ship-capacity example. Write everything in the answer box below.",
+        ["The feasibility function hours(k) and the hours for k = 3 and k = 4",
+         "The search range and one sentence on why each end is correct",
+         "The probe table: lo, hi, mid, hours(mid), decision (one row per probe)",
+         "The invariant and the reason the loop always ends",
+         "The time complexity in terms of n piles and the largest pile m"],
+        ["hours(k) adds up ceil(pile / k) over the piles; hours(3) = 10 and hours(4) = 8",
+         "The range is lo = 1 (the slowest possible speed) and hi = 11 (the largest pile, which finishes every pile in one hour each, 4 hours)",
+         "There are 4 probes: mid = 6, 3, 5, 4 (hours 6, 10, 8, 8), and the answer is k = 4",
+         "The invariant says the answer is always in [lo, hi]; every step either sets hi = mid or lo = mid + 1, so the range shrinks",
+         "Each probe is an O(n) pass and there are O(log m) probes: O(n log m)"],
+        minutes=30,
+        steps=[
+            "Koko has `piles = [3, 6, 7, 11]` bananas and `h = 8` hours. At speed `k` she picks one pile each hour and eats up to `k` bananas from it; if fewer than `k` are left, she finishes the pile and waits for the next hour. Find the smallest `k` that finishes every pile within 8 hours.",
+            "**Write the feasibility function.** `hours(k)` is the total hours at speed `k`: add up `ceil(pile / k)` over all piles. `k` is feasible when `hours(k) <= h`. Compute `hours(3)` and `hours(4)` as a check.",
+            "**Pick the range.** Use `lo = 1` and `hi = max(piles)`. In one sentence each, say why no answer is below `lo` and why `hi` is always feasible.",
+            "**Run the search.** While `lo < hi`: set `mid = (lo + hi) // 2`; if `mid` is feasible, set `hi = mid`; otherwise set `lo = mid + 1`. When the loop ends, `lo` is the answer. Write one table row per probe.",
+            "**State the invariant** (what is true about `lo`, `hi` and the answer at the start of every step) and why the loop cannot run forever. Also say in one sentence why `hours(k)` never goes up as `k` grows.",
+            "**Give the complexity** in terms of `n` (the number of piles) and `m` (the largest pile).",
+        ],
+        template="""hours(k) =
+hours(3) =       hours(4) =
+
+Range: lo = 1 because
+       hi = 11 because
+
+Probes (piles = [3, 6, 7, 11], h = 8)
+lo | hi | mid | hours(mid) | decision
+1  | 11 | 6   | 6          | 6 <= 8, feasible, so hi = 6
+   |    |     |            |
+Answer: k =
+
+Invariant:
+Why it ends:
+Why hours(k) never goes up as k grows:
+
+Complexity:
+"""),
     p06)
 
 # =================================================================================================================
@@ -824,11 +988,43 @@ lesson(7, "Merge intervals",
       ["The linear sweep, O(n)", "Sorting, O(n log n)", "Checking all pairs, O(n^2)", "The output size"], 1,
       "The merge sweep is linear; the up-front sort is O(n log n). If the input is already sorted, the whole thing is O(n).")],
     assignment("Plan a meeting-room scheduler",
-        "Given meetings [[9, 10], [9, 12], [11, 13], [12, 14], [13, 15]] (in hours), merge the busy blocks, then compute the minimum number of rooms. Decide whether a meeting ending at 12 conflicts with one starting at 12 and justify the choice.",
-        ["The merged busy blocks with a short trace", "The rooms count using a min-heap of end times, showing the heap after each meeting",
-         "Your rule for touching intervals and how it changes the code (< versus <=)"],
-        ["My busy block is [9, 15] when touching counts as overlap", "My heap trace pops ended meetings before pushing the new one",
-         "I stated both time complexities"]),
+        "You'll merge a day of meetings into busy blocks, then count how many rooms they need with a min-heap of end times, and see how the rule for back-to-back meetings changes the answer. Write everything in the answer box below.",
+        ["The merge trace: one row per meeting with the merged list after it",
+         "The heap trace with back-to-back allowed, and the room count",
+         "The room count with back-to-back not allowed, and the meeting where the two traces differ",
+         "The comparison that changes in code (< versus <=) and both time complexities"],
+        ["The merged list ends as [[9, 15]]: one busy block",
+         "With back-to-back allowed, the heap is [10], [10, 12], [12, 13], [13, 14], [14, 15], so 2 rooms",
+         "With back-to-back not allowed, 3 rooms are needed; the traces first differ at [12, 14], where the meeting ending at 12 is no longer popped",
+         "Back-to-back allowed pops while earliest end <= start; not allowed pops while earliest end < start",
+         "Both the merge and the room count are O(n log n) time, dominated by the sort; the sweep itself is O(n)"],
+        minutes=30,
+        steps=[
+            "Use the meetings `[[9, 10], [9, 12], [11, 13], [12, 14], [13, 15]]` (start and end hours). They are already sorted by start.",
+            "**Merge the busy blocks.** Go through the meetings in order. If a meeting starts at or before the end of the last merged block (touching counts, as in this lesson's code problem), set that block's end to `max(last end, new end)`; otherwise start a new block. Write the merged list after each meeting.",
+            "**Count rooms, back-to-back allowed.** A meeting ending at 12 frees its room for one starting at 12. Keep a min-heap of end times. For each meeting: pop while the smallest end is `<=` its start, then push its end. The answer is the largest heap size. Write the heap contents after each meeting.",
+            "**Count rooms, back-to-back not allowed.** Repeat step 3, but pop only while the smallest end is `<` the start. Give the room count and the first meeting where the two traces differ.",
+            "**Sum up.** In one or two sentences, say which comparison changes in code for each rule and give the time complexity of the merge and of the room count.",
+        ],
+        template="""Merge (touching counts)
+meeting  | merged list after it
+[9, 10]  | [[9, 10]]
+[9, 12]  |
+
+Rooms, back-to-back allowed (pop while end <= start)
+meeting  | heap after it
+[9, 10]  | [10]
+[9, 12]  |
+Rooms:
+
+Rooms, back-to-back not allowed (pop while end < start)
+meeting  | heap after it
+[9, 10]  | [10]
+Rooms:          First difference at:
+
+Comparison in code:
+Complexity:
+"""),
     p07)
 
 # =================================================================================================================
@@ -896,11 +1092,46 @@ lesson(8, "Cyclic sort",
        "It cannot handle duplicates", "It needs the input to be sorted first"], 1,
       "Both are O(n) time. Cyclic sort saves the extra array by reusing the input, which is a problem if the caller needs the input unchanged.")],
     assignment("Trace cyclic sort with duplicates",
-        "Run cyclic sort on nums = [3, 4, -1, 1] to find the first missing positive, then on [2, 3, 3, 1, 5, 5] to find every missing number and every duplicate. Record each swap. Explain how you handle values outside 1..n.",
-        ["A swap log for both inputs: i, nums[i], home, the array after the swap",
-         "The final arrays and the answers read off them", "Your rule for out-of-range values and duplicates"],
-        ["First missing positive of [3, 4, -1, 1] is 2", "For the second input I found missing [4, 6] and duplicates [3, 5]",
-         "My total swap count is at most n for each input"]),
+        "You'll run cyclic sort by hand on two arrays: one to find the first missing positive, one to find every missing number and every duplicate. Logging each swap shows why the method stays O(n). Write everything in the answer box below.",
+        ["The swap log for [3, 4, -1, 1]: i, value, home, array after the swap",
+         "The final array for [3, 4, -1, 1] and its first missing positive",
+         "The swap log for [2, 3, 3, 1, 5, 5] and its final array",
+         "The missing numbers and the duplicates for [2, 3, 3, 1, 5, 5], each in ascending order",
+         "Your rule for out-of-range values and for duplicates, in one or two sentences",
+         "The swap count for each input"],
+        ["The first log has 3 swaps and ends with [1, -1, 3, 4]",
+         "The first missing positive of [3, 4, -1, 1] is 2 (index 1 does not hold 2)",
+         "The second log has 2 swaps and ends with [1, 2, 3, 3, 5, 5]",
+         "Missing: [4, 6]. Duplicates: [3, 5] (the values sitting at indices 3 and 5)",
+         "Out-of-range values (like -1) are skipped, and a value whose home already holds the same value is skipped, so no swap loops forever",
+         "3 swaps and 2 swaps: both are at most n"],
+        minutes=30,
+        steps=[
+            "**Use this rule.** Each value `v` in `1..n` has a home at index `v - 1`. Start at `i = 0`. Let `v = nums[i]`. If `1 <= v <= n` and `nums[v - 1] != v`, swap `nums[i]` with `nums[v - 1]` and stay at `i`. Otherwise move to `i + 1`. Stop when `i` reaches `n`.",
+            "**Log the first input.** Run the rule on `nums = [3, 4, -1, 1]` (n = 4). Write one row per swap: i, v, home, the array after the swap. Then scan the final array for the first index `i` that does not hold `i + 1`: the first missing positive is `i + 1` (or `n + 1` if every index is right).",
+            "**Log the second input.** Run the same rule on `nums = [2, 3, 3, 1, 5, 5]` (n = 6), one row per swap.",
+            "**Read off the answers.** In the final array, every index `i` that does not hold `i + 1` gives a missing number `i + 1` and a duplicate (the value sitting there). List the missing numbers in ascending order, as this lesson's code problem returns them, and the duplicates in ascending order.",
+            "**State your rule** for values outside `1..n` and for a value whose home already holds the same value, and say what would happen without the second check.",
+            "**Count the swaps** for each input and say why the total can never exceed n.",
+        ],
+        template="""Input 1: [3, 4, -1, 1], n = 4
+i | v | home | array after the swap
+0 | 3 | 2    | [-1, 4, 3, 1]
+  |   |      |
+Final array:
+First missing positive:
+
+Input 2: [2, 3, 3, 1, 5, 5], n = 6
+i | v | home | array after the swap
+  |   |      |
+Final array:
+Missing:
+Duplicates:
+
+Rule for out-of-range values and duplicates:
+
+Swaps: input 1 =    input 2 =    Why at most n:
+"""),
     p08)
 
 # =================================================================================================================
@@ -976,11 +1207,48 @@ lesson(9, "Linked list reversal",
        "Use a hash set of values", "Sort the list and compare"], 1,
       "Fast/slow finds the middle in one pass; reversing the second half in place lets you walk both halves together without extra memory.")],
     assignment("Draw every pointer move",
-        "Reverse the list 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 in groups of k = 3 (the last partial group stays as is). Draw boxes and arrows for each pointer change, then write pseudocode and list the bugs your diagram helped you avoid.",
-        ["Diagrams after each group is reversed", "Pseudocode for reverse-in-k-groups using a dummy head",
-         "A list of at least three edge cases (k = 1, k = length, fewer than k nodes left)"],
-        ["My final list is 3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 7", "Every diagram keeps a pointer to the not-yet-processed part",
-         "My pseudocode is O(n) time and O(1) extra space"]),
+        "You'll reverse a linked list in groups of k by hand, drawing the list as text after each group, then write the pseudocode and check it against edge cases. Write everything in the answer box below: arrows like 3 -> 2 are fine.",
+        ["The list after each full group, with prevGroup and the next unprocessed node marked",
+         "The four pointer moves for reversing one node, in order, and what breaks if the first is skipped",
+         "Pseudocode for reverse-in-k-groups that starts from a dummy node",
+         "Three edge cases, each with its input and expected output"],
+        ["After group 1: 3 -> 2 -> 1 -> 4 -> 5 -> 6 -> 7. After group 2: 3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 7. 7 is left alone",
+         "After group 1, prevGroup is node 1 and the next unprocessed node is 4; after group 2, prevGroup is node 4 and the next unprocessed node is 7",
+         "The order is next = cur.next; cur.next = prev; prev = cur; cur = next. Skipping the save loses the rest of the list",
+         "The pseudocode checks that k nodes remain before reversing, returns dummy.next, and uses O(n) time and O(1) extra space",
+         "Edge cases: k = 1 gives 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7; k = 7 gives 7 -> 6 -> 5 -> 4 -> 3 -> 2 -> 1; k = 8 leaves the list unchanged"],
+        minutes=35,
+        steps=[
+            "Use the list `1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7` and `k = 3`. Reverse each full group of 3 nodes; a last group with fewer than 3 nodes stays as it is. Put a `dummy` node before node 1 and a pointer `prevGroup = dummy` (the node just before the group being reversed).",
+            "**Reverse one group at a time.** For each group: check that 3 nodes follow `prevGroup`; reverse them with the three-pointer method; then link `prevGroup` to the group's new first node and the group's new last node to the first node of the next group; finally move `prevGroup` to the group's new last node. After each group, write the whole list and name the nodes `prevGroup` and the next unprocessed node point to.",
+            "**Write the pointer moves.** List, in order, the four assignments that reverse one node with `prev`, `cur` and `next`. In one sentence, say what goes wrong if you set `cur.next = prev` before saving `cur.next`.",
+            "**Write the pseudocode** for reverse-in-k-groups using the dummy node, and state its time and extra space.",
+            "**Check three edge cases** on the same 7-node list, writing the expected output for each: `k = 1`, `k = 7` (the whole list) and `k = 8` (fewer than k nodes from the start).",
+        ],
+        template="""Start: dummy -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7, k = 3, prevGroup = dummy
+
+After group 1:
+prevGroup =        next unprocessed node =
+After group 2:
+prevGroup =        next unprocessed node =
+Last group:
+
+Pointer moves for one node:
+1.
+2.
+3.
+4.
+If cur.next = prev comes before saving it:
+
+Pseudocode:
+
+Time:        Extra space:
+
+Edge cases (input -> expected output):
+k = 1 ->
+k = 7 ->
+k = 8 ->
+"""),
     p09)
 
 # =================================================================================================================
@@ -1056,11 +1324,37 @@ lesson(10, "Monotonic stack",
        "Values cannot be compared", "Stacks cannot store numbers"], 1,
       "The output is i - j, which needs positions. Storing the index keeps both pieces of information.")],
     assignment("Trace a stack through a histogram",
-        "Compute the largest rectangle in the histogram heights = [2, 1, 5, 6, 2, 3] with an increasing monotonic stack. Record each push and pop, and the rectangle area computed at each pop. Then explain how a sentinel height of 0 at the end simplifies the code.",
-        ["A trace table: i, height, stack contents, popped index, width, area", "The final answer and which bars form it",
-         "A paragraph on the sentinel trick"],
-        ["My answer is 10 (heights 5 and 6, width 2)", "Every width in my table uses i - s - 1 (or i when the stack is empty)",
-         "I counted pushes and pops and both are at most n + 1"]),
+        "You'll find the largest rectangle in a histogram with an increasing monotonic stack, logging every push and pop, and see how a sentinel bar of height 0 empties the stack for you. Write everything in the answer box below.",
+        ["The trace table: i, height, popped index, s (new stack top), width, area, stack after the push (one row per pop, one per push)",
+         "The largest area and the bars that form it",
+         "The push and pop counts",
+         "Two or three sentences on the sentinel trick"],
+        ["Pops happen at i = 1 (index 0, area 2), i = 4 (index 3, area 6; index 2, area 10) and i = 6 (index 5, area 3; index 4, area 8; index 1, area 6)",
+         "The largest area is 10: heights 5 and 6 at indices 2 and 3, width 2",
+         "Every width is i - s - 1, or i when the stack is empty after the pop (index 0 at i = 1 has width 1; index 1 at i = 6 has width 6)",
+         "There are 7 pushes (including the sentinel) and 6 pops: each at most n + 1 = 7",
+         "The sentinel of height 0 is shorter than every bar, so it pops everything left on the stack without a second loop after the main one"],
+        minutes=35,
+        steps=[
+            "Use `heights = [2, 1, 5, 6, 2, 3]` and append a sentinel bar of height 0, so you process indices 0 to 6. The stack holds indices, and their heights increase from bottom to top.",
+            "**Trace the stack.** For each `i`: while the stack is not empty and `heights[top] > heights[i]`, pop `j = top`. After the pop, let `s` be the new top. The popped bar's width is `i - s - 1`, or `i` if the stack is now empty, and its area is `heights[j] * width`. When no more pops apply, push `i`. Write one row per pop and one row per push.",
+            "**Read off the answer.** Give the largest area and which bars (indices and heights) form it.",
+            "**Count the work.** Count all pushes and all pops, and say in one sentence why the total is O(n) even though there is a `while` inside a `for`.",
+            "**Explain the sentinel.** In two or three sentences, say what would be left on the stack at the end without the 0 bar and what extra code you would need.",
+        ],
+        template="""heights = [2, 1, 5, 6, 2, 3] + sentinel 0
+i | height | popped | s    | width | area | stack after push
+0 | 2      | -      | -    | -     | -    | [0]
+1 | 1      | 0      | none | 1     | 2    |
+1 | 1      | -      | -    | -     | -    | [1]
+  |        |        |      |       |      |
+
+Largest area:      bars:
+
+Pushes =     Pops =     Why O(n):
+
+Sentinel:
+"""),
     p10)
 
 # =================================================================================================================
@@ -1152,12 +1446,44 @@ lesson(11, "Tree BFS",
      ("In Python, why use collections.deque for the queue instead of a list with pop(0)?",
       ["deque is sorted", "list.pop(0) shifts every element, O(n) per pop, making BFS O(n^2)", "Lists cannot hold objects", "deque uses less memory per item"], 1,
       "deque.popleft() is O(1). Popping the front of a list moves all remaining elements.")],
-    assignment("Run BFS by hand on a skewed and a full tree",
-        "Draw the trees [1, 2, 3, 4, 5, 6, 7] and [1, 2, None, 3, None, 4]. For each, trace BFS showing the queue at the start of every round, then give the level order, zigzag order and right-side view. Compare the maximum queue size of the two trees.",
-        ["Two tree drawings", "Queue snapshots per round for both trees", "The three outputs for each tree",
-         "A sentence comparing BFS and DFS memory on each shape"],
-        ["Zigzag of the full tree is [[1], [3, 2], [4, 5, 6, 7]]", "My queue never mixes nodes from three different levels",
-         "I explained why the skewed tree has queue size 1 throughout"]),
+    assignment("Run BFS by hand on a full and a skewed tree",
+        "You'll run level-by-level BFS on two trees of very different shapes, read three answers off each, and compare how much memory BFS and DFS need on each shape. Write everything in the answer box below.",
+        ["Each tree drawn as text, one level per line",
+         "The queue at the start of every round, for both trees",
+         "Level order, zigzag order and right-side view for both trees",
+         "The largest queue size and the tree height for both trees, and two sentences comparing BFS and DFS memory"],
+        ["The full tree has 1 on top, 2 and 3 below, then 4, 5, 6, 7; the skewed tree is a chain 1, 2, 3, 4 going down the left side",
+         "Full tree rounds start with [1], [2, 3], [4, 5, 6, 7]; skewed tree rounds start with [1], [2], [3], [4]",
+         "Full tree: levels [[1], [2, 3], [4, 5, 6, 7]], zigzag [[1], [3, 2], [4, 5, 6, 7]], right view [1, 3, 7]",
+         "Skewed tree: levels [[1], [2], [3], [4]], zigzag [[1], [2], [3], [4]], right view [1, 2, 3, 4]",
+         "Full tree: queue up to 4, height 3, so DFS needs less memory. Skewed tree: queue 1, height 4, so BFS needs less, since every level holds one node"],
+        minutes=30,
+        steps=[
+            "Both trees use the level-order array format of this lesson's code problem, where `None` means a missing child: tree A is `[1, 2, 3, 4, 5, 6, 7]` and tree B is `[1, 2, None, 3, None, 4]`. **Draw each tree** as text, one level per line.",
+            "**Run BFS on each tree.** Start with the root in the queue. Each round: record `size = len(queue)` and write down the queue; pop exactly `size` nodes, left to right, and push each popped node's left child, then its right child. Stop when the queue is empty.",
+            "**Read off three answers** for each tree: the level order (one list per round), the zigzag order (reverse every second level, starting with the second) and the right-side view (the last node of each round).",
+            "**Compare memory.** For each tree, give the largest number of nodes in the queue at any moment and the tree height (nodes on the longest root-to-leaf path, which is how deep DFS's stack gets). In two sentences, say which search uses less memory on each shape and why.",
+        ],
+        template="""Tree A: [1, 2, 3, 4, 5, 6, 7]
+
+Queue at the start of each round:
+round 1: [1]
+round 2:
+Level order:
+Zigzag:
+Right view:
+
+Tree B: [1, 2, None, 3, None, 4]
+
+Queue at the start of each round:
+round 1: [1]
+Level order:
+Zigzag:
+Right view:
+
+Largest queue: A =    B =      Height: A =    B =
+BFS vs DFS memory:
+"""),
     p11)
 
 # =================================================================================================================
@@ -1253,11 +1579,44 @@ lesson(12, "Tree DFS",
        "It never returns true", "None nodes cannot be compared"], 1,
       "For tree [1, 2] and target 1, the missing right child of 1 looks like a leaf. Check node.left is None and node.right is None instead.")],
     assignment("Design the return value",
-        "For three problems (maximum depth, is-balanced, maximum path sum with negative values) decide what each DFS call returns to its parent and what global state, if any, you track. Then trace maximum path sum on [-10, 9, 20, null, null, 15, 7].",
-        ["A table: problem, visit order, value returned upward, global state", "A trace of maximum path sum with each node's returned gain",
-         "An explanation of why negative gains are clamped to 0"],
-        ["My maximum path sum answer is 42 (15 + 20 + 7)", "Each design returns one value upward and keeps the answer separate",
-         "I noted the recursion depth for a skewed tree"]),
+        "You'll decide, for three tree problems, what each DFS call hands back to its parent and what it keeps on the side, then trace maximum path sum by hand on a tree with a negative root. Write everything in the answer box below.",
+        ["The design table: problem, visit order, value returned upward, global state",
+         "The trace table: node, left gain, right gain, path through the node, value returned, best so far",
+         "The final answer and the path that gives it",
+         "One or two sentences on why negative gains are clamped to 0",
+         "The recursion depth for a balanced tree and for a skewed tree of n nodes"],
+        ["All three are post-order: a node needs both children's results before it can compute its own",
+         "Max depth returns a height and needs no global state; is-balanced returns a height (or a 'not balanced' signal such as -1); max path sum returns the best one-sided gain and keeps the best full path in a global",
+         "The trace visits 9, 15, 7, 20, -10 in that order; node 20 has path 15 + 20 + 7 = 42 and returns 35; the root has path 9 - 10 + 35 = 34 and returns 25",
+         "The answer is 42 (15 -> 20 -> 7), and it does not pass through the root",
+         "Clamping says: a subtree with a negative gain is better left out, so take max(gain, 0)",
+         "The depth is about log n when balanced and n when skewed, which can overflow the stack for thousands of levels"],
+        minutes=35,
+        steps=[
+            "Trees use the level-order array format of this lesson's code problem, with `None` for a missing child. Three problems: **maximum depth** (the number of nodes on the longest root-to-leaf path), **is-balanced** (at every node, the heights of the left and right subtrees differ by at most 1) and **maximum path sum** (the largest sum of values along any path between two nodes; the path need not pass through the root).",
+            "**Fill in the design table.** For each problem, write the visit order (pre, in or post), the single value each call returns to its parent, and the global state it keeps, or 'none'.",
+            "**Trace maximum path sum** on `[-10, 9, 20, None, None, 15, 7]`. At each node: `left = max(gain(left child), 0)`, `right = max(gain(right child), 0)`, with an empty child giving 0; update `best` with `node + left + right`; return `node + max(left, right)`. Write one row per node in the order the calls finish.",
+            "**Give the answer** and write the path of nodes that produces it.",
+            "**Explain the clamp.** In one or two sentences, say why a negative gain is replaced by 0 rather than added.",
+            "**State the stack depth** of the recursion for a balanced tree and for a skewed tree (a chain) of `n` nodes, and what you would do if the depth could reach thousands.",
+        ],
+        template="""Design
+problem        | order | returns upward | global state
+max depth      |       |                |
+is-balanced    |       |                |
+max path sum   |       |                |
+
+Trace: [-10, 9, 20, None, None, 15, 7]
+node | left gain | right gain | path through node | returns | best
+9    | 0         | 0          | 9                 | 9       | 9
+     |           |            |                   |         |
+
+Answer:      path:
+
+Why clamp to 0:
+
+Stack depth: balanced =      skewed =
+"""),
     p12)
 
 # =================================================================================================================
@@ -1351,10 +1710,42 @@ lesson(13, "Graph traversal",
        "Sort the cells by row", "Use binary search on each row"], 1,
       "Each traversal consumes exactly one connected component, so the number of starts equals the number of islands. Cost is O(rows * cols).")],
     assignment("Rotting oranges, by hand",
-        "Grid: [[2, 1, 1], [1, 1, 0], [0, 1, 1]] where 2 is rotten, 1 fresh and 0 empty. Each minute, rot spreads to edge-adjacent fresh oranges. Use multi-source BFS to find the minutes until no fresh orange remains (or -1). Then contrast BFS and DFS for this question.",
-        ["The queue contents at the start of each minute", "The final grid and the minute count",
-         "One input where the answer is -1 and why", "A paragraph on why DFS would give wrong times"],
-        ["My answer is 4 minutes", "I marked oranges rotten when enqueued, not when dequeued", "I stated the O(rows * cols) cost"]),
+        "You'll run multi-source BFS by hand to find how many minutes it takes for rot to reach every orange, find a grid where it never does, and explain why DFS gets the minutes wrong. Write everything in the answer box below.",
+        ["The minute table: minute, oranges that rot during it (as (row, col)), queue for the next minute",
+         "The final grid and the minute count",
+         "The second grid's answer and the cell that never rots",
+         "Two or three sentences on marking on push, and the time cost",
+         "Two or three sentences on why DFS gives wrong times"],
+        ["Minute 1 rots (1, 0) and (0, 1); minute 2 rots (1, 1) and (0, 2); minute 3 rots (2, 1); minute 4 rots (2, 2)",
+         "The final grid is [[2, 2, 2], [2, 2, 0], [0, 2, 2]], and the answer is 4 minutes",
+         "The second grid returns -1: the orange at (2, 0) is walled off by empty cells",
+         "Marking rotten when enqueued stops two neighbours from queuing the same orange twice; the cost is O(rows * cols)",
+         "DFS follows one chain deep before trying neighbours, so the first time it reaches an orange is not the shortest number of minutes"],
+        minutes=30,
+        steps=[
+            "Use the grid `[[2, 1, 1], [1, 1, 0], [0, 1, 1]]`: 2 is rotten, 1 is fresh, 0 is empty. Each minute, every rotten orange rots its fresh neighbours up, down, left and right (not diagonally). The answer is the number of minutes until no fresh orange is left, or -1 if one never rots.",
+            "**Seed the queue.** Put every rotten orange in the queue at minute 0 and count the fresh ones.",
+            "**Run one round per minute.** Each round, pop exactly the oranges that were in the queue when the round started. For each, check its four neighbours inside the grid: if one is fresh, set it to 2 right away (mark on push), lower the fresh count and push it. Stop when the fresh count is 0 or the queue is empty. Write one row per minute.",
+            "**Write the final grid** and the answer.",
+            "**Find a -1 case.** Run the same rules on `[[2, 1, 1], [0, 1, 1], [1, 0, 1]]`. Give the answer and the cell that never rots.",
+            "**Explain the choices.** In two or three sentences, say why oranges are marked rotten when pushed rather than when popped, and give the time cost. Then, in two or three sentences, say why a DFS from the rotten orange would report wrong times.",
+        ],
+        template="""Grid: [[2, 1, 1], [1, 1, 0], [0, 1, 1]]
+Minute 0 queue: [(0, 0)]   fresh = 6
+
+minute | rots during this minute | queue for the next minute
+1      | (1, 0), (0, 1)          | [(1, 0), (0, 1)]
+2      |                         |
+
+Final grid:
+Answer:
+
+Second grid answer:     cell that never rots:
+
+Mark on push, and cost:
+
+Why DFS gets the minutes wrong:
+"""),
     p13)
 
 # =================================================================================================================
@@ -1445,11 +1836,50 @@ lesson(14, "Topological sort",
       ["O(V^2)", "O(V + E)", "O(E log V)", "O(V log V + E^2)"], 1,
       "Each node is enqueued and dequeued once and each edge decrements one in-degree once. A min-heap adds a log V factor.")],
     assignment("Order a build pipeline",
-        "A build has tasks lint, compile, test, package, docs, deploy with edges lint -> compile, compile -> test, compile -> docs, test -> package, docs -> package, package -> deploy. Produce a topological order with Kahn's algorithm, then add the edge deploy -> lint and show how both Kahn's and the DFS method detect the cycle.",
-        ["The in-degree table before you start", "A trace of the ready queue and output", "The cycle detection trace with the extra edge",
-         "Which tasks could run in parallel, and how you read that off the levels of Kahn's algorithm"],
-        ["My order starts with lint and ends with deploy", "With the cycle, my Kahn's output is empty because no task starts at in-degree 0",
-         "I identified test and docs as parallelisable"]),
+        "You'll order a build's tasks with Kahn's algorithm, read off which tasks can run in parallel, then add one bad edge and show how both Kahn's algorithm and the DFS method catch the cycle. Write everything in the answer box below.",
+        ["The in-degree table before you start",
+         "The rounds table: round, ready tasks, and the full order",
+         "The tasks that can run in parallel, read off the rounds",
+         "The Kahn's result with the extra edge, and why",
+         "The DFS trace with the extra edge: the path in progress and the edge that reveals the cycle"],
+        ["In-degrees: lint 0, compile 1, test 1, docs 1, package 2, deploy 1",
+         "Rounds: [lint], [compile], [docs, test], [package], [deploy]; the order is lint, compile, docs, test, package, deploy",
+         "test and docs can run in parallel: they come out in the same round",
+         "With deploy -> lint, every task has in-degree at least 1, so nothing is ever ready and the output is empty (fewer than 6 tasks means a cycle)",
+         "The DFS path in progress is lint, compile, test, package, deploy, and the edge deploy -> lint points at lint, which is still in progress"],
+        minutes=30,
+        steps=[
+            "Tasks: `lint`, `compile`, `test`, `docs`, `package`, `deploy`. An edge `a -> b` means `a` must finish before `b` starts: lint -> compile, compile -> test, compile -> docs, test -> package, docs -> package, package -> deploy.",
+            "**Count in-degrees.** For each task, count the edges pointing into it.",
+            "**Run Kahn's algorithm in rounds.** Round 1 is every task with in-degree 0. Each round, output all ready tasks (alphabetically when there are several), subtract 1 from the in-degree of each task they point to, and the tasks that drop to 0 form the next round. Write one row per round, then the full order.",
+            "**Find the parallel work.** Say which tasks can run at the same time and how the rounds show it.",
+            "**Add a cycle with Kahn's.** Add the edge `deploy -> lint` and rerun from step 2. Give the output and say how Kahn's algorithm tells you a cycle exists.",
+            "**Catch it with DFS.** With the extra edge, run DFS with three colours (unvisited, in progress, done) starting at `lint`, following each task's edges in the order listed above. Stop at the first edge that points to a task still in progress, and write the path in progress at that moment and that edge.",
+        ],
+        template="""In-degrees
+task    | in-degree
+lint    | 0
+compile |
+test    |
+docs    |
+package |
+deploy  |
+
+Rounds
+round | ready tasks
+1     | lint
+2     |
+Order:
+
+Parallel:
+
+With deploy -> lint
+In-degrees:
+Kahn's output:      Why it shows a cycle:
+
+DFS path in progress:
+Edge that reveals the cycle:
+"""),
     p14)
 
 # =================================================================================================================
@@ -1549,11 +1979,36 @@ lesson(15, "Union-Find",
       ["n - k", "n - s", "k - s", "n"], 1,
       "Only successful unions reduce the count. Unions within an existing group change nothing.")],
     assignment("Kruskal's algorithm by hand",
-        "Graph edges (u, v, weight): (A,B,4), (A,C,1), (B,C,2), (B,D,5), (C,D,8), (D,E,3), (C,E,9). Run Kruskal's algorithm with Union-Find, drawing the parent array after each union. Mark which edges are rejected and why.",
-        ["Edges in sorted order with keep / reject decisions", "The parent (and size) arrays after every successful union",
-         "The final MST edges and total weight", "A note on what path compression changed in your arrays"],
-        ["My MST weight is 11 (A-C, B-C, D-E, B-D)", "Each rejected edge had both endpoints with the same root",
-         "My tree has exactly V - 1 = 4 edges"]),
+        "You'll build a minimum spanning tree with Kruskal's algorithm, using Union-Find to decide which edges to keep, and write the parent array after every step. Write everything in the answer box below.",
+        ["The edges sorted by weight",
+         "The decision table: edge, find(u), find(v), keep or reject, parent array after the step, root sizes",
+         "The kept edges, their total weight and the edge count",
+         "One or two sentences on what path compression changed"],
+        ["Sorted: A-C 1, B-C 2, D-E 3, A-B 4, B-D 5, C-D 8, C-E 9",
+         "Kept: A-C, B-C, D-E, B-D. Rejected: A-B, C-D, C-E, each because both ends already had root A",
+         "After B-D the parent array is A:A, B:A, C:A, D:A, E:D and root A has size 5",
+         "Total weight 11 with 4 edges, which is V - 1 for 5 nodes",
+         "Path compression changed E's parent from D to A during the find for C-E; no other parent changed"],
+        minutes=35,
+        steps=[
+            "Use the undirected graph with nodes A to E and edges (u, v, weight): (A, B, 4), (A, C, 1), (B, C, 2), (B, D, 5), (C, D, 8), (D, E, 3), (C, E, 9).",
+            "**Sort the edges** by weight, smallest first.",
+            "**Set up Union-Find.** Every node starts as its own root (`parent[x] = x`) with size 1. `find(x)` climbs from `x` to the root and, as it climbs, points each node it passes at its grandparent (path compression). `union` attaches the root of the smaller group under the root of the larger; on a tie, attach `v`'s root under `u`'s root.",
+            "**Run Kruskal's algorithm.** For each edge in sorted order, compute `find(u)` and `find(v)`. Different roots: keep the edge and union them. Same root: reject it, because a path already exists and the edge would close a cycle. Process all seven edges, and write the parent array and root sizes after each one.",
+            "**Sum up** the kept edges, their total weight and how many there are, and check the count against V - 1.",
+            "**Spot path compression.** In one or two sentences, say which parent changed during a `find` (not a `union`), and in which step.",
+        ],
+        template="""Sorted edges:
+
+edge     | find(u) | find(v) | decision | parent after (A B C D E) | root sizes
+A-C 1    | A       | C       | keep     | A B A D E                | A:2 B:1 D:1 E:1
+B-C 2    |         |         |          |                          |
+
+MST edges:
+Total weight:      Edge count:      V - 1 =
+
+Path compression changed:
+"""),
     p15)
 
 # =================================================================================================================
@@ -1634,11 +2089,37 @@ lesson(16, "Heap / top K",
       ["O(n log n)", "O(n)", "O(log n)", "O(n^2)"], 1,
       "Bottom-up sift-down does little work for the many nodes near the leaves; the sum is bounded by O(n).")],
     assignment("Simulate a size-k heap",
-        "Stream: 5, 1, 9, 3, 7, 8, 2, 6 and k = 3. Maintain a min-heap of size 3 holding the three largest so far, drawing the heap as an array and a tree after every step. Then compare the cost with sorting for n = 10^7 and k = 10.",
-        ["Heap array and tree after each insertion and eviction", "The final three values and the order they pop out",
-         "A cost comparison: n log k versus n log n with numbers for the given n and k"],
-        ["My final heap holds 7, 8 and 9 with 7 on top", "Every eviction removed the current smallest of the kept set",
-         "I explained when quickselect beats the heap"]),
+        "You'll keep the three largest numbers of a stream in a min-heap of size 3, writing the heap as an array after every number, then compare its cost with sorting. Write everything in the answer box below.",
+        ["The step table: number, action (push, evict x, or drop), heap array after the step",
+         "The final heap drawn as a tree, and the order the three values pop out",
+         "The two cost estimates for n = 10^7 and k = 10, rounded to the nearest million",
+         "One or two sentences on when quickselect or sorting beats the heap"],
+        ["Actions: push 5, push 1, push 9, 3 evicts 1, 7 evicts 3, 8 evicts 5, drop 2, drop 6",
+         "Heap arrays: [5], [1, 5], [1, 5, 9], [3, 5, 9], [5, 7, 9], [7, 8, 9], [7, 8, 9], [7, 8, 9]",
+         "The final heap has 7 on top with children 8 and 9, and pops out as 7, 8, 9",
+         "n log2 k is about 33 million steps; n log2 n is about 233 million",
+         "Quickselect (O(n) average) or sorting is the better choice when k is close to n"],
+        minutes=25,
+        steps=[
+            "Use the stream `5, 1, 9, 3, 7, 8, 2, 6` and `k = 3`. The heap is a min-heap stored as an array: the node at index `i` has children at `2i + 1` and `2i + 2`, and the smallest value is at index 0.",
+            "**Process the stream.** For each number: if the heap holds fewer than 3 values, push it (add it at the end and swap it up while it is smaller than its parent). Otherwise, if the number is bigger than the top, replace the top with it and swap it down with its smaller child while it is bigger than that child (evict). Otherwise, drop it. Write the action and the heap array after each number.",
+            "**Draw the final heap** as a tree, then write the order the three values come out if you pop the heap until it is empty.",
+            "**Compare costs.** For `n = 10^7` and `k = 10`, compute `n * log2(k)` for the heap and `n * log2(n)` for sorting, rounded to the nearest million.",
+            "**Say when to skip the heap.** In one or two sentences, name the alternative the lesson gives and when it is the better choice.",
+        ],
+        template="""Stream: 5, 1, 9, 3, 7, 8, 2, 6   k = 3
+number | action   | heap array after
+5      | push     | [5]
+1      |          |
+
+Final heap as a tree:
+
+Pop order:
+
+Heap: n log2 k =         Sort: n log2 n =
+
+When to skip the heap:
+"""),
     p16)
 
 # =================================================================================================================
@@ -1708,10 +2189,37 @@ lesson(17, "K-way merge",
        "Load the file into a heap", "Use binary search on the file"], 1,
       "This is external merge sort. The final pass holds only the current line of each chunk in the heap.")],
     assignment("Smallest range covering K lists",
-        "Lists: [4, 10, 15, 24, 26], [0, 9, 12, 20], [5, 18, 22, 30]. Find the smallest range [a, b] containing at least one number from each list, using a min-heap of current heads plus a running maximum. Trace each step.",
-        ["A table per step: heap contents, current min, current max, best range so far", "The stop condition and why it is correct",
-         "The complexity in terms of N and k"],
-        ["My answer is [20, 24]", "I stopped when one list ran out of elements", "I explained why advancing the minimum is the only useful move"]),
+        "You'll find the smallest range that holds at least one number from each of three sorted lists, using a min-heap of the current heads plus a running maximum, the same machinery as k-way merge. Write everything in the answer box below.",
+        ["The step table: heap values, min, max, width, best range so far, list advanced",
+         "The final answer",
+         "The stop condition and why it is correct, in one or two sentences",
+         "Why advancing the minimum is the only useful move, in one or two sentences",
+         "The time and space complexity in terms of N and k"],
+        ["There are 9 steps; the first range is [0, 5] (width 5) and the best stays [0, 5] until step 9",
+         "Step 9 has heap values [20, 22, 24], range [20, 24], width 4: the answer is [20, 24]",
+         "The search stops when popping 20 empties list 1: no later range can include a number from that list",
+         "Moving any other head can only raise the max or leave it, so only advancing the min can shrink the range",
+         "O(N log k) time and O(k) space, with N = 13 numbers and k = 3 lists here"],
+        minutes=35,
+        steps=[
+            "Use list 0 = `[4, 10, 15, 24, 26]`, list 1 = `[0, 9, 12, 20]`, list 2 = `[5, 18, 22, 30]`. A range `[a, b]` covers the lists if each list has at least one number from `a` to `b` inclusive. The width is `b - a`.",
+            "**Set up.** Push the first value of each list into a min-heap as `(value, list index, position)`, as in this lesson's code problem. Set `max` to the largest of the three first values.",
+            "**Run the loop.** Each step: the range is `[heap top, max]`; if its width is strictly smaller than the best so far, it becomes the best. Then pop the top. If its list has no next value, stop. Otherwise push the next value from that list and set `max = max(max, new value)`. Write one row per step.",
+            "**Give the answer** and say in one or two sentences why stopping when one list runs out is correct.",
+            "**Explain the move.** In one or two sentences, say why popping the minimum is the only move that can make the range smaller.",
+            "**State the complexity** in terms of `N` (the total number of values) and `k` (the number of lists).",
+        ],
+        template="""step | heap values  | min | max | width | best so far | advance list
+1    | [0, 4, 5]    | 0   | 5   | 5     | [0, 5]      | 1
+2    |              |     |     |       |             |
+
+Answer:
+Why stop when a list runs out:
+
+Why only the minimum moves:
+
+Time:        Space:
+"""),
     p17)
 
 # =================================================================================================================
@@ -1784,11 +2292,46 @@ lesson(18, "Backtracking",
       ["It is always positive", "Every square on the same top-left to bottom-right diagonal has the same row - col", "It identifies the column", "It counts the queens"], 1,
       "Moving one step down-right adds 1 to both row and col, so their difference stays constant. row + col plays the same role for anti-diagonals.")],
     assignment("Draw the decision tree",
-        "Draw the backtracking tree for all permutations of [1, 2, 3], marking where you choose and un-choose. Then draw the partial tree for 4-Queens and mark every pruned branch. Count nodes visited with and without pruning.",
-        ["The full permutation tree with 6 leaves", "The 4-Queens tree with pruned branches crossed out and the two solutions highlighted",
-         "Node counts with and without pruning", "The un-choose step for each data structure you used"],
-        ["My permutation tree has 1 + 3 + 6 + 6 = 16 nodes", "My 4-Queens solutions are columns [1, 3, 0, 2] and [2, 0, 3, 1]",
-         "I explained what breaks if the undo step is skipped"]),
+        "You'll draw two backtracking trees as indented text: every permutation of [1, 2, 3], and 4-Queens with pruning. Counting nodes with and without pruning shows why pruning matters. Write everything in the answer box below.",
+        ["The permutation tree as an indented outline, with its node count",
+         "The choose, recurse and undo lines for permutations, and what breaks if you skip the undo or the copy",
+         "The pruned 4-Queens tree as an indented outline, with the solutions marked",
+         "Node counts for 4-Queens with and without pruning"],
+        ["The permutation tree has 1 + 3 + 6 + 6 = 16 nodes and 6 leaves: 123, 132, 213, 231, 312, 321",
+         "Skipping the undo leaves numbers marked as used, so later branches miss options; appending the path without a copy stores one list that ends up empty",
+         "The pruned 4-Queens tree has 17 nodes counting the root: [0], [0, 2], [0, 3], [0, 3, 1], [1], [1, 3], [1, 3, 0], [1, 3, 0, 2], [2], [2, 0], [2, 0, 3], [2, 0, 3, 1], [3], [3, 0], [3, 0, 2], [3, 1]",
+         "The solutions are [1, 3, 0, 2] and [2, 0, 3, 1]",
+         "Without pruning there are 1 + 4 + 16 + 64 + 256 = 341 nodes; with pruning, 17"],
+        minutes=40,
+        steps=[
+            "Count a **node** as one call of the recursive function, including the first call with an empty path. Write each tree as an indented outline: one line per node showing the path so far, children indented two spaces under their parent, options tried in increasing order.",
+            "**Draw the permutation tree** for `[1, 2, 3]`: at each node, try every number not yet used. Count its nodes and leaves.",
+            "**Write the three lines** that choose, recurse and undo, using a `path` list and a `used` set. In one sentence each, say what goes wrong if you skip the undo, and if you record `path` itself instead of a copy.",
+            "**Draw the pruned 4-Queens tree.** Place one queen per row, from row 0 down. A path like `[1, 3]` means row 0 has its queen in column 1 and row 1 in column 3. Try columns 0 to 3, and skip a column if a queen above shares its column, its `row - col` or its `row + col`. Only draw nodes you actually visit, and mark the complete placements.",
+            "**Count the work.** Give the number of nodes with pruning (from your tree) and without pruning (if every row tried all 4 columns and you only checked at the end).",
+        ],
+        template="""Permutations of [1, 2, 3]
+[]
+  [1]
+    [1, 2]
+      [1, 2, 3]
+    [1, 3]
+
+Nodes:      Leaves:
+
+Choose / recurse / undo:
+
+Skip the undo:
+Skip the copy:
+
+4-Queens (pruned)
+[]
+  [0]
+    [0, 2]
+
+Solutions:
+Nodes with pruning:      without pruning:
+"""),
     p18)
 
 # =================================================================================================================
@@ -1872,11 +2415,52 @@ lesson(19, "Dynamic programming",
        "To handle negative weights", "Because the answer is at dp[0]"], 1,
       "Iterating upward would reuse the updated dp[w - weight] from the same item, which is the unbounded knapsack.")],
     assignment("From recursion to table",
-        "For the longest common subsequence of 'ABCBDAB' and 'BDCABA': write the recursive definition, draw the recursion tree two levels deep to spot repeated calls, then fill the DP table by hand and recover one LCS by walking back through it.",
-        ["The state definition and transition in one sentence each", "A partial recursion tree with a repeated subproblem circled",
-         "The filled (8 x 7) table", "One recovered LCS string and its length"],
-        ["My LCS length is 4 (e.g. BCBA)", "My table's first row and column are all zeros",
-         "I can explain how to cut the space to two rows"]),
+        "You'll turn the longest common subsequence (LCS) from a recursion into a table: write the recurrence, spot a repeated call, fill the table and walk back through it to recover one answer. Write everything in the answer box below.",
+        ["The state definition, the transition and the base cases, one sentence each",
+         "The recursion tree for lcs(5, 4), two levels deep, with the repeated call named",
+         "The filled 8 x 7 table",
+         "The recovered LCS string and its length",
+         "One or two sentences on keeping only two rows"],
+        ["dp[i][j] is the LCS length of a[:i] and b[:j]; if a[i-1] == b[j-1] it is dp[i-1][j-1] + 1, otherwise max(dp[i-1][j], dp[i][j-1]); row 0 and column 0 are all zeros",
+         "lcs(5, 4) calls lcs(4, 4) and lcs(5, 3), and both of those call lcs(4, 3): that is the repeat",
+         "The table's last row is [0, 1, 2, 2, 3, 4, 4] and its bottom-right cell is 4",
+         "The walk back gives BCBA, length 4",
+         "Each row reads only the row above it, so two rows of length 7 are enough for the length; recovering the string needs the full table"],
+        minutes=45,
+        steps=[
+            "Use `a = \"ABCBDAB\"` (7 letters) and `b = \"BDCABA\"` (6 letters). A subsequence keeps letters in order but may skip some. `lcs(i, j)` is the LCS length of the first `i` letters of `a` and the first `j` letters of `b`.",
+            "**Write the recurrence.** One sentence each: what `dp[i][j]` means, the transition when `a[i-1] == b[j-1]` and when they differ, and the base cases.",
+            "**Spot a repeat.** Draw the recursion tree of `lcs(5, 4)` (that is, \"ABCBD\" and \"BDCA\") two levels down, as an indented outline. Name the call that appears twice.",
+            "**Fill the table.** Rows are `i` = 0 to 7 (the letters of `a`), columns are `j` = 0 to 6 (the letters of `b`). Fill row by row, left to right.",
+            "**Walk back.** Start at `dp[7][6]`. If the two letters match, write that letter and move diagonally up-left. Otherwise move up if `dp[i-1][j] >= dp[i][j-1]`, else move left. Stop at row 0 or column 0, then reverse the letters you wrote.",
+            "**Cut the space.** In one or two sentences, say why two rows are enough to get the length, and what you lose by keeping only two.",
+        ],
+        template="""dp[i][j] means:
+Transition (match):
+Transition (no match):
+Base cases:
+
+Recursion tree
+lcs(5, 4)
+  lcs(4, 4)
+    ...
+Repeated call:
+
+Table (a down, b across)
+      -  B  D  C  A  B  A
+-     0  0  0  0  0  0  0
+A     0
+B     0
+C     0
+B     0
+D     0
+A     0
+B     0
+
+LCS:      length:
+
+Two rows:
+"""),
     p19)
 
 # =================================================================================================================
@@ -1952,11 +2536,49 @@ lesson(20, "Greedy",
       ["The number of jumps taken", "The farthest index reachable so far; fail if the current index exceeds it", "The smallest jump length", "A DP table of reachable indices"], 1,
       "Scan left to right keeping farthest = max(farthest, i + nums[i]). If you ever stand beyond farthest, you are stuck. O(n) time, O(1) space.")],
     assignment("Prove or break a greedy",
-        "For three strategies decide whether the greedy is optimal, then prove it with an exchange argument or break it with a counter-example: (1) interval scheduling by earliest start, (2) by earliest end, (3) fractional knapsack by value per weight. Finish by explaining why 0/1 knapsack needs DP.",
-        ["A verdict for each strategy", "A counter-example for each broken one with the greedy and optimal answers",
-         "An exchange-argument proof for each correct one", "One paragraph on 0/1 versus fractional knapsack"],
-        ["I proved earliest-end and value-per-weight (fractional) correct", "My earliest-start counter-example uses one long interval that blocks two short ones",
-         "My knapsack paragraph includes a concrete counter-example"]),
+        "You'll test three greedy strategies: break each wrong one with a small counter-example and prove each right one with an exchange argument. Then you'll show why whole-item knapsack needs DP. Write everything in the answer box below.",
+        ["A verdict (optimal or not) for each of the three strategies",
+         "The interval counter-example: the greedy pick and the optimal pick",
+         "The exchange argument for earliest end, in three to five sentences",
+         "The fractional knapsack value, with the items and fractions taken",
+         "The 0/1 knapsack: the ratio-greedy value, the optimal value and the items in each"],
+        ["Earliest start: not optimal. Earliest end: optimal. Fractional knapsack by value per weight: optimal",
+         "On [0, 10], [1, 3], [4, 6], earliest start takes only [0, 10] (1 meeting); earliest end takes [1, 3] and [4, 6] (2 meetings)",
+         "The proof swaps the first meeting of any optimal schedule for the meeting that ends first; it ends no later, so nothing after it clashes and the count is unchanged",
+         "Fractional: all of item 1 (60), all of item 2 (100) and 2/3 of item 3 (80): 240",
+         "0/1: the ratio greedy takes items 1 and 2 for 160, but items 2 and 3 give 220, so a local rule is not safe and DP is needed"],
+        minutes=40,
+        steps=[
+            "Three strategies to judge: (1) **meeting scheduling by earliest start**: sort meetings by start and take each one that does not overlap the ones taken; (2) the same **by earliest end**; (3) **fractional knapsack by value per weight**: take items in order of value / weight, and take part of the last item if it does not fit. Meetings `[s, e]` that only touch do not overlap.",
+            "**Give a verdict** for each: optimal, or not.",
+            "**Break earliest start.** Run strategies 1 and 2 on the meetings `[0, 10]`, `[1, 3]`, `[4, 6]`. Write which meetings each one takes and how many.",
+            "**Prove earliest end** with an exchange argument in three to five sentences: take any optimal schedule, look at its first meeting, swap in the meeting that ends first, and explain why the result is still valid and just as large.",
+            "**Run fractional knapsack** on items (value, weight): item 1 (60, 10), item 2 (100, 20), item 3 (120, 30), capacity 50. Write the value per weight of each, what you take of each, and the total.",
+            "**Show why 0/1 knapsack needs DP.** Now items must be taken whole. Run the same value-per-weight rule, then find the best set by checking every combination that fits. Write both totals and the items in each, and say in one sentence what this tells you about greedy.",
+        ],
+        template="""Verdicts
+1. Earliest start:
+2. Earliest end:
+3. Fractional knapsack by value per weight:
+
+Meetings [0, 10], [1, 3], [4, 6]
+Earliest start takes:          count:
+Earliest end takes:            count:
+
+Exchange argument for earliest end:
+
+Fractional knapsack (capacity 50)
+item | value | weight | value/weight | taken
+1    | 60    | 10     | 6            |
+2    | 100   | 20     |              |
+3    | 120   | 30     |              |
+Total:
+
+0/1 knapsack
+Ratio greedy takes:          total:
+Best set:                    total:
+What it shows:
+"""),
     p20)
 
 

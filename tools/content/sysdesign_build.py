@@ -1533,8 +1533,12 @@ def Q(q, options, answer, why):
     return {"q": q, "options": options, "answer": answer, "why": why}
 
 
-def A(title, brief, deliverables, rubric):
-    return {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric}
+def A(title, brief, deliverables, rubric, *, steps=None, minutes=None, template=None):
+    a = {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric}
+    if steps: a["steps"] = steps
+    if minutes: a["minutes"] = minutes
+    if template: a["template"] = template
+    return a
 
 
 LESSONS = [
@@ -1560,13 +1564,53 @@ LESSONS = [
         ["Stateless servers use less memory", "A user's next request may land on a different server that has not seen their state",
          "Load balancers cannot forward cookies", "Stateful servers cannot use HTTPS"], 1,
         "Without sticky sessions any server may receive the next request, so per-user state must live in a shared store.")],
-     A("Plan the scaling path for a growing web app",
-       "A photo-sharing app runs on one 8-vCPU VM hosting the web app, uploads on local disk and Postgres. Traffic is 400 rps at peak and expected to grow 10x in a year. Write the staged plan: what you scale up first, what you must change before scaling out, and what the database does at each stage. Include capacity numbers for the 10x stage.",
-       ["A diagram of the stage-1 (today) and stage-3 (10x) architectures",
-        "The server-count calculation for 4,000 rps peak with a stated per-server capacity, utilisation target and spares",
-        "A list of every piece of local state and where it moves", "Three failure modes of the final design and their mitigations"],
-       ["Session, upload and cache state all leave the app servers", "The server count uses peak, a utilisation target and N+1",
-        "The database plan is separate from the app-tier plan", "Each failure mode names a mitigation"])),
+     A("Plan the scaling path for a growing photo app",
+       "A photo-sharing app runs on one VM that hosts the web app, keeps uploads on local disk and runs Postgres. You'll plan how it grows from today's 400 requests/s at peak to 10 times that, with the server counts worked out. Write everything in the answer box: plain-text diagrams are fine.",
+       ["Two text diagrams: stage 1 (today) and stage 3 (4,000 requests/s)",
+        "Server counts for 400 and 4,000 requests/s, each step shown, plus today's VM utilisation",
+        "A table: local state, where it moves",
+        "The database plan, one line per stage",
+        "Three failure modes of stage 3, each with a mitigation"],
+       ["Usable capacity is 500 × 60% = 300 requests/s per server, so 4,000 requests/s needs ceil(13.3) = 14 active + 1 spare = 15 servers",
+        "400 requests/s needs 2 active + 1 spare = 3 servers, and today's single VM runs at 400 / 500 = 80%, above the 60% target",
+        "Sessions, uploads and the feed cache all leave the app servers (for example Redis or signed cookies, object storage, a shared cache), so any server can take any request",
+        "The database plan is separate from the app tier: its own bigger machine first, read replicas for reads, sharding only when writes or data outgrow one machine",
+        "Each failure mode names a mitigation; losing one app server still leaves 14 × 300 = 4,200 requests/s, enough for the peak"],
+       minutes=35,
+       steps=[
+           "**Read the facts.** Today: one VM, 400 requests/s at peak. In a year: 4,000 requests/s at peak. Each app server (today's VM included) handles 500 requests/s at 100% CPU. Plan every server to run at 60% at peak and keep 1 spare (N+1). The app keeps user sessions in process memory, writes uploaded photos to local disk, and keeps each user's feed in an in-process cache. Stage 1 is today; stage 2 is the first move (scale up, database on its own machine, app made stateless); stage 3 is the 4,000 requests/s design.",
+           "**Draw two text diagrams**, one box per component with arrows for requests: stage 1 (the single VM) and stage 3 (load balancer, app servers, the shared stores the state moved to, and the database).",
+           "**Size the app tier.** Usable capacity per server = 500 × 60%. Active servers = peak ÷ usable capacity, rounded up; total = active + 1 spare. Do it for 400 and for 4,000 requests/s and show each step. Also say how busy today's VM is at 400 requests/s.",
+           "**List the local state** that stops you adding a second server (sessions, uploads, feed cache) and, for each, where it moves and why that makes the servers interchangeable.",
+           "**Write the database plan** separately, one line per stage, and say what would make you shard later.",
+           "**Name three failure modes** of the stage-3 design (for example an app server dies, the load balancer dies, the database primary dies) and give one mitigation for each.",
+       ],
+       template="""Stage 1 diagram:
+
+Stage 3 diagram:
+
+App tier sizing
+usable per server = 500 x 60% =
+400 rps:   active =        total =
+4,000 rps: active =        total =
+Today's VM utilisation at 400 rps =
+
+Local state      | moves to | why
+sessions         |          |
+uploaded photos  |          |
+feed cache       |          |
+
+Database plan
+stage 1:
+stage 2:
+stage 3:
+shard later when:
+
+Failure modes (failure -> mitigation)
+1.
+2.
+3.
+""")),
 
     ("Load balancing",
      "A load balancer spreads requests over a pool of healthy servers and hides individual servers from clients. It works at layer 4 (TCP connections, fast, content-blind) or layer 7 (HTTP: can route by path, header or cookie, terminate TLS, retry). The algorithm matters when requests differ in cost: round robin assumes equal work, least connections adapts to slow requests, and consistent hashing gives affinity.",
@@ -1588,12 +1632,53 @@ LESSONS = [
       Q("Your balancer is a single VM. What is the main risk?",
         ["It will be too slow", "It is a single point of failure", "It cannot do TLS", "It breaks round robin"], 1,
         "Every request goes through it, so it needs its own redundancy, such as a floating IP with a standby or a managed LB.")],
-     A("Design the load-balancing layer for a checkout service",
-       "Checkout runs on 12 servers; most requests take 50 ms but payment confirmation can take 8 s while waiting on a provider. Deploys happen 10 times a day. Choose L4 or L7, the algorithm, health check settings, and the deploy procedure. Explain what happens to a user's in-flight payment when a server is drained or dies.",
-       ["A one-page design with the chosen algorithm and why", "Health check config: path, interval, failure threshold, and the detection time it implies",
-        "A deploy procedure using connection draining", "A note on which requests are safe to retry and how idempotency keys help"],
-       ["The algorithm choice is justified by the uneven request durations", "Detection time is computed (interval × threshold)",
-        "Non-idempotent requests are not retried blindly", "The balancer itself is redundant"])),
+     A("Design the load-balancing layer for checkout",
+       "Checkout runs on 12 servers. Most requests take 50 ms, but payment confirmation can take 8 s while it waits on the payment provider, and you deploy 10 times a day. You'll choose the balancer and its algorithm, set the health check, write the deploy procedure and decide which requests may be retried. Answer in the box.",
+       ["The layer and algorithm, with reasons, and how the balancer itself is made redundant",
+        "The detection time and the number of requests sent to a dead server",
+        "The deploy steps for one server and the total deploy time",
+        "The four requests sorted into safe or not safe to retry, plus the idempotency key explanation",
+        "What the user sees when their server is drained and when it dies"],
+       ["Least connections, because 8 s confirmations pile up on whichever server round robin gave them to; layer 7 so the balancer can check `/health` and retry only chosen routes; a standby balancer with a floating IP, or a managed balancer",
+        "Detection takes up to 5 s × 3 = 15 s; at 600 / 12 = 50 requests/s per server, about 750 requests reach the dead server",
+        "The drain timeout is longer than 8 s so a confirmation in flight can finish; one at a time, the deploy takes 12 × (10 + 20) = 360 s = 6 minutes",
+        "`GET /cart` and `PUT /cart/items/42` are safe to retry; `POST /payments/confirm` and `POST /orders` are not retried blindly. With an idempotency key, the server returns the first result instead of charging or ordering again",
+        "Drained: the confirmation finishes normally on the old server. Died: the request fails or times out, and the client checks the payment status or retries with the same idempotency key"],
+       minutes=30,
+       steps=[
+           "**Choose layer 4 or layer 7, and round robin or least connections.** In two or three sentences, say why, using the 50 ms versus 8 s request times. Then say how the balancer avoids being a single point of failure.",
+           "**Set the health check**: path `/health`, every 5 s, a server is removed after 3 failed checks in a row. Compute the worst-case detection time (interval × failures). Checkout gets 600 requests/s spread evenly over the 12 servers: estimate how many requests are sent to a server that dies just after a passing check, before it is removed.",
+           "**Write the deploy procedure** for one server as numbered steps: stop new traffic, drain, update, pass the health check, return to the pool. Pick a drain timeout and say why it must be longer than 8 s. With a 10 s drain and 20 s to restart and pass health checks, how long does deploying all 12 servers one at a time take?",
+           "**Decide what may be retried.** A request is safe to retry if doing it twice has the same effect as doing it once. Sort these: `GET /cart`, `PUT /cart/items/42` (sets the quantity to 2), `POST /payments/confirm`, `POST /orders`. In two sentences, explain how an idempotency key makes a retry of the unsafe ones safe.",
+           "**Explain what the user sees** in two cases: their server is drained during an 8 s payment confirmation, and their server dies during one.",
+       ],
+       template="""Layer and algorithm (and why):
+Balancer redundancy:
+
+Health check
+detection time = 5 s x 3 =
+requests sent to the dead server =
+
+Deploy steps (one server)
+1.
+2.
+3.
+4.
+5.
+drain timeout =        because
+total deploy time =
+
+Retry
+GET /cart                 ->
+PUT /cart/items/42        ->
+POST /payments/confirm    ->
+POST /orders              ->
+idempotency key:
+
+User sees
+server drained:
+server dies:
+""")),
 
     ("Caching",
      "A cache keeps a copy of hot data in fast storage (memory) so most reads skip the slow source. It pays off when reads dominate, the working set fits, and some staleness is acceptable. Caches exist at every layer (browser, CDN, application, database), and their hard parts are invalidation, eviction and protecting the database when the cache misses.",
@@ -1616,12 +1701,52 @@ LESSONS = [
       Q("Which workload benefits least from a cache?",
         ["Product pages read 1,000x per update", "Session lookups", "A write-heavy audit log that is rarely read", "Feature-flag config"], 2,
         "Caching helps repeated reads; data written once and seldom read just churns the cache.")],
-     A("Add a cache to a slow product catalogue",
-       "A product API serves 20,000 reads/s and 50 writes/s; the database handles 2,000 queries/s comfortably. 10% of products get 90% of traffic, each product is 2 KB, and there are 5 million products. Design the cache: pattern, key format, TTL, eviction, sizing and how writes invalidate. Estimate the hit ratio you need and the memory required.",
-       ["The minimum hit ratio so the DB stays under 2,000 qps, with the arithmetic", "Cache memory for the hot set (with overhead) and the node count",
-        "The read and write paths as numbered steps", "How you handle a stampede on a hot key and a cache-node failure"],
-       ["The hit ratio calculation is correct (at least 90%)", "Memory is sized from the hot set, not the whole catalogue",
-        "Writes invalidate rather than blindly set", "Stampede and node-loss behaviour are both covered"])),
+     A("Size a cache for a slow product catalogue",
+       "A product API is overloading its database. You'll size a cache in front of it: the hit ratio you need, how much of the catalogue to keep, the memory and nodes, and how reads, writes, a stampede and a lost node behave. Answer in the box and show every calculation.",
+       ["The minimum hit ratio, with the arithmetic",
+        "The hit ratio and database load when caching the hot 10% and the hot 20%",
+        "Memory needed and the node count",
+        "The read and write paths as numbered steps, with the key format and TTL",
+        "The stampede answer and the node-loss estimate with its fix"],
+       ["Misses may be at most 2,000 − 50 = 1,950/s, so the hit ratio must be at least 1 − 1,950 / 20,000 = 90.25%",
+        "The hot 10% gives 90%: 2,000 misses + 50 writes = 2,050 queries/s, too many. The hot 20% gives 90% + 10% × 10/90 ≈ 91.1%, about 1,830 queries/s",
+        "1,000,000 keys × 2 KB = 2 GB, plus 50% = 3 GB, so 2 nodes of 2 GB",
+        "A write updates the database, then deletes the key (never sets it), and a TTL bounds staleness",
+        "In a stampede one request refills the key (a lock or request coalescing) while the rest wait or get the stale copy",
+        "Losing 1 of 2 nodes halves the hits to about 45.6%, sending about 10,900 queries/s to the database, over 5 times its limit: each node needs a replica, not just more nodes"],
+       minutes=35,
+       steps=[
+           "**Use these numbers.** 20,000 reads/s and 50 writes/s. The database can take 2,000 queries/s in total, and the 50 writes/s count toward that. There are 5 million products of 2 KB each (1 KB = 1,000 bytes, 1 GB = 10^9 bytes). The hottest 10% of products get 90% of reads; the other 10% of reads spread evenly over the remaining 90% of products. The pattern is cache-aside: every miss is one database query.",
+           "**Compute the minimum hit ratio.** The misses per second may be at most 2,000 − 50. Divide by 20,000 reads/s to get the largest miss ratio, then subtract it from 1.",
+           "**Check whether caching only the hot 10% is enough.** Its hit ratio is 90%: compare it with step 2 and compute the database load. Then compute the hit ratio and database load if you cache the hottest 20% instead (the extra products are 10 of the remaining 90 parts, so they add 10/90 of the other 10% of reads).",
+           "**Size the memory and nodes** for the set you chose: keys × 2 KB, plus 50% for keys and data structures. Each cache node has 2 GB of usable memory; round the node count up.",
+           "**Write the read path and the write path** as numbered steps, with the key format (for example `product:{id}`) and a TTL. On a write, say whether you delete the key or set it, and why.",
+           "**Handle two failures.** (a) A hot product's key expires and 5,000 requests miss at once: what stops them all reaching the database? (b) One cache node dies and its keys are gone: assuming the cached keys were spread evenly over the nodes, estimate the database load, and say how you would avoid it.",
+       ],
+       template="""Minimum hit ratio
+max misses/s = 2,000 - 50 =
+max miss ratio =
+min hit ratio =
+
+               hit ratio | DB queries/s (misses + writes)
+hot 10% cached |          |
+hot 20% cached |          |
+
+Memory and nodes
+keys cached =
+raw memory =
+with 50% overhead =
+nodes (2 GB each) =
+
+Read path
+1.
+Write path
+1.
+Key format and TTL:
+
+Stampede:
+Node loss (DB load and fix):
+""")),
 
     ("Cache strategies",
      "The strategy decides who talks to the database and when. Cache-aside puts the application in charge; read-through and write-through hide the database behind the cache; write-back (write-behind) acknowledges writes from the cache and flushes later; write-around skips the cache on writes. Each trades write latency, read freshness and the risk of losing data differently.",
@@ -1643,11 +1768,44 @@ LESSONS = [
         ["Stale reads", "Higher write latency since each write waits for both cache and database", "Data loss on crash", "Lower hit ratio for recent writes"], 1,
         "Write-through keeps cache and DB in sync, so a write is as slow as the slower of the two.")],
      A("Choose cache strategies for three kinds of data",
-       "A social app has (1) like counts updated 50k times/s, (2) user profiles read 100x more than written, (3) wallet balances used for purchases. For each, choose a strategy, a TTL and an invalidation rule, and say what a cache-node crash does to each. Then write the read and write paths for the wallet.",
-       ["A table: data type, strategy, TTL, invalidation, crash impact", "Numbered read/write steps for wallet balances",
-        "The maximum data loss window for the like counter, in seconds, given your flush interval"],
-       ["Money never uses write-back", "The like counter uses coalescing writes and its loss window is stated",
-        "Every choice names the trade-off it accepts"])),
+       "A social app caches three kinds of data with very different needs. You'll pick a cache strategy for each, work out what the like counter's choice saves and risks, and write the wallet's read and write paths. Answer in the box.",
+       ["A table with one row per data type: strategy, TTL, write handling, crash impact",
+        "Database writes/s for write-back and write-through, and the like counter's loss window",
+        "Numbered read and write paths for wallet balances",
+        "One trade-off sentence per data type"],
+       ["Likes use write-back; profiles use cache-aside with delete on write (or read-through); wallets use write-through or cache-aside, with the database as the source of truth",
+        "Write-back flushes 20,000 dirty posts every 5 s = 4,000 database writes/s, against 50,000/s with write-through",
+        "A crash loses at most 5 s of likes: up to 250,000 like updates",
+        "The wallet write commits to the database before the purchase is acknowledged; money never uses write-back",
+        "Each trade-off names what is given up (for example write latency for wallets, freshness up to the TTL for profiles)"],
+       minutes=25,
+       steps=[
+           "**Use these facts.** (1) Like counts: 50,000 like updates/s; in any 5 s they touch 20,000 distinct posts. (2) User profiles: read 100 times more often than written. (3) Wallet balances: used to pay for purchases. The strategies are cache-aside, read-through, write-through, write-back and write-around.",
+           "**Fill in the table**, one row per data type: strategy, TTL, what a write does (delete the key, write both, or mark dirty and flush later), and what a cache-node crash does to that data.",
+           "**Work out the like counter's numbers** with write-back flushing every 5 s. A flush writes each dirty post once, however many times it changed. Give the database writes per second, the same figure for write-through, and the most like updates one crash can lose.",
+           "**Write the wallet's read path and write path** as numbered steps. Say which store is the source of truth and at which step the purchase is acknowledged.",
+           "**Name the trade-off** each choice accepts, one sentence per data type (for example 'fastest writes, but a crash loses up to 5 s of likes').",
+       ],
+       template="""Data      | strategy | TTL | on write | cache-node crash
+likes     |          |     |          |
+profiles  |          |     |          |
+wallets   |          |     |          |
+
+Like counter
+write-back DB writes/s =
+write-through DB writes/s =
+most updates lost in a crash =
+
+Wallet read path
+1.
+Wallet write path
+1.
+
+Trade-offs
+likes:
+profiles:
+wallets:
+""")),
 
     ("CDN",
      "A content delivery network caches content on edge servers (points of presence) close to users, so requests travel tens of kilometres instead of thousands. It cuts latency, offloads the origin and absorbs traffic spikes and DDoS attacks. Static assets are the classic use; dynamic responses can be cached briefly with the right headers, and versioned file names make invalidation trivial.",
@@ -1670,11 +1828,43 @@ LESSONS = [
          "The origin redirects with HTTP 302", "DNS always returns every edge IP"], 1,
         "With anycast one address exists in many places and the network picks the closest path.")],
      A("Put a CDN in front of a video-learning site",
-       "Your site serves 2 TB/day of video segments and 50 GB/day of JS/CSS/images to users on four continents, from one origin in Mumbai. Design the CDN setup: what is cached, TTLs and headers per content type, file naming, purge strategy and origin protection. Estimate origin egress before and after with a 95% edge hit ratio.",
-       ["A table of content types with Cache-Control headers", "Before/after origin egress per day",
-        "The invalidation plan for a bad JS deploy", "What happens when the origin is down (stale-if-error)"],
-       ["Personalised responses are never cached at the edge", "Static assets use hashed names and long TTLs",
-        "Egress arithmetic is shown", "An origin outage plan is included"])),
+       "A video-learning site serves users on four continents from one origin in Mumbai. You'll decide what the CDN caches and with which headers, estimate how much traffic it takes off the origin, and plan for a bad deploy and an origin outage. Answer in the box.",
+       ["A table: content type, file naming, Cache-Control header, reason",
+        "Origin egress per day and as average Mbps, before and after the CDN",
+        "Numbered rollback steps for the bad JS deploy",
+        "Origin shield and 30-minute outage behaviour"],
+       ["Account pages and `/api/me` are `private` or `no-store`, never cached at a shared edge",
+        "JS and CSS use content-hashed names with a one-year `max-age` (and `immutable`); HTML gets a short `s-maxage` so a new deploy is picked up quickly",
+        "Before: 2,000 + 50 = 2,050 GB/day (about 190 Mbps). After: 5% of that = 102.5 GB/day (about 9.5 Mbps)",
+        "The rollback deploys HTML that points to the previous hashed file name; at most the HTML is purged, and hashed files never need purging",
+        "The shield sends one request per object to the origin when many edges miss; with `stale-if-error`, cached copies keep being served during the outage, while uncached and private content fails"],
+       minutes=30,
+       steps=[
+           "**Use these numbers.** Per day the site serves 2 TB of video segments and 50 GB of JS, CSS and images (1 TB = 1,000 GB). A video segment file never changes once published. JS and CSS change on every deploy. HTML pages change a few times a day. The `/account` pages and `/api/me` show one logged-in user's data.",
+           "**Fill in a table** with one row per content type (video segments, JS/CSS, images, HTML pages, `/account` and `/api/me`): file naming, the `Cache-Control` header, and why. Use `max-age`, `s-maxage`, `stale-while-revalidate`, `stale-if-error`, `immutable`, `private` or `no-store` as needed.",
+           "**Estimate origin egress** per day without a CDN and with a 95% edge hit ratio (by bytes, for all content). Give each also as an average in Mbps (1 day = 86,400 s, 1 byte = 8 bits).",
+           "**Plan the fix for a bad JS deploy**: users report that the new `app.3f9a.js` breaks the site. Write numbered steps to roll back, and say what, if anything, you purge.",
+           "**Describe origin protection and an outage** in a few sentences: how an origin shield cuts origin requests when many edges miss at once, and what users see, given your headers, if the origin is down for 30 minutes.",
+       ],
+       template="""Content           | file naming | Cache-Control | why
+video segments    |             |               |
+JS / CSS          |             |               |
+images            |             |               |
+HTML pages        |             |               |
+/account, /api/me |             |               |
+
+Origin egress   | GB/day | average Mbps
+without CDN     |        |
+95% edge hits   |        |
+
+Bad JS deploy rollback
+1.
+2.
+purge:
+
+Origin shield:
+Origin down for 30 minutes:
+""")),
 
     ("SQL vs NoSQL",
      "Relational databases store normalised tables, join at query time and give ACID transactions and flexible ad-hoc queries. NoSQL stores (document, key-value, wide-column, graph) shape data around known access patterns, usually denormalised, and scale out by partitioning, often with weaker transactions. Choose by access pattern, consistency needs and scale, not fashion.",
@@ -1696,11 +1886,49 @@ LESSONS = [
         ["A single relational primary", "A wide-column or time-series store partitioned by device", "A graph database", "A document store with joins"], 1,
         "Huge append-only writes with key-plus-range reads are the sweet spot for wide-column and time-series stores.")],
      A("Choose data stores for a food-delivery app",
-       "The app needs: orders and payments, restaurant menus that change rarely but are read constantly, courier GPS pings every 5 seconds from 100k couriers, and a 'restaurants near me' search. Pick a store for each, write the schema or document shape, and list the main query each must serve fast.",
-       ["A table: data, store type, why, main access pattern", "A schema for orders/payments and a document shape for menus",
-        "The write rate for GPS pings and where they live", "One sentence on how data moves between the stores (events or CDC)"],
-       ["Payments use a transactional store", "Each choice is justified by an access pattern",
-        "GPS write rate is computed (20k writes/s)", "Cross-store consistency is addressed"])),
+       "A food-delivery app has three kinds of data with very different needs. You'll pick a store type for each, sketch its schema or document, compute the courier GPS load, and say how data moves between the stores. Answer in the box.",
+       ["A table: data, store type, why, main access pattern as one query",
+        "The orders and payments schema, and the order transaction as numbered steps",
+        "The menu document and what it copies",
+        "GPS writes/s, pings/day and storage, with the partition key",
+        "One or two sentences on moving data between stores"],
+       ["Orders and payments live in a relational database and are written in one ACID transaction",
+        "A menu is one document fetched in one lookup by restaurant id",
+        "GPS: 100,000 ÷ 5 = 20,000 writes/s, 1.728 billion pings/day, 172.8 GB/day per copy, about 3.6 TB for 7 days with 3 replicas, in a wide-column or time-series store partitioned by courier id",
+        "Each store choice is justified by its access pattern, not by scale alone",
+        "Copied data is updated from one event or change-data-capture stream, not by hand in several places"],
+       minutes=30,
+       steps=[
+           "**Use these facts.** Orders and payments: an order and its payment must be saved together or not at all. Menus: each restaurant's menu (sections, items, prices) changes a few times a week, is read on every restaurant page view, and is always read whole. Courier GPS: 100,000 active couriers each send a ping (courier id, time, latitude, longitude) every 5 s; reads ask for one courier's pings over a time range.",
+           "**Fill in a table**: data, store type (relational, document, key-value or wide-column), why, and the main access pattern written as one query (for example 'get menu by restaurant_id').",
+           "**Write the relational schema** for orders and payments (tables, columns, keys), then the steps of placing an order as one transaction.",
+           "**Write one restaurant's menu as a JSON document** with two sections of two items each. Say which data in it is copied from elsewhere (for example the restaurant's name) and what must update those copies when the source changes.",
+           "**Compute the GPS load**: writes per second, pings per day, and storage at 100 bytes per ping, per day for one copy and for 7 days with 3 replicas (1 GB = 10^9 bytes, 1 TB = 10^12 bytes). Name the partition key that keeps one courier's time range in one place.",
+           "**Write one or two sentences** on how a change in one store reaches the copies in another, naming the mechanism (an event published from the same transaction, or change data capture) with one example from this app.",
+       ],
+       template="""Data            | store type | why | main query
+orders/payments |            |     |
+menus           |            |     |
+courier GPS     |            |     |
+
+Orders and payments schema:
+
+Place an order (one transaction)
+1.
+
+Menu document:
+
+Copied fields and how they are updated:
+
+GPS
+writes/s =
+pings/day =
+GB/day (one copy) =
+7 days x 3 replicas =
+partition key:
+
+Moving data between stores:
+""")),
 
     ("Database indexing",
      "An index is a separate sorted structure (usually a B-tree) that maps column values to rows, turning a full table scan (O(n)) into a seek (O(log n)) plus a short range scan. Indexes speed reads but slow every write and use space, so you add them for real query patterns. Composite indexes follow the leftmost-prefix rule, and a covering index answers a query without touching the table.",
@@ -1722,11 +1950,47 @@ LESSONS = [
         ["1 billion comparisons", "A few page reads, since the tree is only about 3–5 levels deep", "1 page read always", "It depends only on RAM"], 1,
         "High fan-out keeps B-trees shallow, so a lookup is a handful of page reads, most of them cached.")],
      A("Index a slow orders table",
-       "An orders table has 200 million rows: (id, user_id, status, created_at, total). The three hot queries are: a user's orders newest first; all 'pending' orders older than 15 minutes; daily revenue for a date range. Design the indexes, explain the order of columns in each, and estimate the write cost you are adding.",
-       ["The CREATE INDEX statements with column order justified", "Which query each index serves and whether it is covering",
-        "One index you deliberately did not add, and why", "How you would verify with EXPLAIN"],
-       ["Column order follows the leftmost-prefix rule for each query", "Write amplification is acknowledged",
-        "At least one covering or partial index is considered"])),
+       "An orders table with 200 million rows has three slow queries. You'll design an index for each, check the column order against the leftmost-prefix rule, and count what the indexes cost on every insert. Answer in the box; if you have Postgres or SQLite you can run `EXPLAIN`, otherwise write the plan you expect.",
+       ["Three CREATE INDEX statements, each with its column-order reason",
+        "Covering or not, for each index",
+        "B-tree levels for 200 million rows, and B-trees updated per insert and per second",
+        "One rejected index with the reason",
+        "The expected EXPLAIN result for each query"],
+       ["Q1: `(user_id, created_at)`, the equality column first and the sort column second; adding `status, total` makes it covering",
+        "Q2: `(status, created_at)`, or a partial index on `(created_at) WHERE status = 'pending'`, which is tiny because only 0.1% of rows qualify",
+        "Q3: `(created_at, total)` serves the date range and is covering, so the table is never read",
+        "4 levels (500^3 = 125 million is too few; 500^4 is enough); each insert updates 4 B-trees (table + 3 indexes), so 4,000 B-tree updates/s",
+        "The rejected index is justified by low selectivity or by no query using it",
+        "EXPLAIN shows each query using its index (an index-only scan for the covering ones), with no sequential scan of the table"],
+       minutes=35,
+       steps=[
+           "**Use this table**: `orders(id PRIMARY KEY, user_id, status, created_at, total)`, 200 million rows, 1,000 inserts/s. `status` is 'pending', 'paid', 'shipped' or 'cancelled'; about 0.1% of rows are 'pending'. Q1: `SELECT id, status, created_at, total FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`. Q2: `SELECT id FROM orders WHERE status = 'pending' AND created_at < now() - interval '15 minutes'`. Q3: `SELECT date(created_at), SUM(total) FROM orders WHERE created_at >= ? AND created_at < ? GROUP BY date(created_at)`.",
+           "**Write one `CREATE INDEX` per query** and justify its column order in one sentence with the leftmost-prefix rule. A partial index (`... WHERE status = 'pending'`), which holds only the matching rows, is allowed.",
+           "**Mark each index covering or not.** Covering means every column the query reads is in the index, so the table is never touched.",
+           "**Estimate depth and write cost.** With 500 keys per B-tree page, the index needs the smallest number of levels L with 500^L ≥ 200 million. Then count the B-trees each insert must update (the table itself plus each index) and how many updates that is per second at 1,000 inserts/s.",
+           "**Name one index you will not add** (for example one on `total` alone, or one on `status` alone) and say why.",
+           "**Say how you would verify** with `EXPLAIN`: for each query, what the plan should show.",
+       ],
+       template="""Q1: CREATE INDEX
+    column order because:
+    covering?
+Q2: CREATE INDEX
+    column order because:
+    covering?
+Q3: CREATE INDEX
+    column order because:
+    covering?
+
+Depth: 500^3 =          500^4 =          levels =
+B-trees updated per insert =       per second =
+
+Index I will not add:
+
+Expected EXPLAIN
+Q1:
+Q2:
+Q3:
+""")),
 
     ("Replication",
      "Replication keeps copies of data on several nodes, for availability, read scaling and geographic locality. In leader-follower replication all writes go to the leader, which streams changes to followers; reads can go to followers but may be stale by the replication lag. Synchronous replication avoids losing acknowledged writes at the cost of latency; asynchronous is faster but can lose the tail on failover.",
@@ -1748,11 +2012,48 @@ LESSONS = [
         ["Replication lag", "Split brain; prevent it with quorum-based election and fencing tokens", "Read repair", "Sharding"], 1,
         "Two writers diverge the data; consensus and fencing ensure only one leader can write.")],
      A("Design replication for a global SaaS database",
-       "Your Postgres primary is in us-east, with users in the US, Europe and India. Reads are 90% of traffic; writes must not be lost if the primary dies. Design the replica topology, sync vs async choices, read routing and failover. Quantify the write-latency cost of synchronous replication to a replica 80 ms away.",
-       ["A topology diagram with replica placement and replication mode per link", "Read routing rules, including how a user sees their own writes",
-        "The failover procedure and how split brain is prevented", "The RPO and RTO you are promising"],
-       ["At least one synchronous (or semi-sync) copy protects acknowledged writes", "Replication lag is handled for read-your-writes",
-        "RPO/RTO are explicit numbers"])),
+       "Your Postgres primary is in us-east and your users are in the US, Europe and India. Reads are 90% of traffic, and an acknowledged write must not be lost if the primary dies. You'll place replicas, price synchronous replication in write latency, route reads, and write the failover plan with its RPO and RTO. Answer in the box.",
+       ["A text topology diagram with the mode of each link",
+        "Write latency per commit and per checkout for the three setups, and your choice",
+        "Read-routing rules, including read-your-writes",
+        "Numbered failover steps, including how split brain is prevented",
+        "RPO and RTO as numbers, and the RPO with async only"],
+       ["Commit: async 5 ms, semi-sync to the us-east standby 7 ms, sync to Frankfurt 85 ms; a checkout of 4 writes: 20, 28 and 340 ms. A semi-sync standby in another us-east zone protects writes cheaply",
+        "At least one synchronous or semi-sync copy, so an acknowledged write survives a primary crash; the distant replicas are async",
+        "Reads go to the nearest replica, except that a user's reads go to the primary for N seconds after they write, with N above the usual replication lag",
+        "RTO = 3 × 5 s + 20 s + 10 s = 45 s; the old primary is fenced (a new leader gets a higher token and storage rejects older ones)",
+        "RPO is 0 with the sync copy; with async only it is up to the replication lag, and acknowledged writes can be lost"],
+       minutes=35,
+       steps=[
+           "**Use these round-trip times** from the primary: another zone in us-east 2 ms, Frankfurt 80 ms, Mumbai 190 ms. A commit on the primary alone takes 5 ms, and each synchronous (or semi-sync) replica it waits for adds that replica's round trip. A checkout makes 4 writes one after another.",
+           "**Draw the topology** as a text diagram: every replica, where it is, and the mode of each link (sync, semi-sync or async).",
+           "**Compute write latency** per commit and per checkout for three setups: async only; semi-sync to a standby in another us-east zone; sync to Frankfurt. Say which you choose and why.",
+           "**Write the read-routing rules**: which reads go to which replica, and how a user sees their own write right after making it (for example: route that user's reads to the primary for N seconds after a write; pick N and say why).",
+           "**Write the failover procedure** as numbered steps: detect, elect, fence the old primary, redirect clients. Use a health check every 5 s, 3 misses in a row to declare the primary dead, 20 s to elect and promote, and 10 s to update the endpoint clients use. Compute the RTO.",
+           "**State your RPO and RTO** as numbers, and what the RPO would be with async replication only.",
+       ],
+       template="""Topology:
+
+Write latency       | per commit | per checkout (4 writes)
+async only          |            |
+semi-sync us-east   |            |
+sync Frankfurt      |            |
+choice and why:
+
+Read routing
+rules:
+read-your-writes (N = ):
+
+Failover
+1.
+2.
+3.
+4.
+RTO =
+
+RPO =        RTO =
+RPO with async only:
+""")),
 
     ("Sharding",
      "Sharding (horizontal partitioning) splits one dataset across many databases so each holds a slice of the rows and takes a slice of the load. The shard key decides everything: a good key spreads data and traffic evenly and keeps most queries on one shard. Hash partitioning spreads load evenly but breaks range scans; range partitioning keeps ranges together but risks hot spots.",
@@ -1774,11 +2075,46 @@ LESSONS = [
         ["Add a global lock", "Split hot keys with a suffix (key#0..key#9) and cache their reads", "Switch to range sharding", "Remove indexes"], 1,
         "Spreading one hot key over several sub-keys, plus caching, divides its load across shards.")],
      A("Shard a URL shortener's database",
-       "The shortener stores 10 billion links (500 bytes each) and serves 100k redirects/s and 2k creates/s. Choose the shard key and strategy, the number of shards and the routing mechanism, and plan how to add shards later without downtime.",
-       ["Storage per shard and shard count, with arithmetic", "The shard key and why it keeps redirects single-shard",
-        "How a router finds the shard (library, proxy or lookup table)", "A resharding plan (logical shards or consistent hashing)"],
-       ["Shard count follows from storage and throughput limits", "Redirect lookups touch one shard",
-        "The resharding plan does not move most keys"])),
+       "A URL shortener has outgrown one database. You'll size the shard count from storage and traffic limits, pick a shard key, design the router, and plan growth from 20 to 25 machines without moving most of the data. Answer in the box.",
+       ["Shard counts by storage, lookups and writes, and the final count",
+        "The shard key and partitioning, with reasons",
+        "The router design and logical shards per machine",
+        "Share of data moved under mod N and with logical shards, plus the steps to move one logical shard"],
+       ["5 TB in total: 10 shards by storage, 20 by lookups, 2 by writes, so 20 shards, driven by redirects",
+        "The shard key is the short code, hash-partitioned, so a redirect is one lookup on one shard; partitioning by creation time would send every new link to one hot shard",
+        "1,024 = 20 × 51 + 4: 16 machines hold 51 logical shards and 4 hold 52, and the mapping table lives in a config store that routers cache and watch",
+        "Going from mod 20 to mod 25 keeps only about 20% of keys, so about 80% move; moving whole logical shards moves about 20% (about 205 of 1,024)",
+        "Moving a logical shard copies it, catches up recent writes, then flips its entry in the table; no key is rehashed"],
+       minutes=35,
+       steps=[
+           "**Use these numbers.** 10 billion links of 500 bytes each (1 GB = 10^9 bytes, 1 TB = 10^12 bytes). 100,000 redirects/s, each looking up one short code, and 2,000 new links/s. One shard machine can store 500 GB, serve 5,000 lookups/s and take 1,000 writes/s.",
+           "**Compute the shard count** three ways, each rounded up: by storage, by redirect lookups and by writes. You need the largest of the three; say which limit drives it.",
+           "**Choose the shard key and the partitioning** (hash or range). In two sentences, say why a redirect touches exactly one shard, and why range partitioning by creation time would be a bad idea.",
+           "**Design the router.** Use 1,024 fixed logical shards: logical shard = `fnv1a(code) mod 1024`, and a table maps each logical shard to a machine. Say where the table lives and how routers learn about changes. How many logical shards does each of the 20 machines hold?",
+           "**Plan growth to 25 machines.** If you had used `fnv1a(code) mod 20` directly, a key stays put only when its remainder mod 20 equals its remainder mod 25: what share of keys moves? With logical shards, the least that can move is the 5/25 of data the new machines take over: what share and how many logical shards is that? Write the steps to move one logical shard without downtime.",
+       ],
+       template="""Shard count
+total data =
+by storage =
+by lookups =
+by writes =
+shards needed =          driven by:
+
+Shard key and partitioning:
+Why a redirect hits one shard:
+Why not range by creation time:
+
+Router
+where the table lives:
+how routers get updates:
+logical shards per machine:
+
+Growth to 25 machines
+mod 20 -> mod 25 moves:
+logical shards move:
+Move one logical shard
+1.
+""")),
 
     ("Consistent hashing",
      "Consistent hashing places both nodes and keys on a ring of hash values; each key belongs to the first node clockwise from it. When a node joins or leaves, only the keys between it and its neighbour move, about K/N keys instead of almost all of them. Virtual nodes (many points per server) smooth out the uneven arcs and let bigger machines take more load.",
@@ -1799,12 +2135,41 @@ LESSONS = [
       Q("One server has twice the RAM of the others. How should the ring account for it?",
         ["It cannot", "Give it twice as many virtual nodes", "Put it first on the ring", "Use a different hash function for it"], 1,
         "Ownership is proportional to the number of points, so doubling the virtual nodes roughly doubles its share.")],
-     A("Design a distributed cache cluster",
-       "You run a 20-node memcached-style cluster storing 2 TB of sessions. Nodes are added during sales and fail occasionally. Design the key placement with consistent hashing: hash function, virtual nodes per server, how clients learn the ring, and what happens to hit ratio when a node is added or lost.",
-       ["A ring diagram with virtual nodes", "The expected share of keys that move on one join or one failure",
-        "How clients get ring updates and handle a node that is down", "Where you would add replication (next k nodes on the ring)"],
-       ["Movement is quantified as about 1/N", "Virtual nodes are justified for balance",
-        "Membership changes reach clients safely"])),
+     A("Design a session cache cluster with consistent hashing",
+       "You run a memcached-style cluster that stores user sessions. You'll place keys with consistent hashing, work out how much data moves when a node joins or dies and what that does to the hit ratio, and say how clients learn about changes. Answer in the box.",
+       ["A small text ring with two key lookups",
+        "Share and GB moved on a join and lost on a failure, the hit ratio after, and the mod N comparison",
+        "Two or three sentences on virtual nodes and weights",
+        "Membership and replication notes"],
+       ["A key's owner is the first virtual node clockwise from the key's position, wrapping to the start of the ring",
+        "A join moves about 1/21 ≈ 4.8% of keys (about 95 GB), taken from many nodes, not one neighbour",
+        "A failure loses about 1/20 = 5% of keys (100 GB); the hit ratio drops to about 0.98 × 0.95 ≈ 93.1% until those sessions are rebuilt. With mod N, going from 20 to 21 nodes moves about 95% of keys",
+        "One point per node gives uneven arcs; 150 points average them out and spread a dead node's keys over many survivors; a node with twice the memory gets 300 virtual nodes",
+        "Clients follow one source of truth for the ring and do not drop a node after a single timeout; with each session on the next 2 distinct nodes clockwise, one node failure loses no sessions"],
+       minutes=35,
+       steps=[
+           "**Use these numbers.** 20 nodes hold 2 TB of sessions, spread evenly (1 TB = 1,000 GB). The steady hit ratio is 98%. As in this lesson's code problem, each node is placed on the ring 150 times at `fnv1a(node + \"#\" + i)`, and a key belongs to the first virtual node clockwise from `fnv1a(key)`.",
+           "**Draw a small ring** as text: 3 nodes with 3 virtual nodes each, listed in clockwise order, and show which node owns two example keys, one of them past the last position. Positions can be made up; the order is what matters.",
+           "**Compute what moves.** A 21st node joins: what share of keys, and how many GB, move, and from where? One of the 20 nodes dies: what share and GB are lost, and what is the hit ratio right after (sessions on the dead node miss until they are recreated)? For comparison, with `hash mod N` going from 20 to 21 nodes a key stays only if both remainders match: what share moves?",
+           "**Justify virtual nodes** in two or three sentences: what goes wrong with one point per node, and how many virtual nodes a node with twice the memory should get.",
+           "**Describe membership and replication**: how clients learn the current ring (for example by watching a config service), what a client does when a node does not answer, why it should not drop the node from its ring after one timeout, and how you would store each session on 2 nodes using the ring.",
+       ],
+       template="""Small ring (clockwise order of positions):
+
+Key lookups
+key 1 ->
+key 2 (past the last position) ->
+
+What moves
+join: share =        GB =        from:
+failure: share =     GB =        hit ratio after =
+mod N, 20 -> 21 nodes: share moved =
+
+Virtual nodes and weights:
+
+Membership:
+Replication:
+""")),
 
     ("CAP theorem",
      "CAP says that during a network partition a distributed store must choose between consistency (every read sees the latest write or fails) and availability (every request gets a non-error answer). Partitions are not optional in real networks, so the real choice is what to give up while one lasts. PACELC adds the everyday trade-off: even without partitions you trade latency against consistency.",
@@ -1825,11 +2190,42 @@ LESSONS = [
       Q("What does PACELC add to CAP?",
         ["Partitions never happen", "Even without a partition, you trade latency for consistency", "Availability is impossible", "Consensus is unnecessary"], 1,
         "Waiting for remote replicas costs latency all the time, not only during partitions.")],
-     A("Choose CP or AP for three features",
-       "An e-commerce platform has (1) inventory for limited drops, (2) product reviews, (3) the shopping cart. For each, choose CP or AP, a quorum setting (N, W, R) and the behaviour users see during a partition between two data centres. Explain how AP conflicts are resolved.",
-       ["A table: feature, CP/AP, N/W/R, partition behaviour", "The conflict-resolution rule for the AP features (LWW, merge, CRDT)",
-        "The latency cost of your CP choice in the no-partition case"],
-       ["Inventory never oversells", "Quorum numbers match the stated choice", "PACELC latency is discussed"])),
+     A("Choose CP or AP for three e-commerce features",
+       "An e-commerce platform stores every item on replicas in two data centres. You'll choose CP or AP for three features, pick quorum settings, work out what users see during a partition, and price consistency when there is no partition. Answer in the box.",
+       ["A table: feature, CP or AP, N/W/R, whether R + W > N",
+        "Partition behaviour per feature, for a client in A and a client in B",
+        "The conflict rule for each AP feature, with the cart example",
+        "Inventory write latency from A and from B"],
+       ["Inventory is CP with W = 2 and R = 2 (2 + 2 > 3), so it never oversells; reviews and the cart are AP, for example W = 1 and R = 1",
+        "During the partition, inventory writes from B are rejected (1 reachable replica < W = 2) and the user sees 'try again'; from A they succeed. AP writes succeed on both sides and are reconciled when the partition heals",
+        "The cart merges by union (or a CRDT), so both the socks and the hat survive; last write wins would drop one",
+        "Inventory writes take 2 ms from A (A1 and A2 answer) and 80 ms from B (it needs a replica in A), even with no partition"],
+       minutes=30,
+       steps=[
+           "**Use this setup.** Each item is stored on N = 3 replicas: A1 and A2 in data centre A, B1 in data centre B. A round trip inside a data centre takes 2 ms; between them, 80 ms. A write waits for W acknowledgements and a read for R replies, so a write takes as long as the W-th fastest replica. The features: (1) inventory for a limited drop of 500 sneakers, (2) product reviews, (3) the shopping cart.",
+           "**Fill in a table**: feature, CP or AP, N/W/R, and whether R + W > N.",
+           "**Describe a partition** that cuts B off from A. For each feature, say what happens to a write from a client in B (it reaches only B1) and from a client in A (it reaches A1 and A2): ok, accepted on fewer replicas and repaired later, or rejected; and what the user sees.",
+           "**Pick the conflict rule** for each AP feature: last write wins, merge (union) or a CRDT. Say what your rule does to a cart where one side added socks and the other added a hat during the partition.",
+           "**Price the CP choice without a partition** (PACELC): the write latency for your inventory W, for a client in A and for one in B.",
+       ],
+       template="""Feature   | CP/AP | N | W | R | R + W > N?
+inventory |       |   |   |   |
+reviews   |       |   |   |   |
+cart      |       |   |   |   |
+
+Partition    | write from B | write from A | user sees
+inventory    |              |              |
+reviews      |              |              |
+cart         |              |              |
+
+Conflict rules
+reviews:
+cart (socks + hat):
+
+Inventory write latency
+from A =
+from B =
+""")),
 
     ("Consistency models",
      "A consistency model is the contract a store makes about what reads can return. Strong models (linearizability, sequential) make a distributed system behave like one copy but cost coordination and latency; weak models (eventual) are fast and available but expose staleness. Between them sit session guarantees: read-your-writes, monotonic reads and causal consistency, which fix the anomalies users actually notice.",
@@ -1852,11 +2248,43 @@ LESSONS = [
          "Disable caching", "Use a CDN"], 1,
         "Per-session version tracking keeps most reads on replicas while guaranteeing users see their own writes.")],
      A("Fix consistency anomalies in a social feed",
-       "Users report: their own post missing after posting; likes count jumping back and forth; replies appearing before the post they answer. The backend has one leader and 4 async replicas behind a random read balancer. For each symptom name the anomaly, the guarantee that fixes it, and the cheapest mechanism.",
-       ["A table: symptom, anomaly, guarantee, mechanism", "The session state you add (and where it is stored)",
-        "The extra load on the leader your fix causes, estimated"],
-       ["All three anomalies are named correctly", "Fixes do not make every read go to the leader",
-        "The cost of each fix is stated"])),
+       "Users of a social feed report three bugs, and all three come from reading lagging replicas. You'll name each anomaly, choose the guarantee and the cheapest mechanism that fixes it, and estimate the extra load on the leader. Answer in the box.",
+       ["A table: symptom, anomaly, guarantee, mechanism",
+        "The session state: what is stored, where, and how a read uses it",
+        "Leader reads/s and share of all reads for the time-window and version fixes",
+        "One cost sentence per fix"],
+       ["(a) is a missing read-your-writes guarantee, (b) breaks monotonic reads, (c) breaks causal consistency",
+        "(a) store the session's last-write version and read from a replica that has it, else the leader; (b) pin each session to one replica; (c) the reply carries the version of the post it answers, and a replica shows it only once it has that post",
+        "Time window: 1,000 × 10 × 3 = 30,000 leader reads/s, 30% of all reads. Version check: at most 1,000 × 0.2 × 3 = 600 reads/s, 0.6%",
+        "No fix sends every read to the leader",
+        "Each fix states its cost, for example pinning loses its guarantee when the pinned replica dies"],
+       minutes=30,
+       steps=[
+           "**Use this setup.** One leader and 4 async replicas behind a random read balancer; replicas lag the leader by up to 200 ms. 100,000 reads/s in total; 1,000 users write per second, and a user who has just written makes 3 reads per second. The symptoms: (a) a user's own post is missing right after they post; (b) a like count shows 12, then 10, then 12; (c) a reply appears before the post it answers.",
+           "**Fill in a table**: symptom, anomaly, the guarantee that fixes it, and the mechanism.",
+           "**Specify the session state** you add: what is stored (for example the version of the user's last write, or a pinned replica), where it lives (a cookie or a session store), and how a read uses it.",
+           "**Estimate the leader load** for two read-your-writes fixes. (1) Time window: every read a user makes in the 10 s after writing goes to the leader. (2) Version check: a read goes to the leader only until some replica has the user's write, which takes up to 200 ms. Users inside the window at any moment = writes/s × window length. Give leader reads/s and the share of all reads for each.",
+           "**State the cost of each fix** in one sentence: what it adds (leader load, latency, state) and what it still allows.",
+       ],
+       template="""Symptom               | anomaly | guarantee | mechanism
+(a) own post missing  |         |           |
+(b) likes 12, 10, 12  |         |           |
+(c) reply before post |         |           |
+
+Session state
+stored:
+where:
+how a read uses it:
+
+Leader load            | users in window | leader reads/s | share of reads
+time window (10 s)     |                 |                |
+version check (200 ms) |                 |                |
+
+Costs
+(a):
+(b):
+(c):
+""")),
 
     ("Message queues",
      "A message queue decouples producers from consumers: producers enqueue work and return immediately, consumers process at their own pace. Queues absorb traffic spikes, let you scale workers independently and survive consumer crashes. Most give at-least-once delivery, so consumers must be idempotent, and you need a dead-letter queue for poison messages.",
@@ -1878,10 +2306,44 @@ LESSONS = [
         ["CPU of the broker", "Age of the oldest message (or queue depth) growing", "Number of producers", "Message size"], 1,
         "A growing backlog means consumers are slower than producers.")],
      A("Design an image-processing pipeline with a queue",
-       "Users upload 500 images/s at peak (50/s average); each resize job takes 2 s of CPU and sometimes fails on corrupt files. Design the queue, worker pool, retry and DLQ policy, and idempotency. Size the worker pool for peak and compute how long a 10-minute spike takes to drain with a smaller pool.",
-       ["Architecture: upload API, queue, workers, storage, DLQ", "Worker count for peak and the drain time with half that",
-        "Visibility timeout and max receives, justified", "How a job avoids producing duplicate thumbnails"],
-       ["Timeout exceeds the p99 job time", "Idempotency is explicit", "Backlog arithmetic is shown"])),
+       "Users upload images that must be resized into thumbnails. You'll put a queue between the upload API and the workers, size the worker pool, work out a backlog, and set the retry, dead-letter and idempotency rules. Answer in the box.",
+       ["A text architecture diagram and the message contents",
+        "Workers needed at peak",
+        "Backlog numbers with half the pool: rate, growth, size, wait and drain time",
+        "Visibility timeout, max receives, and time to the DLQ",
+        "How a job delivered twice avoids duplicate thumbnails"],
+       ["500/s × 2 s = 1,000 workers busy at peak",
+        "500 workers finish 250 jobs/s, so the backlog grows 250/s to 150,000 jobs after 600 s; the last job of the peak waits about 600 s (10 minutes); draining at 250 − 50 = 200/s takes 750 s (12.5 minutes)",
+        "The visibility timeout is above the 12 s slowest job (for example 30 s), and max receives is small (for example 3)",
+        "A corrupt file reaches the DLQ after timeout × max receives (90 s with 30 s and 3)",
+        "Thumbnails are written to keys derived from the image id and size, so a repeat overwrites the same files (or the job checks a done marker first)"],
+       minutes=35,
+       steps=[
+           "**Use these numbers.** Uploads: 50/s on average and 500/s at peak, and a peak lasts 10 minutes. A resize job takes 2 s of one worker; the slowest 1% take up to 6 s and the slowest ever seen took 12 s. About 1 upload in 10,000 is a corrupt file that crashes the worker every time.",
+           "**Draw the architecture** as a text diagram: upload API, original-image storage, queue, workers, thumbnail storage, dead-letter queue (DLQ). Say what a message contains.",
+           "**Size the worker pool for peak** with Little's law: busy workers = arrival rate × job time.",
+           "**Work out the backlog with half that pool**: the rate it finishes jobs, how fast the backlog grows during the 10-minute peak, its size when the peak ends, how long the last job of the peak waits, and how long the backlog takes to drain once arrivals fall back to 50/s.",
+           "**Set the visibility timeout and max receives**, and justify both with the job times above. Then work out how long a corrupt file takes to reach the DLQ: it is received, crashes the worker, becomes visible again when the timeout runs out, and is moved to the DLQ when it is due for a receive beyond the maximum.",
+           "**Make the job idempotent**: in two or three sentences, explain how a job delivered twice does not produce duplicate thumbnails.",
+       ],
+       template="""Architecture:
+Message contains:
+
+Workers at peak = 500/s x 2 s =
+
+Backlog with half the pool
+jobs finished/s =
+growth during peak =
+backlog when the peak ends =
+wait of the last job of the peak =
+drain time at 50/s arrivals =
+
+Visibility timeout =        because
+Max receives =              because
+Corrupt file reaches the DLQ after =
+
+Idempotency:
+""")),
 
     ("Pub/sub and event-driven design",
      "In publish/subscribe, producers publish events to a topic and every interested subscriber gets its own copy, so producers do not know who consumes. Event-driven systems use this to add features without touching the producer (emails, analytics, search indexing all react to OrderPlaced). The price is eventual consistency, harder debugging and the need for schemas, idempotent consumers and replay.",
@@ -1903,11 +2365,46 @@ LESSONS = [
         ["Tight coupling", "Flows are harder to trace and the system is eventually consistent", "No scaling", "Producers must know all consumers"], 1,
         "Behaviour emerges from many subscribers; you need tracing, correlation ids and idempotency.")],
      A("Turn a checkout monolith into event-driven services",
-       "Checkout currently calls inventory, email, loyalty points and analytics synchronously, so any one being down fails the order. Redesign it around events: define the events and their schemas, topics, partition keys, consumers and the outbox. Describe what the user sees if the email service is down for an hour.",
-       ["An event catalogue (name, fields, producer, consumers)", "A sequence diagram of a successful order",
-        "Partition keys and the ordering they guarantee", "Failure behaviour for a down consumer and for a duplicated event"],
-       ["The order commit no longer depends on downstream services", "Outbox (or equivalent) is used",
-        "Consumers are idempotent"])),
+       "Checkout calls inventory, email, loyalty points and analytics synchronously, so any one being down fails the order. You'll redesign it around events with an outbox, then work out what happens when the email service is down for an hour. Answer in the box.",
+       ["An event catalogue table: name, fields, producer, consumers",
+        "The order flow as numbered steps, showing the outbox",
+        "The partition key and the ordering it does and does not give",
+        "The email backlog, catch-up time, and what the user sees",
+        "How each consumer handles a duplicate event"],
+       ["The order commits with no downstream call: the event is written to the outbox in the same transaction and a relay publishes it afterwards",
+        "Events are past-tense facts with an event id, a version and a correlation id",
+        "The partition key is the order id, so each order's events stay in order; there is no ordering across different orders",
+        "20/s × 3,600 s = 72,000 events wait; catching up at 100 − 20 = 80/s takes 900 s (15 minutes). The order succeeds and only the receipt email is late",
+        "Each consumer dedupes by event id (for example loyalty records processed ids in the same transaction as the points)"],
+       minutes=35,
+       steps=[
+           "**Write the event catalogue** as a table: event name (a past-tense fact such as `OrderPlaced`), fields (include an event id, a schema version and a correlation id), producer, consumers. Cover at least an order being placed, a payment being captured and an order being cancelled.",
+           "**Write the order flow** as numbered steps, from the user clicking 'Place order' to email, loyalty and analytics reacting. Show where the outbox row is written, in which transaction, and what the relay does.",
+           "**Choose the partition key** for the order events, and say what ordering it guarantees and what it does not.",
+           "**Work out an email outage.** Orders arrive at 20/s. The email service is down for 1 hour; when it comes back it can send 100 emails/s while new orders keep arriving. The broker keeps a log, so email resumes from its offset. Compute the backlog when it returns and how long it takes to catch up. Say what the user sees during the outage.",
+           "**Handle a duplicate event**: the relay publishes the same `OrderPlaced` twice. For each consumer (email, loyalty points, analytics), say how it avoids acting twice.",
+       ],
+       template="""Event | fields | producer | consumers
+      |        |          |
+
+Order flow
+1.
+2.
+
+Partition key:
+Guarantees:
+Does not guarantee:
+
+Email outage
+backlog when it returns =
+catch-up time =
+user sees:
+
+Duplicate OrderPlaced
+email:
+loyalty:
+analytics:
+""")),
 
     ("Rate limiting",
      "Rate limiting caps how many requests a client may make in a period, protecting services from abuse, runaway clients and overload, and enforcing fair use. The main algorithms are token bucket (allows bursts up to a capacity with a steady refill rate), leaky bucket (smooths to a constant rate), and fixed or sliding windows (count requests per window). In a distributed system the counters live in a shared store or are approximated per node.",
@@ -1929,11 +2426,47 @@ LESSONS = [
         ["Each node allows 1,000 rps", "A shared Redis counter per key and window (or each node allows about 50 rps)", "No limit", "Sticky sessions"], 1,
         "Either centralise the count atomically or split the budget per node and accept some imprecision.")],
      A("Design rate limits for a public API",
-       "Your public API has free (60 req/min) and pro (6,000 req/min, bursts allowed) plans, 30 gateway nodes and a Redis cluster. Design the algorithm, keys, storage, headers and the behaviour when Redis is unavailable. Show the Redis operations for one request.",
-       ["The algorithm and parameters for each plan (capacity, refill)", "Key design and TTLs in Redis",
-        "Response headers and status codes", "Fail-open vs fail-closed decision when Redis is down, with reasoning"],
-       ["Burst and sustained rates are both specified", "The counter update is atomic",
-        "The Redis-down behaviour is an explicit, justified choice"])),
+       "Your public API has a free plan and a pro plan, 30 gateway nodes and a Redis cluster. You'll set token-bucket parameters, trace a few requests, design the Redis keys and the atomic update, and decide what happens when Redis is down. Answer in the box.",
+       ["Capacity, refill per second and time to fill, per plan",
+        "The trace: how many requests pass at each time",
+        "The Redis key, its TTL, and the operations for one request",
+        "Status codes and headers for allowed and rejected requests",
+        "The Redis-down decision, with numbers"],
+       ["Free: capacity 10, refill 1/s, full in 10 s. Pro: capacity 500, refill 100/s, full in 5 s",
+        "Free: 10 of 15 pass at 0 ms; the 999 ms request is rejected (0.999 tokens); the 1,000 ms request passes. Pro: 500 of 800 pass at 0 ms, and 200 of 300 at 2,000 ms",
+        "The read, refill, spend and write run atomically in one Lua script, on a key per plan and API key, with a TTL of at least the time to fill",
+        "Rejected requests get 429 with Retry-After (about 1 s for an empty free bucket), never a 5xx",
+        "The Redis-down behaviour is an explicit, justified choice; a per-node fallback gives each node about 3.3 tokens/s and a burst of about 16.7 for pro"],
+       minutes=35,
+       steps=[
+           "**Set the parameters.** Free: 60 requests/min sustained, bursts up to 10. Pro: 6,000 requests/min sustained, bursts up to 500. Convert each to a token bucket (capacity and refill per second) and give how long an empty bucket takes to fill.",
+           "**Trace these requests** with the rules of this lesson's code problem: a new key starts with a full bucket; on each request add elapsed seconds × refill rate, cap at capacity, then spend 1 token if at least 1 is there. Free key: 15 requests at t = 0 ms, one at t = 999 ms, one at t = 1,000 ms. Pro key: 800 requests at t = 0 ms, then 300 at t = 2,000 ms. Count how many pass at each time.",
+           "**Design the Redis storage**: the key format, what it stores, and its TTL. Then write the operations for one request in order, and say how you make them atomic.",
+           "**Write the responses**: the status code and the headers for an allowed and for a rejected request, and how you compute `Retry-After`.",
+           "**Decide what happens when Redis is unavailable**: fail open, fail closed, or each gateway node enforces its own share. For the per-node option, compute each of the 30 nodes' share of a pro key's refill rate and burst. Justify your choice in two sentences.",
+       ],
+       template="""Plan | capacity | refill/s | time to fill
+free |          |          |
+pro  |          |          |
+
+Trace                | sent | passed
+free, t = 0 ms       | 15   |
+free, t = 999 ms     | 1    |
+free, t = 1,000 ms   | 1    |
+pro,  t = 0 ms       | 800  |
+pro,  t = 2,000 ms   | 300  |
+
+Redis key:          stores:          TTL:
+Operations for one request
+1.
+Atomic because:
+
+Allowed: status       headers
+Rejected: status      headers
+Retry-After =
+
+Redis down:
+""")),
 
     ("Proxies and API gateway",
      "A forward proxy acts for clients (egress control, caching); a reverse proxy sits in front of servers and receives requests for them (TLS termination, load balancing, caching, compression). An API gateway is a reverse proxy specialised for APIs: one entry point that routes to services and centralises cross-cutting concerns like auth, rate limiting, request validation and observability.",
@@ -1955,11 +2488,43 @@ LESSONS = [
         ["Five calls from the phone", "A backend-for-frontend that aggregates them into one response", "A forward proxy", "Bigger timeouts"], 1,
         "One round trip from the device and a response shaped for that client.")],
      A("Design the API gateway for a microservice platform",
-       "You have 12 services behind one domain, a web app and a mobile app, OAuth tokens, and per-customer rate limits. Design the gateway: routing table, which concerns it handles, how auth context is passed to services, timeouts and retries, and how the gateway is deployed for high availability.",
-       ["A routing table with prefixes, upstreams and strip rules", "The list of cross-cutting concerns handled at the gateway vs in services",
-        "Timeout and retry policy per route type (idempotent vs not)", "The HA deployment (instances, health checks, config rollout)"],
-       ["Routes are unambiguous (longest prefix)", "Non-idempotent routes are not retried",
-        "The gateway is not a single point of failure"])),
+       "You have 12 services behind one domain, a web app and a mobile app, OAuth tokens and per-customer rate limits. You'll check a routing table against real paths, then decide what the gateway handles, its timeouts and retries, and how it stays up. Answer in the box.",
+       ["The upstream and forwarded path for each of the six paths, plus the no-root case",
+        "Gateway versus service concerns, and how identity reaches services",
+        "Timeout and retry policy for reads and for payment and order writes",
+        "The HA deployment: instances, zones, health checks, config rollout"],
+       ["`/api/users/42` -> users `/42`; `/api/userspace` -> api-core `/userspace`; `/api/orders` -> orders `/`; `/apiary` -> web `/apiary`; `/m/home` -> mobile-bff `/home`; `/api/payments/charge` -> payments `/charge`; without the `/` route, `/apiary` gets a 404",
+        "TLS, token checks, rate limits, CORS and request logging sit at the gateway; business rules stay in services; the verified identity is forwarded as a header or token claims",
+        "GET routes may retry; POSTs to payments and orders are not retried (or only with an idempotency key)",
+        "At least 2 instances across zones behind health checks, with route changes rolled out gradually, so the gateway is not a single point of failure"],
+       minutes=30,
+       steps=[
+           "**Use this routing table** (prefix -> upstream, strip or not): `/` -> web (no strip); `/api` -> api-core (strip); `/api/users` -> users (strip); `/api/orders` -> orders (strip); `/api/payments` -> payments (strip); `/m` -> mobile-bff (strip). Matching follows this lesson's code problem: the longest matching prefix wins, a prefix matches only whole path segments, and stripping leaves `/` if nothing is left.",
+           "**Route these paths**, giving the upstream and the forwarded path for each: `/api/users/42`, `/api/userspace`, `/api/orders`, `/apiary`, `/m/home`, `/api/payments/charge`. Then say what `/apiary` gets if the `/` route is removed.",
+           "**Split the concerns**: list what the gateway does (for example TLS, token checks, per-customer rate limits, CORS, request logging) and what stays in the services, and say how the user's identity reaches a service after the gateway has checked the token.",
+           "**Set timeouts and retries** for two route types: reads (GET) and writes to payments and orders (POST). Give a timeout, the number of retries and the reason for each.",
+           "**Describe the HA deployment**: how many gateway instances, in how many zones, which health check, and how a routing-table change is rolled out without taking everything down at once.",
+       ],
+       template="""Path                  | upstream | forwarded path
+/api/users/42         |          |
+/api/userspace        |          |
+/api/orders           |          |
+/apiary               |          |
+/m/home               |          |
+/api/payments/charge  |          |
+/apiary with no / route:
+
+At the gateway:
+In the services:
+Identity reaches services by:
+
+Route type     | timeout | retries | why
+GET            |         |         |
+POST payments  |         |         |
+POST orders    |         |         |
+
+HA deployment:
+""")),
 
     ("Availability and redundancy",
      "Availability is the share of time a system serves requests correctly, usually stated in nines: 99.9% allows about 8.8 hours of downtime a year, 99.99% about 53 minutes. Components in series multiply availabilities (every hop is a new way to fail); redundant components in parallel multiply unavailabilities. Redundancy only helps if failures are independent and failover is detected and executed quickly.",
@@ -1981,11 +2546,46 @@ LESSONS = [
         ["Buying more reliable disks", "Automated health checks with fast failover and one-click rollback", "Adding features", "Longer deploy cycles"], 1,
         "MTTR is detection plus recovery time; automation shrinks both.")],
      A("Reach 99.95% for a payments API",
-       "The API path is DNS → load balancer → API servers → Postgres → a payment provider (99.9% SLA). Today everything is single-instance in one zone. Compute current availability, propose a redundant design across zones, recompute, and decide what to do about the provider, which caps you below target.",
-       ["Availability before and after, with the series/parallel math", "A multi-zone diagram",
-        "The strategy for the provider's 99.9% (second provider, async retry, degrade gracefully)", "Downtime minutes per year at each stage"],
-       ["Math uses series and parallel correctly", "Correlated failures are discussed",
-        "The external dependency is handled explicitly"])),
+       "A payments API must reach 99.95% availability. You'll compute today's availability, redesign it with redundancy across zones, recompute, and deal with the payment provider that caps you below the target. Answer in the box: the numbers are what matter.",
+       ["Today's availability and downtime, for the whole path and for your own parts",
+        "A text diagram of the multi-zone design",
+        "Availability and downtime after the redesign, own parts and whole path, against the target",
+        "The provider options with numbers, and your choice",
+        "Two correlated failures with mitigations"],
+       ["Today: about 99.690% (about 1,628 minutes a year); own parts about 99.790% (1,103 minutes)",
+        "After: own parts about 99.990% (about 53 minutes); with the single provider about 99.890% (about 578 minutes), below the 99.95% target",
+        "Two providers in parallel give about 99.990% (about 53 minutes), meeting the target; charging later also takes the provider out of the request path",
+        "Series parts multiply availabilities; each parallel group is 1 − the product of unavailabilities",
+        "Correlated failures such as one zone, one power feed or one bad deploy are named, each with a mitigation"],
+       minutes=35,
+       steps=[
+           "**Use these availabilities**, all independent: DNS 99.99%, load balancer 99.95%, API server 99.9%, Postgres 99.95%, payment provider 99.9%. Today a request passes through one of each, in series. A year has 525,600 minutes; downtime = (1 − availability) × 525,600. The 99.95% target allows 262.8 minutes a year.",
+           "**Compute today's availability** and yearly downtime for the whole path, and for your own parts only (everything except the provider).",
+           "**Draw the redundant design** as text across 3 zones: 2 load balancers, 3 API servers, a Postgres primary plus a standby with automatic failover, DNS unchanged. Each redundant group counts as parallel.",
+           "**Recompute** availability and downtime for your own parts, and for the whole path with the single provider. Compare both with the target.",
+           "**Handle the provider**: compute the whole path with a second, independent 99.9% provider in parallel, and describe the alternative of accepting the payment and charging it later (retry and degrade gracefully). Say which you would choose.",
+           "**Name two correlated failures** that would make the parallel math too optimistic, and how you avoid each.",
+       ],
+       template="""Today
+whole path:      availability =         downtime =        min/year
+own parts:       availability =         downtime =        min/year
+
+Multi-zone design:
+
+After the redesign
+own parts:       availability =         downtime =
+whole path:      availability =         downtime =
+meets 99.95%?
+
+Provider
+two providers:   availability =         downtime =
+charge later:
+choice:
+
+Correlated failures
+1.
+2.
+""")),
 
     ("Latency vs throughput",
      "Latency is how long one request takes; throughput is how many requests complete per unit of time. They are linked by Little's law (concurrency = throughput × latency) and diverge under load: as utilisation approaches 100%, queues form and latency rises sharply. Measure latency as percentiles, not averages, because users and fan-out calls feel the tail.",
@@ -2007,11 +2607,50 @@ LESSONS = [
         ["Throughput up, latency of individual writes up a little", "Both get worse", "Latency down, throughput down", "No change"], 0,
         "Batching amortises overhead (more throughput) but each write waits for its batch.")],
      A("Diagnose a latency regression",
-       "After a launch, p50 is unchanged at 40 ms but p99 jumped from 200 ms to 1.8 s, and CPU went from 55% to 85%. The service fans out to 3 dependencies. Write the investigation plan, the hypotheses (queueing, GC pauses, a slow dependency, lock contention), and the fixes, with the Little's-law numbers for your thread pool.",
-       ["A ranked list of hypotheses with the metric that confirms or rules out each", "The Little's-law calculation for required concurrency at peak",
-        "Two fixes for the tail (hedged requests, timeouts, capacity) and their costs"],
-       ["The plan uses percentiles, not averages", "Utilisation is connected to queueing delay",
-        "Fixes name their trade-offs"])),
+       "After a launch, a service's median latency is unchanged but its p99 has jumped, and CPU went from 55% to 85%. You'll compute percentiles from a sample, use Little's law to check the thread pool and fan-out to explain the tail, then write a ranked investigation plan with fixes. Answer in the box.",
+       ["p50, p90, p95, p99, mean and max for the sample",
+        "Requests in flight before and after, against the pool",
+        "The share of requests that hit a slow dependency",
+        "Four ranked hypotheses, each with the signal that confirms or rules it out",
+        "Two fixes for the tail with their costs"],
+       ["p50 = 40, p90 = 900, p95 = 1,750, p99 = 1,800 ms; mean 267.2 ms; max 1,800 ms. The mean matches no real request",
+        "In flight: 2,000 × 0.06 = 120 before (60% of the pool), 2,000 × 0.18 = 360 after, so 160 requests wait for a thread and queueing adds latency",
+        "1 − 0.99^3 ≈ 3.0% of requests hit at least one slow dependency",
+        "The plan reads percentiles, not averages, and links 85% CPU to queueing delay",
+        "Each fix names its trade-off (for example hedged requests add load, timeouts add errors, capacity adds cost)"],
+       minutes=35,
+       steps=[
+           "**Compute percentiles** for these 20 latencies in ms with the nearest-rank rule from this lesson's code problem (sort ascending; the p-th percentile is the value at 1-based rank ceil(p × n / 100)): `38, 40, 41, 39, 42, 40, 37, 43, 40, 40, 39, 44, 40, 42, 38, 41, 250, 900, 1800, 1750`. Give p50, p90, p95, p99, the mean and the max.",
+           "**Apply Little's law** (in flight = arrival rate × time in system). Peak is 2,000 requests/s. The mean latency was 60 ms before the launch and 180 ms after. The service has 200 worker threads. Compute requests in flight before and after, and say what happens when it exceeds the pool.",
+           "**Compute the fan-out effect.** Each request calls 3 dependencies in parallel and waits for all of them. If each is slow 1% of the time, independently, what share of requests hits at least one slow call?",
+           "**Rank four hypotheses**, most likely first: queueing from high utilisation, garbage-collection pauses, a slow dependency, lock contention. For each, name the metric or trace that confirms or rules it out.",
+           "**Propose two fixes for the tail** (for example more capacity, tight timeouts, hedged requests) and the cost of each.",
+       ],
+       template="""Percentiles (n = 20)
+p | rank | value (ms)
+50|      |
+90|      |
+95|      |
+99|      |
+mean =        max =
+
+Little's law
+before: 2,000 x 0.060 s =        in flight (pool 200)
+after:  2,000 x 0.180 s =        in flight (pool 200)
+what happens:
+
+Fan-out share =
+
+Hypotheses (rank, hypothesis, confirming signal)
+1.
+2.
+3.
+4.
+
+Fixes and costs
+1.
+2.
+""")),
 
     ("Back-of-the-envelope estimation",
      "Back-of-the-envelope estimation turns product numbers (users, actions, sizes) into engineering numbers (QPS, storage, bandwidth, servers) with rounded arithmetic. It tells you early whether a design needs one database or a hundred, and it is a standard interview step. Being within a factor of two and stating assumptions matters more than precision.",
@@ -2033,10 +2672,48 @@ LESSONS = [
         ["To make numbers look bigger", "Traffic is uneven through the day, and capacity must cover the peak", "Because of replication", "To account for retries only"], 1,
         "Systems fail at peak; sizing for the average guarantees an outage at the busiest hour.")],
      A("Estimate a photo-sharing service",
-       "Design-interview style: 200M DAU, each views 50 photos and uploads 0.5 photos a day; a photo is 2 MB stored plus 3 thumbnails of 50 KB; keep forever, 3 replicas; peak factor 3. Estimate read and write QPS (average and peak), storage growth per day and per year, egress bandwidth, and the cache size for the hottest 20% of a day's photos.",
-       ["A table of every assumption", "QPS, storage/day, storage/year, peak egress in Gbps",
-        "A one-paragraph conclusion about which component dominates cost"],
-       ["Units are carried through every step", "Peak and average are both given", "Results are rounded sensibly and sanity-checked"])),
+       "Design-interview style: you'll turn product numbers for a photo-sharing service into QPS, storage, bandwidth and cache size. Carry the units through every step and show the arithmetic in the answer box.",
+       ["A table of every assumption",
+        "Read and write QPS, average and peak",
+        "Bytes per photo, storage per day and per year",
+        "Peak egress in Gbps, and the cache size",
+        "A 3 to 4 sentence conclusion"],
+       ["Reads ≈ 115,741/s average and ≈ 347,222/s peak; writes ≈ 1,157/s average and ≈ 3,472/s peak",
+        "2.15 MB per photo; 100 million uploads/day × 2.15 MB × 3 = 645 TB/day, about 235 PB/year",
+        "250 KB per view on average, so peak egress ≈ 694 Gbps",
+        "Cache: 20 million photos × 2.15 MB = 43 TB",
+        "Peak and average are both given, results are rounded sensibly, and the conclusion names storage growth (and egress) as the main cost"],
+       minutes=30,
+       steps=[
+           "**Write the assumptions** as a table: 200 million daily active users; each views 50 photos and uploads 0.5 photos a day; a photo is stored as a 2 MB original plus 3 thumbnails of 50 KB; photos are kept forever, with 3 replicas; peak traffic is 3 times the average. Use 86,400 s per day, 365 days per year, 1 KB = 1,000 bytes, 1 MB = 10^6, 1 TB = 10^12 and 1 PB = 10^15 bytes.",
+           "**Compute QPS**: reads (photo views) and writes (uploads) per second, average and peak.",
+           "**Compute storage**: bytes per uploaded photo (original plus thumbnails), new storage per day with 3 replicas, and per year.",
+           "**Compute peak egress** in Gbps, assuming every view downloads one 50 KB thumbnail and 1 view in 10 also downloads the 2 MB original (1 byte = 8 bits).",
+           "**Size a cache** for the hottest 20% of one day's uploads, originals plus thumbnails, one copy.",
+           "**Write a conclusion** of 3 to 4 sentences: which number dominates cost, and one way to reduce it.",
+       ],
+       template="""Assumption              | value
+daily active users      | 200,000,000
+views per user per day  | 50
+...
+
+QPS          | average | peak
+reads        |         |
+writes       |         |
+
+Storage
+bytes per photo =
+per day (3 replicas) =
+per year =
+
+Egress
+average bytes per view =
+peak egress =        Gbps
+
+Cache for the hottest 20% of a day's uploads =
+
+Conclusion:
+""")),
 
     ("Observability",
      "Observability is the ability to explain what a system is doing from its outputs: metrics (cheap aggregated numbers), logs (detailed events) and traces (a request's path across services). Good teams alert on user-facing symptoms against SLOs, not on every cause, and use dashboards, traces and logs to find the cause. An alert must be actionable, or it trains people to ignore pages.",
@@ -2058,11 +2735,50 @@ LESSONS = [
         ["0.01% of requests", "0.1% of requests (about 43 minutes of full outage)", "1% of requests", "None"], 1,
         "1 − 0.999 = 0.1%; 30 days × 1,440 min × 0.001 ≈ 43 minutes.")],
      A("Instrument and alert for an order service",
-       "An order service has an HTTP API, a Postgres database and a queue consumer. Define its SLIs and SLOs, the metrics (with labels) you export, the log format, trace spans, and three alerts with exact rules (expression, window, for duration, severity). Explain how an on-call engineer goes from a page to the root cause.",
-       ["SLIs and SLOs with targets and windows", "The metric list with label sets (no high-cardinality labels)",
-        "Three alert rules written precisely", "A page-to-root-cause walkthrough using metrics, traces and logs"],
-       ["Alerts are symptom-based and have a 'for' duration", "Each alert has a runbook action",
-        "Cardinality is kept under control"])),
+       "An order service has an HTTP API, a Postgres database and a queue consumer. You'll define its SLOs and error budget, the metrics it exports, three alert rules, and trace one rule over sample data, then walk from a page to the root cause. Answer in the box.",
+       ["Two SLIs with SLOs, and the error budget in minutes and in failed requests",
+        "The metric list with labels, and where high-cardinality ids go",
+        "Three alert rules with window, threshold, for count, severity and runbook action",
+        "The trace table and when the traced rule fires and resolves",
+        "The page-to-root-cause walkthrough as numbered steps"],
+       ["Error budget for 99.9% over 30 days: 0.1% of 43,200 minutes = 43.2 minutes, and 0.1% of 518.4 million requests = 518,400 failed requests",
+        "No user id or order id is a metric label; those go in logs and traces, tagged with the trace id",
+        "Alerts are on user-facing symptoms, have a for count above 1, and each has a runbook action",
+        "Averages from t = 2: 4.5, 4.5, 1, 4, 8, 8.5, 5, 1.5, 1. The spike at t = 2 never fires; pending at t = 6, FIRING at t = 7, RESOLVED at t = 8 (5 is not above 5)",
+        "The walkthrough goes from the alert to the RED dashboard, to a trace of a failing or slow request, to the logs with that trace id"],
+       minutes=40,
+       steps=[
+           "**Define two SLIs and their SLOs**, each as 'X% of Y over 30 days', for example '99.9% of requests return a non-5xx response in under 300 ms'. The API serves 200 requests/s on average. For a 99.9% SLO, compute the error budget in minutes of full outage per 30 days and in failed requests per 30 days.",
+           "**List the metrics** for the API, the database connection pool and the queue consumer, grouped as RED (rate, errors, duration) or USE (utilisation, saturation, errors), with their labels. Keep labels low-cardinality, and say where user ids and order ids go instead.",
+           "**Write three alert rules**, each with: the metric, the window (how many samples are averaged), the threshold, the for count (breaching evaluations in a row before it fires), the severity (page or ticket) and the first runbook action.",
+           "**Trace one rule** with this lesson's code problem's rules: window 2 samples, threshold 5 (% errors), for count 2; a breach means the average is strictly above the threshold. The samples at t = 1 to 10 are `1, 8, 1, 1, 7, 9, 8, 2, 1, 1`. For each t from 2 on, give the average, whether it breaches, and the state (inactive, pending, firing). Say when it fires and when it resolves.",
+           "**Write the page-to-root-cause walkthrough** as numbered steps: from the alert, to the dashboard, to a trace of a failing or slow request, to the logs for that trace id.",
+       ],
+       template="""SLIs and SLOs
+1.
+2.
+Error budget (99.9%, 30 days): minutes =        failed requests =
+
+Metrics (name | RED/USE | labels)
+
+High-cardinality ids go in:
+
+Alert | metric | window | threshold | for | severity | runbook action
+1     |        |        |           |     |          |
+2     |        |        |           |     |          |
+3     |        |        |           |     |          |
+
+Trace (window 2, threshold 5, for 2)
+t  | value | average | breach? | state
+1  | 1     | -       | -       | inactive
+2  | 8     |         |         |
+3  | 1     |         |         |
+...
+Fires at t =        Resolves at t =
+
+Page to root cause
+1.
+""")),
 ]
 
 TITLES = ["Vertical vs horizontal scaling", "Load balancing", "Caching", "Cache strategies", "CDN", "SQL vs NoSQL",

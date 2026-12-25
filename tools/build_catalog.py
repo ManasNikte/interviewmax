@@ -25,7 +25,7 @@ ENCODED = STUDIO.parent / "player" / "lessons"      # written by studio/common/l
 LOCAL = ROOT / "videos" / "lessons"
 POSTERS = ROOT / "content" / "posters"
 COURSES = ["dsa", "sql", "apis", "sysdesign", "micro", "prod", "ai"]
-RELEASE = "lessons-v3"
+RELEASE = "lessons-v4"
 warnings = []
 
 
@@ -118,4 +118,4 @@ for w in warnings:
     print("! " + w)
 print(f"{len(with_video)} lesson videos: {', '.join(with_video) or 'none yet'}")
 if with_video:
-    print(f"Upload them to the release before publishing:  gh release upload {RELEASE} videos/lessons/*.mp4 --clobber")
+    print(f"Before publishing, encrypt them and upload to {RELEASE}: python3 tools/encrypt_lessons.py ../player/lessons <dir outside the repo> <ids>")

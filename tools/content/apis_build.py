@@ -1666,7 +1666,16 @@ def Q(q, options, answer, why):
     return {"q": q, "options": options, "answer": answer, "why": why}
 
 
-def lesson(title, summary, key_points, quiz, a_title, brief, deliverables, rubric):
+def assignment(title, brief, deliverables, rubric, *, steps, minutes, template=None):
+    assert 3 <= len(steps) <= 7 and 2 <= len(deliverables) <= 6 and 3 <= len(rubric) <= 6, title
+    assert 15 <= minutes <= 60, title
+    a = {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric, "steps": steps, "minutes": minutes}
+    if template:
+        a["template"] = template
+    return a
+
+
+def lesson(title, summary, key_points, quiz, asg):
     n = len(LESSONS) + 1
     pid = next(p["id"] for p in PROBLEMS if p["lesson"] == f"apis-{n:02d}")
     # spread the right answer across positions deterministically (the source lists are easier to write answer-first)
@@ -1677,7 +1686,7 @@ def lesson(title, summary, key_points, quiz, a_title, brief, deliverables, rubri
         opts.insert(target, right)
         q["options"], q["answer"] = opts, target
     LESSONS.append({"id": f"apis-{n:02d}", "title": title, "summary": summary, "keyPoints": key_points, "quiz": quiz,
-                    "assignment": {"title": a_title, "brief": brief, "deliverables": deliverables, "rubric": rubric},
+                    "assignment": asg,
                     "problem": pid})
 
 
@@ -1700,14 +1709,50 @@ lesson("What an API is",
         Q("A mobile app team asks for an endpoint that returns exactly what one screen needs. The backend team proposes exposing each table as a CRUD endpoint instead. What is the main risk of the backend proposal?",
           ["CRUD endpoints cannot be secured", "Clients make many round trips and become coupled to the schema", "JSON cannot represent tables", "It needs GraphQL"], 1,
           "Inside-out, table-shaped APIs leak the schema and push joins to the client (chatty calls). Designing from use cases keeps the contract stable and efficient.")],
-       "Write the contract for a library-loans API",
-       "A city library wants a public API so third-party apps can let members search books, place holds and see their loans. Write the contract before any code: resources, endpoints, request and response shapes, and the errors a client must handle. Keep internals (database, services) out of it. Assume JSON over HTTPS.",
-       ["A list of 6-10 endpoints (method + path + one-line purpose)",
-        "Request and response JSON examples for 'place a hold' and 'list my loans'",
-        "A table of the error cases a client must handle, with the status code for each",
-        "Three things you deliberately left out of the contract and why"],
-       ["Endpoints are named after resources and use cases, not tables", "Every endpoint has a success and at least one failure example",
-        "No internal details (table names, service names, stack traces) appear in responses", "A newcomer could build a client from the document alone"])
+       assignment("Write the contract for a library-loans API",
+           "You'll write the public contract for a city library's API before any code exists: the endpoints, example requests and responses, and the errors a client must handle. Third-party apps will use it to search books, place holds and list a member's loans. Write everything in the answer box; plain-text JSON and tables are fine.",
+           ["Endpoint list: 6 to 8 lines of `METHOD /path: purpose`",
+            "Request and response examples for placing a hold and for listing loans",
+            "Error table: endpoint, situation, status code",
+            "The errors for the bad hold request, one per line, in order",
+            "Three details you left out, one sentence each"],
+           ["Paths name resources and use cases (`/books/{id}`, `/me/holds`, `/me/loans`), and no path or field names a database table",
+            "`GET /me/loans` returns each loan's book title and due date in one call",
+            "The error table gives 404 for a hold on a missing book, 409 for holding the same book twice, and 400 for a body with missing or wrong-typed fields",
+            "The bad request gives exactly four errors: `path: expected /me/holds`, `missing: pickup_branch`, `type: book_id should be string`, `type: notify should be boolean` (lowercase `post` is not an error)",
+            "No example response contains a table name, a service name or a stack trace"],
+           minutes=35,
+           steps=[
+               "**List the endpoints.** Write 6 to 8 lines of `METHOD /path: purpose`. Cover: search books, get one book, place a hold, cancel a hold, list my holds, and list my loans. Assume JSON over HTTPS and a signed-in member, so the member's own things can live under `/me`. Name paths after what the client needs, not after your tables.",
+               "**Write two full examples.** For placing a hold (`POST /me/holds`) and listing loans (`GET /me/loans`), write the request (method, path, JSON body if any) and the success response (status code and JSON body). The loans screen shows each book's title and due date, so one call must return both.",
+               "**Name the failures.** Make a table with the columns `endpoint | situation | status code`. Include at least: a hold on a book that does not exist, a hold on a book you already hold, and a body with a missing or wrong-typed field.",
+               '**Check one bad request at the door.** The contract for placing a hold: method `POST`, path `/me/holds`, required fields `book_id` and `pickup_branch`, types `book_id: string`, `pickup_branch: string`, `notify: boolean`. A client sends `post /me/hold` with the body `{"book_id": 123, "notify": "yes"}`. List every error, using the code problem\'s formats and order: `method: expected <METHOD>` (methods compare without case), `path: expected <path>`, `missing: <field>` in required order, then `type: <field> should be <type>` in the order the types are listed.',
+               "**Say what you left out.** Name three internal details you kept out of the contract (for example a table name or the database you use). For each, write one sentence on what would break for clients if they could see it.",
+           ],
+           template="""Endpoints (METHOD /path: purpose)
+1.
+2.
+
+Place a hold
+Request:
+Response:
+
+List my loans
+Request:
+Response:
+
+Errors
+endpoint | situation | status code
+         |           |
+
+Bad hold request, errors in order:
+1.
+
+Left out of the contract:
+1.
+2.
+3.
+"""))
 
 lesson("Request lifecycle",
        "A single API call travels a long path: DNS resolution, a TCP connection, a TLS handshake, then the HTTP request through load balancers, gateways and middleware to a handler, and the response all the way back. Each hop adds latency and a place to fail, which is why connection reuse, timeouts and observability (request ids, tracing) matter. Knowing the lifecycle lets you explain where time goes and where to look when something breaks.",
@@ -1729,12 +1774,46 @@ lesson("Request lifecycle",
         Q("Service A (timeout 2s) calls B, which calls C. B's call to C has a 5s timeout. What goes wrong when C is slow?",
           ["Nothing", "B keeps working on requests A has already abandoned, wasting resources", "A retries faster", "C speeds up"], 1,
           "Inner timeouts should be shorter than outer ones (deadline propagation); otherwise work continues for callers who have already given up.")],
-       "Trace one request end to end",
-       "Pick a real API call you use (for example, loading a profile in an app). Draw its full lifecycle from the client to the database and back, naming every hop: DNS, TCP, TLS, CDN or load balancer, gateway, middleware, handler, caches and stores. Estimate the latency of each hop, mark where a request id is created and forwarded, and choose a timeout per hop.",
-       ["A sequence diagram of the request with every hop", "A latency budget table (hop, estimated ms, cold vs warm)",
-        "Timeout values per hop with a one-line justification", "The raw HTTP request and response as text"],
-       ["Handshake costs are separated from per-request costs", "Inner timeouts are shorter than outer ones",
-        "A request id flows through every hop", "The raw HTTP message has a valid start line, headers and blank line"])
+       assignment("Trace one request end to end",
+           "You'll follow one API call, a mobile app loading the user's profile, from the phone to the database and back, and work out where the time goes when the connection is cold and when it is warm. Everyone uses the same numbers, so your totals can be checked. Write it all in the answer box.",
+           ["Numbered hop list, one line per hop",
+            "Latency table with cold and warm columns and a total row",
+            "The request id path: where it is created, its header, which hops pass it on",
+            "Two timeouts, each with a one-line reason",
+            "The raw HTTP request and response as text"],
+           ["Cold total is 205 ms: 30 DNS + 50 TCP + 50 TLS + 50 for the request and response + 25 of server work (1 + 4 + 2 + 10 + 8)",
+            "Warm total is 75 ms: one 50 ms round trip plus the same 25 ms of server work, with 0 for DNS, TCP and TLS",
+            "The request id is created at the edge (load balancer or gateway), travels in one header, and every later hop passes it on and logs it",
+            "Each inner timeout is shorter than its caller's: app 3 s > gateway to handler > handler to database (for example 2.5 s and 1 s)",
+            "Both raw messages have a start line, one header per line, and an empty line before the body"],
+           minutes=30,
+           steps=[
+               "**List the hops in order.** The app calls `GET /v1/profile` on `api.example.com`. Write a numbered list of every hop the call passes: DNS lookup, TCP handshake, TLS 1.3 handshake, load balancer, API gateway, middleware, handler, database. One line each: what that hop does.",
+               "**Build the latency budget.** Use these numbers: one network round trip (RTT) is 50 ms; DNS 30 ms; TCP handshake 1 RTT; TLS 1.3 handshake 1 RTT; sending the request and getting the response 1 RTT; load balancer 1 ms, gateway 4 ms, middleware 2 ms, handler 10 ms, database query 8 ms. Make a table `hop | cold ms | warm ms` with a total row. A cold call opens a new connection; a warm call reuses one (keep-alive), so DNS, TCP and TLS cost 0.",
+               "**Trace the request id.** Say which hop creates it, which header carries it (`X-Request-Id` or `traceparent`), and which hops pass it on and write it to their logs.",
+               "**Set two timeouts.** The app gives up after 3 s. Choose a timeout for the gateway's call to the handler and for the handler's call to the database. Give each a one-line reason.",
+               "**Write the raw messages.** Write the HTTP/1.1 request as text: the start line, then the headers `Host`, `Authorization`, `Accept` and `X-Request-Id`, then an empty line. Then write the response: the status line, `Content-Type` and `Content-Length`, an empty line, and a small JSON body.",
+           ],
+           template="""Hops
+1. DNS lookup: turns api.example.com into an IP address
+2.
+
+Latency budget
+hop                | cold ms | warm ms
+DNS lookup         | 30      | 0
+TCP handshake      |         |
+TOTAL              |         |
+
+Request id: created at ...      header: ...      passed on by: ...
+
+Timeouts
+gateway -> handler:
+handler -> database:
+
+Raw request
+
+Raw response
+"""))
 
 lesson("HTTP methods",
        "HTTP methods tell the server what to do with a resource: GET reads, POST creates or triggers, PUT replaces, PATCH partially updates, DELETE removes. Their semantics are a contract with every cache, proxy and retry library in between: safe methods have no side effects, and idempotent methods can be repeated without changing the result. Using the wrong method breaks caching, prefetching and safe retries.",
@@ -1755,11 +1834,42 @@ lesson("HTTP methods",
         Q("A network timeout hits during `POST /payments`. Why is blind retrying dangerous, and what fixes it?",
           ["POST is cacheable; disable caching", "POST is not idempotent; send an Idempotency-Key so the server can dedupe", "POST is safe; it is fine", "Switch to GET"], 1,
           "The first request may have succeeded. With an idempotency key, the server replays the original response instead of charging twice.")],
-       "Map methods for a ride-sharing API",
-       "Design the method and path for every operation of a ride-sharing API: request a ride, cancel it, update the pickup point, rate the driver, list past rides, and replace saved payment preferences. For each, state whether it is safe and idempotent, and how a client should retry after a timeout.",
-       ["A table: operation, method, path, safe?, idempotent?", "Retry strategy for each non-idempotent call",
-        "One example request/response pair for PATCH vs PUT on the same resource"],
-       ["No state change happens on GET", "PUT vs PATCH is used correctly", "Every non-idempotent call has a dedupe plan"])
+       assignment("Map methods for a ride-sharing API",
+           "You'll choose the HTTP method and path for each operation of a ride-sharing API, mark which calls are safe and idempotent, and decide how a client retries each one after a timeout. Write it in the answer box; a plain-text table is fine.",
+           ["Method table: operation, method, path, safe?, idempotent?",
+            "One retry line per operation",
+            "The PUT and PATCH requests, each with the resulting document",
+            "Two sentences on the GET cancel link"],
+           ["Only the two reads use GET (for example `GET /rides/{id}` and `GET /me/rides`), and they are the only rows marked safe",
+            "Idempotent rows: the two GETs, `DELETE /rides/{id}`, `PUT /rides/{id}/rating` and `PUT /me/payment-preferences`. Request a ride (POST) and change pickup (PATCH) are neither",
+            "The POST and PATCH rows retry only with an `Idempotency-Key` (one UUID per operation, reused on every retry), and the server replays its first response for a repeated key",
+            'The full PUT sends all three fields with `"tip_percent": 15`; a PUT of only `{"tip_percent": 15}` loses `default_card` and `receipts_by_email`, while the PATCH keeps them',
+            "The GET cancel answer says crawlers, link prefetchers or caches call GETs freely, so rides get cancelled that nobody meant to cancel"],
+           minutes=25,
+           steps=[
+               "**Fill in the method table** for seven operations: request a ride, get one ride's status, cancel a ride, change the pickup point of a ride, rate the driver of a finished ride (one rating per ride, so use `PUT /rides/{id}/rating`), list my past rides, and replace my saved payment preferences (the whole document). Columns: `operation | method | path | safe? | idempotent?`. Use plural nouns in paths and put the action in the method; cancel is `DELETE /rides/{id}`.",
+               "**Plan each retry.** For every row write one line: either \"retry freely\" or \"retry with an `Idempotency-Key`\". For the second kind, say where the key comes from and what the server does when the same key arrives again.",
+               '**Contrast PUT and PATCH.** The document at `/me/payment-preferences` is `{"default_card": "card_1", "tip_percent": 10, "receipts_by_email": true}`. Write a PUT request that changes the tip to 15 and the document after it. Then say what the document becomes if the PUT body is only `{"tip_percent": 15}`. Then write a PATCH with that same small body and the document after it.',
+               "**Explain one danger.** In two sentences, say what goes wrong if cancelling a ride were a link to `GET /rides/{id}/cancel`.",
+           ],
+           template="""operation             | method | path                  | safe? | idempotent?
+request a ride        |        |                       |       |
+get ride status       |        |                       |       |
+
+Retries
+request a ride:
+
+PUT
+request:
+document after:
+if the body is only {"tip_percent": 15}:
+
+PATCH
+request:
+document after:
+
+GET cancel link:
+"""))
 
 lesson("Status codes",
        "Status codes are the machine-readable verdict of a request: 2xx success, 3xx redirection, 4xx the client's fault, 5xx the server's fault. Clients, proxies, retry libraries and dashboards act on them before reading any body, so the precise code matters: 401 vs 403, 404 vs 405, 400 vs 422, 429 vs 503. A small, consistent set used precisely beats a creative one.",
@@ -1781,11 +1891,34 @@ lesson("Status codes",
         Q("Which pair should a generic HTTP client typically retry automatically (with backoff)?",
           ["400 and 404", "401 and 403", "503 and 429", "201 and 204"], 2,
           "Both signal a temporary condition and can carry Retry-After. Retrying 4xx validation or auth errors unchanged just fails again.")],
-       "Build the status-code playbook for your team",
-       "Your team keeps arguing about status codes. Write a one-page playbook for a typical CRUD + payments API: list the codes you will use, when to use each, and which the client should retry. Cover at least: create, read missing item, update with stale version, invalid input, expired token, insufficient role, rate limit, dependency outage.",
-       ["A table: scenario → status code → retryable? → body example", "A decision flowchart (text or drawing) for choosing a 4xx",
-        "Three anti-patterns you will forbid, with reasons"],
-       ["401 and 403 are used correctly", "400, 409 and 422 are distinguished", "Every retryable code mentions Retry-After or backoff"])
+       assignment("Build the status-code playbook for your team",
+           "Your team keeps arguing about status codes. You'll write a one-page playbook for an orders and payments API: the code for each common scenario, whether a client should retry it, the order of questions for choosing a 4xx, and three habits you will ban. Write it in the answer box.",
+           ["Scenario table: scenario, status, retry?, short body example",
+            "The ordered list of questions for choosing a 4xx",
+            "Three banned anti-patterns, one sentence each with the reason"],
+           ["Codes: (a) 201 with a `Location` header, (b) 404, (c) 409, (d) 400, (e) 422, (f) 401, (g) 403 (or 404 to hide that the invoice exists), (h) 429, (i) 503, (j) 202 with a status URL",
+            "Only (h) 429 and (i) 503 are marked retryable, with backoff and the `Retry-After` header; every 4xx row except 429 says not to resend it unchanged",
+            "The question order is: too many requests (429), body won't parse (400), no valid credentials (401), not allowed (403), not there (404), wrong method (405), clashes with current state (409), well-formed but invalid (422)",
+            "\"200 with an error in the body\" is one of the bans, with the reason that dashboards and clients count it as a success"],
+           minutes=25,
+           steps=[
+               "**Pick a code for each scenario.** Make a table `scenario | status | retry? | body example` for these ten: (a) `POST /orders` creates an order; (b) `GET /orders/999`, which does not exist; (c) a `PUT` with a stale version, because someone else saved first; (d) a body that is not valid JSON; (e) valid JSON, but `quantity` is -3; (f) the access token has expired; (g) a signed-in customer opens another customer's invoice; (h) the client went over its requests per minute; (i) the payment provider is down, so you can't take payments for a while; (j) a refund is queued and finishes in a few minutes.",
+               "**Mark the retries.** In the `retry?` column write yes or no. For each yes, say how long the client waits (backoff, and which header tells it when).",
+               "**Write the question order.** As a numbered list, write the questions a developer asks to pick a 4xx, in order, stopping at the first yes. Put the code next to each question.",
+               "**Ban three anti-patterns.** Write three habits your team must not use, one sentence each with the reason. One of them must be returning 200 with an error in the body.",
+           ],
+           template="""scenario                      | status | retry? | body example
+(a) POST /orders creates one   | 201    | no     | {"id": "ord_51"} plus Location: /orders/ord_51
+(b) GET /orders/999 missing    |        |        |
+
+Choosing a 4xx (first yes wins)
+1.
+
+Banned
+1. 200 with an error in the body:
+2.
+3.
+"""))
 
 lesson("Headers",
        "Headers carry metadata about a request or response: content type, authentication, caching rules, content negotiation, tracing and more. Names are case-insensitive and may repeat, which matters when you parse them. Many API features (conditional requests, compression, CORS, rate-limit info) are implemented purely with headers, keeping the body for the resource itself.",
@@ -1806,12 +1939,44 @@ lesson("Headers",
         Q("Your header parser does `headers['Content-Type']` and fails for some clients. Why?",
           ["Clients send invalid JSON", "Header names are case-insensitive; HTTP/2 clients send `content-type`", "Content-Type is optional in HTTP/1.1", "The value has q-parameters"], 1,
           "Always normalise header names (usually to lowercase) before lookups.")],
-       "Design the header set for a document API",
-       "You are building a collaborative documents API. Decide which headers clients and servers exchange for: authentication, content negotiation (JSON and Markdown), caching of reads, safe concurrent edits, tracing, and rate-limit feedback. Write two full example exchanges (a conditional GET and a conflicting PUT).",
-       ["A table of headers: name, direction, purpose, example value", "A full conditional GET exchange that returns 304",
-        "A full PUT exchange that returns 412 and how the client recovers"],
-       ["Uses standard headers (ETag, If-Match, Cache-Control) instead of custom ones", "Shows the 304 and 412 flows correctly",
-        "Header names are treated as case-insensitive"])
+       assignment("Design the header set for a document API",
+           "You're building a collaborative documents API that serves JSON and Markdown. You'll choose the headers for credentials, formats, caching, safe concurrent edits and tracing, work out which format the server sends for five requests, and write a cheap re-read and a conflicting save in full. Write it all in the answer box.",
+           ["Header table: header, sent by, purpose, example value",
+            "The format (or 406) for each of the five Accept cases",
+            "The conditional GET and its 304 response, in full",
+            "Ben's PUT and its 412 response, plus his recovery steps"],
+           ["The table uses standard headers: `Authorization`, `Content-Type`, `Accept`, `Cache-Control`, `ETag`, `If-None-Match`, `If-Match`, plus a request id (`X-Request-Id` or `traceparent`)",
+            "Formats: (a) `text/markdown`, (b) `text/markdown`, (c) 406 Not Acceptable, (d) `application/json`, (e) `text/markdown`",
+            "Case (b) treats `accept` and `ACCEPT` as the same header and combines them",
+            'The GET sends `If-None-Match: "v7"` and the 304 Not Modified response has no body',
+            'Ben\'s save gets 412 Precondition Failed; he re-reads the document (now `"v8"`), merges his change, and saves again with `If-Match: "v8"`'],
+           minutes=30,
+           steps=[
+               "**List the headers.** Make a table `header | sent by | purpose | example value` covering: the client's credentials, the type of a request body, the formats a client can take back, how long a read stays fresh, the document's version label, the header for a cheap re-read, the header for a safe save, and a request id for tracing.",
+               "**Choose the format.** The server can produce `application/json` and `text/markdown`, preferring them in that order. For each request, say which type it sends, or 406: (a) `Accept: text/markdown, application/json;q=0.5`; (b) two headers, `accept: text/*;q=0.8` and `ACCEPT: application/json;q=0.3`; (c) `Accept: text/html`; (d) no Accept header; (e) `Accept: */*;q=0.1, application/json;q=0`. Rules: `q` defaults to 1; a type takes the `q` of its most specific matching range (exact beats `text/*`, which beats `*/*`); the highest `q` above 0 wins; ties go to the server's first choice; no Accept header means the server's first choice.",
+               '**Write a conditional GET.** Earlier, `GET /docs/42` returned `ETag: "v7"`. The document has not changed. Write the full request the client sends now and the full response.',
+               '**Write a conflicting save.** Ana and Ben both read `/docs/42` at `"v7"`. Ana saves first with `If-Match: "v7"`, which succeeds and makes the document `"v8"`. Write Ben\'s PUT with `If-Match: "v7"` and the server\'s full response. Then list, in order, what Ben\'s client does to save his work without losing Ana\'s.',
+           ],
+           template="""header         | sent by | purpose | example value
+Authorization  | client  |         |
+
+Formats
+(a)
+(b)
+(c)
+(d)
+(e)
+
+Conditional GET
+Request:
+Response:
+
+Ben's save
+Request:
+Response:
+Recovery steps:
+1.
+"""))
 
 lesson("REST principles",
        "REST (Representational State Transfer) is an architectural style: model the domain as resources identified by URIs, manipulate them through a uniform interface (standard methods and status codes), keep interactions stateless, and make responses cacheable. In practice 'RESTful' means nouns in paths, methods for verbs, sensible status codes and predictable collections. It trades some flexibility for an API that every HTTP tool already understands.",
@@ -1832,12 +1997,41 @@ lesson("REST principles",
         Q("What does statelessness buy a REST API?",
           ["Smaller JSON", "Any server instance can handle any request, so horizontal scaling and failover are simple", "No need for authentication", "Automatic versioning"], 1,
           "When every request carries its own context, load balancers can route freely and servers can be replaced at will.")],
-       "Design the REST surface for a food-delivery product",
-       "Model restaurants, menus, carts, orders, deliveries and reviews as resources. Write every endpoint path and method, including at least two non-CRUD actions (for example, checkout and courier assignment). Explain where you nested resources and where you did not.",
-       ["A resource tree diagram", "An endpoint table with method, path, success code and main error codes",
-        "Your modelling of two non-CRUD actions with justification"],
-       ["Paths are nouns; verbs appear only via methods or explicit action sub-resources", "Nesting is at most two levels deep",
-        "404 vs 405 behaviour is specified"])
+       assignment("Design the REST surface for a food-delivery product",
+           "You'll model a food-delivery product as REST resources: restaurants, menus, carts, orders, deliveries and reviews. You'll write the resource tree and endpoint table, model two actions that are not plain CRUD, and route five requests to 200, 404 or 405. Write it in the answer box.",
+           ["Resource tree as indented text",
+            "Endpoint table: method, path, success code, main error codes (at least 10 rows)",
+            "Two non-CRUD actions, each with method, path and a one-sentence reason",
+            "The routing result for each of the five requests"],
+           ["Paths are plural nouns with `{id}` for items; verbs appear only as methods or as action sub-resources",
+            "No path nests more than two levels (for example `/restaurants/{id}/menu` and `/orders/{id}/reviews`, not `/restaurants/{id}/menus/{id}/items/{id}/reviews`)",
+            "Both actions use POST on a sub-resource or action path (for example `POST /carts/{id}/checkout` and `POST /deliveries/{id}/courier-assignment`), never GET",
+            "Routing: `DELETE /carts/7` is 405 with `Allow: GET`; `GET /carts/7/checkout` is 405 with `Allow: POST`; `GET /getOrder?id=42` is 404; `post /orders/42/cancellation` is 200 cancelOrder with id 42; `GET /restaurants/9/menu/` is 200 getMenu with id 9"],
+           minutes=35,
+           steps=[
+               "**Draw the resource tree** as indented text: restaurants, their menu items, carts and cart items, orders, deliveries and reviews. Nest a resource under another only when it truly belongs to it, and never more than two levels deep.",
+               "**Write the endpoint table** with at least 10 rows: `method | path | success code | main error codes`. Use plural nouns, `{id}` for item ids, and the method for the action.",
+               "**Model two actions that are not CRUD:** checking out a cart, and assigning a courier to a delivery. For each, give the method and path, and one sentence on why you modelled it that way.",
+               "**Route five requests** against this route table, tried in order: `GET /restaurants/:id/menu` (getMenu), `POST /carts` (createCart), `GET /carts/:id` (getCart), `POST /carts/:id/checkout` (checkout), `GET /orders/:id` (getOrder), `POST /orders/:id/cancellation` (cancelOrder). A segment starting with `:` captures a value. Drop the query string and empty segments, and uppercase the method. If a pattern matches with the same method, answer 200 with the route name and captured values. If patterns match only with other methods, answer 405 with those methods in `Allow`. If no pattern matches, answer 404. Requests: `DELETE /carts/7`, `GET /carts/7/checkout`, `GET /getOrder?id=42`, `post /orders/42/cancellation`, `GET /restaurants/9/menu/`.",
+           ],
+           template="""Resource tree
+/restaurants
+  /{id}
+
+method | path | success | errors
+GET    | /restaurants | 200 | 400
+
+Non-CRUD actions
+checkout:
+courier assignment:
+
+Routing
+DELETE /carts/7               ->
+GET /carts/7/checkout         ->
+GET /getOrder?id=42           ->
+post /orders/42/cancellation  ->
+GET /restaurants/9/menu/      ->
+"""))
 
 lesson("Idempotency",
        "An operation is idempotent if doing it many times has the same effect as doing it once. Networks lose responses, so clients must retry, and only idempotent operations are safe to retry blindly. GET, PUT and DELETE are idempotent by definition; for POST and PATCH, APIs add an Idempotency-Key header and store the first response so retries replay it instead of repeating the side effect.",
@@ -1858,12 +2052,45 @@ lesson("Idempotency",
         Q("Two retries with the same key arrive at the same moment on different servers. What prevents a double charge?",
           ["Nothing is needed", "A unique constraint / atomic insert of the key before doing the side effect", "A longer TTL", "Returning 202"], 1,
           "Claim the key atomically (insert-if-absent with a lock or unique index); the loser waits for or replays the winner's result.")],
-       "Make a payments endpoint retry-safe",
-       "Your `POST /payments` endpoint sometimes double-charges when mobile clients retry on flaky networks. Design the idempotency mechanism: header, storage schema, TTL, concurrency handling, and what each retry scenario returns. Include a failure-in-the-middle case (charge succeeded, storing the response failed).",
-       ["Storage schema for idempotency records", "A sequence diagram for: first call, retry after success, concurrent duplicate, key reuse with different body",
-        "Your answer for the failure-in-the-middle case", "Client-side retry policy (when to retry, backoff, key reuse)"],
-       ["Key claim and side effect are atomic or recoverable", "Different payload with the same key is rejected",
-        "Records expire after a stated TTL", "The client reuses the key only for the same logical operation"])
+       assignment("Make a payments endpoint retry-safe",
+           "`POST /payments` sometimes charges twice when mobile clients retry on flaky networks. You'll design the idempotency-key store, run a timeline of requests through it, and handle two retries at once and a crash in the middle. Write it all in the answer box.",
+           ["The key record: columns and types, the unique constraint and the TTL",
+            "The six timeline results: status, id, replayed",
+            "How two simultaneous retries end with one charge, as numbered steps",
+            "Your answer for the crash in the middle",
+            "The client's retry policy in 2 to 4 lines"],
+           ["Timeline: (a) 201 id 1 not replayed; (b) 201 id 1 replayed; (c) 201 id 2; (d) 422, nothing created; (e) 201 id 3; (f) 201 id 4 not replayed, because 90,000 − 0 is not less than 86,400 so the key had expired",
+            "The record stores the key, a fingerprint of the request, the response (status and body) and the time, with a unique index on the key and a stated TTL (for example 24 hours)",
+            "Simultaneous retries: the key is claimed first by an insert under the unique index; one insert wins and charges, the other waits and replays the winner's response",
+            "Crash in the middle: the key record and the charge are saved in one transaction, so a retry either finds the stored response or finds nothing was charged",
+            "The client makes one random UUID per payment and reuses it only for retries of that same payment, waiting longer between tries"],
+           minutes=35,
+           steps=[
+               "**Design the key record.** List its columns with types: the key, a fingerprint of the request body, the stored response, and when it was stored. State the unique constraint and how long a key is kept (its TTL).",
+               "**Run this timeline.** The store keeps keys for 86,400 s and numbers new payments 1, 2, 3, and so on. A key stored at time t0 is still live at time t if `t − t0 < 86400`. Same live key and same body: replay the stored answer (`replayed: true`). Same live key, different body: 422, nothing created. No key, or an expired key: create a new payment. Requests (key, body, time): (a) `k-111`, `4999 EUR card_1`, 0; (b) `k-111`, `4999 EUR card_1`, 3; (c) `k-222`, `1500 EUR card_1`, 5; (d) `k-111`, `9999 EUR card_1`, 8; (e) no key, `4999 EUR card_1`, 9; (f) `k-111`, `4999 EUR card_1`, 90000. Write status, id and replayed for each.",
+               "**Handle two retries at once.** Two copies of a request with key `k-333` reach two servers at the same moment. If each one checks for the key and then charges, both charge. Write numbered steps that make exactly one of them charge.",
+               "**Handle a crash in the middle.** The card was charged, then the server crashed before it saved the response. Say how your design makes sure the next retry does not charge again.",
+               "**Write the client's policy** in 2 to 4 lines: when it makes a new key, when it reuses one, and how long it waits between retries.",
+           ],
+           template="""Key record
+column | type | notes
+
+Timeline
+req | status | id | replayed
+(a) | 201    | 1  | false
+(b) |        |    |
+(c) |        |    |
+(d) |        |    |
+(e) |        |    |
+(f) |        |    |
+
+Two retries at once
+1.
+
+Crash in the middle:
+
+Client policy:
+"""))
 
 lesson("Statelessness",
        "In a stateless API the server keeps no client session between requests: each request carries everything needed to process it (credentials, ids, cursors). That lets any instance serve any request, so scaling out, rolling deploys and failover become trivial. State still exists, but it lives in the client (tokens, cursors) or in shared stores (database, cache), never in one server's memory.",
@@ -1884,12 +2111,44 @@ lesson("Statelessness",
         Q("Which of these is still a stateless design?",
           ["Storing the user's shopping cart in the web server's memory", "Storing the cart in Redis keyed by user id, sent with each request's token", "Using a load balancer with session affinity", "Keeping a WebSocket per user on one host for all REST calls"], 1,
           "State lives in a shared store, not in the serving instance, so any instance can handle the next request.")],
-       "Remove sticky sessions from a legacy API",
-       "A legacy API keeps logged-in users, carts and multi-step checkout progress in server memory, so the load balancer uses sticky sessions and deploys log everyone out. Redesign it to be stateless. Decide what goes into a token, what goes into a shared store, and how revocation and logout work.",
-       ["A table of each piece of state and where it moves (token, client, shared store)", "Token format and lifetime, plus refresh flow",
-        "How logout and admin revocation work", "A deploy scenario showing no user is affected"],
-       ["No request depends on hitting a particular instance", "Tokens are verified before claims are used",
-        "Revocation is addressed explicitly", "Token lifetime is justified"])
+       assignment("Remove sticky sessions from a legacy API",
+           "A legacy API keeps logged-in users, carts and checkout progress in each server's memory, so the load balancer uses sticky sessions and every deploy logs people out. You'll move each piece of state out, define the tokens, check three tokens the way the server would, and walk through a deploy. Write it in the answer box.",
+           ["State table: state, where it moves, why",
+            "Token design: access token contents and lifetime, refresh token, refresh flow",
+            "The server's answer for each of the three tokens",
+            "How logout and an immediate admin cut-off work",
+            "The deploy walk-through in 3 to 5 lines"],
+           ["Identity goes into a signed token; the cart and checkout progress go into a shared store (or the database) keyed by user id; the page position and the idempotency key travel with the client's requests. Nothing stays in one instance's memory",
+            "The access token is short-lived (about 15 minutes) and is renewed with a refresh token",
+            "Tokens: (a) valid, user ana, role user; (b) expired, because now = exp counts as expired; (c) bad signature, because the edited payload no longer matches 18579, and this is found before expiry is checked",
+            "Logout deletes the refresh token; an immediate cut-off puts the token's id on a denylist until it expires",
+            "In the deploy, the user's next request lands on a new instance and still succeeds, because it carries its token and the cart is in the shared store"],
+           minutes=35,
+           steps=[
+               "**Move each piece of state.** Make a table `state | moves to | why` for: who the user is, the cart, how far the user got in checkout, the position in a product list being paged through, and the idempotency key for placing the order. Choose from: a signed token, a shared store (such as Redis keyed by user id), or the client (sent with each request).",
+               "**Define the tokens.** Say what the access token contains (user, role, expiry), how long it lives, and why that length. Then describe in 3 or 4 lines how the client gets a new one with a refresh token when it expires.",
+               "**Check three tokens.** Our toy token is `user|role|exp.sig`. The server checks in this order: is it well-formed, is the signature right, then has it expired (expired when `now >= exp`). With the server's secret, the payload `ana|user|1800` has the signature `18579`. What does the server answer for: (a) `ana|user|1800.18579` at now = 1000; (b) the same token at now = 1800; (c) `ana|admin|1800.18579` at now = 1000, where someone edited the role?",
+               "**Handle logout and revocation.** Say what happens on logout, and how an admin cuts off a stolen access token right now, before it expires.",
+               "**Walk through a deploy.** Three instances restart one at a time. A user is halfway through checkout. In 3 to 5 lines, follow their next request and show it still works.",
+           ],
+           template="""state                     | moves to | why
+who the user is           |          |
+cart                      |          |
+
+Tokens
+access token:
+refresh flow:
+
+Token checks
+(a)
+(b)
+(c)
+
+Logout:
+Admin cut-off:
+
+Deploy:
+"""))
 
 lesson("JSON and serialisation",
        "Serialisation turns in-memory objects into bytes on the wire and back. JSON dominates web APIs because it is human-readable and universal, but it has only six types (object, array, string, number, boolean, null), no dates, no integers beyond 2^53 in JavaScript, and no schema of its own. Good APIs pin down formats explicitly (ISO 8601 dates, string ids, consistent casing) and validate payloads against a schema.",
@@ -1910,12 +2169,50 @@ lesson("JSON and serialisation",
         Q("When would you choose Protobuf over JSON for an API?",
           ["For a public browser API that third parties explore by hand", "For high-volume internal service-to-service calls where size, speed and a strict schema matter", "When you need human-readable logs", "Never; JSON is always faster"], 1,
           "Binary schema formats are smaller and faster to parse and enforce contracts, at the cost of readability and tooling for humans.")],
-       "Design the payload format for an events API",
-       "Define the JSON representation of a ticketing platform's Event resource: ids, title, venue, start/end times across time zones, ticket prices in several currencies, optional fields and a nested list of ticket tiers. Write a JSON Schema for it and three example payloads, including one that must fail validation.",
-       ["The JSON Schema", "Two valid and one invalid example payload, with the expected validation errors",
-        "A conventions list: casing, ids, timestamps, money, null vs absent"],
-       ["Timestamps are ISO 8601 with offset or Z", "Money uses integer minor units plus currency", "Large ids are strings",
-        "The invalid example produces the errors you listed"])
+       assignment("Design the payload format for an events API",
+           "You'll pin down how a ticketing platform's Event looks in JSON: the conventions, a JSON Schema, two valid examples, and the exact errors a bad payload produces. Use only the schema keywords from this lesson's code problem. Write it all in the answer box.",
+           ["Conventions list: casing, ids, timestamps, money, null vs absent",
+            "The JSON Schema",
+            "Two valid example payloads",
+            "The bad payload's errors, one per line, in order",
+            "One sentence on the id"],
+           ["Conventions: one casing everywhere, ids as strings, timestamps in ISO 8601 UTC such as `2027-03-14T19:30:00Z`, money as an integer `amount` in minor units plus `currency`, and null (clear it) distinct from absent (leave it)",
+            "The schema sets `additionalProperties: false` on the event, the tier and the price, and lists the required keys given in the step",
+            "Both valid examples pass the schema, and the second has only the required keys",
+            "The bad payload gives exactly six errors, in this order: `$.id: expected string`, `$.venue.time_zone: required`, `$.status: not in enum`, `$.tiers[0].price.amount: expected integer`, `$.tiers[1].price.currency: not in enum`, `$.organiser: not allowed`",
+            "The id answer says a JavaScript client reads 9007199254740993 as 9007199254740992, because numbers are doubles and lose precision above 2^53"],
+           minutes=40,
+           steps=[
+               "**Write the conventions.** List your rule for each: field casing, ids, timestamps, money, and null versus absent.",
+               "**Write the JSON Schema** using only `type`, `enum`, `required`, `properties`, `additionalProperties` and `items`. The event's properties, in this order: `id` string, `title` string, `starts_at` string, `ends_at` string, `venue` object, `status` string with enum `scheduled`, `cancelled`, `sold_out`, and `tiers` array of tiers. Required: `id`, `title`, `starts_at`, `venue`, `tiers`; no other keys allowed. `venue` has `name` and `time_zone` (strings, both required). A tier has `name` string, `price` object and `remaining` integer; `name` and `price` are required; no other keys. A price has `amount` integer and `currency` string with enum `EUR`, `USD`, `GBP`; both required; no other keys.",
+               "**Write two valid payloads:** one that uses every field, and one with only the required keys and an empty `tiers` list.",
+               "**Validate the bad payload** in the template. List the errors in the code problem's format and order. Start at `$`; add `.key` for an object key and `[i]` for an array index. For each object: a wrong type first (it stops that branch), then each missing required key (`<path>.<key>: required`), then each property in schema order, then each extra key in the payload's order (`<path>.<key>: not allowed`). A value outside its enum gives `<path>: not in enum`; a wrong type gives `<path>: expected <type>`.",
+               "**Explain the id.** In one sentence, say what a JavaScript client sees for `\"id\": 9007199254740993` and why ids are sent as strings.",
+           ],
+           template="""Conventions
+casing:
+ids:
+timestamps:
+money:
+null vs absent:
+
+Schema
+
+Valid payload 1 (every field)
+
+Valid payload 2 (required keys only)
+
+Bad payload
+{"id": 9007199254740993, "title": "Jazz night", "starts_at": "2027-03-14T19:30:00Z",
+ "venue": {"name": "Blue Hall"}, "status": "postponed",
+ "tiers": [{"name": "Standard", "price": {"amount": 45.5, "currency": "EUR"}},
+           {"name": "VIP", "price": {"amount": 9000, "currency": "eur"}}],
+ "organiser": "x"}
+Errors, in order:
+1.
+
+The id:
+"""))
 
 lesson("Authentication",
        "Authentication proves who is calling. APIs use API keys (identify an application), HTTP Basic (username and password, only over TLS), bearer tokens (opaque or signed, usually from OAuth 2.0 / OpenID Connect), and mutual TLS for service-to-service calls. Credentials travel in the Authorization header, never in URLs, and the server answers 401 with a WWW-Authenticate header when they are missing or invalid.",
@@ -1937,11 +2234,48 @@ lesson("Authentication",
         Q("How should a server store API keys it issues?",
           ["Plain text for fast lookup", "Hashed, showing the full key to the user only once at creation", "Base64-encoded", "In the client's cookie"], 1,
           "A leaked database then does not leak usable keys. Keep a short prefix in clear text to identify keys in the UI.")],
-       "Choose authentication for three kinds of client",
-       "A fitness platform has three kinds of API client: its own mobile app, third-party apps that read users' workouts, and internal microservices. Choose an authentication method for each, describe the credential lifecycle (issue, store, rotate, revoke), and write example requests with the right headers.",
-       ["A comparison table: client type, method, where the credential lives, lifetime, revocation",
-        "Example requests for each client, including a 401 response with WWW-Authenticate", "A key-rotation procedure with no downtime"],
-       ["No credentials in URLs", "Third-party apps never see user passwords", "Every credential type has a revocation path"])
+       assignment("Choose authentication for three kinds of client",
+           "A fitness platform has three kinds of API client: its own mobile app, third-party apps that read users' workouts, and its internal services. You'll choose how each one proves who it is, write example requests, and plan a key rotation with no downtime. Write it in the answer box; to decode base64 in step 4, any decoder works (for example `atob(\"...\")` in a browser console).",
+           ["Comparison table: client, method, where the credential lives, lifetime, how to revoke it",
+            "One example request per client, plus a request with no credentials and its 401 response",
+            "Three places the leaked key ends up",
+            "The decoded Basic header and what it means",
+            "A numbered key-rotation procedure"],
+           ["Every credential travels in the `Authorization` header (or as a client certificate for mTLS), never in the URL",
+            "Third-party apps get a bearer token the user approved and never see the user's password; the mobile app uses short-lived bearer tokens with a refresh token; internal services use mTLS or scoped API keys",
+            "Every row has a way to revoke the credential, and the 401 response carries `WWW-Authenticate` naming the scheme (for example `Bearer`)",
+            "The URL key ends up in server or proxy logs, browser history and the `Referer` header; the Basic header decodes to `alice:s3cret`, readable by anyone because base64 is not encryption, so Basic needs TLS",
+            "Rotation issues a new key, lets old and new both work while callers switch, then revokes the old one; keys are stored as hashes"],
+           minutes=30,
+           steps=[
+               "**Choose a method per client.** Make a table `client | method | where the credential lives | lifetime | how to revoke` for: the mobile app used by signed-in members, third-party apps that read a member's workouts with their permission, and internal services calling each other. Choose from: API keys, Basic, bearer tokens with refresh tokens, and mutual TLS. (Third-party apps get their token through OAuth, which the next lesson covers; here, only say what they hold.)",
+               "**Write the requests.** Write one example request per client to `GET /v1/workouts`, showing how its credential is sent. Then write a request with no credentials and the server's full 401 response.",
+               "**Find the leak.** A partner calls `GET /v1/workouts?api_key=abc123`. Name three places that key ends up.",
+               "**Read a captured header.** Someone captured `Authorization: Basic YWxpY2U6czNjcmV0` sent over plain HTTP. Decode the part after `Basic` and say what the attacker now has and why Basic is only acceptable over TLS.",
+               "**Rotate a key with no downtime.** In numbered steps, rotate an internal service's API key so no request fails. Also say how the server stores keys.",
+           ],
+           template="""client              | method | lives in | lifetime | revoke by
+mobile app          |        |          |          |
+third-party app     |        |          |          |
+internal services   |        |          |          |
+
+Requests
+mobile app:
+third-party app:
+internal service:
+no credentials:
+401 response:
+
+The key leaks into:
+1.
+2.
+3.
+
+Decoded Basic header:
+
+Rotation
+1.
+"""))
 
 lesson("Authorisation and OAuth 2.0",
        "Authorisation decides what an authenticated caller may do. OAuth 2.0 is the standard for delegated authorisation: a user lets an app act on their behalf with limited scopes, without giving it their password. The app gets an access token from an authorization server (Authorization Code flow with PKCE for user-facing apps, Client Credentials for machine-to-machine) and resource servers check the token's scopes on every request.",
@@ -1962,12 +2296,49 @@ lesson("Authorisation and OAuth 2.0",
         Q("What does PKCE protect against?",
           ["Token expiry", "An attacker who intercepts the authorization code exchanging it for a token", "CORS errors", "Weak passwords"], 1,
           "The client proves it started the flow by presenting the code_verifier matching the code_challenge it sent.")],
-       "Design OAuth scopes and checks for a photo-sharing API",
-       "Third-party apps want to read users' albums, upload photos and manage followers. Define the scopes, which flow each kind of client uses, and the authorisation checks each endpoint performs (scope check plus object-level rules such as private albums and shared albums).",
-       ["A scope list with descriptions shown on the consent screen", "An endpoint table: method, path, required scopes, object-level rule",
-        "A sequence diagram of the Authorization Code + PKCE flow", "Two attack scenarios and how your checks stop them"],
-       ["Scopes follow least privilege (read separate from write)", "Every endpoint has an object-level rule, not just a scope",
-        "No deprecated grant is used for user-facing clients"])
+       assignment("Design OAuth scopes and checks for a photo-sharing API",
+           "Third-party apps want to read users' albums, upload photos and manage followers. You'll define the scopes, pick the OAuth flow for each kind of app, write the checks each endpoint makes, and work out the answer for five tokens. Write it all in the answer box.",
+           ["Scope list with the consent-screen text for each",
+            "Flow per client, plus the PKCE flow as numbered messages",
+            "Endpoint table: method, path, required scopes, object-level rule",
+            "The result for each of the five tokens",
+            "Two attacks and the check that stops each"],
+           ["Scopes keep read separate from write (for example `albums:read`, `albums:write`, `photos:read`, `photos:write`, `followers:read`, `followers:write`)",
+            "The mobile app and the single-page app use Authorization Code + PKCE; the nightly job uses Client Credentials; no Implicit or Password grant appears",
+            "Every endpoint row has an object-level rule (owner only, or owner and people the album is shared with), not just a scope",
+            "Tokens: (a) 200; (b) 403 `insufficient_scope`, missing `albums:write`; (c) 200; (d) 401 `invalid_token`; (e) 403 `insufficient_scope`, missing `followers:write` and `photos:write`",
+            "The attacks: Ana reading Ben's private album is stopped by the ownership check (403, or 404 to hide it); a stolen authorization code is useless without the `code_verifier`"],
+           minutes=40,
+           steps=[
+               "**Define the scopes.** List each scope with the one-line text a user sees on the consent screen. Use `resource:action` names and keep read separate from write.",
+               "**Choose a flow per client:** a mobile app, a single-page web app, and the platform's nightly job that builds storage reports with no user involved. Then write the Authorization Code + PKCE flow as 5 to 7 numbered messages, naming the `code_verifier` and `code_challenge`.",
+               "**Write the endpoint table** `method | path | required scopes | object-level rule` for: list my albums, get one album, upload a photo to an album, delete a photo, list my followers, remove a follower. Albums can be private (owner only) or shared with chosen users.",
+               "**Check five tokens.** A granted scope covers a required scope if they are equal or the required one starts with the granted one plus `:` (so `albums` covers `albums:read`). No valid token: 401 `invalid_token`. Any required scope not covered: 403 `insufficient_scope` listing the missing ones in required order. Otherwise 200. Granted / required: (a) `albums:read photos:write` / `photos:write`; (b) `albums:read` / `albums:write`; (c) `albums` / `albums:read`; (d) no valid token / `albums:read`; (e) `albums:read  followers:read` (two spaces) / `followers:write albums:read photos:write`.",
+               "**Stop two attacks.** (1) Ana's token has `albums:read` and she requests `GET /albums/99`, Ben's private album. (2) An attacker steals the authorization code on its way back to the app. For each, say which check stops it and what the response is.",
+           ],
+           template="""Scopes
+albums:read  - "See your albums"
+
+Flows
+mobile app:
+single-page app:
+nightly job:
+PKCE flow
+1.
+
+method | path | scopes | object-level rule
+
+Tokens
+(a)
+(b)
+(c)
+(d)
+(e)
+
+Attacks
+1.
+2.
+"""))
 
 lesson("HTTPS / TLS",
        "HTTPS is HTTP over TLS, which gives three guarantees: confidentiality (encryption), integrity (tamper detection) and authentication (the server proves its identity with a certificate chained to a trusted CA). The handshake negotiates keys with forward secrecy; the client must verify the certificate chain, validity dates and that the certificate's names cover the hostname. Every API should be HTTPS-only, with HSTS and modern TLS versions.",
@@ -1989,11 +2360,45 @@ lesson("HTTPS / TLS",
         Q("What does forward secrecy (ephemeral key exchange) protect?",
           ["Future sessions after a key leak", "Past recorded sessions if the server's private key leaks later", "Against expired certificates", "Against DNS spoofing"], 1,
           "Session keys are ephemeral, so a stolen long-term key cannot decrypt previously captured traffic.")],
-       "Harden the TLS setup of a public API",
-       "Your public API is served at `api.example.com` and `eu.api.example.com`, with an internal admin API. Specify the certificate names you need, TLS versions and settings, HTTP-to-HTTPS policy, HSTS, certificate rotation and monitoring, and whether internal calls use mTLS.",
-       ["A certificate plan (names, wildcard or not, issuer, renewal)", "A TLS configuration checklist with justifications",
-        "An incident runbook for an expired certificate"],
-       ["Every hostname is covered correctly by a SAN", "TLS 1.0/1.1 are disabled", "Renewal is automated and monitored"])
+       assignment("Harden the TLS setup of a public API",
+           "Your public API runs at `api.example.com` and `eu.api.example.com`, and an internal admin API at `admin.internal.example.com`. You'll plan the certificates, check which names cover which hosts, write the TLS settings, and write the runbook for an expired certificate. Write it all in the answer box.",
+           ["Certificate plan: each certificate's names and how it is renewed",
+            "Which certificate name covers each of the four hosts, or none",
+            "TLS checklist with a one-line reason per item",
+            "Renewal and monitoring plan",
+            "Numbered expired-certificate runbook"],
+           ["`*.example.com` covers only `api.example.com`: a wildcard matches exactly one label, so the plan lists `eu.api.example.com` and `admin.internal.example.com` by name (the admin host on its own certificate)",
+            "Name checks: `API.Example.com.` matches `api.example.com` (case and the trailing dot are ignored); `eu.api.example.com` matches `*.api.example.com`; `example.com` and `a.b.api.example.com` match nothing",
+            "The checklist allows only TLS 1.2 and 1.3, rejects plain HTTP on the API (browsers get a redirect plus HSTS), keeps 0-RTT for idempotent requests only, and uses mTLS for internal admin calls",
+            "Renewal is automated well before the 90-day expiry and an alert fires before the date",
+            "The runbook never tells clients to turn off certificate verification"],
+           minutes=30,
+           steps=[
+               "**Plan the certificates.** A colleague proposes one certificate for `*.example.com`. Say which of the three hosts it covers. Then list the certificates you will use and the names (Subject Alternative Names) on each.",
+               "**Check four hosts.** A certificate lists the names `api.example.com` and `*.api.example.com`. For each host, write the name that covers it, or none: `API.Example.com.`, `eu.api.example.com`, `example.com`, `a.b.api.example.com`. Rules: compare without case and ignore a trailing dot; a `*` must be the whole left-most label and matches exactly one non-empty label.",
+               "**Write the TLS checklist,** one line of reason per item: which TLS versions are allowed, fresh keys per session (forward secrecy), what happens to plain-HTTP requests for API clients and for browsers, when 0-RTT early data is allowed, and how the admin API authenticates its callers.",
+               "**Plan renewal.** Your certificates last 90 days. Say how they are renewed, when, and what alert fires if renewal fails.",
+               "**Write the runbook** for \"the API certificate expired\" in 5 to 7 numbered steps, from the first alert to confirming that clients connect again.",
+           ],
+           template="""Certificates
+*.example.com covers:
+certificate 1 names:
+certificate 2 names:
+
+Host checks
+API.Example.com.     ->
+eu.api.example.com   ->
+example.com          ->
+a.b.api.example.com  ->
+
+TLS checklist
+- TLS versions:
+
+Renewal:
+
+Runbook
+1.
+"""))
 
 lesson("CORS",
        "Browsers block a page from reading responses from another origin unless the server opts in with CORS headers. For 'non-simple' requests (methods other than GET/HEAD/POST, custom headers, JSON content type) the browser first sends a preflight OPTIONS request, and the server's Access-Control-Allow-* headers decide whether the real request goes out. CORS protects users' browsers, not your server: curl and backends ignore it.",
@@ -2014,11 +2419,40 @@ lesson("CORS",
         Q("A teammate says 'CORS protects our API from attackers'. What is wrong?",
           ["Nothing", "CORS is enforced by browsers only; attackers using curl or a server ignore it", "CORS only applies to GraphQL", "CORS replaces CSRF tokens"], 1,
           "CORS relaxes the browser's same-origin policy for chosen origins; server-side auth is still essential.")],
-       "Write the CORS policy for a multi-frontend API",
-       "Your API serves a production SPA, a staging SPA, partner widgets embedded on unknown sites (read-only, no cookies), and local development. Write the CORS policy: which origins, methods, headers and credentials per route group, and preflight caching. Show the preflight exchanges for two cases.",
-       ["A policy table per route group", "Two complete preflight request/response exchanges (one allowed, one rejected)",
-        "An explanation of why the public widget routes may use `*` and the account routes may not"],
-       ["No `*` with credentials", "Vary: Origin is set when echoing origins", "Local development does not weaken production rules"])
+       assignment("Write the CORS policy for a multi-frontend API",
+           "Your API serves a production web app, a staging web app, partner widgets embedded on unknown sites (read-only, no cookies), and developers running the app locally. You'll write the CORS policy per route group, answer four preflight requests, and write two exchanges in full. Write it all in the answer box.",
+           ["Policy table per route group",
+            "The answer to each of the four preflights",
+            "Preflights (a) and (b) as full raw exchanges",
+            "Two to four sentences on `*`, `Vary: Origin` and authentication"],
+           ["The widget routes use `Access-Control-Allow-Origin: *` with no credentials; the account routes list exact origins with credentials; `http://localhost:3000` appears only in the staging or development config, never in production",
+            "(a) is 204 with `Access-Control-Allow-Origin: https://app.example.com`, `Vary: Origin`, `Access-Control-Allow-Methods: GET, POST, PATCH, DELETE`, `Access-Control-Allow-Headers: content-type, authorization`, `Access-Control-Allow-Credentials: true`, `Access-Control-Max-Age: 600`",
+            "(b) is 403 because `http://` is a different origin from `https://`; (c) is 403 because PUT is not allowed; (d) is 403 because `X-Debug` is not an allowed header",
+            "The explanation says `*` is never combined with cookies, `Vary: Origin` stops a shared cache serving one site's answer to another, and CORS does not replace authenticating every request"],
+           minutes=30,
+           steps=[
+               "**Write the policy table** with columns `route group | allowed origins | methods | allowed headers | credentials | Max-Age` for: account routes `/v1/me/...` (cookies; used by `https://app.example.com` and `https://staging.app.example.com`), widget routes `/v1/public/...` (GET only, no cookies, on any site), and local development at `http://localhost:3000`. Say which deployment's config local development belongs in.",
+               "**Answer four preflights** to the account routes. Their config: origins `https://app.example.com` and `https://staging.app.example.com`; methods `GET, POST, PATCH, DELETE`; headers `Authorization, Content-Type, Idempotency-Key`; credentials on; Max-Age 600. Reject with 403 if the origin is not listed exactly, the method is not listed, or any requested header is not listed (compare header names without case). Otherwise answer 204, echo the origin, add `Vary: Origin`, list the methods, list the requested headers lowercased in request order, and add the credentials and Max-Age headers. Requests (origin, method, requested headers): (a) `https://app.example.com`, PATCH, `Content-Type, Authorization`; (b) `http://app.example.com`, PATCH, `Content-Type`; (c) `https://app.example.com`, PUT, none; (d) `https://app.example.com`, POST, `X-Debug`.",
+               "**Write (a) and (b) in full:** the raw `OPTIONS` request with `Origin`, `Access-Control-Request-Method` and `Access-Control-Request-Headers`, and the full response.",
+               "**Explain the rules** in 2 to 4 sentences: why the widget routes may use `*` but the account routes may not, why you add `Vary: Origin`, and why CORS is not a replacement for authentication.",
+           ],
+           template="""route group | origins | methods | headers | credentials | Max-Age
+/v1/me/...  |         |         |         |             |
+
+Preflights
+(a)
+(b)
+(c)
+(d)
+
+(a) in full
+OPTIONS /v1/me/profile HTTP/1.1
+Host: api.example.com
+
+(b) in full
+
+Why:
+"""))
 
 lesson("Pagination",
        "Collections must be returned in pages to bound response size and latency. Offset/limit pagination is simple and allows jumping to page N, but deep offsets are slow (the database still walks skipped rows) and concurrent inserts cause duplicates or gaps. Cursor (keyset) pagination encodes the position of the last item seen, uses an index seek, and stays consistent under writes, which is why large APIs prefer it.",
@@ -2039,11 +2473,47 @@ lesson("Pagination",
         Q("What is a real downside of cursor pagination?",
           ["It is slower for deep pages", "You cannot jump directly to page 50", "It needs offsets", "It breaks under concurrent writes"], 1,
           "Cursors give next/previous navigation, not random access. That is usually fine for feeds and APIs.")],
-       "Paginate an activity feed",
-       "An activity feed has 500 million rows and new events every second. Design the pagination API: parameters, response envelope, cursor format and encoding, default and maximum page size, and the SQL query with the index it needs. Explain how clients detect the end and how you would support 'newer than' polling.",
-       ["Request/response examples for the first, middle and last page", "Cursor format and why it is opaque",
-        "The SQL query and the index", "How 'load newer items' works"],
-       ["Sort key is total (has a tie-breaker)", "limit is capped server-side", "Deep pages use an index seek, not OFFSET"])
+       assignment("Paginate an activity feed",
+           "An activity feed has 500 million rows and gains new events every second. You'll define the pagination API, page through a small sample by hand with a keyset cursor, write the SQL and its index, and test what happens when rows are deleted or inserted between requests. Write it all in the answer box; to base64-encode the cursors any encoder works (for example `btoa(\"108_7\")` in a browser console).",
+           ["API definition: parameters, default and maximum limit, response shape",
+            "The three pages: ids, raw cursor, encoded next_cursor",
+            "The keyset SQL query and the index",
+            "Answers to the three change tests",
+            "One or two sentences on why the cursor is opaque"],
+           ["`limit` has a default (for example 20) and is clamped to at most 100 on the server, and the last page returns `next_cursor: null`",
+            "Pages: `[10, 9, 8, 7]` with cursor `108_7` (`MTA4Xzc=`), then `[6, 5, 4, 3]` with `103_3` (`MTAzXzM=`), then `[2, 1]` with `null`",
+            "The query is `WHERE (created_at, id) < (:c, :id) ORDER BY created_at DESC, id DESC LIMIT :limit`, backed by an index on `(created_at, id)`, so a deep page is an index seek, not OFFSET",
+            "(a) still returns `[6, 5, 4, 3]`, because the cursor compares values and never looks up event 7",
+            "(b) OFFSET returns `[8, 7, 6, 5]`, repeating 8 and 7, while the cursor still returns `[6, 5, 4, 3]`; (c) the newer query returns `[12, 11]`"],
+           minutes=40,
+           steps=[
+               "**Define the API.** Write the request parameters for `GET /v1/feed`, the default and maximum `limit`, and the response shape with `items` and `next_cursor`. Say what `next_cursor` is on the last page.",
+               "**Page through a sample.** Ten events as (id, created_at): (1, 100), (2, 100), (3, 103), (4, 105), (5, 105), (6, 105), (7, 108), (8, 110), (9, 110), (10, 112). The feed is newest first: `created_at` descending, ties broken by `id` descending. Use `limit = 4`. A page starts at the first event strictly after the cursor: `created_at < c`, or `created_at = c` and `id < cid`. The raw cursor is `<created_at>_<id>` of the page's last event, and the API sends it base64-encoded. Write each page's ids, its raw cursor and the encoded `next_cursor`.",
+               "**Write the SQL** that returns the page after a cursor `(:c, :id)`, and the index that lets the database seek straight to it.",
+               "**Test three changes.** (a) Event 7 is deleted just before the client asks for page 2 with cursor `108_7`: which ids come back? (b) After page 1, two new events arrive: (11, 115) and (12, 112). With offset pagination (`OFFSET 4 LIMIT 4`), which ids does page 2 show, and what is wrong? Which ids does your cursor return? (c) The client holds the newest event (10, 112) and wants only newer ones: write that query (oldest first) and its result after the two inserts.",
+               "**Explain the opaque cursor** in one or two sentences: why clients get an encoded string instead of building cursors themselves.",
+           ],
+           template="""API
+GET /v1/feed?limit=...&cursor=...
+default limit:     max limit:
+response:
+
+Pages (limit 4)
+page | ids          | raw cursor | next_cursor
+1    | 10, 9, 8, 7  | 108_7      |
+2    |              |            |
+3    |              |            |
+
+SQL:
+Index:
+
+Change tests
+(a)
+(b)
+(c)
+
+Opaque cursor:
+"""))
 
 lesson("Filtering, sorting, searching",
        "Collection endpoints let clients narrow and order results with query parameters: equality filters (`?status=active`), ranges (`?min_price=10`), sorting (`?sort=-created_at,name`) and free-text search (`?q=laptop`). Conventions should be consistent across every endpoint, validated against an allow-list of fields, and backed by indexes, because every new filter is a new query plan you must support.",
@@ -2064,11 +2534,49 @@ lesson("Filtering, sorting, searching",
         Q("Why should filters be applied before pagination?",
           ["They should not", "Otherwise pages would contain fewer items than limit and cursors would point into the unfiltered set", "For caching", "For CORS"], 1,
           "Pagination must walk the filtered, sorted result, or pages become inconsistent.")],
-       "Design the query language for a product catalogue",
-       "A marketplace catalogue needs filtering by category, brand, price range, rating and availability, sorting by price, rating and newest, and text search on titles. Define the query parameters, validation rules and error responses, and the indexes or search infrastructure needed.",
-       ["The query-parameter specification with examples", "Validation rules and the 400 error body for a bad parameter",
-        "Indexes or search engine fields needed for the top 3 queries"],
-       ["Unknown fields are rejected, not ignored", "Sorting is stable with a tie-breaker", "Text search is not a leading-wildcard LIKE"])
+       assignment("Design the query language for a product catalogue",
+           "A marketplace catalogue needs filters, sorting and text search. You'll specify the query parameters, run five queries by hand on six products, write the validation rules and error responses, and choose indexes for the top queries. Write it all in the answer box.",
+           ["Parameter specification with an example for each",
+            "The result ids for each of the five queries",
+            "Validation rules and the two 400 error bodies",
+            "Indexes or search fields for the top three queries"],
+           ["The specification allow-lists filter and sort fields, uses `-` for descending sort, and adds `id` as the last sort key so the order is total",
+            "Results: (1) `[6, 1, 2]`; (2) `[5, 2, 1]`; (3) `[4, 3]`; (4) `[1, 5]`; (5) `[1, 2, 6]`",
+            "`sort=password_hash` and `colour=red` are both rejected with 400 and an error body naming the bad parameter; neither is silently ignored",
+            "Values are bound as query parameters, never pasted into SQL",
+            "Text search uses a full-text or trigram index or a search engine, not `LIKE '%...%'`; the filter-and-sort queries get B-tree indexes such as `(category, price, id)`"],
+           minutes=35,
+           steps=[
+               "**Specify the parameters.** Write a table `parameter | meaning | example` covering: equality filters `category`, `brand` and `in_stock`; ranges `min_price`, `max_price` and `min_rating`; `sort` (comma-separated fields, `-` for descending); and `q` for text search on the product name.",
+               "**Run five queries** on the six products in the template. Rules: apply every filter and `q` first; `q` keeps products whose name contains the text, ignoring case; `min_` and `max_` are inclusive bounds; equality filters compare exactly; then sort once, stably, with earlier sort fields taking priority. Queries: (1) `category=laptops&sort=-price`; (2) `q=laptop&max_price=1500&sort=price`; (3) `category=monitors&sort=-price,name`; (4) `brand=Acme&in_stock=yes&sort=-rating,id`; (5) `q=LAP&min_rating=4&sort=-rating,price`. Write the ids in order.",
+               "**Write the validation rules** as a list: allowed filter fields, allowed sort fields, number formats, and the maximum length of `q`. Then write the full 400 response body for `?sort=password_hash` and for `?colour=red`.",
+               "**Choose indexes** for the top three queries: category with a price sort, brand with a rating sort, and text search on names. Say how the values reach the database safely.",
+           ],
+           template="""parameter | meaning | example
+
+Products
+id | name            | category    | brand | price | rating | in_stock
+1  | Laptop Pro 14   | laptops     | Acme  | 1299  | 5      | yes
+2  | Laptop Air 13   | laptops     | Zento | 999   | 4      | yes
+3  | Monitor 27      | monitors    | Acme  | 300   | 4      | no
+4  | Monitor 24      | monitors    | Zento | 300   | 5      | yes
+5  | Laptop Sleeve   | accessories | Acme  | 40    | 3      | yes
+6  | Gaming Laptop X | laptops     | Acme  | 1799  | 4      | no
+
+Results
+(1)
+(2)
+(3)
+(4)
+(5)
+
+Validation rules
+
+400 for sort=password_hash:
+400 for colour=red:
+
+Indexes
+"""))
 
 lesson("Versioning",
        "APIs change, but clients upgrade slowly, so breaking changes need a new version while old ones keep working for a deprecation period. Versions are carried in the URL path (`/v2/...`, simplest and most common), a header (`Api-Version: 2`), a media type (`application/vnd.acme.v2+json`) or a date-based header (Stripe). Most changes should be additive and non-breaking so new versions are rare.",
@@ -2089,12 +2597,44 @@ lesson("Versioning",
         Q("Why version the API instead of just changing it and telling everyone?",
           ["Versions are faster", "Clients deploy on their own schedule (mobile apps live for years); a silent change breaks them in production", "HTTP requires it", "To avoid HTTPS"], 1,
           "You do not control when clients upgrade, especially installed mobile apps.")],
-       "Plan a breaking change",
-       "Your v1 Orders API returns `total` as a float in dollars and `customer` as a name string. You need integer cents and a nested customer object. Plan v2: what changes, how both versions are served from one codebase, how clients are told, and when v1 is removed.",
-       ["A v1 vs v2 response diff", "How requests are routed and translated between versions",
-        "A deprecation timeline with Deprecation/Sunset headers and communication steps", "The metric that gates v1 removal"],
-       ["Only truly breaking changes go into v2; additive ones also go to v1", "Old clients keep working until the sunset date",
-        "Removal is gated by measured usage"])
+       assignment("Plan a breaking change",
+           "Your v1 Orders API returns `total` as dollars in a float and `customer` as a name string. You need integer cents and a customer object. You'll write the v1 and v2 responses, plan how one codebase serves both, resolve the version for six requests, and plan v1's retirement. Write it all in the answer box.",
+           ["The v1 and v2 responses, with each change marked breaking or additive",
+            "How one codebase serves both versions, with the translation in pseudo-code",
+            "The version result for each of the six requests",
+            "Deprecation timeline with headers and messages",
+            "The metric and threshold that allow removing v1"],
+           ["`total_cents` and the customer object are breaking, so they appear only in v2; the new `currency` field is additive, so it appears in both v1 and v2",
+            "The handler builds the v2 response and v1 is a translation layer (cents back to dollars, the object back to its name)",
+            "Versions: (a) v1 from the path, deprecated; (b) v2 from the header; (c) v1 from Accept, deprecated; (d) v1 by default, deprecated; (e) 400 `unsupported version 3`; (f) 400 `invalid version`",
+            "Every v1 response carries `Deprecation` and `Sunset` headers, and the plan also uses the docs and email",
+            "v1 is removed only after the Sunset date and once measured v1 traffic is below a stated level"],
+           minutes=35,
+           steps=[
+               '**Write both responses.** v1 returns `{"id": "ord_42", "status": "paid", "total": 19.99, "customer": "Ana Silva"}`. v2 must return `total_cents` (an integer) and `customer` as an object with `id` (`cus_7`) and `name`. You are also adding a new field `currency` (`"EUR"`). Write the v2 response, mark each change breaking or additive, and say which versions get it.',
+               "**Serve both from one codebase.** Say which version the handler builds and how the other is produced. Write the translation as 3 to 6 lines of pseudo-code.",
+               "**Resolve six requests.** The server supports versions 1 and 2, v1 is deprecated, and a request with no version gets v1 so old clients keep working. Look in this order and use the first source present: the path (`/v<n>/...`), the `api-version` header (any case; value `n` or `vn`), the `Accept` type `application/vnd.acme.v<n>+json`, then the `version` query parameter. A bad value is 400 `invalid version`; an unserved one is 400 `unsupported version <n>`. Requests: (a) `GET /v1/orders/42`; (b) `GET /orders/42?version=1` with `API-Version: 2`; (c) `GET /orders/42` with `Accept: application/vnd.acme.v1+json`; (d) `GET /orders/42` with no version; (e) `GET /v3/orders/42`; (f) `GET /orders/42` with `api-version: latest`. For each, give the version, its source and whether it is deprecated, or the 400.",
+               "**Plan the deprecation.** Write a dated timeline starting from v2's launch: the headers every v1 response carries, the docs change, and the emails to clients.",
+               "**Name the removal gate:** the metric you measure for v1 and the level it must fall below before you switch v1 off.",
+           ],
+           template="""v1: {"id": "ord_42", "status": "paid", "total": 19.99, "customer": "Ana Silva"}
+v2:
+changes (breaking or additive, which versions):
+
+One codebase:
+
+Versions
+(a)
+(b)
+(c)
+(d)
+(e)
+(f)
+
+Timeline
+
+Removal gate:
+"""))
 
 lesson("Rate limiting and throttling",
        "Rate limiting caps how many requests a client may make in a period, protecting the service from abuse, runaway scripts and noisy neighbours, and enforcing plan quotas. Common algorithms are fixed window, sliding window (log or counter), token bucket and leaky bucket, each trading accuracy, burst tolerance and memory. Limited requests get 429 Too Many Requests with Retry-After, and well-behaved clients back off with jitter.",
@@ -2115,11 +2655,44 @@ lesson("Rate limiting and throttling",
         Q("Why add random jitter to client retry backoff?",
           ["To make retries faster", "So many clients that failed together do not retry in synchronised waves (thundering herd)", "It is required by HTTP", "To bypass the limiter"], 1,
           "Synchronised retries recreate the overload that caused the failures.")],
-       "Design rate limits for a public API with paid plans",
-       "A public API has free, pro and enterprise plans, an expensive search endpoint, and occasional abusive scrapers. Choose algorithms, limits and keys (per key, per IP, per endpoint), where the limiter runs, how state is shared across instances, and what clients see when limited.",
-       ["A limits table per plan and endpoint", "Algorithm choice with burst behaviour explained",
-        "Architecture of the distributed limiter (store, atomicity, failure mode if the store is down)", "Example 429 response with headers"],
-       ["429 includes Retry-After", "Limits are shared correctly across instances", "The fail-open vs fail-closed decision is justified"])
+       assignment("Design rate limits for a public API with paid plans",
+           "A public API has free, pro and enterprise plans, an expensive search endpoint, and occasional scrapers. You'll set the limits, work through a token bucket and a sliding-window log with real numbers, design the shared limiter for 20 servers, and write the 429 response. Write it all in the answer box.",
+           ["Limits table per plan and endpoint, with the key each limit counts by",
+            "The token bucket answers and its average rate",
+            "The sliding-log trace, one row per request",
+            "The distributed limiter design",
+            "A full 429 response"],
+           ["The table counts by API key for signed requests and by IP for anonymous ones, with a tighter limit on search than on other endpoints",
+            "Token bucket: 20 of the 30 requests pass at t = 0, and 20 pass again after 10 idle seconds; the average is 2 per second (120 per minute)",
+            "Sliding log: t = 0, 10, 20, 30, 40 allowed with remaining 4, 3, 2, 1, 0; t = 45 is 429 with Retry-After 15; t = 60 allowed, remaining 0; t = 61 is 429 with Retry-After 9; t = 71 allowed, remaining 0",
+            "Without a shared store, 20 instances with 100 per minute each let one client make 2,000 per minute; the design shares counters in a store such as Redis updated by an atomic script, and justifies failing open or closed when that store is down",
+            "The 429 includes `Retry-After: 15` and the `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers"],
+           minutes=40,
+           steps=[
+               "**Set the limits.** Make a table `plan | endpoint | limit | counted by` for free, pro and enterprise on general endpoints and on `/v1/search`, plus a row for anonymous requests.",
+               "**Work the token bucket.** The pro plan uses a token bucket with capacity 20 that gains 2 tokens per second, up to the capacity; each request spends one token, and a request with no token is rejected. It starts full. A client sends 30 requests at once at t = 0: how many pass? It then sits idle until t = 10 and sends 30 at once again: how many pass? What average rate does the bucket enforce?",
+               "**Trace the sliding log.** Free-plan search allows 5 requests per 60 s with a sliding-window log. For each request at time t: drop logged times that are `<= t − 60`; if fewer than 5 remain, allow it, log t and report `remaining = 5 − count`; otherwise answer 429 with `Retry-After = oldest + 60 − t` and do not log it. Requests at t = 0, 10, 20, 30, 40, 45, 60, 61, 71.",
+               "**Design the shared limiter.** The API runs on 20 instances. Say what limit a client really gets if each instance keeps its own count of 100 per minute, then describe where the shared counters live, how an update stays atomic, and whether you fail open or closed when that store is down, with the reason.",
+               "**Write the 429 response** a free-plan client gets at t = 45 in step 3: status line, headers and a short JSON body.",
+           ],
+           template="""plan       | endpoint    | limit | counted by
+free       | general     |       |
+free       | /v1/search  |       |
+
+Token bucket
+burst at t = 0:
+burst at t = 10:
+average rate:
+
+Sliding log (5 per 60 s)
+t  | logged before | result
+0  | -             | allowed, remaining 4
+10 |               |
+
+Shared limiter:
+
+429 response
+"""))
 
 lesson("REST vs GraphQL vs gRPC",
        "REST, GraphQL and gRPC are three API styles with different trade-offs. REST exposes resources over plain HTTP and gets caching and tooling for free; GraphQL exposes one endpoint and a typed schema where clients select exactly the fields they need; gRPC uses Protobuf over HTTP/2 for fast, strongly typed, streaming service-to-service calls. The right choice depends on who the clients are and what they need.",
@@ -2140,11 +2713,49 @@ lesson("REST vs GraphQL vs gRPC",
         Q("Which is hardest with GraphQL compared with REST?",
           ["Strong typing", "Standard HTTP/CDN caching of responses", "Fetching nested data", "Introspection"], 1,
           "Most queries are POSTs to one URL with varying bodies; caching needs persisted queries or client-side caches.")],
-       "Choose API styles for a streaming platform",
-       "A video platform has a public partner API, a web and TV app with many screens, and 40 internal services (recommendations, billing, playback). Choose an API style for each boundary and justify it. Sketch one REST endpoint, one GraphQL query, and one gRPC service definition for the same 'video details' data.",
-       ["An architecture diagram labelling each boundary's style", "The three sketches for 'video details'",
-        "A trade-off table (caching, typing, performance, tooling, browser support)"],
-       ["Each choice is justified by its clients' needs", "GraphQL's N+1 and caching costs are addressed", "Browser constraints for gRPC are noted"])
+       assignment("Choose API styles for a streaming platform",
+           "A video platform has a public partner API, web and TV apps with many screens, and 40 internal services such as recommendations, billing and playback. You'll choose REST, GraphQL or gRPC for each boundary, sketch the same \"video details\" data in all three styles, count the calls for one screen, and weigh the trade-offs. Write it all in the answer box.",
+           ["Boundary table: boundary, style, reason",
+            "The three sketches of \"video details\"",
+            "The four counts for the home screen",
+            "Trade-off table: caching, typing, size and speed, browser support, tooling",
+            "Your fixes for GraphQL's costs and gRPC in the browser"],
+           ["Partners get REST, the web and TV apps get GraphQL, and internal services use gRPC, each justified by who the clients are",
+            "The GraphQL sketch selects only the fields the screen needs; the gRPC sketch is a `.proto` service with an rpc and its request and response messages",
+            "Counts: 7 REST calls (1 user + 1 history + 5 cast); 1 GraphQL request; 7 database queries with naive resolvers; 3 with batching, one per level",
+            "The fixes include a DataLoader (batching), persisted queries and depth or cost limits for GraphQL, and gRPC-Web through a proxy for browsers"],
+           minutes=40,
+           steps=[
+               "**Choose a style per boundary.** Make a table `boundary | style | reason` for: the public partner API, the web and TV apps, and calls between the 40 internal services.",
+               "**Sketch \"video details\" three ways.** The data is a video's id, title, duration in seconds and cast names. Write a REST endpoint with an example JSON response, a GraphQL query that selects only the title and the cast names, and a `.proto` service with a `GetVideo` rpc and its two messages.",
+               "**Count the calls.** The TV home screen shows the user, their last 5 watched videos, and each video's cast. (1) With REST endpoints for the user, the watch history and one video's cast, how many calls does the screen make? (2) How many requests with GraphQL? (3) Your GraphQL resolvers load the user, then the history, then each video's cast one at a time: how many database queries is that? (4) How many if a batcher makes one query per level?",
+               "**Fill in the trade-off table** with rows REST, GraphQL and gRPC and columns HTTP caching, typing, message size and speed, browser support, tooling. One short phrase per cell.",
+               "**Address the costs.** In 2 to 4 lines, say how you keep GraphQL fast and cacheable, and how a browser can call a gRPC service.",
+           ],
+           template="""boundary            | style | reason
+partner API         |       |
+web and TV apps     |       |
+internal services   |       |
+
+REST sketch
+
+GraphQL sketch
+
+gRPC sketch
+
+Counts
+(1) REST calls:
+(2) GraphQL requests:
+(3) naive DB queries:
+(4) batched DB queries:
+
+        | HTTP caching | typing | size/speed | browser | tooling
+REST    |              |        |            |         |
+GraphQL |              |        |            |         |
+gRPC    |              |        |            |         |
+
+Costs:
+"""))
 
 lesson("Webhooks and real-time",
        "APIs push events to clients in several ways: webhooks (the server POSTs events to a URL the client registered), Server-Sent Events (a one-way stream over HTTP), WebSockets (bidirectional), and long polling. Webhooks are the standard for server-to-server notifications, and they need signatures, retries with backoff, idempotent receivers and ordering-tolerant handling because delivery is at-least-once.",
@@ -2165,12 +2776,55 @@ lesson("Webhooks and real-time",
         Q("A live sports score page only needs updates from server to browser. Which is the simplest fit?",
           ["Webhooks", "Server-Sent Events", "gRPC", "Polling every 100 ms"], 1,
           "SSE is one-way, works over normal HTTP and reconnects automatically. Webhooks target servers, not browsers.")],
-       "Design a webhook system for an e-commerce platform",
-       "Merchants want notifications for order created, paid, shipped and refunded. Design registration, event payloads, signing, the retry schedule, dead-lettering, ordering guarantees (or the lack of them), and a receiver checklist for merchants.",
-       ["Event payload schema with id, type, created time and data", "Signature scheme and verification pseudo-code",
-        "Retry schedule table and when an endpoint is disabled", "A merchant-facing receiver checklist"],
-       ["Signatures cover a timestamp and use constant-time compare", "Retries use capped exponential backoff",
-        "Receivers are told to dedupe by event id and ack fast", "Out-of-order delivery is addressed"])
+       assignment("Design a webhook system for an e-commerce platform",
+           "Merchants want to be notified when an order is created, paid, shipped or refunded. You'll define the event payload and its signature, compute the retry schedule and three delivery outcomes, decide when to stop sending, and write a checklist for merchants' receivers. Write it all in the answer box.",
+           ["Event payload schema and one example event",
+            "Signature scheme and verification pseudo-code",
+            "Retry schedule table and the three outcomes",
+            "What happens to undelivered events and when an endpoint is disabled",
+            "How receivers handle events that arrive out of order",
+            "Receiver checklist for merchants"],
+           ["Each event has a unique `id`, a `type` such as `order.paid`, a `created_at` in ISO 8601 UTC, and a `data` object",
+            "The signature is an HMAC over the timestamp plus the body; the receiver recomputes it, compares in constant time, and rejects timestamps older than a few minutes",
+            "Attempt times are 0, 60, 180, 420, 900, 1860, 3780, 7380 s, then exhausted; (a) is delivered after attempts at 0, 60, 180, 420; (b) is unsubscribed after 0, 60; (c) is failed after 0, 60",
+            "Out-of-order events are handled by comparing `created_at` or by fetching the order's current state",
+            "The checklist tells receivers to verify the signature, dedupe by event id, answer 2xx fast and do the work from a queue, and return 410 to unsubscribe"],
+           minutes=45,
+           steps=[
+               "**Define the payload.** List the fields every event has, with types, and write one full example of an `order.paid` event.",
+               "**Define the signature.** Name the headers that carry the timestamp and the signature, and say what is signed (the timestamp plus the body, with a shared secret, using HMAC). Write 5 to 8 lines of pseudo-code for the receiver's check, including the maximum age of a timestamp.",
+               "**Compute the retries.** After a failed attempt n (counting from 0), the sender waits `min(cap, base × 2^n)` seconds, with base 60 and cap 3600, and gives up after 8 attempts. Write a table `attempt | time (s)` for a receiver that always times out. Then give the outcome and the attempt times for receivers that answer: (a) 500, timeout, 429, 200; (b) 503, then 410; (c) 500, then 400. Rules: 2xx means delivered; 410 means unsubscribe; any other 4xx except 408 and 429 means failed, stop; anything else (timeouts, 408, 429, 5xx) means retry.",
+               "**Decide when to stop.** Say what happens to an event that ends exhausted, and after what pattern of failures you disable a merchant's endpoint.",
+               "**Handle ordering.** A merchant may receive `order.paid` before `order.created`. Say how their receiver should cope.",
+               "**Write the merchant checklist:** 5 to 7 short rules a receiver must follow.",
+           ],
+           template="""Payload fields
+field | type | meaning
+
+Example order.paid event
+
+Signature
+headers:
+signed string:
+receiver check:
+1.
+
+Retries (base 60, cap 3600, 8 attempts)
+attempt | time (s)
+0       | 0
+1       | 60
+
+(a)
+(b)
+(c)
+
+Stopping:
+
+Ordering:
+
+Receiver checklist
+1.
+"""))
 
 lesson("Documentation and error design",
        "An API is only as good as its documentation and its errors. Describe the contract in a machine-readable spec (OpenAPI for REST) so docs, mocks, SDKs and contract tests are generated from one source, and add guides, quick starts and runnable examples. Errors should share one predictable shape (RFC 9457 Problem Details) with a stable code, a helpful message, field-level details and a request id, and never leak internals.",
@@ -2191,12 +2845,41 @@ lesson("Documentation and error design",
         Q("A form submission has three invalid fields. What is the best response?",
           ["Three separate requests", "One 422 with an `errors` array listing each field and message", "200 with `success: false`", "500"], 1,
           "Field-level errors in one response let the UI highlight every problem at once.")],
-       "Write the error catalogue and docs page for one endpoint",
-       "Take `POST /v1/transfers` from a banking API. Write its OpenAPI-style reference (request, responses, examples) and an error catalogue: every error code, status, when it happens, and what the client should do. Then write a short quick start that gets a developer from zero to a successful sandbox transfer.",
-       ["The endpoint reference with request and response schemas and examples", "An error catalogue table (code, status, cause, client action)",
-        "A quick start of no more than 10 steps"],
-       ["All errors share one envelope with a stable code and request id", "No error exposes internals",
-        "Every error has a documented client action", "The quick start can be followed without other pages"])
+       assignment("Write the error catalogue and docs page for one endpoint",
+           "You'll document `POST /v1/transfers` for a banking API: its reference, one consistent error envelope with three worked examples, an error catalogue, and a quick start that gets a developer to a first sandbox transfer. Write it all in the answer box.",
+           ["Endpoint reference: request fields, success response, examples",
+            "The three error envelopes as JSON",
+            "Error catalogue table: code, status, when it happens, what the client should do",
+            "A quick start of at most 10 numbered steps"],
+           ["(a) is 422 `validation_failed` with detail \"2 validation errors\" and `errors` sorted by field: `amount` first, then `currency`",
+            "(b) is 404 `not_found` with detail \"account acc_9 was not found\"; the validation error is not reported because not_found has higher priority",
+            "(c) is 500 `internal_error` with detail \"An unexpected error occurred\", and \"deadlock on ledger_entries\" appears nowhere in the response",
+            "Every envelope has `type`, `title`, `status`, `detail`, `code` and `request_id`, and every catalogue row has a client action",
+            "The quick start goes from getting a sandbox key to a successful transfer and reading one error, without needing another page"],
+           minutes=45,
+           steps=[
+               "**Write the reference** for `POST /v1/transfers`: the auth header, the request fields with types (`from_account`, `to_account`, `amount` as integer cents, `currency`, `reference`), and a 201 response with an example body.",
+               "**Build three error envelopes.** Use one shape (Problem Details): `type` (`https://errors.example.com/<code>`), `title`, `status`, `code`, `detail`, `request_id`, plus `errors` (a list of `{field, message}` sorted by field) for validation only. When several errors happen, report only the highest priority: internal > unauthenticated > forbidden > not_found > conflict > validation. Codes: internal 500 `internal_error`, not_found 404 `not_found`, conflict 409 `conflict`, validation 422 `validation_failed`. Detail: internal always \"An unexpected error occurred\"; not_found \"<resource> <id> was not found\"; validation \"<n> validation error\" or \"<n> validation errors\". Raw errors: (a) validation `currency` \"must be a 3-letter ISO code\" and validation `amount` \"must be a positive integer\", request `req_7f3a`; (b) validation `amount` \"must be a positive integer\" and not_found `account` `acc_9`, request `req_7f3b`; (c) internal \"deadlock on ledger_entries\" and conflict \"insufficient funds\", request `req_7f3c`.",
+               "**Write the error catalogue** as a table `code | status | when it happens | what the client should do`, with at least `validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `conflict` and `internal_error`.",
+               "**Write a quick start** of at most 10 numbered steps that takes a new developer from a sandbox key to a successful transfer, with a copy-paste request and what to do with one error.",
+           ],
+           template="""POST /v1/transfers
+Auth:
+Request fields:
+201 response:
+
+Envelope (a)
+
+Envelope (b)
+
+Envelope (c)
+
+code              | status | when it happens | client action
+validation_failed | 422    |                 |
+
+Quick start
+1.
+"""))
 
 
 def main():

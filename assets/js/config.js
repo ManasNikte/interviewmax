@@ -15,10 +15,11 @@ export const SUPABASE_ANON_KEY = "sb_publishable_xDUNZO-ixNVIazcBwsxajw_i-k_E9aY
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAG_-7LveRrlOO0nG";
 
 // ---------- lesson videos ----------
-// One video per lesson, <lesson-id>.mp4. On the live site they stream from a GitHub release; local development
-// (localhost / 127.0.0.1) uses the copies tools/build_catalog.py puts in videos/lessons/ (not in git), and falls back
-// to the release when a local copy is missing.
-export const RELEASE_VIDEO_BASE = "https://github.com/ManasNikte/interviewmax/releases/download/lessons-v3/";
+// One video per lesson. On the live site every video is AES-128 encrypted HLS (GitHub release lessons-v4), streamed
+// only to signed-in learners through the media worker (workers/media.js), which also hands out each lesson's key after
+// Supabase checks the account. Local development (localhost / 127.0.0.1) plays the plain copies that
+// tools/build_catalog.py puts in videos/lessons/ (never in git, never published).
+export const MEDIA_BASE = "https://interviewmax-media.manas-nikte.workers.dev";
 const host = typeof location === "undefined" ? "" : location.hostname;
 export const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/.test(host);
-export const VIDEO_BASE = IS_LOCAL ? "videos/lessons/" : RELEASE_VIDEO_BASE;
+export const VIDEO_BASE = "videos/lessons/";

@@ -3,7 +3,9 @@ import { $, esc, icon, modal, kbd, modKey, reducedMotion, toast } from "./ui.js"
 import { state, save, onChange, lessonDone, isMemoryOnly } from "./store.js";
 import { loadAll, COURSES, plan, allProblems } from "./data.js";
 import { home } from "./views/home.js";
-import { courses, coursePage, playAll } from "./views/courses.js";
+import { courses, coursePage, playAll, chooseCourses } from "./views/courses.js";
+import { adminPage, isAdmin, checkAdmin, resetAdmin } from "./views/admin.js";
+import { verifyPage } from "./views/cert.js";
 import { lessonPage } from "./views/lesson.js";
 import { practice, problemPage } from "./views/practice.js";
 import { planner } from "./views/planner.js";
@@ -30,6 +32,8 @@ const ROUTES = [
   [/^#\/problem\/([\w-]+)$/, (m) => problemPage(m[1])],
   [/^#\/planner$/, () => planner()],
   [/^#\/settings$/, () => settings()],
+  [/^#\/choose$/, () => chooseCourses(!(state().courses || []).length)],
+  [/^#\/admin$/, () => adminPage()],
 ];
 let cleanup = null, lastPath = "";
 function route() {
@@ -68,8 +72,9 @@ function nav() {
     ${link("#/", "This week", icon("home"), /^#?\/?$/)}
     ${link("#/planner", "Weekly plan", icon("week"), /^#\/planner/, pl.overdue.length ? `<span class="sb-badge hot" title="Lessons from earlier weeks still open">${pl.overdue.length}</span>` : "")}
     ${link("#/practice", "Problems", icon("code"), /^#\/(practice|problem)/, `<span class="sb-badge">${solved}/${allProblems().length}</span>`)}
-    <div class="sb-section"><span>Courses</span><a href="#/courses" class="sb-all${on(/^#\/courses$/)}">All</a></div>
-    ${COURSES.map((c) => {
+    <div class="sb-section"><span>My courses</span><a href="#/courses" class="sb-all${on(/^#\/courses$/)}">All</a></div>
+    ${(state().courses || []).length ? "" : link("#/choose", "Choose courses", icon("plus"), /^#\/choose/)}
+    ${COURSES.filter((c) => (state().courses || []).includes(c.id)).map((c) => {
       const done = (c.lessons || []).filter((l) => lessonDone(l.id)).length, nL = (c.lessons || []).length || 1;
       const re = new RegExp(`^#/(course/${c.id}(/play.*)?$|lesson/${c.id}-)`);
       const r = 7, k = done / nL, circ = 2 * Math.PI * r;
@@ -77,10 +82,11 @@ function nav() {
       return link(`#/course/${c.id}`, c.short, dot, re, `<span class="sb-badge">${done}/${nL}</span>`);
     }).join("")}
     <div class="sb-section"><span>You</span></div>
-    ${link("#/settings", "Settings", icon("gear"), /^#\/settings/)}`;
+    ${link("#/settings", "Settings", icon("gear"), /^#\/settings/)}
+    ${isAdmin() ? link("#/admin", "Admin", icon("users"), /^#\/admin/) : ""}`;
   const wk = pl.week;
   const k = wk ? Math.min(1, pl.weekDone / wk.lessons.length) : 0;
-  $("#sb-week").innerHTML = pl.beforeStart ? `<b>Plan starts ${pl.weeks[0].from.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</b><span>You can start early.</span>`
+  $("#sb-week").innerHTML = !pl.total ? `<a href="#/choose" class="sb-week-link"><b>No courses yet</b><span>Choose what to learn</span></a>` : pl.beforeStart ? `<b>Plan starts ${pl.weeks[0].from.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</b><span>You can start early.</span>`
     : pl.finished ? `<b>Plan complete</b><span>${pl.done}/${pl.total} lessons done.</span>`
     : `<a href="#/planner" class="sb-week-link"><b>Week ${pl.cur + 1} of ${pl.weeks.length}</b><span>${pl.weekDone} of ${wk.lessons.length} this week</span><span class="${pl.overdue.length ? "bad-t" : ""}">${pl.overdue.length ? `${pl.overdue.length} overdue` : "On track"}</span><i class="sb-week-bar"><i style="width:${k * 100}%"></i></i></a>`;
   // phone tab bar
@@ -156,17 +162,22 @@ window.addEventListener("hashchange", route);
 onChange(() => nav());
 // a pull from the cloud brought new progress: redraw, unless the learner is typing
 window.addEventListener("lap:remote", () => { const a = document.activeElement; if (!a || !a.closest("input, textarea, select, .CodeMirror")) route(); });
-loadAll().then(() => {
+// ?cert=<id>: the public verification page for a course certificate (no sign-in, nothing else of the app)
+const certId = new URLSearchParams(location.search).get("cert");
+if (certId) {
+  loadAll().catch(() => {}).then(() => { const host = document.createElement("main"); host.id = "verify"; document.body.replaceChildren(host); verifyPage(host, certId.slice(0, 24)); });
+} else loadAll().then(() => {
   mountSidebarAccount($("#sb-account"), $("#tb-me"));
   return boot({
     // a learner's record is open (first time, or after switching profile / signing in)
     enter() {
       document.documentElement.dataset.theme = state().profile.theme;
       lastPath = ""; route(); drawAccount();
+      checkAdmin().then((yes) => { if (yes) { nav(); if (/^#\/admin/.test(location.hash)) route(); } });
       if (isMemoryOnly()) view.insertAdjacentHTML("afterbegin", `<div class="notice warn" style="margin-bottom:16px">${icon("alert")}<span>This browser is blocking storage, so progress will not be kept after you close the tab. Export a backup from Settings.</span></div>`);
     },
     // nobody is signed in any more: drop the page so nothing of the last learner stays on screen
-    leave() { cleanup?.(); cleanup = null; lastPath = ""; view.innerHTML = ""; drawAccount(); },
+    leave() { cleanup?.(); cleanup = null; lastPath = ""; view.innerHTML = ""; resetAdmin(); drawAccount(); },
   });
 }).catch((e) => {
   console.error(e);

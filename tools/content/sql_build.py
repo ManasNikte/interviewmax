@@ -6,6 +6,7 @@ statement splitter as tools/validate.py, then a few results are asserted against
 The script also fails if any starter already produces the expected rows of any test.
 """
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -634,8 +635,928 @@ def Q(q, options, answer, why):
     return {"q": q, "options": options, "answer": answer, "why": why}
 
 
-def A(title, brief, deliverables, rubric):
-    return {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric}
+# ---------------------------------------------------------------------------------------------------
+# Assignments. Every number, row and error message stated below was computed with sqlite3 on the course
+# dataset (BASE_SETUP, plus ORDERS_SETUP where orders are used).
+# ---------------------------------------------------------------------------------------------------
+def A(title, brief, deliverables, rubric, *, steps=None, minutes=None, template=None):
+    a = {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric}
+    if steps: a["steps"] = steps
+    if minutes: a["minutes"] = minutes
+    if template: a["template"] = template
+    return a
+
+
+ORDERS_INLINE = re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", " ".join(ORDERS_SETUP.split())))
+RUN = "Run each query with the **Run** button in this lesson's code problem: it has the same tables and shows the result of your last statement."
+
+ASSIGNMENTS = {
+    1: A("Write three read-only reports",
+         "You'll write three SELECT queries on the `employees` table, predict what they return, then explain two things the lesson covers: "
+         "integer division, and why WHERE can't use a SELECT alias. " + RUN + " Write the queries and results in the answer box.",
+         ["The three queries, with an alias on every computed column and no `SELECT *`",
+          "Predicted versus actual: the directory's first two rows, and Ava's and Dan's monthly values",
+          "Two or three sentences on `salary / 12` versus `salary / 12.0`",
+          "The payroll query's clause order, the one-sentence alias explanation and a working rewrite"],
+         ["The directory starts with `Ava | 2019-03-01 | ava@corp.io`, then `Ben | 2020-06-15 | ben@corp.io`",
+          "Ava: `monthly_int` 12500 and `monthly` 12500.0. Dan: `monthly_int` 7916 and `monthly` 7916.666666666667",
+          "The division note says `salary / 12` divides two integers, so the fraction is cut off, and `12.0` makes it real division. "
+          "Ava shows no difference only because 150000 divides by 12 exactly",
+          "Clause order: FROM, then SELECT, then ORDER BY. WHERE runs before SELECT, so `annual` does not exist yet; the rewrite repeats "
+          "`salary * 12` in WHERE (or wraps the query in a subquery)",
+          "No query uses `SELECT *`, and every computed column has a name"],
+         minutes=25,
+         steps=[
+             "**Write the directory query.** Return `employee` (the name), `start_date` (`hired_at`) and `email` (`lower(name) || '@corp.io'`), "
+             "and end with `ORDER BY id` so the row order is fixed. Before you run it, write down the first two rows you expect.",
+             "**Write the payroll query.** Return `name`, `salary`, `monthly_int` as `salary / 12` and `monthly` as `salary / 12.0`, ordered by `id`. "
+             "Before you run it, predict both monthly columns for Ava (salary 150000) and Dan (salary 95000).",
+             "**Write the status query.** Return each `name` next to the literal text `'active'` in a column named `status`, ordered by `id`.",
+             "**Run all three and compare.** Next to each prediction, write the actual value. Then explain in two or three sentences why "
+             "`monthly_int` and `monthly` differ for Dan but not for Ava.",
+             "**Explain the alias rule.** Write the logical order of the clauses in your payroll query. Then say in one sentence why "
+             "`SELECT salary * 12 AS annual FROM employees WHERE annual > 1000000` fails in PostgreSQL, and write a version that works everywhere.",
+         ],
+         template="""Directory query:
+
+Predicted first two rows:
+Actual first two rows:
+
+Payroll query:
+
+      predicted               actual
+      monthly_int | monthly   monthly_int | monthly
+Ava               |                       |
+Dan               |                       |
+
+Status query:
+
+Integer versus real division:
+
+Clause order of the payroll query:
+Why WHERE annual > 1000000 fails in PostgreSQL:
+Version that works everywhere:
+"""),
+
+    2: A("Hunt the NULL bugs in four filters",
+         "Each of four requests has a tempting WHERE clause that returns the wrong rows. You'll run the naive version, find the row it gets "
+         "wrong, fix it, and name the rule behind each bug. " + RUN + " Record the queries and names in the answer box.",
+         ["A table with one row per request: naive WHERE, its names, fixed WHERE, its names",
+          "One sentence per request explaining the bug",
+          "One sentence on why the range beats `strftime` for the 2022 filter"],
+         ["Outside Engineering: the naive version returns 5 names (Eve, Finn, Gia, Hal, Ivy); `(dept_id <> 1 OR dept_id IS NULL)` returns 6, adding Jay",
+          "No manager: `manager_id = NULL` returns no rows; `manager_id IS NULL` returns Ava and Jay",
+          "Hired in 2022, with Kai added: BETWEEN returns only Dan and Ivy, because `'2022-12-31 09:00'` sorts after `'2022-12-31'`; "
+          "the half-open range returns Dan, Ivy and Kai",
+          "Sales or Marketing over 100000: the naive version returns Eve, Finn and Gia (Finn earns 70000 and slips in because AND binds "
+          "tighter than OR); `(dept_id = 2 OR dept_id = 3) AND salary > 100000` returns Eve and Gia",
+          "The `strftime` note says wrapping `hired_at` in a function hides it from an index, so every row has to be computed and checked"],
+         minutes=25,
+         steps=[
+             "**Fix 'outside Engineering'.** Naive: `WHERE dept_id <> 1`. Run it and list the names. Then fix it so employees with no "
+             "department (`dept_id` is NULL) are included, and run it again.",
+             "**Fix 'no manager'.** Naive: `WHERE manager_id = NULL`. Run it, then fix it with the right NULL test.",
+             "**Fix 'hired in 2022'.** Naive: `WHERE hired_at BETWEEN '2022-01-01' AND '2022-12-31'`. Fixed: a half-open range on the bare column, "
+             "`hired_at >= '2022-01-01' AND hired_at < '2023-01-01'`. Both give the same names on the course data, so put this row first to "
+             "expose the bug, then run each version after it: `INSERT INTO employees VALUES (11, 'Kai', 1, 80000, 2, '2022-12-31 09:00');` "
+             "(a hire date with a time).",
+             "**Fix 'Sales or Marketing earning over 100000'.** Sales is `dept_id = 2`, Marketing is `dept_id = 3`. Naive: "
+             "`WHERE dept_id = 2 OR dept_id = 3 AND salary > 100000`. Run it, then fix it with parentheses.",
+             "**Explain each bug** in one sentence: which row was wrong, and which rule caused it (three-valued logic, AND/OR precedence, "
+             "or how text dates compare).",
+             "**Compare with a function filter.** With Kai added, `WHERE strftime('%Y', hired_at) = '2022'` also returns Dan, Ivy and Kai. "
+             "Say in one sentence why the range on the bare column is still the better fix.",
+         ],
+         template="""request              | naive WHERE | naive names | fixed WHERE | fixed names
+outside Engineering  |             |             |             |
+no manager           |             |             |             |
+hired in 2022 (+Kai) |             |             |             |
+Sales/Mkt > 100000   |             |             |             |
+
+Why each naive version was wrong:
+1.
+2.
+3.
+4.
+
+Range versus strftime:
+"""),
+
+    3: A("Design a leaderboard page",
+         "You'll build the queries behind a 'top earners' admin page that shows 3 employees per page, highest salary first: OFFSET pages, "
+         "a keyset page, a tie that breaks the naive sort, and the index that makes the keyset fast. " + RUN +
+         " Write the queries and rows in the answer box.",
+         ["The OFFSET queries for pages 1 and 3, with their rows",
+          "The keyset query for page 3, with the values it took from page 2",
+          "The positions of the four 95000 earners, and how the naive sort can repeat or skip one of them",
+          "The CREATE INDEX statement and its one-sentence reason",
+          "Two sentences on OFFSET versus keyset cost"],
+         ["Page 1 is Ava (150000), Cara (120000), Ben (120000). Page 3 uses OFFSET 6 and is Ivy (90000), Hal (85000), Finn (70000)",
+          "The keyset uses the last row of page 2, Dan `(95000, 4)`, and returns Ivy, Hal and Finn with no OFFSET",
+          "The four 95000 earners hold positions 6 to 9, across the page 2/3 boundary (page 2 ends at position 6). Without `id` in the "
+          "ORDER BY the database may put a different one at position 6 on each request, so one person can show on both pages and another on neither",
+          "The index is on `(salary, id)`, matching the ORDER BY, so the engine can jump to the last-seen pair and read the next 3 rows",
+          "OFFSET reads and throws away every skipped row (6 here, 14,997 on page 5,000); keyset reads only the rows it returns on any page"],
+         minutes=30,
+         steps=[
+             "**Write pages 1 and 3 with OFFSET.** Page size is 3. Return `id, name, salary`, sorted by `salary DESC, id DESC` so `id` breaks "
+             "ties. Page 1 is `LIMIT 3 OFFSET 0`; work out the OFFSET for page 3. Write down the rows of each page.",
+             "**Write page 3 with keyset pagination.** Take the `salary` and `id` of the last row of page 2 and use "
+             "`WHERE (salary, id) < (last_salary, last_id) ORDER BY salary DESC, id DESC LIMIT 3`, with no OFFSET. Check that it returns the same rows as step 1.",
+             "**Break the naive sort.** Put these rows first: `INSERT INTO employees VALUES (11, 'Kai', 2, 95000, 5, '2025-01-01'), "
+             "(12, 'Lou', 2, 95000, 5, '2025-01-02'), (13, 'Mo', 3, 95000, 8, '2025-01-03');`. Four people now earn 95000. Write the positions "
+             "(counting from 1) they hold in the sorted list, and explain how `ORDER BY salary DESC` alone, with no `id`, could show one of "
+             "them on both page 2 and page 3 and skip another.",
+             "**Pick an index.** Write the CREATE INDEX that lets the keyset query jump straight to its page, and say in one sentence why its "
+             "columns are in that order.",
+             "**Compare the cost.** In two sentences, say how many rows the database reads and throws away to serve page 3 with OFFSET, and "
+             "how many it would throw away on page 5,000, versus keyset.",
+         ],
+         template="""Page 1 (OFFSET 0)
+id | name | salary
+
+Page 3 (OFFSET   )
+id | name | salary
+
+Keyset page 3
+values taken from:
+query:
+
+Four 95000 earners, positions:
+How the naive sort can repeat or skip a row:
+
+Index:
+Why this column order:
+
+OFFSET versus keyset cost:
+"""),
+
+    4: A("Find the second and third highest salary",
+         "You'll write the classic 'Nth highest distinct salary' query in the two ways this lesson teaches (DISTINCT, and GROUP BY with no "
+         "aggregates), break it on purpose by leaving DISTINCT out, and test the versions on three edge cases. " + RUN +
+         " Any setup statement you put before the query runs first. Record the results in the answer box.",
+         ["The DISTINCT, GROUP BY and broken queries",
+          "Results on the course data: second highest from each version, third highest from the DISTINCT and broken versions",
+          "An edge-case table: case, DISTINCT result, broken result",
+          "Two sentences on which version you would ship"],
+         ["On the course data the second highest is 120000 from all three versions. The third highest is 115000 with DISTINCT but "
+          "120000 without it, because Ben and Cara both earn 120000",
+          "The OFFSET for the Nth highest is N - 1",
+          "Tie at the top: DISTINCT gives 120000, broken gives 150000. Single employee: both give NULL. Everyone equal: DISTINCT gives NULL, broken gives 100000",
+          "Every result is one row: a missing answer shows as NULL because of the outer `SELECT (...)`, not as an empty result",
+          "The choice is the DISTINCT or the GROUP BY version, and the cost note says both sort or hash the salaries"],
+         minutes=25,
+         steps=[
+             "**Write the DISTINCT version for N = 2:** `SELECT (SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1) AS second_highest;`, "
+             "exactly like this lesson's code problem. Run it on the course data.",
+             "**Generalise it.** Say what the OFFSET must be for the Nth highest salary, then run it for N = 3 with the column named `third_highest`.",
+             "**Write the GROUP BY version.** Replace `DISTINCT` with `GROUP BY salary` (no aggregates) and run it for N = 2.",
+             "**Write the broken version.** Remove `DISTINCT` from step 1, change nothing else, and run it for N = 2 and N = 3.",
+             "**Test three edge cases** with the DISTINCT and broken versions, N = 2, putting the setup statement before the query. "
+             "Tie at the top: `INSERT INTO employees VALUES (11, 'Kai', 1, 150000, 1, '2025-01-01');`. Single employee: "
+             "`DELETE FROM employees WHERE id > 1;`. Everyone equal: `UPDATE employees SET salary = 100000;`.",
+             "**Choose one to ship** and say why in two sentences: what it costs (DISTINCT and GROUP BY both sort or hash the salaries) and "
+             "why the outer `SELECT (...)` wrapper matters.",
+         ],
+         template="""DISTINCT version:
+GROUP BY version:
+Broken version (no DISTINCT):
+
+Course data     | DISTINCT | GROUP BY | broken
+second highest  |          |          |
+third highest   |          |    -     |
+
+OFFSET for the Nth highest:
+
+Edge case (N = 2) | DISTINCT | broken
+tie at the top    |          |
+single employee   |          |
+everyone equal    |          |
+
+Which I would ship, and why:
+"""),
+
+    5: A("Seed a new department safely",
+         "You'll write the seed script for a new Platform department and its first three employees, look up every id with a subquery, and "
+         "make the script safe to run twice. " + RUN + " Nothing is saved between runs. Paste the scripts and results in the answer box.",
+         ["The single-row script and the rows its check returns",
+          "The multi-row version",
+          "The error from running the plain script twice",
+          "The idempotent script, its counts after two runs, and one sentence on what the second run changed"],
+         ["The check returns 3 rows: Kai, Lena and Omar, each with `dept_id` 5, department Platform and `manager_id` 2",
+          "Every INSERT lists its columns, and the only ids typed as numbers are 11, 12 and 13",
+          "Running the plain script twice fails with `UNIQUE constraint failed: departments.name`",
+          "After two runs of the idempotent script there are 5 departments and 13 employees: the second run changed nothing"],
+         minutes=25,
+         steps=[
+             "**Insert the department:** `INSERT INTO departments (name) VALUES ('Platform');`. Leave out `id`: SQLite gives an "
+             "INTEGER PRIMARY KEY the next number.",
+             "**Insert three employees as three single-row INSERTs:** Kai (id 11, salary 105000, hired '2026-01-05'), Lena (id 12, 98000, "
+             "'2026-01-12') and Omar (id 13, 92000, '2026-02-02'). List all six columns. Set `dept_id` with "
+             "`(SELECT id FROM departments WHERE name = 'Platform')` and `manager_id` with `(SELECT id FROM employees WHERE name = 'Ben')`.",
+             "**Check it.** End the script with `SELECT e.id, e.name, d.id AS dept_id, d.name AS department, e.manager_id FROM employees AS e "
+             "JOIN departments AS d ON d.id = e.dept_id WHERE d.name = 'Platform';` and record the rows.",
+             "**Rewrite the employees as one multi-row INSERT** (one `VALUES` list with three rows) and check that it gives the same rows.",
+             "**Run the plain script twice.** Paste the whole script a second time below the first, run it, and record the error.",
+             "**Make it idempotent.** Use `INSERT OR IGNORE` for the department (its name is UNIQUE) and `ON CONFLICT (id) DO NOTHING` for the "
+             "employees. Paste it twice in a row, end with `SELECT (SELECT COUNT(*) FROM departments) AS departments, "
+             "(SELECT COUNT(*) FROM employees) AS employees;`, and say what the second run changed.",
+         ],
+         template="""Single-row script:
+
+Check rows
+id | name | dept_id | department | manager_id
+
+Multi-row version:
+
+Error on the second run:
+
+Idempotent script:
+
+Counts after two runs: departments =     employees =
+What the second run changed:
+"""),
+
+    6: A("Run a safe salary adjustment",
+         "Finance wants two raises: Sales staff earning below the company median get +5000, and everyone in Marketing gets +3%. You'll "
+         "preview each change as a SELECT, apply both in one transaction, and plan the rollback. " + RUN +
+         " Nothing is saved between runs. Write it all in the answer box.",
+         ["The median and the two values it came from",
+          "Both preview SELECTs with their row counts",
+          "The transaction script",
+          "A before and after table for every Sales and Marketing employee",
+          "The rollback plan, in two sentences"],
+         ["The 5th and 6th lowest salaries are 95000 and 110000, so the median is 102500",
+          "The Sales preview returns 1 row (Finn, 70000) and the Marketing preview 2 rows (Hal 85000 to 87550, Ivy 90000 to 92700)",
+          "After the transaction: Eve 110000 and Gia 115000 unchanged, Finn 75000, Hal 87550, Ivy 92700, all whole numbers",
+          "Both UPDATEs look the department up by name and use exactly the WHERE of their preview",
+          "The plan compares the changed-row count with the preview count and runs `ROLLBACK` instead of `COMMIT` when they differ"],
+         minutes=25,
+         steps=[
+             "**Find the median.** There are 10 salaries, so the median is the average of the 5th and 6th lowest. Run "
+             "`SELECT salary FROM employees ORDER BY salary LIMIT 2 OFFSET 4;` and write both values and their average.",
+             "**Preview the Sales raise.** SELECT `name, salary` of employees in Sales whose salary is below the median. Look the department up "
+             "by name: `dept_id = (SELECT id FROM departments WHERE name = 'Sales')`. Write down the row count.",
+             "**Preview the Marketing raise.** Do the same for Marketing (every salary), adding the new salary as `salary * 103 / 100`: multiply "
+             "first, then divide, so it stays a whole number. Write down the row count.",
+             "**Apply both in one transaction:** `BEGIN;`, the two UPDATEs with exactly the WHERE clauses you previewed, `COMMIT;`, then "
+             "`SELECT name, salary FROM employees WHERE dept_id IN (SELECT id FROM departments WHERE name IN ('Sales', 'Marketing'));`.",
+             "**Fill in a before and after table** for every Sales and Marketing employee.",
+             "**Write the rollback plan.** In two sentences, say how you would notice that an UPDATE changed a different number of rows than its "
+             "preview (for example `SELECT changes();` right after it) and what you would run instead of `COMMIT`.",
+         ],
+         template="""Median: 5th lowest =        6th lowest =        median =
+
+Sales preview:
+rows:
+Marketing preview:
+rows:
+
+Transaction script:
+
+name | before | after
+
+Rollback plan:
+"""),
+
+    7: A("Clean up a messy import",
+         "A buggy import added duplicate employees. You'll add them, preview which rows a dedupe would delete, delete them in a transaction "
+         "keeping the lowest id per group, then repeat the cleanup with ROW_NUMBER and check both remove the same rows. " + RUN +
+         " Record the results in the answer box.",
+         ["The preview query and the ids it lists",
+          "The transaction script and the ids left after it",
+          "The ROW_NUMBER script and the ids left after it",
+          "Two sentences comparing the versions and explaining Ava 14 and Gia 15"],
+         ["The preview lists ids 11, 12, 13 and 15",
+          "Both versions leave 11 rows: ids 1 to 10 and 14",
+          "The DELETE sits between `BEGIN` and `COMMIT` and uses the same WHERE as the preview",
+          "Ava 14 stays because her `hired_at` (2024-02-01) differs from Ava 1's, so she is a different person; Gia 15 has the same name and "
+          "hire date as Gia 7, so it is a duplicate even though its salary differs"],
+         minutes=25,
+         steps=[
+             "**Add the messy rows.** Start every run with `INSERT INTO employees (id, name, dept_id, salary, manager_id, hired_at) VALUES "
+             "(11, 'Ben', 1, 120000, 1, '2020-06-15'), (12, 'Finn', 2, 70000, 5, '2023-02-14'), (13, 'Finn', 2, 70000, 5, '2023-02-14'), "
+             "(14, 'Ava', 1, 150000, NULL, '2024-02-01'), (15, 'Gia', 2, 118000, 5, '2021-09-05');`. As in this lesson's code problem, two rows "
+             "are duplicates when they have the same `name` and the same `hired_at`, whatever their other columns.",
+             "**Preview the delete:** `SELECT id, name, hired_at FROM employees WHERE id NOT IN (SELECT MIN(id) FROM employees GROUP BY name, hired_at);`. "
+             "Record the ids it lists.",
+             "**Delete in a transaction:** `BEGIN;`, a DELETE with the same WHERE as the preview, `COMMIT;`, then "
+             "`SELECT id, name FROM employees ORDER BY id;`. Record the ids left.",
+             "**Redo it with ROW_NUMBER.** In a fresh run (with the INSERT again), number the rows of each duplicate group and delete every row "
+             "numbered above 1: `DELETE FROM employees WHERE id IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY name, hired_at "
+             "ORDER BY id) AS rn FROM employees) WHERE rn > 1);`. Record the ids left.",
+             "**Compare** in two sentences: do both versions delete the same ids, and why does Ava's row 14 survive while Gia's row 15 does not?",
+         ],
+         template="""Preview ids to delete:
+
+Transaction script:
+
+Ids left (NOT IN version):
+
+ROW_NUMBER script:
+
+Ids left (ROW_NUMBER version):
+
+Comparison, and why Ava 14 stays and Gia 15 goes:
+"""),
+
+    8: A("Write a reversible migration",
+         "You'll write migration 002 for the course schema and the down-migration that undoes it, run up, down, up to prove they match, and "
+         "find out which steps SQLite can make safe to re-run. " + RUN + " Each run starts from a fresh database. Paste the scripts and "
+         "results in the answer box.",
+         ["The up-migration script",
+          "The down-migration script",
+          "The table columns after up then down, and after up, down, up",
+          "The errors from running up twice and from a NOT NULL column with no default",
+          "The re-runnable table for the six statements"],
+         ["After up, down: `employees` has id, name, dept_id, salary, manager_id, hired_at, and there is no `projects` table",
+          "After up, down, up: `employees` ends with start_date and title, and `projects` has id, name, dept_id",
+          "Running up twice fails with `duplicate column name: title`; adding `title TEXT NOT NULL` with no default fails with "
+          "`Cannot add a NOT NULL column with default value NULL`",
+          "Only CREATE TABLE and DROP TABLE have IF NOT EXISTS / IF EXISTS forms; ADD COLUMN, DROP COLUMN and RENAME COLUMN do not, so "
+          "the ADD COLUMN is what makes the second run fail",
+          "Each script is wrapped in `BEGIN;` ... `COMMIT;`"],
+         minutes=30,
+         steps=[
+             "**Write the up-migration** inside `BEGIN;` ... `COMMIT;`: create `projects (id INTEGER PRIMARY KEY, name TEXT NOT NULL, "
+             "dept_id INTEGER REFERENCES departments(id))` with `CREATE TABLE IF NOT EXISTS`; add `title TEXT NOT NULL DEFAULT 'Staff'` to "
+             "`employees`; rename `hired_at` to `start_date`.",
+             "**Write the down-migration** inside its own transaction, undoing the steps in reverse: rename `start_date` back to `hired_at`, "
+             "drop the `title` column, and drop `projects` with `DROP TABLE IF EXISTS`.",
+             "**Prove they match.** End each run with `SELECT m.name AS table_name, p.name AS column_name FROM sqlite_master AS m JOIN "
+             "pragma_table_info(m.name) AS p WHERE m.type = 'table' ORDER BY m.name, p.cid;`. Run up then down, and record the columns. "
+             "Then run up, down, up, and record them again.",
+             "**Find the failures.** Paste the up-migration twice in one run and record the error. Then run only "
+             "`ALTER TABLE employees ADD COLUMN title TEXT NOT NULL;` and record that error.",
+             "**Fill in the re-runnable table:** for each of the six statements, say whether SQLite has an `IF EXISTS` or `IF NOT EXISTS` form "
+             "for it, and say which statement made the second run of up fail.",
+         ],
+         template="""Up-migration:
+
+Down-migration:
+
+After up, down:     employees columns:
+                    projects table:
+After up, down, up: employees columns:
+                    projects columns:
+
+Error running up twice:
+Error adding NOT NULL with no default:
+
+statement               | has IF [NOT] EXISTS?
+CREATE TABLE projects   |
+ADD COLUMN title        |
+RENAME hired_at         |
+RENAME start_date back  |
+DROP COLUMN title       |
+DROP TABLE projects     |
+Statement that failed on the second run:
+"""),
+
+    9: A("Design the rules into a time_off table",
+         "You'll design a `time_off` table where the database itself enforces the business rules, then prove each rule by writing an INSERT "
+         "that breaks exactly that rule. " + RUN + " An error stops the run, so try one failing INSERT per run. Record the errors in the answer box.",
+         ["The CREATE TABLE statement",
+          "The valid row, as `SELECT * FROM time_off` shows it",
+          "Five failing INSERTs, each with its exact error",
+          "One sentence on CHECK and NULL",
+          "Two rules you could not express as constraints, and where they would be enforced"],
+         ["The valid row shows status `pending`, filled in by the DEFAULT",
+          "The errors are `NOT NULL constraint failed: time_off.employee_id`, `CHECK constraint failed: valid_type`, "
+          "`CHECK constraint failed: dates_in_order`, `FOREIGN KEY constraint failed` and "
+          "`UNIQUE constraint failed: time_off.employee_id, time_off.start_date`",
+          "Each failing INSERT breaks only one rule: all its other values are valid",
+          "The CHECK note says a CHECK on NULL is NULL, not false, so without NOT NULL the row would be accepted",
+          "The script starts with `PRAGMA foreign_keys = ON`; without it the employee 99 insert succeeds"],
+         minutes=35,
+         steps=[
+             "**Write the CREATE TABLE.** Columns: `id INTEGER PRIMARY KEY`, `employee_id` (references `employees(id)`), `start_date`, "
+             "`end_date`, `type`, `status`. Rules: every column except `id` is required; `type` is one of 'vacation', 'sick', 'parental'; "
+             "`status` is one of 'pending', 'approved', 'rejected' and defaults to 'pending'; `end_date` is on or after `start_date`; one "
+             "employee cannot have two requests starting on the same day. Name each CHECK (`CONSTRAINT valid_type CHECK (...)`, `valid_status`, "
+             "`dates_in_order`) so the error says which rule failed.",
+             "**Turn foreign keys on and add one valid row.** Start the script with `PRAGMA foreign_keys = ON;`. After the CREATE TABLE, insert "
+             "Ben's vacation, `INSERT INTO time_off (employee_id, start_date, end_date, type) VALUES (2, '2026-07-06', '2026-07-10', 'vacation');`, "
+             "and end with `SELECT * FROM time_off;`.",
+             "**Write five failing INSERTs**, each breaking exactly one rule: no employee (NULL), a type of 'holiday', an end date before the "
+             "start date, employee 99 (who does not exist), and a second request for Ben starting on '2026-07-06'. Run each one after the valid "
+             "row, one per run, and copy the exact error.",
+             "**Explain CHECK and NULL** in one sentence: what would happen to an INSERT with `type` NULL if `type` had its CHECK but no NOT NULL?",
+             "**Name two rules you could not express** as a constraint on this table (for example, two requests whose date ranges overlap), "
+             "and say in one sentence where they would have to be enforced instead.",
+         ],
+         template="""CREATE TABLE:
+
+Valid row (SELECT * FROM time_off):
+
+failing INSERT | rule broken | exact error
+1.
+2.
+3.
+4.
+5.
+
+CHECK and NULL:
+
+Rules I could not express as constraints:
+1.
+2.
+"""),
+
+    10: A("Trace an inner join by hand",
+          "You'll work out by hand which rows an INNER JOIN keeps and drops, predict the size of a one-to-many join, see that join double "
+          "count salaries, and write a three-table join. Write the rows and queries in the answer box. To run them, use the **Run** button "
+          "in this lesson's code problem: it has the same `employees` and `departments` tables but no `orders`, so paste the `orders` setup "
+          "from step 2 before your query.",
+          ["The join rows written by hand, and the dropped rows with reasons",
+           "Predicted versus actual row count, and how often each employee appears",
+           "The joined salary sum, the real sum, and two sentences on the difference",
+           "The three-table query, its result and the one-sentence reason it does not double count"],
+          ["The join has 9 rows. Jay is dropped (his NULL `dept_id` never equals anything) and Legal is dropped (no employee points at it)",
+           "The orders join returns 8 rows: Eve 3 times, Finn 2, Gia 3",
+           "The joined sum is 815000, but the real payroll of Eve, Finn and Gia is 295000: each salary repeats once per order",
+           "`sales_orders` is 8800, and every column reference uses a table alias such as `o.amount` or `d.name`",
+           "The reason says each order matches exactly one employee and each employee one department, so no order is repeated"],
+          minutes=30,
+          steps=[
+              "**Join employees to departments by hand.** For `FROM employees AS e JOIN departments AS d ON d.id = e.dept_id`, write one line per "
+              "output row (`employee | department`), then list every employee and department that does not appear, and why. The data: "
+              "Engineering (1) has Ava, Ben, Cara, Dan; Sales (2) has Eve, Finn, Gia; Marketing (3) has Hal, Ivy; Legal (4) has nobody; "
+              "Jay's `dept_id` is NULL.",
+              "**Predict a one-to-many join.** The `orders` table has 8 rows: `" + ORDERS_INLINE + "`. Before running anything, predict how many "
+              "rows `SELECT e.name, o.amount FROM employees AS e JOIN orders AS o ON o.employee_id = e.id;` returns and how many times each "
+              "employee appears. Then run it and record the actual numbers.",
+              "**See the double count.** Run `SELECT SUM(e.salary) FROM employees AS e JOIN orders AS o ON o.employee_id = e.id;` (SUM adds up a "
+              "column over all returned rows) and compare it with the real total salary of the people who have orders. Explain the difference in two sentences.",
+              "**Write a three-table join** that returns one number, `sales_orders`: the total `amount` of the orders placed by employees of the "
+              "department named 'Sales'. Join `orders` to `employees` to `departments`, filter with `WHERE d.name = 'Sales'`, use `SUM(o.amount)`, "
+              "and qualify every column with its table alias.",
+              "**Explain why step 4 does not double count** in one sentence, using how many rows each join can match.",
+          ],
+          template="""employees JOIN departments
+employee | department
+Ava      | Engineering
+
+Dropped, and why:
+
+employees JOIN orders: predicted rows =     actual rows =
+appearances: Eve =     Finn =     Gia =
+
+SUM(e.salary) after the join =         real total =
+Why they differ:
+
+Sales orders query:
+Result:
+Why it does not double count:
+"""),
+
+    11: A("Reconcile two lists with outer joins",
+          "HR and payroll each export a list of employee ids, and the lists don't fully agree. You'll label who is in both, only in HR and only "
+          "in payroll, first with FULL OUTER JOIN and then with LEFT JOIN plus UNION ALL for databases without FULL JOIN. " + RUN +
+          " Put the setup from step 1 first in every run. Record the results in the answer box.",
+          ["The FULL OUTER JOIN query and its rows",
+           "The LEFT JOIN + UNION ALL query and its rows",
+           "The ON and WHERE versions from step 4, with their results",
+           "Two sentences explaining why they differ"],
+          ["Both versions return the same 5 rows: Ava hr_only; Ben, Cara and Dan both; emp_id 5 (amount 9100) payroll_only",
+           "Missing sides are detected on the key, with `h.emp_id IS NULL` and `p.emp_id IS NULL`",
+           "The ON version keeps all four HR people: Ava NULL, Ben 10000, Cara 10000, Dan NULL. The WHERE version returns only Ben and Cara",
+           "The explanation says the WHERE test is not true for Ava (amount NULL) or Dan (7900), so WHERE throws those rows away and the "
+           "LEFT JOIN acts like an INNER JOIN; in ON it only decides which payroll rows match"],
+          minutes=30,
+          steps=[
+              "**Create the two lists.** Put this first in every run: `CREATE TABLE hr (emp_id INTEGER PRIMARY KEY, name TEXT NOT NULL); "
+              "INSERT INTO hr VALUES (1, 'Ava'), (2, 'Ben'), (3, 'Cara'), (4, 'Dan'); CREATE TABLE payroll (emp_id INTEGER PRIMARY KEY, "
+              "amount INTEGER NOT NULL); INSERT INTO payroll VALUES (2, 10000), (3, 10000), (4, 7900), (5, 9100);`",
+              "**Write the FULL OUTER JOIN version.** Use `FROM hr AS h FULL OUTER JOIN payroll AS p ON p.emp_id = h.emp_id` and return "
+              "`hr_id` (`h.emp_id`), `name`, `payroll_id` (`p.emp_id`), `amount` and `status`, where status is "
+              "`CASE WHEN p.emp_id IS NULL THEN 'hr_only' WHEN h.emp_id IS NULL THEN 'payroll_only' ELSE 'both' END` (CASE returns the first "
+              "branch whose test is true). Record the rows.",
+              "**Write the LEFT JOIN + UNION ALL version.** First `hr LEFT JOIN payroll` with status 'hr_only' or 'both'. Then `UNION ALL` the "
+              "payroll rows that have no HR match (`payroll AS p LEFT JOIN hr AS h ... WHERE h.emp_id IS NULL`), with NULL for `hr_id` and `name` "
+              "and status 'payroll_only'. Check it returns the same rows as step 2.",
+              "**Put the filter in the right place.** List every HR person with their payroll amount, showing the amount only when it is above "
+              "9500. Write it once with `AND p.amount > 9500` in the ON clause and once with `WHERE p.amount > 9500`, and record both results.",
+              "**Explain the difference** between the two step 4 results in two sentences.",
+          ],
+          template="""FULL OUTER JOIN query:
+
+hr_id | name | payroll_id | amount | status
+
+LEFT JOIN + UNION ALL query:
+
+Same rows as the FULL OUTER JOIN?
+
+Filter in ON
+name | amount
+
+Filter in WHERE
+name | amount
+
+Why they differ:
+"""),
+
+    12: A("Map the org chart with self joins",
+          "You'll draw the reporting chart stored in `manager_id`, then write three self joins: each employee with their manager and "
+          "skip-level manager, each manager's number of direct reports, and every pair of colleagues in the same department. " + RUN +
+          " Record the results in the answer box.",
+          ["The org chart",
+           "The manager and skip-level query with its 10 rows",
+           "The row count with inner joins, and two sentences on who it lost",
+           "The direct-reports query and its rows",
+           "The colleague-pairs query, its pair count and the count with `<>`"],
+          ["Chart: Ava manages Ben, Eve and Hal; Ben manages Cara and Dan; Eve manages Finn and Gia; Hal manages Ivy; Jay stands alone",
+           "With LEFT joins: Ava and Jay have NULL manager and skip level; Ben, Eve and Hal have manager Ava and NULL skip level; Cara and Dan "
+           "have Ben then Ava; Finn and Gia have Eve then Ava; Ivy has Hal then Ava",
+           "The inner version returns 5 rows: it loses Ava and Jay (no manager) and Ben, Eve and Hal (their manager has no manager)",
+           "Direct reports: Ava 3, Ben 2, Eve 2, Hal 1",
+           "There are 10 pairs (6 in Engineering, 3 in Sales, 1 in Marketing); `a.id <> b.id` gives 20 rows because each pair appears in both "
+           "orders. Jay has no department and is in no pair"],
+          minutes=30,
+          steps=[
+              "**Draw the org chart** as an indented list, one name per line, each person under their manager (`manager_id` holds the manager's `id`). "
+              "Put people with no manager at the left edge.",
+              "**Write the manager query.** Return `employee`, `manager` and `skip_level` (the manager's manager) for all 10 employees, ordered "
+              "by `e.id`. Use three aliases: `employees AS e`, `employees AS m ON m.id = e.manager_id`, and `employees AS s ON s.id = m.manager_id`.",
+              "**Decide which joins must be LEFT.** Run step 2 with two inner JOINs and count the rows, then use LEFT JOIN so all 10 employees "
+              "appear. Say in two sentences who the inner version lost and why.",
+              "**Count direct reports.** Return `manager` and `direct_reports` for everyone who manages someone: join each employee to their "
+              "manager (`m`), then `GROUP BY m.id, m.name` with `COUNT(*)`, which gives one row per manager counting their reports.",
+              "**List colleague pairs.** Return `a.name` and `b.name` for every pair of employees in the same department, each pair once and "
+              "nobody paired with themselves: `employees AS a JOIN employees AS b ON a.dept_id = b.dept_id AND a.id < b.id`. Record how many "
+              "pairs there are, and how many rows you get with `a.id <> b.id` instead.",
+          ],
+          template="""Org chart:
+Ava
+  ...
+
+Manager query:
+employee | manager | skip_level
+
+Rows with inner joins:
+Who the inner version lost, and why:
+
+Direct reports query:
+manager | direct_reports
+
+Colleague pairs query:
+pairs with a.id < b.id =       rows with a.id <> b.id =
+"""),
+
+    13: A("Build a KPI tile row",
+          "You'll write one query that returns six company-wide numbers for a dashboard, run it on the real table and on an empty one, and "
+          "make every value sensible in both cases. " + RUN + " Record the results in the answer box.",
+          ["The final KPI query",
+           "Its output row on the real table and on the empty table",
+           "One line per NULL you handled, and one sentence on why AVG returns a REAL"],
+          ["Real table: headcount 10, with_manager 8, departments_covered 3, total_payroll 1015000, avg_salary 101500.0, newest_hire 2024-01-08",
+           "Empty table: one row with 0, 0, 0, 0, NULL, NULL",
+           "The counts use `COUNT(*)`, `COUNT(manager_id)` and `COUNT(DISTINCT dept_id)`",
+           "`total_payroll` is `COALESCE(SUM(salary), 0)` (or `TOTAL(salary)`, which gives 0.0); without it the empty table shows NULL",
+           "The REAL note says SQLite's AVG always returns a floating-point value, even over integers"],
+          minutes=20,
+          steps=[
+              "**Write the KPI query**, with no GROUP BY, returning: `headcount` (all employees), `with_manager` (employees who have a manager), "
+              "`departments_covered` (different departments with at least one employee), `total_payroll` (sum of salaries), `avg_salary` "
+              "(average salary rounded to the nearest 100: `ROUND(AVG(salary) / 100) * 100`) and `newest_hire` (latest `hired_at`).",
+              "**Run it on the real table** and record the row.",
+              "**Run it on an empty table.** Put `DELETE FROM employees;` before the query and record the row.",
+              "**Fix the empty case.** With no employees, the counts and `total_payroll` should be 0, while `avg_salary` and `newest_hire` "
+              "stay NULL (with no employees there is no average and no newest hire). Change only what needs changing, and run both cases again.",
+              "**Explain the NULLs** in one line per column that was NULL on the empty table, and say in one sentence why `avg_salary` shows "
+              "a decimal point.",
+          ],
+          template="""KPI query:
+
+      | headcount | with_manager | departments_covered | total_payroll | avg_salary | newest_hire
+real  |           |              |                     |               |            |
+empty |           |              |                     |               |            |
+
+NULLs handled:
+
+Why avg_salary is a REAL:
+"""),
+
+    14: A("Build a department scorecard",
+          "You'll build a scorecard with one row for every department, the empty one included, and a second one per hire year, handling every "
+          "place an empty group would show NULL. " + RUN + " Record the results in the answer box.",
+          ["The scorecard query and its 4 rows",
+           "Legal's headcount with `COUNT(*)`, and why",
+           "The per-year query and its rows",
+           "A list of NULL edge cases and how each was handled"],
+          ["Scorecard: Engineering 4, 485000, 121250.0, 2019-03-01, 2; Sales 3, 295000, 98333.0, 2019-11-20, 2; Marketing 2, 175000, "
+           "87500.0, 2020-04-01, 2; Legal 0, 0, NULL, NULL, 0",
+           "With `COUNT(*)` Legal shows 1, because the LEFT JOIN gives it one row filled with NULLs",
+           "Per year: 2019 2 hires, 260000; 2020 2, 205000; 2021 2, 235000; 2022 2, 185000; 2023 1, 70000; 2024 1, 60000",
+           "The NULL list says SUM, AVG and MIN return NULL over no rows, and `payroll` uses `COALESCE(SUM(e.salary), 0)`",
+           "Grouping uses `d.id`, and every selected column is grouped or aggregated"],
+          minutes=30,
+          steps=[
+              "**Start from the key table:** `FROM departments AS d LEFT JOIN employees AS e ON e.dept_id = d.id` with `GROUP BY d.id, d.name`, "
+              "so Legal (no employees) still gets a row and two departments with the same name would stay apart.",
+              "**Add the columns:** `department` (`d.name`), `headcount` (`COUNT(e.id)`), `payroll` (sum of salaries, 0 when empty), `avg_salary` "
+              "(`ROUND(AVG(e.salary))`, left NULL when empty), `first_hire` (earliest `hired_at`) and `managers` (`COUNT(DISTINCT e.manager_id)`: "
+              "how many different people manage this department's staff). Order by `d.id`.",
+              "**Check the empty group.** Run it once with `COUNT(*)` instead of `COUNT(e.id)` and record Legal's headcount.",
+              "**Write the per-year version:** from `employees` only, return `hire_year` (`strftime('%Y', hired_at)`), `hires` and `payroll`, "
+              "grouped by the same expression and ordered by year.",
+              "**List the NULL edge cases:** for each scorecard column, say what an empty department would show without special handling, and what you did about it.",
+          ],
+          template="""Scorecard query:
+
+department | headcount | payroll | avg_salary | first_hire | managers
+
+Legal headcount with COUNT(*):        why:
+
+Per-year query:
+
+hire_year | hires | payroll
+
+NULL edge cases
+column | without handling | what I did
+"""),
+
+    15: A("Decide WHERE versus HAVING",
+          "For six questions about the course data, you'll decide which condition filters rows (WHERE) and which filters groups (HAVING), "
+          "then write and run each query. " + RUN + " Question 2 needs the `orders` setup from step 2 pasted first. Record the results in the answer box.",
+          ["The decision table: question, WHERE part, HAVING part",
+           "Six queries with their results",
+           "One sentence on MIN for 'everyone'",
+           "The wrong-clause query, its error and a one-sentence explanation"],
+          ["Results: (1) manager 1 with 3, manager 2 with 2, manager 5 with 2; (2) 2026-02 with 3900; (3) Marketing; (4) Engineering; "
+           "(5) Engineering 3, Sales 2; (6) 120000, earned by 2",
+           "Only questions 1 and 5 have a WHERE part (`manager_id IS NOT NULL`, `hired_at < '2022-01-01'`). Without the first, the NULL group "
+           "(Ava and Jay) shows up as a manager with 2 reports",
+           "No aggregate appears in WHERE, and no plain row filter sits in HAVING",
+           "'Everyone hired in 2020 or later' is `HAVING MIN(e.hired_at) >= '2020-01-01'`: if the earliest hire passes, everyone does",
+           "The wrong version fails with `misuse of aggregate: AVG()`, because WHERE looks at one row at a time, before any group exists"],
+          minutes=35,
+          steps=[
+              "**Fill in the decision table** before writing any SQL. The questions: (1) managers (`manager_id`) with two or more direct reports; "
+              "(2) months with order revenue over 3000; (3) departments where everyone was hired in 2020 or later; (4) departments with an "
+              "average salary over 100000; (5) departments with at least two employees hired before 2022-01-01; (6) salaries that more than one "
+              "employee earns. For each, write the WHERE part (or 'none') and the HAVING part.",
+              "**Write and run the six queries.** For department questions, join `departments`, group by `d.id, d.name` and return the name. For "
+              "question 1 return `manager_id` and the count. For question 2 paste this setup first, `" + ORDERS_INLINE + "`, and group by "
+              "`strftime('%Y-%m', ordered_at)`.",
+              "**Explain MIN for 'everyone'.** In one sentence, say why `HAVING MIN(e.hired_at) >= '2020-01-01'` answers question 3.",
+              "**Break one on purpose.** Write question 4 with `WHERE AVG(e.salary) > 100000` instead of HAVING, run it, record the error, and "
+              "explain it in one sentence.",
+          ],
+          template="""#  | question                          | WHERE part | HAVING part
+1  | managers with 2+ direct reports   |            |
+2  | months with revenue over 3000     |            |
+3  | everyone hired in 2020 or later   |            |
+4  | average salary over 100000        |            |
+5  | 2+ hired before 2022-01-01        |            |
+6  | salaries earned by more than one  |            |
+
+Queries and results:
+1.
+2.
+3.
+4.
+5.
+6.
+
+Why MIN means everyone:
+
+Wrong-clause query:
+Error:
+Why:
+"""),
+
+    16: A("Answer one question three ways",
+          "You'll find the employees paid above their own department's average with a correlated subquery, a derived table joined back and a "
+          "window function, prove the three agree, and read how SQLite runs each. " + RUN + " Putting `EXPLAIN QUERY PLAN` before a query "
+          "returns its plan as rows. Record the results in the answer box.",
+          ["The three queries",
+           "Results on the course data and with Kai added (four runs with Kai)",
+           "The three query plans, each with a two-line reading",
+           "Two sentences on which version you would ship"],
+          ["All three return Ava 150000, Eve 110000, Gia 115000, Ivy 90000 (department averages: Engineering 121250, Sales 98333.33, Marketing 87500)",
+           "With Kai added, all three still return those four rows; the window version without `dept_id IS NOT NULL` adds Kai, because "
+           "PARTITION BY puts Jay and Kai in one NULL group whose average is 75000",
+           "The correlated plan shows a `CORRELATED SCALAR SUBQUERY` that scans the table again for every outer row; the derived-table plan "
+           "groups once and looks each average up; the window plan sorts the rows by `dept_id` once",
+           "The choice is argued from cost (one pass versus one subquery per row) or readability, since the results are identical"],
+          minutes=35,
+          steps=[
+              "**Write the correlated version:** return `name` and `salary` ordered by `name`, with "
+              "`WHERE e.salary > (SELECT AVG(x.salary) FROM employees AS x WHERE x.dept_id = e.dept_id)`.",
+              "**Write the derived-table version.** Compute each department's average once in "
+              "`FROM (SELECT dept_id, AVG(salary) AS avg_salary FROM employees GROUP BY dept_id) AS a`, join it back on `a.dept_id = e.dept_id`, "
+              "and keep `e.salary > a.avg_salary`.",
+              "**Write the window version.** In a subquery, add `AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg` to every row; outside it, "
+              "keep `salary > dept_avg AND dept_id IS NOT NULL`.",
+              "**Prove they agree, including the NULL case.** Run all three on the course data. Then put "
+              "`INSERT INTO employees VALUES (11, 'Kai', NULL, 90000, NULL, '2025-01-01');` first and run all three again, plus the window version "
+              "without `dept_id IS NOT NULL`. Employees with no department must never qualify.",
+              "**Read the plans.** Put `EXPLAIN QUERY PLAN` before each of the three queries and copy the `detail` column. Under each, write two "
+              "lines: what SQLite does, and roughly how many times it reads the table.",
+              "**Pick one to ship** and say why in two sentences.",
+          ],
+          template="""Correlated:
+
+Derived table:
+
+Window:
+
+results     | correlated | derived | window | window without IS NOT NULL
+course data |            |         |        |   -
+with Kai    |            |         |        |
+
+Plan, correlated:
+  reading:
+Plan, derived table:
+  reading:
+Plan, window:
+  reading:
+
+Which I would ship, and why:
+"""),
+
+    17: A("Refactor a nested query into CTEs",
+          "You'll write a per-department payroll report as one nested query, refactor it into named CTEs that read top to bottom, and print "
+          "Ava's org chart with a recursive CTE that cannot loop forever. " + RUN + " Record the results in the answer box.",
+          ["The nested query",
+           "The CTE query, and the rows both versions return",
+           "The org chart output",
+           "The cycle test's row count and maximum depth, and one sentence on what happens without the guard"],
+          ["Both versions return Engineering 485000, Ava, 47.8; Sales 295000, Gia, 29.1; Marketing 175000, Ivy, 17.2",
+           "Each CTE's name says what it holds, and later CTEs read earlier ones",
+           "The org chart has 9 rows: Ava (depth 0); Ben, Eve and Hal indented 2 spaces (depth 1); Cara, Dan, Finn, Gia and Ivy indented 4 "
+           "spaces (depth 2). Jay is not in it",
+           "With the cycle and the guard: 31 rows and maximum depth 10. Without the guard, every round finds Ava's team again and the query never stops"],
+          minutes=40,
+          steps=[
+              "**Read the report spec.** One row per department that has employees, with `department`, `payroll` (sum of its salaries), `top_earner` "
+              "(name of its highest-paid employee) and `pct_of_total` (`ROUND(100.0 * payroll / company_total, 1)`, where `company_total` is the "
+              "sum of all 10 salaries, Jay's included). Order by `payroll` descending.",
+              "**Write it nested**, using only subqueries inside the select list and WHERE, with no WITH.",
+              "**Refactor it into CTEs**, one per step: `dept_pay` (payroll and top salary per `dept_id`), `company` (the total), `top_earner` "
+              "(the employee whose salary equals their department's top salary), then a final SELECT that joins them. Check it returns exactly the same rows.",
+              "**Print the org chart** with `WITH RECURSIVE tree (id, name, depth)`: the anchor selects Ava with depth 0; the recursive part joins "
+              "`employees AS e` to `tree AS t` on `e.manager_id = t.id` with `t.depth + 1`; combine them with `UNION ALL`. Return "
+              "`substr('        ', 1, depth * 2) || name AS org_chart` and `depth`, ordered by `depth, name`.",
+              "**Guard against cycles.** Add `WHERE t.depth < 10` to the recursive part. To test it, put `UPDATE employees SET manager_id = 9 "
+              "WHERE name = 'Ava';` first (Ava now reports to Ivy, who reports to Hal, who reports to Ava), end with "
+              "`SELECT COUNT(*), MAX(depth) FROM tree`, and record both numbers. Say in one sentence what would happen without the guard.",
+          ],
+          template="""Nested query:
+
+CTE query:
+
+department | payroll | top_earner | pct_of_total
+
+Org chart output:
+
+Cycle test: rows =       max depth =
+Without the guard:
+"""),
+
+    18: A("Build sales analytics with window functions",
+          "Using the `orders` table, you'll write three window-function queries: each employee's running total with a rank inside each month, "
+          "month-over-month revenue change, and the top 2 orders per employee. This lesson's code problem already has the `orders` table, so "
+          "you can run each query there with **Run**. Record the results in the answer box.",
+          ["The running-total query and its 8 rows",
+           "The monthly query and its 4 rows",
+           "The top-2 query and its 6 rows",
+           "Two or three sentences on frames and on where the filter goes"],
+          ["Running totals, in order id order: 1200, 800, 1500, 1600, 3500, 1500, 2900, 4400. Month ranks, same order: 1, 2, 2, 3, 1, 2, 1, 1",
+           "Monthly: 2026-01 2000, NULL, NULL; 2026-02 3900, 1900, 95.0; 2026-04 2000, -1900, -48.7; 2026-05 900, -1100, -55.0. March has "
+           "no orders, so April is compared with February",
+           "The first month's change is NULL, not 0",
+           "Top 2: employee 5 orders 7 (1300) and 1 (1200); employee 6 orders 2 (800) and 6 (700); employee 7 orders 5 (2000) and 3 (1500)",
+           "The frame note says the default RANGE frame gives orders with the same date one shared total, ROWS adds one row at a time, and "
+           "windows are computed after WHERE, so `rn <= 2` has to be filtered in an outer query"],
+          minutes=40,
+          steps=[
+              "**Running total and monthly rank.** For every order return `id`, `employee_id`, `amount`, `running_total` (the employee's total "
+              "so far: `SUM(amount) OVER (PARTITION BY employee_id ORDER BY ordered_at, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`) "
+              "and `month_rank` (`RANK() OVER (PARTITION BY strftime('%Y-%m', ordered_at) ORDER BY amount DESC)`). Order by `id`.",
+              "**Month-over-month change.** In a CTE, sum `amount` per month (`strftime('%Y-%m', ordered_at)`). Then return `month`, `revenue`, "
+              "`change` (`revenue - LAG(revenue) OVER (ORDER BY month)`) and `pct_change` (`ROUND(100.0 * change / NULLIF(previous revenue, 0), 1)`; "
+              "`NULLIF(x, 0)` turns a 0 into NULL so you never divide by zero). Order by month.",
+              "**Top 2 orders per employee.** In a CTE, number each employee's orders with "
+              "`ROW_NUMBER() OVER (PARTITION BY employee_id ORDER BY amount DESC, id) AS rn`; outside it keep `rn <= 2`. Return `employee_id`, "
+              "`id` and `amount`, ordered by `employee_id, rn`.",
+              "**Explain your frames** in two or three sentences: why step 1 uses a ROWS frame and adds `id` to the ORDER BY, what the default "
+              "RANGE frame would do with two orders on the same date, and why the filter in step 3 sits outside the CTE.",
+          ],
+          template="""Running total and monthly rank
+id | employee_id | amount | running_total | month_rank
+
+Monthly change
+month | revenue | change | pct_change
+
+Top 2 per employee
+employee_id | id | amount
+
+Frames and filtering:
+"""),
+
+    19: A("Build a compensation report with CASE",
+          "You'll write one query that turns `employees` into a compensation report: band counts as columns, the share of senior staff, a risk "
+          "label and a custom sort order, after working out the Engineering row by hand. " + RUN + " Record the results in the answer box.",
+          ["Your hand-computed Engineering row",
+           "The query and its 4 rows",
+           "The hand versus actual comparison, and one line per NULL or division you handled"],
+          ["Engineering: headcount 4, senior 3, mid 1, junior 0, senior_pct 75.0, risk ok",
+           "Rows in this order: Engineering (4, 3, 1, 0, 75.0, ok), Marketing (2, 0, 1, 1, 0.0, thin), Sales (3, 0, 2, 1, 0.0, ok), "
+           "Unassigned (1, 0, 0, 1, 0.0, thin)",
+           "Ben and Cara (exactly 120000) count as Senior and Ivy (exactly 90000) as Mid: each band includes its lower bound and excludes its upper one",
+           "The list includes `COALESCE` for Jay's missing department and `NULLIF` guarding the percentage against division by zero"],
+          minutes=30,
+          steps=[
+              "**Use these bands**, the same as this lesson's code problem: Senior earns 120000 or more; Mid earns at least 90000 and less than "
+              "120000; Junior earns less than 90000. People with no department go in a group named 'Unassigned': use `employees AS e LEFT JOIN "
+              "departments AS d`, `COALESCE(d.name, 'Unassigned') AS department`, and group by that same expression.",
+              "**Compute the Engineering row by hand** first, from Ava 150000, Ben 120000, Cara 120000 and Dan 95000: `headcount`, `senior`, "
+              "`mid`, `junior`, `senior_pct` and `risk` as defined in step 3.",
+              "**Write the query.** Columns: `department`, `headcount` (`COUNT(*)`), `senior`, `mid` and `junior` (each "
+              "`SUM(CASE WHEN ... THEN 1 ELSE 0 END)`), `senior_pct` (`ROUND(100.0 * senior / NULLIF(headcount, 0), 1)`, written out with the "
+              "expressions) and `risk` ('thin' when headcount is below 3, otherwise 'ok').",
+              "**Sort with CASE:** 'Unassigned' last and the other departments by name, with "
+              "`ORDER BY CASE WHEN department = 'Unassigned' THEN 1 ELSE 0 END, department`.",
+              "**Compare and explain.** Put your hand-computed Engineering row next to the query's, then list each place the query handles a "
+              "NULL or a possible division by zero, one line each.",
+          ],
+          template="""Engineering by hand
+headcount | senior | mid | junior | senior_pct | risk
+
+Query:
+
+department | headcount | senior | mid | junior | senior_pct | risk
+
+Hand versus actual (Engineering):
+
+NULLs and division handled:
+"""),
+
+    20: A("Tune three queries and protect a change",
+          "You'll read the plans of three queries before and after adding indexes, justify each index, then move two employees in one "
+          "transaction and show a rolled-back change leaving the data untouched. " + RUN + " Putting `EXPLAIN QUERY PLAN` before a query "
+          "returns its plan as rows. Record the results in the answer box.",
+          ["Before and after plans for the three queries",
+           "The three CREATE INDEX statements with one-sentence reasons",
+           "The two leftmost-prefix plans and the one-sentence explanation",
+           "The script with both transactions, and the final SELECT's rows",
+           "One sentence on a crash before COMMIT"],
+          ["Before: all three plans say `SCAN` (a full table scan). After: each says `SEARCH ... USING INDEX`, for example "
+           "`SEARCH employees USING INDEX idx_employees_dept_salary (dept_id=? AND salary>?)`",
+           "The indexes are on `employees (dept_id, salary)`, `employees (manager_id)` and `orders (employee_id, ordered_at)`: each matches "
+           "its query's WHERE, with the equality column first",
+           "`WHERE salary > 100000` still scans, because `salary` is not the leftmost column of `(dept_id, salary)`; `WHERE dept_id = 2` "
+           "searches using the index",
+           "Final rows: Marketing: Finn (manager Hal), Gia (Hal), Hal (Ava), Ivy (Hal); Sales: Eve (Ava). Ivy is still in Marketing because "
+           "her move was rolled back",
+           "A crash before COMMIT leaves neither change applied: the unfinished transaction is rolled back on restart"],
+          minutes=40,
+          steps=[
+              "**Get the plans before indexing.** Paste this setup first: `" + ORDERS_INLINE + "`. Then put `EXPLAIN QUERY PLAN` before each "
+              "query and copy the `detail` column: (a) `SELECT name, salary FROM employees WHERE dept_id = 2 AND salary > 100000;` "
+              "(b) `SELECT name FROM employees WHERE manager_id = 5;` (c) `SELECT id, amount FROM orders WHERE employee_id = 5 AND ordered_at >= '2026-02-01';`",
+              "**Add one index per query** and get the three plans again. Name them `idx_employees_dept_salary` (on `employees (dept_id, salary)`), "
+              "`idx_employees_manager` and `idx_orders_employee_date`, choosing the columns of the last two yourself. Write one sentence per index "
+              "saying which part of the WHERE it serves.",
+              "**Test the leftmost-prefix rule.** With your indexes in place, get the plans of `SELECT name FROM employees WHERE salary > 100000;` "
+              "and `SELECT name FROM employees WHERE dept_id = 2;`, and explain the difference in one sentence.",
+              "**Move two people atomically.** In one `BEGIN;` ... `COMMIT;`, move Finn and Gia to Marketing with Hal as their manager, using a "
+              "single UPDATE that looks both ids up by name.",
+              "**Show a rollback.** After that COMMIT, start a second transaction that moves Ivy to Sales, decide it was a mistake, and run "
+              "`ROLLBACK;`. End the run with `SELECT e.name, d.name AS department, m.name AS manager FROM employees AS e JOIN departments AS d "
+              "ON d.id = e.dept_id LEFT JOIN employees AS m ON m.id = e.manager_id WHERE d.name IN ('Sales', 'Marketing') ORDER BY d.name, e.name;`.",
+              "**Explain atomicity** in one sentence: what would the data look like if the server crashed after the first UPDATE of a transaction but before COMMIT?",
+          ],
+          template="""query | plan before | plan after
+(a)   |             |
+(b)   |             |
+(c)   |             |
+
+Indexes, and why:
+(a)
+(b)
+(c)
+
+Plan for WHERE salary > 100000:
+Plan for WHERE dept_id = 2:
+Why they differ:
+
+Transaction script:
+
+Final rows
+name | department | manager
+
+Crash before COMMIT:
+"""),
+}
+
+for n, a in ASSIGNMENTS.items():
+    assert 3 <= len(a["steps"]) <= 7 and 2 <= len(a["deliverables"]) <= 6 and 3 <= len(a["rubric"]) <= 6, n
+    assert 15 <= a["minutes"] <= 60, n
+    assert "\u2014" not in json.dumps(a, ensure_ascii=False), n
+    assert all(s.startswith("**") for s in a["steps"]), n
 
 
 LESSONS = [
@@ -666,15 +1587,7 @@ LESSONS = [
         ["It is slower to parse", "It cannot be used with joins", "SQLite does not support it inside views",
          "It couples code to column order and count, over-fetches, and defeats covering indexes"], 3,
         "Parsing cost is negligible; the real costs are fragility when columns change and needless I/O.")],
-     A("Write a read-only report by hand",
-       "Using the course schema, write three SELECT queries: a directory (name, hire date, generated email), a payroll view "
-       "(name, salary, monthly pay as `salary / 12.0`), and a query that returns each employee's name next to the literal text 'active'. "
-       "For each, write down the logical evaluation order of its clauses and predict the first two rows before running it. "
-       "Then run them and explain any surprise (integer versus real division is a common one).",
-       ["Three queries with aliases on every computed column", "Predicted versus actual output for each",
-        "One paragraph on integer division: `salary / 12` versus `salary / 12.0`"],
-       ["Every computed column has a meaningful alias", "No query uses SELECT *",
-        "You can explain why an alias cannot be used in WHERE in standard SQL"])),
+     ASSIGNMENTS[1]),
 
     ("WHERE",
      "WHERE keeps only the rows whose condition is TRUE; rows where it is FALSE or NULL (unknown) are dropped. "
@@ -701,13 +1614,7 @@ LESSONS = [
         ["`WHERE substr(hired_at, 1, 4) = '2022'`", "`WHERE strftime('%Y', hired_at) = '2022'`",
          "`WHERE hired_at || '' = '2022-05-30'`", "`WHERE hired_at >= '2022-01-01' AND hired_at < '2023-01-01'`"], 3,
         "Wrapping the column in a function hides it from the index; a range on the bare column is sargable.")],
-     A("Hunt the NULL bugs",
-       "Write WHERE clauses for four requests against the employees table: people outside Engineering, people without a manager, "
-       "people hired in 2022, and people in Sales or Marketing earning over 100000. For each, write the naive version first, "
-       "then add a row to the data that makes the naive version wrong, and fix it. Explain each failure in one sentence.",
-       ["Four naive queries and four corrected queries", "One INSERT per pair that exposes the bug", "A one-line explanation per bug"],
-       ["At least one bug is caused by NULL and three-valued logic", "Mixed AND/OR conditions are parenthesised",
-        "The 2022 filter is a range on the bare column, not a function call"])),
+     ASSIGNMENTS[2]),
 
     ("ORDER BY / LIMIT",
      "ORDER BY sorts the final result and LIMIT/OFFSET cut a window out of it; both run last, after SELECT. "
@@ -734,14 +1641,7 @@ LESSONS = [
         ["O(1)", "O(log n)", "O(n): the engine still has to look at every row, though it can keep only the best 3",
          "O(n^2)"], 2,
         "Every row must be examined to find the top 3; engines use a bounded heap so it is about O(n log k).")],
-     A("Design a leaderboard page",
-       "You are building a 'top earners' admin page that shows 20 employees per page, highest salary first. Write the query for "
-       "page 1 and page 3 with OFFSET, then rewrite page 3 using keyset pagination. Insert three employees with identical salaries "
-       "and show how a missing tie-breaker can make a row appear on two pages. Recommend an index for the keyset version.",
-       ["OFFSET queries for pages 1 and 3", "Keyset version of page 3 with the values it needs from page 2",
-        "A tie scenario that breaks the naive version", "The index you would create, and why"],
-       ["Every ORDER BY ends in a unique column", "The keyset query has no OFFSET",
-        "You can state the cost difference between OFFSET and keyset pagination"])),
+     ASSIGNMENTS[3]),
 
     ("DISTINCT",
      "DISTINCT removes duplicate rows from the result, comparing every selected column together. "
@@ -766,14 +1666,7 @@ LESSONS = [
       Q("dept_id values are 1, 1, 2, NULL, NULL. What do `COUNT(DISTINCT dept_id)` and `SELECT DISTINCT dept_id` give?",
         ["3 and 3 rows", "2 and 2 rows", "3 and 4 rows", "2 and 3 rows"], 3,
         "COUNT ignores NULLs (2), but DISTINCT keeps one NULL row (1, 2, NULL = 3 rows).")],
-     A("Second, third, Nth",
-       "Write a query returning the Nth highest distinct salary for N = 2, then generalise it so N comes from a parameter. "
-       "Solve it three ways: DISTINCT with LIMIT/OFFSET, a correlated COUNT(DISTINCT) subquery, and DENSE_RANK (preview of lesson 18). "
-       "Test each one with a tie at the top, with a single employee, and with all salaries equal.",
-       ["Three working queries", "A table of results for the three edge cases",
-        "A short note on which version you would ship and why"],
-       ["Every version returns NULL (one row) when the Nth salary does not exist", "Ties at the top are handled",
-        "You can explain the cost of each approach"])),
+     ASSIGNMENTS[4]),
 
     ("INSERT",
      "INSERT adds rows, either from literal VALUES or from the result of a SELECT. "
@@ -801,13 +1694,7 @@ LESSONS = [
          "`COPY employees TO alumni WHERE dept_id = 1`", "`SELECT id, name INTO alumni FROM employees`",
          "`INSERT INTO alumni (id, name) SELECT id, name FROM employees WHERE dept_id = 1`"], 3,
         "INSERT ... SELECT inserts every row the query returns; VALUES expects literal rows, and SELECT INTO is not SQLite syntax.")],
-     A("Seed a new department",
-       "Create the data for a new 'Platform' department: insert the department, then three employees reporting to Ben, using subqueries "
-       "to find every id you need. Write it once as three single-row INSERTs and once as a single multi-row INSERT. Then make the "
-       "script safe to run twice using `INSERT OR IGNORE` or `ON CONFLICT`, and explain what happens on the second run.",
-       ["The seed script in both forms", "An idempotent version", "A short note on what each run changes"],
-       ["No id is hard-coded except the new employee ids", "Every INSERT lists its columns",
-        "Running the idempotent script twice leaves the same data"])),
+     ASSIGNMENTS[5]),
 
     ("UPDATE",
      "UPDATE changes column values in the rows that match its WHERE clause. "
@@ -832,14 +1719,7 @@ LESSONS = [
         ["No, strings cannot be compared with <", "Only if you cast to DATE first",
          "No, SQLite compares strings by length", "Yes: ISO-8601 strings sort lexicographically in date order"], 3,
         "YYYY-MM-DD strings compare correctly as text, which is why SQLite stores dates that way.")],
-     A("Run a safe salary adjustment",
-       "Finance wants: everyone in Sales below the company median gets +5000, and Marketing gets +3%. Write each change as a SELECT "
-       "preview, then as an UPDATE, all inside one transaction. Show the before and after salaries, and write the ROLLBACK you would "
-       "run if the preview counts look wrong. Explain how you computed the median in SQLite.",
-       ["Preview SELECTs with expected row counts", "The two UPDATE statements inside BEGIN ... COMMIT",
-        "A before/after table", "The rollback plan"],
-       ["Each UPDATE has a WHERE you previewed", "Department ids are looked up by name",
-        "Salaries stay integers"])),
+     ASSIGNMENTS[6]),
 
     ("DELETE",
      "DELETE removes the rows that match its WHERE clause; without WHERE it empties the table. "
@@ -866,13 +1746,7 @@ LESSONS = [
         ["Soft deletes are irreversible", "Soft deletes free disk space faster",
          "Soft deletes cannot be indexed", "Easy undo and audit history, but every query must filter deleted rows and the table keeps growing"], 3,
         "Forgetting `WHERE deleted_at IS NULL` is the classic soft-delete bug; partial indexes help.")],
-     A("Clean up a messy import",
-       "Insert ten duplicate rows into employees (some exact copies, some with the same name but a different hire date). Write the "
-       "query that lists duplicate groups, then the DELETE that keeps the lowest id per group, preview it, and run it in a transaction. "
-       "Finally, redo the cleanup with `ROW_NUMBER() OVER (PARTITION BY ...)` and compare.",
-       ["The duplicate-finding query and its output", "The DELETE plus its preview", "The ROW_NUMBER version"],
-       ["People with the same name but a different hire date survive", "The DELETE ran inside a transaction",
-        "Both versions delete exactly the same rows"])),
+     ASSIGNMENTS[7]),
 
     ("CREATE / ALTER / DROP TABLE",
      "DDL defines structure: CREATE TABLE declares columns, types and constraints; ALTER TABLE changes an existing table; DROP TABLE removes it. "
@@ -897,12 +1771,7 @@ LESSONS = [
         ["It makes DDL faster", "It locks fewer rows", "It is required for CREATE INDEX",
          "A failing step rolls back the whole migration instead of leaving a half-applied schema"], 3,
         "Transactional DDL means a migration is all-or-nothing; MySQL lacks this.")],
-     A("Write a reversible migration",
-       "Write migration 002 for the course schema: create `projects`, add `title` to employees, and rename `hired_at` to `start_date`. "
-       "Write the matching down-migration that undoes it. Make both idempotent where SQLite allows, and run up, down, up to prove it.",
-       ["The up-migration script", "The down-migration script", "Output of running up, down, up"],
-       ["Both scripts run inside a transaction", "Re-running the up-migration does not fail",
-        "You explain which SQLite ALTER operations you could not express directly"])),
+     ASSIGNMENTS[8]),
 
     ("Constraints",
      "Constraints are rules the database enforces on every write: PRIMARY KEY, NOT NULL, UNIQUE, CHECK, FOREIGN KEY and DEFAULT. "
@@ -926,13 +1795,7 @@ LESSONS = [
       Q("Which constraint stops an employee row pointing at a department that does not exist?",
         ["CHECK (dept_id > 0)", "UNIQUE (dept_id)", "NOT NULL", "FOREIGN KEY (dept_id) REFERENCES departments(id), with enforcement on"], 3,
         "Only a foreign key checks another table; in SQLite remember the pragma.")],
-     A("Design the rules into the schema",
-       "Design a `time_off` table: employee, start date, end date, type (vacation, sick, parental), and status. Write every rule you can as a "
-       "constraint: required fields, allowed types, end on or after start, and no two requests for the same employee starting on the same day. "
-       "Then write five INSERTs that each break exactly one rule and show the error each one gets.",
-       ["CREATE TABLE with all constraints", "Five failing INSERTs and their errors", "A list of rules you could NOT express as constraints"],
-       ["Every required column is NOT NULL", "CHECKs are paired with NOT NULL where needed",
-        "Foreign keys are enforced in your test session"])),
+     ASSIGNMENTS[9]),
 
     ("INNER JOIN",
      "An INNER JOIN combines rows from two tables where the ON condition is true and drops rows with no match on either side. "
@@ -956,13 +1819,7 @@ LESSONS = [
         ["An index on employees.salary", "An index on employees.name", "No index helps joins",
          "An index on employees.dept_id (departments.id is already the primary key)"], 3,
         "The engine finds Sales by name, then looks up employees by dept_id.")],
-     A("Explain a join by drawing it",
-       "Take the employees and departments tables and, by hand, draw the result of an INNER JOIN on dept_id: list each output row and "
-       "cross out the rows that disappear. Then add orders and predict the row count of employees JOIN orders before running it. "
-       "Finally write the correct query for 'total order amount per department name'.",
-       ["Hand-drawn join result", "Predicted versus actual row counts", "The per-department revenue query"],
-       ["You identified every row the INNER JOIN drops and why", "Your revenue query does not double count",
-        "Every column reference is qualified with a table alias"])),
+     ASSIGNMENTS[10]),
 
     ("LEFT / RIGHT / FULL JOIN",
      "Outer joins keep unmatched rows and fill the missing side with NULLs: LEFT keeps every left row, RIGHT every right row, FULL both. "
@@ -990,13 +1847,7 @@ LESSONS = [
         ["To speed up an INNER JOIN", "To remove duplicates", "When either table could be empty",
          "When you need unmatched rows from both sides, such as reconciling two lists"], 3,
         "FULL keeps orphans on both sides, which is what a reconciliation report needs.")],
-     A("Reconcile two systems",
-       "HR exports a list of employees and payroll exports a list of who got paid. Model them as two tables with an overlapping, "
-       "imperfect set of employee ids. Write one query that shows: people in both, people only in HR, and people only in payroll, "
-       "with a status column. Do it with FULL OUTER JOIN, then again with LEFT JOIN + UNION ALL for databases without FULL JOIN.",
-       ["Both tables with sample data", "The FULL OUTER JOIN version", "The LEFT JOIN + UNION ALL version", "The result of each"],
-       ["Both versions return the same rows", "Status is computed with CASE on which side is NULL",
-        "No filter on the optional side sits in WHERE by mistake"])),
+     ASSIGNMENTS[11]),
 
     ("Self join",
      "A self join joins a table to itself using two aliases, so one row can be compared with another row of the same table. "
@@ -1021,11 +1872,7 @@ LESSONS = [
         ["Self joins are not allowed on primary keys", "Self joins only work with LEFT JOIN",
          "It would need an index", "Each join adds exactly one level; unknown depth needs a recursive CTE"], 3,
         "Three levels need three joins; for arbitrary depth, use WITH RECURSIVE.")],
-     A("Map the org chart by hand",
-       "Draw the org chart of the course dataset from manager_id. Then write queries for: each employee with their manager and skip-level "
-       "manager (two self joins), managers with their number of direct reports, and pairs of colleagues in the same department hired within a year of each other.",
-       ["The drawn org chart", "Three queries with their output", "A note on which joins must be LEFT and why"],
-       ["Ava and Jay still appear in the manager query", "Colleague pairs are not duplicated", "Aliases make each role clear"])),
+     ASSIGNMENTS[12]),
 
     ("Aggregates",
      "Aggregate functions (COUNT, SUM, AVG, MIN, MAX) collapse many rows into one value. Without GROUP BY, the whole input is one group and you always get exactly one row. "
@@ -1048,13 +1895,7 @@ LESSONS = [
         ["MAX needs DISTINCT", "name must be quoted", "MAX only works on integers",
          "name is neither aggregated nor grouped, so its value is ambiguous"], 3,
         "SQLite accepts it as an extension (returning the name from the max row); portable SQL uses ORDER BY ... LIMIT 1 or a window.")],
-     A("Build a KPI tile row",
-       "Write one query that returns, for the whole company: headcount, how many have a manager, number of departments covered, "
-       "total payroll, average salary rounded to the nearest 100, and the newest hire date. Run it on the full table and on an empty copy "
-       "of employees, and make every value sensible in both cases.",
-       ["The KPI query", "Output on the real and empty tables", "Notes on each NULL you had to handle"],
-       ["Counts use the right COUNT form", "The empty-table run returns one row with 0 counts",
-        "You know why AVG returns a REAL"])),
+     ASSIGNMENTS[13]),
 
     ("GROUP BY",
      "GROUP BY splits rows into groups by one or more keys and runs the aggregates once per group, giving one output row per group. "
@@ -1079,12 +1920,7 @@ LESSONS = [
       Q("What is the typical cost of GROUP BY on n rows without a helpful index?",
         ["O(1)", "O(log n)", "O(n^2)", "O(n log n) for a sort, or O(n) expected with a hash aggregate"], 3,
         "Engines either sort by the group key or hash it; an index on the key can deliver rows already grouped.")],
-     A("Department scorecard",
-       "Produce a scorecard with one row per department, including empty ones: headcount, payroll, average salary, earliest hire date, "
-       "and number of managers in the department. Then produce the same per hire year. Explain every place where an empty group "
-       "would have shown NULL and how you handled it.",
-       ["Per-department scorecard query and output", "Per-hire-year query and output", "A list of NULL edge cases handled"],
-       ["Legal appears with zeros", "Grouping uses ids, not only names", "No bare, ungrouped columns"])),
+     ASSIGNMENTS[14]),
 
     ("HAVING",
      "HAVING filters groups after aggregation, the way WHERE filters rows before it. "
@@ -1110,13 +1946,7 @@ LESSONS = [
         ["`SELECT DISTINCT email FROM users`", "`SELECT email FROM users WHERE COUNT(*) > 1`",
          "`SELECT email FROM users ORDER BY email`", "`SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1`"], 3,
         "Group by the value and keep groups with more than one row.")],
-     A("Write the WHERE versus HAVING decision table",
-       "For six business questions about the dataset (e.g. 'managers with three or more reports', 'months with revenue over 3000', "
-       "'departments where everyone was hired after 2020'), decide for each condition whether it belongs in WHERE or HAVING, then "
-       "write and run the query. For one of them, write a version with the condition in the wrong clause and explain what changes.",
-       ["A table: question, WHERE part, HAVING part", "Six working queries", "One deliberately wrong version with explanation"],
-       ["No aggregate appears in WHERE", "No plain row filter sits in HAVING without reason",
-        "'Everyone hired after 2020' is expressed with MIN(hired_at) in HAVING"])),
+     ASSIGNMENTS[15]),
 
     ("Subqueries",
      "A subquery is a query inside another: a scalar subquery returns one value, IN/EXISTS subqueries test membership, and a subquery in "
@@ -1142,13 +1972,7 @@ LESSONS = [
         ["Add DISTINCT", "Use LIMIT", "Move it to ORDER BY",
          "Pre-aggregate once per group (CTE or derived table) and join, or use a window function"], 3,
         "Computing each department average once and joining is O(n) instead of potentially O(n^2).")],
-     A("Three ways to the same answer",
-       "Answer 'employees paid above their department average' three ways: a correlated subquery, a derived table joined back, and "
-       "AVG() OVER (PARTITION BY dept_id). Confirm all three return the same rows, then run EXPLAIN QUERY PLAN on each and describe "
-       "how SQLite executes them.",
-       ["Three queries", "Proof they return the same rows", "EXPLAIN QUERY PLAN output with a two-line reading of each"],
-       ["Employees with no department are excluded in every version", "You can say which version you would ship and why",
-        "You can name the NULL trap in NOT IN"])),
+     ASSIGNMENTS[16]),
 
     ("CTE (WITH)",
      "A common table expression (WITH name AS (...)) names a subquery so the main query can read like a series of steps. "
@@ -1173,13 +1997,7 @@ LESSONS = [
       Q("In `WITH RECURSIVE tree AS (SELECT id, 0 AS depth FROM employees WHERE name = 'Ava' UNION ALL SELECT e.id, t.depth + 1 FROM employees e JOIN tree t ON e.manager_id = t.id) SELECT * FROM tree`, what depth does Cara get?",
         ["0", "1", "3", "2"], 3,
         "Ava is 0, Ben (reports to Ava) is 1, Cara (reports to Ben) is 2.")],
-     A("Refactor a monster query",
-       "Write a single query that, per department, shows payroll, the top earner, and the payroll's share of the company total. First "
-       "write it with nested subqueries, then refactor it into named CTEs (one per step). Finally, add a recursive CTE that prints Ava's "
-       "org chart with indentation (`substr('        ', 1, depth * 2) || name`).",
-       ["The nested version", "The CTE version", "The indented org chart"],
-       ["Both versions return identical rows", "Each CTE has a name that says what it holds",
-        "The recursive CTE has a safeguard against cycles"])),
+     ASSIGNMENTS[17]),
 
     ("Window functions",
      "A window function computes a value across a set of related rows (the window) without collapsing them, so you keep every row and gain "
@@ -1205,12 +2023,7 @@ LESSONS = [
       Q("Two orders share the same date and you compute `SUM(amount) OVER (ORDER BY ordered_at)`. What do those two rows show?",
         ["Each shows its own partial sum", "NULL", "An error", "The same running total, including both orders"], 3,
         "The default RANGE frame includes all peers with an equal ORDER BY value. Add a tie-breaker or use a ROWS frame.")],
-     A("Build a sales analytics view",
-       "Using orders, produce: each order with the employee's running total and rank within their month; monthly revenue with "
-       "month-over-month change and percent change; and the top 2 orders per employee. Explain where you used ROWS versus the default frame and why.",
-       ["Three queries with outputs", "Percent change computed safely (NULLIF to avoid dividing by zero)", "A note on frame choices"],
-       ["Filtering on a window result happens in an outer query", "Ties are handled deliberately",
-        "The first month's change is NULL, not 0, unless you chose a default on purpose"])),
+     ASSIGNMENTS[18]),
 
     ("CASE / COALESCE",
      "CASE is SQL's if/else expression: it returns the result of the first WHEN that is true, else the ELSE value (or NULL without one). "
@@ -1235,13 +2048,7 @@ LESSONS = [
       Q("`SELECT revenue / prev_revenue` fails or misbehaves when prev_revenue is 0. Safest fix?",
         ["Add WHERE revenue > 0", "Use CAST", "Wrap it in COALESCE", "`revenue * 1.0 / NULLIF(prev_revenue, 0)`"], 3,
         "NULLIF turns 0 into NULL so the division yields NULL instead of an error (or SQLite's silent NULL); `* 1.0` avoids integer division.")],
-     A("Build a compensation report",
-       "Write one query that returns, per department (with 'Unassigned' for people without one): headcount per salary band as columns, "
-       "the share of senior staff as a percentage, and a 'risk' label from CASE (e.g. 'thin' if headcount < 3). Sort departments by a "
-       "custom order you define with CASE. Hand-compute the Engineering row before running the query.",
-       ["The query", "Your hand-computed Engineering row versus the actual one", "A note on every NULL the query had to handle"],
-       ["Band thresholds are inclusive and exclusive exactly as specified", "No division by zero is possible",
-        "CASE branches are ordered from most to least specific"])),
+     ASSIGNMENTS[19]),
 
     ("Indexes and transactions",
      "An index is a sorted B-tree over one or more columns that lets the engine find rows in O(log n) instead of scanning the table; every "
@@ -1268,13 +2075,7 @@ LESSONS = [
         ["The table is too small", "Indexes do not work on TEXT", "The index is corrupt",
          "The function call hides the column from the index; use an expression index on lower(name) or compare the bare column"], 3,
         "The index stores name, not lower(name). SQLite supports indexes on expressions.")],
-     A("Tune and protect a workload",
-       "Take three slow-looking queries on the dataset (filter by department and salary, find reports of a manager, monthly revenue). "
-       "Run EXPLAIN QUERY PLAN before and after adding the indexes you choose, and justify each index. Then write a payroll-change script "
-       "that moves two employees between departments atomically and a second script that deliberately fails halfway, showing the rollback.",
-       ["Before and after query plans", "Your CREATE INDEX statements with one-line justifications", "The atomic script and the failing script with outputs"],
-       ["Every index matches a real query predicate", "The failing script leaves the data unchanged",
-        "You can explain the leftmost-prefix rule with your own index"])),
+     ASSIGNMENTS[20]),
 ]
 
 TITLES = ["SELECT / FROM", "WHERE", "ORDER BY / LIMIT", "DISTINCT", "INSERT", "UPDATE", "DELETE", "CREATE / ALTER / DROP TABLE",

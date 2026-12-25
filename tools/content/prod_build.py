@@ -1843,8 +1843,11 @@ def lesson(title, summary, key_points, quiz, assignment):
     LESSONS.append({"title": title, "summary": summary, "keyPoints": key_points, "quiz": items, "assignment": assignment})
 
 
-def task(title, brief, deliverables, rubric):
-    return {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric}
+def task(title, brief, deliverables, rubric, *, steps, minutes, template=None):
+    a = {"title": title, "brief": brief, "deliverables": deliverables, "rubric": rubric, "steps": steps, "minutes": minutes}
+    if template:
+        a["template"] = template
+    return a
 
 
 lesson(
@@ -1868,10 +1871,56 @@ lesson(
      ("Your login form says 'no account with that email' for unknown emails and 'wrong password' otherwise. What is the problem?",
       ["It lets attackers enumerate which emails have accounts", "It breaks password hashing", "It violates the HTTP spec", "Nothing, it is better UX with no risk"], 0,
       "Distinct messages (or distinct response times) reveal valid accounts, which feeds credential stuffing and phishing. Return one generic error.")],
-    task("Build and attack a login",
-         "On your laptop, write a tiny login service in the language you prefer (Flask, Express or similar) with a users table in SQLite. Store passwords with a real library (argon2-cffi, bcrypt or the Node argon2 package) and per-user salts, and issue an HttpOnly, SameSite session cookie at login. Then try to break it: time 100 logins for an existing and a non-existing user, and dump the table to show what an attacker would see. Finally raise the work factor and make login transparently re-hash old records.",
-         ["The service code with signup, login, logout and a protected /me route", "A short table of measured hash times at two work factors", "Proof that logout invalidates the session server-side (a curl transcript)", "One paragraph on when you would switch to tokens instead of sessions"],
-         ["Passwords are never logged or stored in plain text", "Unknown-user and wrong-password responses look and take the same", "Cookie flags are HttpOnly, Secure (behind TLS) and SameSite", "Old hashes are upgraded on the next successful login"]),
+    task("Build a login and try to break it",
+         "You'll build a small login service, then attack it the way an outsider would: probe which accounts exist, read a stolen copy of the table, and reuse a session after logout. It needs Python or Node and SQLite on your laptop; if you can't run it, write the code and the output you expect at each step. Paste everything into the answer box.",
+         ["The service code: signup, login, logout and `/me`",
+          "Login timing: average ms for a wrong password and for an unknown email (100 tries each), and the response body of each",
+          "The table dump, with the parts of one stored hash labelled",
+          "A table of hash time at two work factors, and one user's record before and after the re-hash",
+          "The stolen-table arithmetic for Argon2id and for SHA-256",
+          "The curl transcript, and one paragraph on sessions vs tokens"],
+         ["Both failures return 401 with the same body, and their average times are within a few milliseconds of each other",
+          "The session cookie carries `HttpOnly`, `Secure` and `SameSite`, and a new session id is issued at every login",
+          "The two users with the same password have different salts and different hashes; no plain password appears in the table or the logs",
+          "bcrypt cost 12 is about 4 times slower than cost 10 (each step doubles the work), and the record's cost field changes after the next successful login",
+          "1,000 × 10,000 = 10,000,000 hashes. At 8 × 10 = 80 per second that is 125,000 s, about 34.7 hours; at 10 billion per second it is 0.001 s",
+          "After logout the old cookie gets 401 because the session row is gone, and the paragraph picks tokens only when many services or clients must verify identity on their own"],
+         minutes=60,
+         steps=[
+             "**Build the service.** In Flask, Express or similar, with a `users` table in SQLite, add `POST /signup`, `POST /login`, `POST /logout` and `GET /me` (returns the email, or 401 without a valid session). Hash passwords with a real library (`argon2-cffi`, `bcrypt`, or the Node `argon2` or `bcrypt` package): it creates the per-user salt for you. At login, store a new random session id in a `sessions` table and send it in a cookie with `HttpOnly; Secure; SameSite=Lax`.",
+             "**Make both failures look the same.** A wrong password and an unknown email must both return 401 with the body `invalid email or password`. For an unknown email, still verify the attempt against a fixed dummy hash, so the call takes as long. Time 100 logins of each kind and report the average in milliseconds.",
+             "**Read the table as an attacker.** Sign up two users with the same password, then dump the table (`sqlite3 app.db \"select * from users\"`). Label which part of one stored hash string is the algorithm, the cost, the salt and the hash, and say why the two hashes differ.",
+             "**Measure and raise the work factor.** Time one hash at two costs: bcrypt cost 10 and 12, or Argon2 `time_cost` 2 and 4. Then raise the cost in your config and make a successful login re-hash the password when the stored record's cost is below the new one. Show one user's record before and after logging in.",
+             "**Price a stolen table.** An attacker has 1,000 user records and tries a 10,000-word list against each. Compute the time on 8 CPU cores at 10 hashes per second each (Argon2id tuned to 100 ms), and on a GPU doing 10 billion SHA-256 hashes per second. Show the arithmetic.",
+             "**Prove logout works on the server.** With curl and a cookie jar: log in, call `/me` (200), log out, then send the old cookie value to `/me` again (it must be 401). Paste the transcript. End with one paragraph on when you would switch from sessions to tokens.",
+         ],
+         template="""1. Service code:
+
+2. Same failure, same time (100 tries each)
+case             | status | body | average ms
+wrong password   |        |      |
+unknown email    |        |      |
+
+3. Table dump and one hash labelled:
+algorithm =    cost =    salt =    hash =
+Why the two hashes differ:
+
+4. Work factor
+cost | ms per hash
+     |
+     |
+Record before login:
+Record after login:
+
+5. Stolen table
+hashes to try =
+Argon2id, 8 cores x 10/s:
+SHA-256, 10 billion/s:
+
+6. curl transcript:
+
+Sessions or tokens:
+"""),
 )
 
 lesson(
@@ -1896,9 +1945,49 @@ lesson(
       ["No, anyone can call the API directly; the server must check the permission", "Yes, if the JavaScript bundle is minified", "Yes, because CORS blocks other origins", "Yes, if the route is not linked anywhere"], 0,
       "Hiding UI is not access control. Any client (curl, a script) can call the endpoint; only the server-side check protects it.")],
     task("Write and test an authorization policy",
-         "Take a small multi-tenant app idea (projects, documents, members with roles owner, editor, viewer). Write the policy as a table of role x action, then implement it as one middleware or function that every route calls. Add the object-level rule that users only ever see documents of their own tenant. Write tests that try each role against each action, plus a cross-tenant access attempt, and check the status codes.",
-         ["A role x action permission matrix", "The authorization function or middleware and the routes using it", "A test file covering every role/action pair and a cross-tenant attempt", "A short note on where you return 401, 403 or 404 and why"],
-         ["Every route goes through the same check (no route forgot it)", "Unknown actions and roles are denied by default", "Cross-tenant access fails even with a guessed id", "Tests assert exact status codes"]),
+         "You'll turn a set of access rules into a role-by-action matrix, implement one check that every route calls, and predict the status code of ten requests before testing them. Write it in the language you use; if you can't run the tests, write the expected status next to each case. Everything goes in the answer box.",
+         ["The permission matrix: 3 roles by 5 actions, each cell allow or deny",
+          "The `authorize` function and one route that calls it",
+          "The ten predicted status codes, numbered",
+          "The test file: 15 role and action tests plus the ten requests",
+          "Two or three sentences on when you return 401, 403 and 404"],
+         ["The matrix allows 9 of 15 cells: viewer 1 (read), editor 3 (read, create, edit), owner all 5",
+          "The ten statuses are: 200, 403, 200, 404, 404, 401, 403, 403, 403, 404",
+          "Every route calls the same `authorize` before it touches data; no route has its own shortcut",
+          "The undefined role `admin` and the unknown action `documents:archive` are denied with no special case: deny is the default",
+          "Tests assert exact codes, and dee gets 404 on document 7 even though dee is an owner: the tenant check comes before the role check, so a guessed id reveals nothing"],
+         minutes=45,
+         steps=[
+             "**Write the matrix.** Three roles. A `viewer` may `documents:read`. An `editor` inherits viewer and may also `documents:create` and `documents:edit`. An `owner` inherits editor and may also `documents:delete` and `members:invite`. Write a table with one row per role and one column per action, marking each cell allow or deny.",
+             "**Implement one check.** Write `authorize(user, action, document)` and call it from every route. Check in this order: no user gives **401**; a document that does not exist, or that belongs to another tenant than the user's, gives **404**; an action the user's role does not grant gives **403**; otherwise allow (**200**). An undefined role or an unknown action grants nothing.",
+             "**Predict ten requests.** Users: `ana` (owner, tenant acme), `ben` (editor, acme), `cy` (viewer, acme), `dee` (owner, globex), `eve` (role `admin`, which is not defined, acme). Document 7 belongs to acme; document 99 does not exist. Give the status of: 1. ben edits 7; 2. cy edits 7; 3. cy reads 7; 4. dee reads 7; 5. dee deletes 7; 6. no user reads 7; 7. ben deletes 7; 8. eve reads 7; 9. ana does `documents:archive` on 7; 10. ana reads 99.",
+             "**Write the tests.** One test per role and action pair on document 7 with the acme users (15 tests), plus the ten requests above. Each test asserts the exact status code.",
+             "**Explain the codes.** In two or three sentences, say when you return 401, 403 and 404, and why the cross-tenant case returns 404 rather than 403.",
+         ],
+         template="""1. Matrix
+role   | documents:read | documents:create | documents:edit | documents:delete | members:invite
+viewer | allow          |                  |                |                  |
+editor |                |                  |                |                  |
+owner  |                |                  |                |                  |
+
+2. authorize() and one route:
+
+3. Predicted status
+1.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+9.
+10.
+
+4. Tests:
+
+5. 401, 403, 404:
+"""),
 )
 
 lesson(
@@ -1923,9 +2012,46 @@ lesson(
       ["Up to 9", "Up to 3", "Up to 6", "Exactly 1"], 0,
       "Retries multiply across layers: 3 attempts at B for each of 3 attempts from you = 9 at C. Retry at one layer (usually the edge) and fail fast elsewhere.")],
     task("Harden a flaky HTTP client",
-         "Run a tiny fake upstream locally (a few lines of Flask or Express) that randomly delays, returns 503 or 429 with Retry-After, or succeeds. Write a client wrapper with connect/read timeouts, capped exponential backoff with full jitter, a maximum attempt count and an overall deadline, and idempotency keys on POST. Make the fake server remember keys and replay the stored response. Measure how many requests succeed and how long they take with and without your wrapper.",
-         ["The fake upstream and the client wrapper code", "A results table: success rate and p95 latency, with and without retries", "A log excerpt showing a POST retried with the same key and not executed twice", "A short list of which status codes you retry and why"],
-         ["Timeouts are set explicitly on every call", "Only transient errors are retried, with a cap on attempts and total time", "Retry-After is honoured when present", "Duplicate POSTs are provably deduplicated"]),
+         "You'll write a fake upstream that misbehaves on purpose and a client wrapper that survives it with timeouts, safe retries and idempotency keys. It needs Python or Node on your laptop; if you can't run it, write the code and work out the expected results from the probabilities in step 1. Paste code, numbers and logs into the answer box.",
+         ["The fake upstream and the wrapper code",
+          "The four predictions: attempts, waits in ms, final result",
+          "A results table: success rate and p95 latency, plain client vs wrapper, with your expected success rates",
+          "Log lines of one retried POST, and the server's charge counter",
+          "One line per status code: retried or not, and why"],
+         ["a) 4 attempts, waits 50, 50, 360 ms, result 201. b) 1 attempt, no wait, result timeout: a keyless POST may already have charged. c) 2 attempts, wait 50 ms, result 201. d) 1 attempt, result 404",
+          "Expected success: 50% without retries (only the immediate 200s; the 3 s replies time out), and 1 - 0.5^4 = 93.75% with 4 attempts. Measured rates land close to these",
+          "Both timeouts are set on every call, and the worst case (4 timeouts of 2 s plus waits under 1 s) fits the 10 s deadline",
+          "The retried POST sends the same key on every attempt, and the charge counter never counts one key twice (at most 20 charges)",
+          "Timeout, 408, 429, 500, 502, 503 and 504 are retried; 400, 401, 404 and 422 are not, because they would fail the same way again"],
+         minutes=60,
+         steps=[
+             "**Write the fake upstream.** For each request to `GET /data` or `POST /charges`, pick at random: 50% reply 200 at once; 20% sleep 3 s, then reply 200; 20% reply 503; 10% reply 429 with `Retry-After: 1`. For `POST /charges`, store each `Idempotency-Key` with its response: a repeated key gets the stored response and makes no new charge. Count the charges actually made.",
+             "**Write the wrapper.** Connect timeout 1 s, read timeout 2 s, at most 4 attempts, an overall deadline of 10 s. Retry only a timeout, 408, 429, 500, 502, 503 and 504. Retry number `r` (0 for the first retry) waits `floor(u × min(2000, 100 × 2^r))` ms, with `u` random in [0, 1) (full jitter); after a 429 with `Retry-After`, wait at least that long. A POST gets one UUID key per logical call, reused on every retry. A POST without a key is retried only after a 429, as in the code problem.",
+             "**Predict four cases.** Use `u = 0.5, 0.25, 0.9` for retries 0, 1 and 2, and assume no `Retry-After` header. For each, give the attempts made, the waits in ms and the final result: a) POST with a key gets `timeout, 503, 429, 201`; b) POST without a key gets `timeout, 201`; c) POST without a key gets `429, 201`; d) GET gets `404, 200`.",
+             "**Measure.** Send 200 calls to `GET /data` with a plain client (one attempt, same timeouts), then 200 through the wrapper. Report success rate and p95 latency for each. Before you run, compute the expected success rates from the probabilities in step 1.",
+             "**Show deduplication.** Make 20 `POST /charges` calls through the wrapper. Paste the log lines of one call that was retried, each attempt with its key and status, and the server's charge counter.",
+             "**List what you retry.** One line each for timeout, 408, 429, 500, 502, 503, 504, 400, 401, 404 and 422: retried or not, and why.",
+         ],
+         template="""1-2. Fake upstream and wrapper code:
+
+3. Predictions (u = 0.5, 0.25, 0.9)
+case | attempts | waits (ms) | result
+a    |          |            |
+b    |          |            |
+c    |          |            |
+d    |          |            |
+
+4. 200 calls to GET /data
+client  | expected success | measured success | p95 ms
+plain   |                  |                  |
+wrapper |                  |                  |
+
+5. Retried POST log and charge counter:
+
+6. Status codes
+timeout:
+408:
+"""),
 )
 
 lesson(
@@ -1950,9 +2076,43 @@ lesson(
       ["Events may arrive out of order and more than once", "Events arrive exactly once, in order", "Events arrive in order but may be lost", "Order is guaranteed if you respond quickly"], 0,
       "Providers retry independently per event, so a retried 'created' can land after 'updated'. Design for at-least-once and any order.")],
     task("Receive webhooks you can trust",
-         "Write a local endpoint that receives signed webhooks. Write a small sender script that signs payloads with HMAC-SHA256 over 'timestamp.body' and sends them, sometimes twice, sometimes with a stale timestamp, sometimes tampered. Your endpoint verifies in constant time, rejects stale events, dedupes by event id in SQLite, returns 200 within 100 ms and hands real work to a background worker (a thread or a simple queue table). Show the results of each scenario.",
-         ["Receiver and sender code", "A table of scenarios (valid, duplicate, stale, tampered, wrong secret) with the status returned and whether work ran", "The dedupe table schema", "Notes on how you would rotate the secret without downtime"],
-         ["Verification uses the raw body and a constant-time compare", "Duplicates return 2xx but do not run work twice", "The HTTP response does not wait for the slow work", "Stale and tampered events are rejected"]),
+         "You'll build a webhook endpoint that checks signatures, rejects replays, ignores duplicates and answers fast, plus a sender that tries to fool it. It needs Python or Node and SQLite; if you can't run it, write the code and the result you expect for each scenario. Paste everything into the answer box.",
+         ["The sender and receiver code",
+          "The test signature from step 1",
+          "A scenario table: scenario, status, body, job ran (yes or no), response time",
+          "The dedupe table as a `CREATE TABLE`, and how the insert handles two copies at once",
+          "Three or four sentences on rotating the secret"],
+         ["The test signature is `2c574df7149b577c36bbb18941ebade73bd46f774074f0a3078063ef17f5887f`",
+          "Valid: 200 `accepted`, job runs once. Duplicate: 200 `duplicate`, job does not run again. Stale: 400 `stale`. Tampered and wrong secret: 400 `invalid-signature`",
+          "The HMAC is computed over the raw bytes (not re-serialised JSON), compared in constant time, and checked before the timestamp",
+          "Every response comes back in under 100 ms although the job takes 5 s",
+          "The event id is a primary key (or unique) and the insert is `INSERT OR IGNORE` or `ON CONFLICT DO NOTHING`, so of two copies arriving together exactly one inserts",
+          "Rotation: accept a signature from either the old or the new secret for a window, switch the provider to the new secret, then drop the old one"],
+         minutes=50,
+         steps=[
+             "**Write the sender.** It signs `timestamp + \".\" + body` with HMAC-SHA256 and the secret `whsec_test_123`, and sends the hex digest in a `Signature` header, the timestamp in a `Timestamp` header, and the raw JSON body. Check it: sign timestamp `1700000000` and the body `{\"id\":\"evt_1\",\"type\":\"invoice.paid\"}` (no spaces) and write down the signature.",
+             "**Write the receiver.** In this order: verify the HMAC over the **raw request bytes** with a constant-time compare (`hmac.compare_digest` or `crypto.timingSafeEqual`), else 400 `invalid-signature`; if `|now - timestamp| > 300` s, 400 `stale`; if the event id is already stored, 200 `duplicate` and do nothing; otherwise store the id, queue the job and return 200 `accepted`.",
+             "**Make the job slow and the reply fast.** The job (say, building an invoice PDF) sleeps 5 s. Run it in a background thread or from a `jobs` table a worker polls, so the reply returns within 100 ms. Log when each job runs.",
+             "**Run five scenarios** and record status, body, whether the job ran, and response time: valid `evt_1`; the same `evt_1` again; `evt_2` signed with a timestamp 400 s in the past; `evt_3` with its body changed after signing; `evt_4` signed with the secret `whsec_wrong`.",
+             "**Write the dedupe table** as a `CREATE TABLE` statement, and say in one or two sentences how the insert stays correct when two copies of an event arrive at the same moment.",
+             "**Plan the secret rotation.** In three or four sentences, say how you move to a new secret without rejecting valid events during the switch.",
+         ],
+         template="""1-3. Sender and receiver code:
+
+Test signature (timestamp 1700000000, evt_1 body):
+
+4. Scenarios
+scenario             | status | body | job ran | ms
+valid evt_1          |        |      |         |
+evt_1 again          |        |      |         |
+evt_2, 400 s old     |        |      |         |
+evt_3, body changed  |        |      |         |
+evt_4, wrong secret  |        |      |         |
+
+5. Dedupe table:
+
+6. Secret rotation:
+"""),
 )
 
 lesson(
@@ -1977,9 +2137,37 @@ lesson(
       ["429 with a Retry-After header", "500 with an error message", "403 Forbidden", "200 with an empty body"], 0,
       "429 says 'slow down', and Retry-After says for how long. 403 implies a permission problem; 500 implies your bug.")],
     task("Put a shared rate limiter in front of an API",
-         "Run Redis locally (docker run -p 6379:6379 redis) and a tiny API with two instances on different ports. Implement a token bucket per API key in Redis using a Lua script, returning 429 and Retry-After when empty. Hammer it with a load tool (hey, ab or a Python script) through both instances and show that the limit holds across them. Then repeat with an in-memory limiter and compare.",
-         ["The Lua script and middleware code", "Load test output for shared vs in-memory limiting", "A short policy: which keys, which limits, which endpoints are stricter", "Your choice of fail-open or fail-closed and why"],
-         ["The limit holds across instances", "Bursts up to capacity pass, sustained traffic is held to the refill rate", "429 responses include Retry-After", "The update is atomic (no GET-then-SET race)"]),
+         "You'll run two copies of an API behind one token bucket per API key in Redis, show the limit holds across both, then compare with an in-memory limiter. It needs Docker for Redis (`docker run -p 6379:6379 redis`); without it, use your code problem's `RateLimiter` as the stand-in (one shared instance, then one per server) and report those numbers. Paste everything into the answer box.",
+         ["The Lua script and the middleware code",
+          "A results table: phase, limiter, number of 200s, number of 429s, Retry-After values seen",
+          "The policy: key and limit per kind of traffic, and one stricter endpoint",
+          "Your fail-open or fail-closed choice, with reasons"],
+         ["Shared: burst 10 × 200 and 20 × 429, sustained 10 × 200 and 10 × 429, so 20 of 50 allowed",
+          "In-memory: burst 20 × 200 and 10 × 429, sustained 20 × 200 and none refused, so 40 of 50 allowed: two servers, double the limit",
+          "Every 429 carries `Retry-After: 1`",
+          "Read, refill and take happen inside one `EVAL`, with no GET-then-SET from the app",
+          "The policy keys customers by API key, abuse by user and anonymous traffic by IP (noting shared NAT addresses), gives one expensive endpoint a tighter limit, and the fail mode has a reason (for example, open for reads, closed for login)"],
+         minutes=60,
+         steps=[
+             "**Write the Lua script.** One token bucket per key, stored as a hash with `tokens` and `last`. Capacity 10, one new token per second, refilled lazily on each hit: add `floor((now - last) / 1)` tokens, capped at 10. It returns whether the request is allowed, plus the tokens left or the seconds until the next token. Call it with `EVAL` or `EVALSHA` so the read, the refill and the take are one step, and give the key a TTL.",
+             "**Wire the middleware.** Run the API on ports 8001 and 8002, both using the script, keyed by the `X-API-Key` header. Allowed: 200 with `X-RateLimit-Remaining`. Empty bucket: 429 with `Retry-After` set to the seconds the script returned.",
+             "**Run the load test.** For key `k1`: 30 requests at once at t = 0, alternating between the ports; then 2 requests per second (one to each port) from t = 1 to t = 10. Count 200s and 429s in each phase. Do it with the shared Redis limiter, then switch both servers to an in-memory bucket each, and repeat.",
+             "**Write the policy.** The key you limit by for logged-in customers, for anonymous traffic and for login attempts; a limit for normal endpoints, and a stricter one for one expensive endpoint you name.",
+             "**Choose fail-open or fail-closed** for when Redis is down, in two or three sentences, for normal endpoints and for login.",
+         ],
+         template="""1-2. Lua script and middleware:
+
+3. Load test, key k1
+phase                      | limiter   | 200s | 429s | Retry-After seen
+burst: 30 at t = 0         | shared    |      |      |
+sustained: 2/s, t = 1..10  | shared    |      |      |
+burst: 30 at t = 0         | in-memory |      |      |
+sustained: 2/s, t = 1..10  | in-memory |      |      |
+
+4. Policy:
+
+5. If Redis is down:
+"""),
 )
 
 lesson(
@@ -2003,10 +2191,45 @@ lesson(
      ("A filter selection should survive page reload and be shareable as a link. Where should it live?",
       ["In the URL query string", "In a component's local state", "In a global store only", "In a cookie"], 0,
       "The URL is the natural source of truth for navigational state: reload, back button and shared links all work.")],
-    task("Refactor a tangled component to one source of truth",
-         "Build (or take) a small to-do or shopping-cart page in React, Vue or plain JavaScript that keeps duplicated state: a stored count, a stored filtered list and a stored total. Refactor it so a single reducer owns the data, everything else is derived with selectors, the filter lives in the URL, and server data is fetched through a query hook or a small cache wrapper. Write unit tests for the reducer as a pure function.",
-         ["Before and after code", "A state inventory: every piece of state, its owner, and whether it is source, derived, server cache or UI", "Reducer unit tests", "A one-paragraph explanation of a bug the old design allowed"],
-         ["No piece of derived data is stored", "The reducer is pure and fully tested", "Reload keeps the filter", "Server data and UI state are handled by different mechanisms"]),
+    task("Refactor a to-do list to one source of truth",
+         "You'll take a to-do page that stores the same facts twice, decide where every piece of state belongs, and refactor it so one reducer owns the data and the rest is derived. Use React, Vue or plain JavaScript; if you can't run it, write the code and the test results you expect. Paste everything into the answer box.",
+         ["The before and after code",
+          "The state inventory: piece, owner, kind",
+          "The reducer tests",
+          "One paragraph on a bug the old design allowed"],
+         ["Final state: todos `[{id: 1, text: \"write tests\", done: true}, {id: 2, text: \"ship\", done: false}]`, filter `\"active\"`, nextId 3; `visible` is `[2]`",
+          "Inventory: todos and nextId are source (reducer), filter is URL, visibleTodos and activeCount are derived, projects is server cache, the draft text and the dialog are UI state",
+          "After the refactor no derived value is stored: `visible` and `activeCount` are functions of the state",
+          "The reducer never mutates: the old state object is unchanged after an action, and unknown actions return the same state",
+          "Reloading with `?filter=active` keeps the filter, and projects come from the query cache, not the reducer",
+          "The bug paragraph gives a click sequence where one copy updated and another did not (for example, toggle updated `todos` but not `activeCount`) and the wrong number shown"],
+         minutes=50,
+         steps=[
+             "**Write the tangled version.** State holds `todos`, `visibleTodos` (the filtered list), `activeCount` and `filter`, and every handler (add, toggle, remove, set filter) updates all four by hand. A sidebar shows the user's projects, fetched with `fetch` in an effect and copied into the same state. Keep it short: this is the before.",
+             "**Fill in the state inventory.** For each of `todos`, `nextId`, `filter`, `visibleTodos`, `activeCount`, `projects`, the add-form draft text and whether the delete-confirm dialog is open, write its owner and its kind: source, derived, server cache, URL or UI.",
+             "**Refactor.** One pure reducer over `{todos, filter, nextId}` with the code problem's actions: `add` (trim; ignore empty), `toggle`, `remove`, `setFilter` (only `all`, `active`, `done`), `clearDone`; any other type returns the same state. `visible` and `activeCount` become selector functions. The filter lives in the URL (`?filter=active`). Projects load from `/api/projects` (a fake that resolves after 300 ms is fine) through TanStack Query, SWR or a small cache wrapper, not the reducer.",
+             "**Test the reducer.** Start from `{todos: [], filter: \"all\", nextId: 1}` and apply: add `\"  write tests \"`, add `\"ship\"`, add `\"   \"`, toggle 1, setFilter `\"active\"`, setFilter `\"weird\"`, then `{type: \"rename\"}`. Assert the final state and `visible`. Add one test that the state object passed in is unchanged after an action.",
+             "**Describe a bug the old design allowed.** One paragraph with a concrete sequence of clicks and the wrong number the screen showed.",
+         ],
+         template="""1. Before:
+
+2. State inventory
+piece          | owner | kind (source, derived, server cache, URL, UI)
+todos          |       |
+nextId         |       |
+filter         |       |
+visibleTodos   |       |
+activeCount    |       |
+projects       |       |
+draft text     |       |
+dialog open    |       |
+
+3. After:
+
+4. Reducer tests:
+
+5. The bug:
+"""),
 )
 
 lesson(
@@ -2031,9 +2254,50 @@ lesson(
       ["About one second of writes", "Nothing at all", "Everything since the last RDB snapshot, possibly hours", "Only expired keys"], 0,
       "The AOF is fsynced once per second, so writes in the last second may be lost. 'always' fsyncs every write at a large throughput cost.")],
     task("Model three features in Redis",
-         "Run Redis locally with Docker. Using redis-cli or a small script, implement: a page-view counter per article with a daily key that expires after 48 hours, a user profile stored as a hash, and a weekly leaderboard with a sorted set. Then run redis-benchmark for GET/SET and compare with a deliberately slow command (KEYS * on 200,000 keys) while another client measures latency. Finally switch on AOF and kill the container mid-write to see what survives.",
-         ["The commands or script for each feature", "Latency numbers with and without the KEYS * run", "What survived the crash with RDB only vs AOF everysec", "A short note on which persistence mode you would pick for a cache and for a job queue"],
-         ["Every key that should expire has a TTL", "Counters use atomic commands, not GET+SET", "The blocking effect of KEYS is measured, and SCAN is proposed", "Persistence choice is justified by the data-loss tolerance"]),
+         "You'll build a page-view counter, a user profile and a weekly leaderboard with redis-cli, then watch one slow command block everyone and see what a crash loses. It needs Docker (`docker run --name r -p 6379:6379 redis redis-server --enable-debug-command yes`); without it, write the commands with the replies you expect, and the effect you expect in steps 4 and 5. Paste everything into the answer box.",
+         ["The commands and replies for the counter, the profile and the leaderboard, with your predictions",
+          "A latency table: normal, during `KEYS *`, during the `SCAN` loop",
+          "A crash table: RDB only vs AOF everysec, last value the loop saw vs value after restart",
+          "Two sentences each on persistence for a cache and for a job queue"],
+         ["The counter uses `INCR` (never GET then SET), and `TTL` right after the first view is 172800",
+          "Leaderboard: `raj, li, ana, mo` (raj before li on the 75 tie: equal scores sort by name, reversed); `ZREVRANK` of mo is 3; `ZINCRBY` replies 80; then the top 3 is `mo, raj, li`; the key's TTL is 1209600",
+          "The profile changed only `plan`; the other fields kept their values",
+          "`KEYS *` causes a latency spike for every client while it runs; the `SCAN` loop keeps the maximum near normal",
+          "RDB only loses everything since the last snapshot (up to about 60 s here); AOF everysec loses about 1 s, roughly 1,000 increments",
+          "Cache: no persistence or RDB, since it can be rebuilt. Job queue: AOF, since a lost job is lost work"],
+         minutes=60,
+         steps=[
+             "**Count page views.** Key `views:article:<id>:<YYYY-MM-DD>`. Each view runs `INCR`; when `INCR` returns 1 (the first view that day), also `EXPIRE` the key for 48 hours. Show three views of article 7 on 2026-12-24, then `GET` and `TTL`.",
+             "**Store a profile.** `HSET user:42 name Ana city Pune plan free`, then change only the plan to `pro`, and read it back with `HGET`. Finish with `HGETALL`.",
+             "**Run a leaderboard.** Key `lb:2026-W52`. `ZADD` ana 40, raj 75, li 75, mo 10, then `ZINCRBY` mo by 70. Before each read, write what you expect: `ZREVRANGE lb:2026-W52 0 -1` and `ZREVRANK` of mo before the increment, the reply of `ZINCRBY`, and `ZREVRANGE lb:2026-W52 0 2` after it. Give the key a 14-day TTL so old weeks disappear.",
+             "**See the blocking.** Load 200,000 keys with `DEBUG POPULATE 200000` (this is why the server starts with `--enable-debug-command yes`). In a second terminal run `redis-cli --latency`. Run `KEYS *` once, then a `SCAN 0 COUNT 1000` loop over all keys. Record the maximum latency during each.",
+             "**Crash it.** Run a loop that does `INCR crashtest` about 1,000 times a second and prints the value. First use RDB only: a fresh container running `redis-server --save \"60 1\" --appendonly no`. Run `docker kill r`, then `docker start r`, and compare the counter with the last value printed. Repeat with a fresh container running `redis-server --appendonly yes --appendfsync everysec`.",
+             "**Pick persistence** in two sentences each: for a cache, and for a job queue.",
+         ],
+         template="""1. Page views
+> INCR views:article:7:2026-12-24
+(integer) 1
+> EXPIRE views:article:7:2026-12-24 172800
+
+2. Profile:
+
+3. Leaderboard (expected, then actual):
+
+4. Latency (ms)
+moment        | max latency
+normal        |
+during KEYS * |
+during SCAN   |
+
+5. Crash
+mode           | last value printed | value after restart | lost
+RDB only       |                    |                     |
+AOF everysec   |                    |                     |
+
+6. Persistence:
+cache:
+job queue:
+"""),
 )
 
 lesson(
@@ -2058,9 +2322,39 @@ lesson(
       ["So they do not all expire at the same instant and cause a synchronised wave of misses", "To make cache hits faster", "To save memory", "To make eviction deterministic"], 0,
       "Identical TTLs on keys written together expire together. Jitter spreads the reloads out.")],
     task("Add a cache to a slow endpoint and prove it helps",
-         "Create a small API with an endpoint that runs a slow query (simulate 200 ms) against SQLite or Postgres. Add cache-aside with Redis: a deliberate key scheme, a TTL with jitter, invalidation on the update endpoint, and single-flight protection so only one request rebuilds an expired key. Load test before and after, and run a stampede test where many requests hit a just-expired key.",
-         ["The cache layer code and key scheme", "Load test results before and after (throughput, p50, p95)", "Database query counts during the stampede test with and without protection", "A note on the maximum staleness a user can see and why that is acceptable"],
-         ["Updates invalidate exactly the affected keys", "Keys include every input that changes the value", "The stampede test shows one rebuild, not hundreds", "Hit ratio is measured, not assumed"]),
+         "You'll put cache-aside with Redis in front of a slow endpoint, then measure the hit ratio, the speed-up and what happens when a hot key expires. It needs Docker for Redis plus Python or Node; without it, write the code and the numbers you expect from the rules in each step. Paste everything into the answer box.",
+         ["The cache code and the key scheme",
+          "A load test table: hits, misses, hit ratio, p50 and p95, without and with the cache",
+          "Database query counts in the stampede test, without and with single-flight",
+          "Two or three sentences on the maximum staleness a user can see"],
+         ["The key includes every input that changes the response (id and currency), and `PUT` deletes exactly that product's keys, one per currency",
+          "Hit ratio is 900 / 1,000 = 90%: one miss per product in round 1, hits after that. p50 drops from about 200 ms to a few ms",
+          "The stampede costs about 200 queries without protection and 1 with single-flight",
+          "Each key gets its own random jitter, so keys filled together do not expire together",
+          "Through `PUT`, staleness is near zero because the key is deleted; a change made directly in the database can stay hidden for up to 300 + 30 = 330 s"],
+         minutes=60,
+         steps=[
+             "**Build the slow endpoint.** `GET /products/<id>?currency=usd` reads SQLite and sleeps 200 ms to stand in for a slow query. `PUT /products/<id>` updates the price. Count every database query.",
+             "**Add cache-aside.** Key `shop:product:v1:<id>:<currency>`. On a miss, query the database and store the result with a TTL of 300 s plus a random 0 to 30 s. On `PUT`, update the database first, then delete the key for every currency you serve (say `usd` and `eur`): delete, don't overwrite. Count hits and misses.",
+             "**Add single-flight.** On a miss, try `SET lock:<key> 1 NX EX 5`. The winner loads, fills the cache and deletes the lock; the others check the cache every 50 ms for up to 2 s, then fall back to the database.",
+             "**Load test.** With an empty cache, request ids 1 to 100 in order, 10 rounds (1,000 requests, all within the TTL). Report hits, misses, hit ratio, p50 and p95, without the cache and with it.",
+             "**Run the stampede test.** Delete the key of product 1, then send 200 concurrent requests for it. Count database queries with single-flight turned off, then on.",
+             "**State the maximum staleness.** In two or three sentences: how old can a price a user sees be if every change goes through `PUT`? And if someone updates the database directly?",
+         ],
+         template="""1-3. Code and key scheme:
+
+4. Load test (ids 1..100, 10 rounds)
+setup      | hits | misses | hit ratio | p50 ms | p95 ms
+no cache   |      |        |           |        |
+with cache |      |        |           |        |
+
+5. Stampede (200 concurrent requests, product 1)
+single-flight | database queries
+off           |
+on            |
+
+6. Maximum staleness:
+"""),
 )
 
 lesson(
@@ -2084,10 +2378,62 @@ lesson(
      ("Which change lets 'SELECT email FROM users WHERE org_id = 7' run as an index-only scan?",
       ["An index on (org_id, email)", "An index on (email)", "An index on (email, org_id)", "A hash index on id"], 0,
       "(org_id, email) seeks on org_id and already contains email, so the table is never read. (email, org_id) cannot seek on org_id.")],
-    task("Make a slow query fast with EXPLAIN",
-         "Load a table of at least 1 million rows into Postgres in Docker (generate_series makes this easy), for example orders(id, user_id, status, created_at, total). Write three realistic queries (a user's recent orders, daily totals for a status, a lookup by email-like text) and record EXPLAIN ANALYZE for each. Add the smallest set of indexes that fixes them, record the plans again, then measure insert throughput before and after adding the indexes.",
-         ["The schema, data generator and three queries", "EXPLAIN ANALYZE output before and after for each query", "Insert throughput with and without the new indexes", "A justification of column order for each composite index"],
-         ["Each index maps to a real query", "Plans change from scans to index (or index-only) scans", "The write cost is measured, not ignored", "Column order follows equality-then-range"]),
+    task("Make slow queries fast with EXPLAIN",
+         "You'll load a million orders, read the plans of three slow queries, add the smallest set of indexes that fixes them, and measure what the indexes cost on writes. It needs Postgres (`docker run -e POSTGRES_PASSWORD=pw -p 5432:5432 postgres`); without Docker, use `sqlite3` with `EXPLAIN QUERY PLAN` and the SQLite generator in the template. Paste plans, timings and reasoning into the answer box.",
+         ["A table per query: scan type and time, before and after",
+          "The three `CREATE INDEX` statements, each with one sentence on its column order",
+          "Insert time for 100,000 rows, without and with the indexes",
+          "Two sentences on the `shipped` plan"],
+         ["Before: all three queries read the whole table (Postgres `Seq Scan`, SQLite `SCAN orders`). After: index scans; in SQLite `SEARCH orders USING INDEX ... (user_id=?)`, `SEARCH ... (status=? AND created_at>?)` and `SEARCH ... (<expr>=?)`",
+          "Indexes: `(user_id, created_at)` for Q1, `(status, created_at)` for Q2 (adding `total`, for example with `INCLUDE (total)`, makes it covering), and an expression index on `lower(customer_email)` for Q3",
+          "Each justification puts the equality column first and the range or sort column after it; Q1 also loses its sort step, because the index returns user 42's 100 orders already in `created_at` order",
+          "Inserts are measurably slower with the three extra indexes, because every insert updates every index",
+          "`shipped` matches about 90% of rows, so one sequential pass is cheaper than hopping through the index for each row"],
+         minutes=60,
+         steps=[
+             "**Load the data.** Create `orders(id, user_id, status, created_at, total, customer_email)` and fill 1,000,000 rows with the generator in the template: 10,000 users, status 90% `shipped`, 5% `pending` and 5% `cancelled`, dates spread over 2026, emails in mixed case like `User4242@Example.com`. Run `ANALYZE`.",
+             "**Run three queries and record their plans** (`EXPLAIN ANALYZE` in Postgres, `EXPLAIN QUERY PLAN` plus `.timer on` in SQLite). Q1: `SELECT id, created_at, total FROM orders WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20`. Q2: `SELECT date_trunc('day', created_at), sum(total) FROM orders WHERE status = 'pending' AND created_at >= '2026-12-01' GROUP BY 1` (in SQLite use `date(created_at)`). Q3: `SELECT id FROM orders WHERE lower(customer_email) = 'user4242@example.com'`.",
+             "**Add one index per query.** Order the columns by the rule: equality columns first, then the one range or sort column. Q3 compares `lower(customer_email)`, so an index on the plain column will not be used.",
+             "**Record the plans again**, with the scan type and the execution time of each query, before and after.",
+             "**Measure the write cost.** Time inserting 100,000 more rows (the second generator in the template), once with only the primary key and once with your three indexes.",
+             "**Explain one plan you can't fix.** Run Q2 with `status = 'shipped'` in Postgres and say in two sentences why the planner may still choose a sequential scan.",
+         ],
+         template="""Postgres generator
+CREATE TABLE orders (id bigint PRIMARY KEY, user_id int, status text,
+  created_at timestamptz, total numeric(10,2), customer_email text);
+INSERT INTO orders
+SELECT i, i % 10000,
+  CASE WHEN i % 20 = 0 THEN 'pending' WHEN i % 20 = 1 THEN 'cancelled' ELSE 'shipped' END,
+  timestamptz '2026-01-01' + (i % 365) * interval '1 day', (i % 500) + 0.99,
+  'User' || (i % 10000) || '@Example.com'
+FROM generate_series(1, 1000000) AS i;
+-- step 5: the same INSERT with generate_series(1000001, 1100000)
+
+SQLite generator
+CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INT, status TEXT,
+  created_at TEXT, total REAL, customer_email TEXT);
+WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < 1000000)
+INSERT INTO orders SELECT i, i % 10000,
+  CASE WHEN i % 20 = 0 THEN 'pending' WHEN i % 20 = 1 THEN 'cancelled' ELSE 'shipped' END,
+  datetime('2026-01-01', '+' || (i % 365) || ' days'), (i % 500) + 0.99,
+  'User' || (i % 10000) || '@Example.com' FROM s;
+-- step 5: start at 1000001 and stop at 1100000
+
+1-4. Plans
+query | before (scan, ms) | index | after (scan, ms)
+Q1    |                   |       |
+Q2    |                   |       |
+Q3    |                   |       |
+
+Column order, one sentence per index:
+
+5. Insert 100,000 rows
+indexes          | seconds
+primary key only |
+plus three       |
+
+6. Why 'shipped' may still scan:
+"""),
 )
 
 lesson(
@@ -2111,10 +2457,49 @@ lesson(
      ("Which metric best tells you workers are falling behind?",
       ["Age of the oldest job in the queue", "CPU usage of the queue server", "Number of worker processes", "Total jobs processed since start"], 0,
       "Growing oldest-job age means work is waiting longer than expected, regardless of how busy machines look.")],
-    task("Move email sending to a queue",
-         "Take a small web app (or write one) whose signup handler sends a welcome email synchronously (simulate with a 2-second sleep that fails 20% of the time). Move the work to a queue (Redis with RQ, Celery, BullMQ, or a jobs table in Postgres with SELECT ... FOR UPDATE SKIP LOCKED). Add retries with backoff, a dead-letter queue after 5 attempts, and idempotency so a retried job never sends twice. Kill a worker mid-job and show the outcome.",
-         ["Before/after signup latency", "Worker code with retry, DLQ and idempotency", "A log of a job that failed, retried and succeeded, and one that ended in the DLQ", "A short runbook: how to inspect and redrive DLQ jobs"],
-         ["The request returns without waiting for the email", "Killing a worker does not lose or duplicate an email", "Poison jobs end up in the DLQ", "Queue depth and oldest-job age are visible somewhere"]),
+    task("Move welcome emails to a queue",
+         "You'll take a signup handler that sends a slow, flaky email inline and move the email to a background queue with retries, a dead-letter queue and a guard against double sends. Use RQ, Celery, BullMQ, or a `jobs` table with `SELECT ... FOR UPDATE SKIP LOCKED`; if you can't run it, write the code and the log you expect. Paste everything into the answer box.",
+         ["A latency table: average ms and errors for 20 signups, before and after",
+          "The worker code with retries, the DLQ and the double-send guard",
+          "The expected start time of each attempt of the bounce job",
+          "What happened to the job when you killed the worker, and the gap that remains",
+          "Logs of one job that failed, retried and succeeded, and of the bounce job ending in the DLQ",
+          "A short runbook: depth, oldest-job age, inspect, redrive"],
+         ["Before: about 2,000 ms per signup and roughly 1 in 5 returning an error. After: a few ms, and email failures never reach the user",
+          "The bounce job's attempts start at t = 0, 12, 34, 76 and 158 s (each 2 s attempt plus waits of 10, 20, 40 and 80 s); the 5th failure, at t = 160, moves it to the DLQ",
+          "The killed job comes back after the 30 s visibility timeout and runs again; the `sent_emails` check stops a second email if the first was recorded. The remaining gap is a crash after sending but before recording",
+          "The user row is committed before the job is enqueued (or the job goes through an outbox), so a worker never looks for a user that is not there yet",
+          "With 20% failures, an ordinary job reaches the DLQ only with probability 0.2^5 = 0.032%, about 1 in 3,125; the runbook's redrive resets the attempt count"],
+         minutes=60,
+         steps=[
+             "**Measure the baseline.** `POST /signup` inserts the user, then calls `send_welcome(user)`, which sleeps 2 s and raises an error 20% of the time. Time 20 signups: average latency, and how many returned an error.",
+             "**Move the email to a queue.** The handler commits the user row, then enqueues job `welcome:<user_id>` (or writes it to an outbox table in the same transaction) and returns 201. Time 20 signups again.",
+             "**Add retries and a dead-letter queue.** At most 5 attempts. After failure number n, retry `10 × 2^(n-1)` s later. After the 5th failure, move the job to the DLQ. Make `bounce@example.com` always fail. Each attempt takes 2 s: write the start time of every attempt of the bounce job, starting at t = 0, before you run it.",
+             "**Prevent double sends.** Before sending, check a `sent_emails` table with a unique `user_id`; after sending, insert the row, then ack. Set the visibility timeout (or job timeout) to 30 s. Kill a worker with `kill -9` in the middle of a job, record what happens to that job, and say what gap remains.",
+             "**Show the logs** of one job that failed, retried and succeeded, and of the bounce job ending in the DLQ, with timestamps.",
+             "**Write a short runbook:** where queue depth and the age of the oldest job are shown, how to inspect a DLQ job, and how to redrive it after a fix.",
+         ],
+         template="""1-2. 20 signups
+version     | average ms | errors returned
+inline      |            |
+queued      |            |
+
+3. Worker code:
+
+Bounce job (each attempt takes 2 s)
+attempt | starts at t | fails at t | next attempt at
+1       | 0           | 2          | 2 + 10 = 12
+2       |             |            |
+3       |             |            |
+4       |             |            |
+5       |             |            | DLQ
+
+4. Killed worker:
+
+5. Logs:
+
+6. Runbook:
+"""),
 )
 
 lesson(
@@ -2139,9 +2524,45 @@ lesson(
       ["To detect connections that died silently and free their resources", "To keep the CPU warm", "Because WebSocket messages expire", "To renew the TLS certificate"], 0,
       "A client that vanished (no FIN) leaves a half-open socket. Missed pongs reveal it so the server can close it; the traffic also keeps idle proxies from cutting the connection.")],
     task("Build a two-server chat with rooms",
-         "Write a WebSocket server (ws for Node or websockets for Python) with rooms, heartbeats and a 30-second idle timeout. Run two instances on different ports and connect them through Redis pub/sub so a message sent on one reaches room members on the other. Write a small browser page or script client that reconnects with backoff. Kill one server and show what clients see.",
-         ["Server and client code", "A demo log of a message crossing from instance A to a client on instance B", "Evidence that dead clients are cleaned up by the heartbeat", "A comparison note: when you would use SSE or polling instead"],
-         ["Messages reach only members of the room", "Cross-instance delivery works through the broker", "Idle or dead connections are closed on time", "Clients reconnect without a thundering herd (backoff with jitter)"]),
+         "You'll write a WebSocket chat server with rooms and heartbeats, run two copies joined by Redis pub/sub, and watch what clients do when a server dies. It needs Node (`ws`) or Python (`websockets`) and Redis in Docker; if you can't run it, write the code and the log you expect for each scenario. Paste everything into the answer box.",
+         ["The server and client code",
+          "Your prediction of who receives `hi`, and each client's log",
+          "The predicted and actual time the frozen client was removed",
+          "A timeline of the server kill: close seen, reconnect waits, rejoin",
+          "Two sentences each on Server-Sent Events and polling"],
+         ["Raj (same server) and Li (through Redis, on B) receive `hi`; Ana (the sender) and Mo (another room) do not",
+          "The frozen client is removed at the t = 30 tick, because 30 - 0 >= 30; the ticks at 10 and 20 keep it. It is removed from every room",
+          "Messages cross between instances only through the Redis channel; each instance delivers only to its own sockets",
+          "After the kill, clients see the socket close without a close frame (code 1006), wait random times below 500, then 1,000, then 2,000 ms ceilings until B accepts them, and rejoin their rooms; jitter keeps them from arriving together",
+          "SSE when only the server pushes (a ticker); polling when updates are rare; WebSockets when both sides talk often"],
+         minutes=60,
+         steps=[
+             "**Write the server.** Clients send JSON: `{\"type\": \"join\", \"room\": r}`, `{\"type\": \"leave\", \"room\": r}`, `{\"type\": \"send\", \"room\": r, \"text\": s}`. A message goes to every other member of the room, never back to the sender. The server pings every client every 10 s and closes any client it has not heard from (a message or a pong) for 30 s, removing it from every room.",
+             "**Join two servers.** Run instance A on port 8001 and B on 8002. On `send`, publish `{room, from, text}` to the Redis channel `chat`; each instance subscribes and delivers to its own members of that room, skipping the sender.",
+             "**Run the room scenario.** Ana and Raj connect to A; Li and Mo connect to B. Ana, Raj and Li join `general`; Mo joins `random`. Ana sends `hi` to `general`. First write who should receive it, then paste each client's log.",
+             "**Test the heartbeat.** Freeze one client so it stops answering pings (`kill -STOP <pid>`, or a flag that ignores pings). Its last message was at t = 0, and the server checks on each 10 s ping tick. Predict when it is removed, then record when it was.",
+             "**Kill a server.** Clients reconnect with full-jitter backoff: attempt r (from 0) waits a random time below `min(10000, 500 × 2^r)` ms, then rejoins its rooms. Kill A, have Ana's client reconnect to B, and record what she sees and when she is back in `general`.",
+             "**Compare.** Two sentences each: when you would use Server-Sent Events instead, and when plain polling is enough.",
+         ],
+         template="""1-2. Server and client code:
+
+3. Ana sends "hi" to general
+client | server | room    | receives? (predicted) | log
+Ana    | A      | general |                       |
+Raj    | A      | general |                       |
+Li     | B      | general |                       |
+Mo     | B      | random  |                       |
+
+4. Frozen client, last heard at t = 0
+tick | t - last | removed?
+10   | 10       | no
+20   |          |
+30   |          |
+
+5. Kill timeline:
+
+6. SSE and polling:
+"""),
 )
 
 lesson(
@@ -2165,10 +2586,50 @@ lesson(
      ("What is the main downside of sticky sessions?",
       ["Load can become uneven and users lose their session if their server dies", "They make TLS impossible", "They require Layer 4", "They double latency"], 0,
       "Pinning ignores current load, and in-memory sessions vanish with the server. A shared session store removes the need for stickiness.")],
-    task("Put nginx or HAProxy in front of three app instances",
-         "With Docker Compose, run three copies of a small app whose response time varies, behind nginx or HAProxy. Configure round robin, then least connections, and load test both; record per-instance request counts and p95 latency. Add an active health check with fall/rise thresholds, kill one instance during the test, then bring it back. Finally enable sticky sessions and observe the distribution.",
-         ["compose.yaml and the balancer config", "A results table per algorithm: requests per instance, p95 latency, errors", "A timeline of the kill/restore test showing when the instance left and rejoined", "A recommendation for this app with reasons"],
-         ["Health checks remove a dead instance without user-visible errors beyond in-flight requests", "The comparison uses the same load for each algorithm", "Thresholds are chosen and explained", "Sticky sessions' effect on balance is measured"]),
+    task("Put a load balancer in front of three app instances",
+         "You'll predict how round robin and least connections place slow requests, then run three app instances behind HAProxy and measure balance, health checks and sticky sessions. It needs Docker Compose; if you can't run it, write the config and the results you expect from the rules in each step. Paste everything into the answer box.",
+         ["The hand prediction: server per request, for both algorithms",
+          "`compose.yaml` and the HAProxy config",
+          "A results table per algorithm: requests per instance, p95 latency, errors",
+          "A timeline of the kill and restore: when app2 left and rejoined, and failed requests",
+          "The request split with sticky sessions, for one client and for many",
+          "A recommendation in three or four sentences"],
+         ["Round robin: s1, s2, s3, s1, s2, s3, so both 10 s requests land on s1. Least connections: s1, s2, s2, s2, s3, s3, so the slow ones go to s1 and s2",
+          "Both algorithms ran the same load; least connections has the lower p95 when request times vary",
+          "app2 is marked down about 3 × 2 = 6 s after it stops (3 failed checks) and up about 4 s after it starts (2 passing checks); failures are limited to requests sent before it was marked down",
+          "With one client keeping its cookie, every request goes to one instance; with many clients the split evens out again",
+          "The recommendation picks least connections for uneven request times, and a shared session store over sticky sessions"],
+         minutes=60,
+         steps=[
+             "**Predict by hand.** Servers s1, s2, s3. Requests r1 to r6 arrive at t = 0, 1, 2, 3, 4, 5 s; r1 and r4 take 10 s, the rest 1 s. A request that ends at time t is finished before a new one arrives at t. Write which server gets each request under round robin, and under least connections (fewest open requests; ties go to the earliest server).",
+             "**Run the stack.** `compose.yaml` with three copies of a small app (app1, app2, app3) where `/work` sleeps 20 ms for 90% of requests and 2 s for 10%, and `/health` returns 200; HAProxy in front. Add a response header with the instance name so you can count.",
+             "**Load test both algorithms** with the same load, for example `hey -n 2000 -c 50`, once with `balance roundrobin` and once with `balance leastconn`. Record requests per instance, p95 latency and errors.",
+             "**Kill and restore an instance.** Use `check inter 2s fall 3 rise 2` on each server. During a test, `docker compose stop app2`, wait 20 s, then start it again. From the HAProxy log, note when it was marked down and up, and count failed requests. (nginx open source has only passive checks, `max_fails` and `fail_timeout`, which is why this uses HAProxy.)",
+             "**Turn on sticky sessions** with a cookie (`cookie SRV insert indirect nocache`). Run once with one client that keeps its cookie, then with many clients. Record how requests split.",
+             "**Recommend** an algorithm and a session approach for this app in three or four sentences.",
+         ],
+         template="""1. Prediction (r1 and r4 take 10 s, the rest 1 s)
+request | arrives | round robin | least connections
+r1      | 0       | s1          | s1
+r2      | 1       |             |
+r3      | 2       |             |
+r4      | 3       |             |
+r5      | 4       |             |
+r6      | 5       |             |
+
+2. compose.yaml and haproxy.cfg:
+
+3. Results
+algorithm  | app1 | app2 | app3 | p95 ms | errors
+roundrobin |      |      |      |        |
+leastconn  |      |      |      |        |
+
+4. Kill and restore timeline:
+
+5. Sticky sessions:
+
+6. Recommendation:
+"""),
 )
 
 lesson(
@@ -2192,10 +2653,52 @@ lesson(
      ("Two services are developed by different teams. What gives fast feedback that the consumer's expectations still hold?",
       ["Consumer-driven contract tests", "A shared staging environment tested manually", "More unit tests in the consumer only", "Load tests"], 0,
       "Contract tests capture what the consumer relies on and verify the provider against it in the provider's own pipeline.")],
-    task("Write a test plan for a checkout feature",
-         "Pick a checkout flow: cart totals with discounts and tax, an orders table, a payment provider call, and a confirmation page. Write a test plan that lists what you would test at each level and why, then implement a slice of it: at least 8 unit tests for pricing, 2 integration tests against a real database in Docker (Testcontainers or docker compose), and 1 end-to-end test with Playwright or Cypress. Time each level.",
-         ["The test plan as a table: behaviour, level, reason", "The implemented tests", "Run times per level", "A short note on what you deliberately did not test end to end"],
-         ["Each behaviour is tested at the lowest level that can catch its bug", "Integration tests use real dependencies, not mocks", "The single E2E test covers the most valuable journey", "Total run time is reported and reasonable"]),
+    task("Plan and write the tests for a checkout",
+         "You'll decide which level each checkout behaviour belongs to, then write eight unit tests, two integration tests against a real database and one end-to-end test. The integration and end-to-end tests need Docker and Playwright or Cypress; without them, write the tests and the results you expect. Paste the plan, the tests and the timings into the answer box.",
+         ["The test plan: behaviour, level, reason",
+          "The 8 unit tests with their expected values",
+          "The 2 integration tests",
+          "The end-to-end test",
+          "Run time per level, and two sentences on what you left out of end-to-end tests"],
+         ["Expected: 2159; 2916; 1943 (discount 200, tax 144); 5399 (4999 is below 5,000, so no discount); 4860 (discount 500, tax 360); 0; `invalid coupon`; `invalid quantity`",
+          "Pricing and coupon rules are unit; saving an order and the duplicate order number are integration; only the checkout journey is end-to-end",
+          "The integration tests use a real database, not a mock, so the duplicate test proves the unique constraint exists in the real schema",
+          "The end-to-end test covers add item, pay, and confirmation showing the right total, with the payment provider faked at its HTTP boundary",
+          "Unit tests take milliseconds, integration seconds, end-to-end tens of seconds; the note keeps coupon edge cases out of end-to-end because unit tests catch them faster and say exactly what broke"],
+         minutes=60,
+         steps=[
+             "**Use this pricing rule.** `price(items, coupon)` takes items as (price in cents, quantity) pairs. The subtotal is their sum. `SAVE10` takes 10% off the subtotal; `FLAT5` takes 500 off a subtotal of at least 5,000; no coupon takes nothing off; any other code raises `invalid coupon`; a quantity below 1 raises `invalid quantity`. Tax is 8% of subtotal minus discount. Round the 10% and the tax to the nearest cent, halves up. It returns subtotal, discount, tax and total in cents.",
+             "**Write the test plan** as a table: behaviour, level, reason. Cover pricing, the coupon rules, saving an order to the `orders` table, a duplicate order number being rejected, the payment provider call, and the confirmation page. A test is end-to-end if it drives a browser or the deployed app, integration if it touches a real database, network, file or queue, and unit otherwise.",
+             "**Write 8 unit tests** for `price`, each with the exact expected total or error: `[(1999, 1)]` with no coupon; `[(1000, 3)]` with SAVE10; `[(1999, 1)]` with SAVE10; `[(4999, 1)]` with FLAT5; `[(2500, 2)]` with FLAT5; an empty cart; an unknown coupon; a quantity of 0.",
+             "**Write 2 integration tests** against a real Postgres in a container (Testcontainers or `docker compose`): save an order and read it back; inserting a second order with the same order number fails on its unique constraint.",
+             "**Write 1 end-to-end test** with Playwright or Cypress: add an item, check out with a test payment, and see the confirmation with the right total. Fake the payment provider at its HTTP boundary.",
+             "**Time each level**, and write two sentences on what you deliberately left out of end-to-end tests and why.",
+         ],
+         template="""2. Test plan
+behaviour                       | level | reason
+price with SAVE10               | unit  | pure function, no I/O
+                                |       |
+
+3. Unit tests
+input                  | coupon | expected
+[(1999, 1)]            | none   |
+[(1000, 3)]            | SAVE10 |
+[(1999, 1)]            | SAVE10 |
+[(4999, 1)]            | FLAT5  |
+[(2500, 2)]            | FLAT5  |
+[]                     | none   |
+[(1000, 1)]            | BOGUS  |
+[(1000, 0)]            | none   |
+
+Test code:
+
+4. Integration tests:
+
+5. End-to-end test:
+
+6. Run time: unit =    integration =    end-to-end =
+Left out of end-to-end:
+"""),
 )
 
 lesson(
@@ -2220,9 +2723,45 @@ lesson(
       ["A fake", "A stub", "A dummy", "A spy"], 0,
       "A fake is a working lightweight implementation. A stub returns canned values; a dummy is just a placeholder; a spy records calls.")],
     task("Fix a bad test suite",
-         "Write (or take) a small module with a time-dependent rule, a random ID generator and a call to an email service, plus a deliberately bad test suite: a test that sleeps, one that depends on today's date, one that shares a global list, one with no assertions. Rewrite the suite with AAA structure, an injected clock and seed, a fake for the email service, and isolated state. Run each test 50 times in random order to prove it is deterministic, and run a mutation testing tool (mutmut, Stryker) once.",
-         ["The original and rewritten tests", "A 50-run, random-order result showing zero flakes", "The mutation testing score before and after", "A short list of each smell you removed and why it was a problem"],
-         ["No test sleeps or reads the real clock", "Each test asserts on observable behaviour", "Tests pass in any order", "Mutation score improved and surviving mutants are explained"]),
+         "You'll write a small module and a deliberately bad test suite for it, then rewrite the suite so it is deterministic, isolated and checks real behaviour. Use pytest or Jest; if you can't run it, write the tests and the results you expect. Paste the code, the runs and your notes into the answer box.",
+         ["The module and the bad tests",
+          "The rewritten tests, including the three boundary tests",
+          "The result of 50 random-order runs",
+          "The mutant table: mutant, which test fails, before and after",
+          "One line per smell: what it was, why it hurt, how you fixed it"],
+         ["No rewritten test sleeps, reads the real clock or uses the global random generator",
+          "The boundary tests give valid, invalid, invalid: at exactly 12:00:00, `now < expires_at` is false",
+          "Only the 12:00:00 test kills the `<` to `<=` mutant: tests one second either side pass either way",
+          "The email test asserts exactly one email to the right address (a check on the call is right here, because sending is the behaviour); other tests assert outputs and state",
+          "All 50 random-order runs pass",
+          "Each smell has its fix: sleep to injected time, real date to injected `now`, shared list to fresh state per test, no assertion to an assertion on the result"],
+         minutes=60,
+         steps=[
+             "**Write the module.** `coupon_valid(coupon, now)` returns true while `now < coupon.expires_at`. `new_order_id(rng)` returns `\"ord_\"` plus 8 random hex characters. `place_order(cart, coupon, now, rng, email)` applies a valid coupon's percent discount, saves the order and calls `email.send(to, subject)` once. In the bad version these functions read `datetime.now()` and the global random generator instead of taking them as arguments.",
+             "**Write the bad tests**: one that sleeps 2 s waiting for a coupon to expire; one that only passes before a hard-coded date; two that append to the same global `orders` list and only pass in one order; one that calls `place_order` with no assertion.",
+             "**Rewrite the suite** with Arrange-Act-Assert and names that state the behaviour (`rejects expired coupon`). Pass `now` and a seeded `rng` in. Use a fake email service (an in-memory outbox) and assert it holds exactly one email to the right address. Give every test its own fresh state.",
+             "**Test the boundary.** For a coupon that expires at 12:00:00, test 11:59:59, 12:00:00 and 12:00:01.",
+             "**Prove determinism.** Run the suite 50 times in random order (pytest with `pytest-randomly` and `pytest-repeat --count 50`, or Jest `--randomize` in a 50-run loop). Report passes and failures.",
+             "**Check with mutants.** Run mutmut or Stryker once if you can. Either way, make three mutants by hand: `<` becomes `<=` in `coupon_valid`; the discount is not applied; the `send` call is removed. For each, say which test fails, with the old suite and with the new one.",
+         ],
+         template="""1-2. Module and bad tests:
+
+3-4. Rewritten tests:
+
+5. 50 random-order runs: passed =    failed =
+
+6. Mutants
+mutant                     | old suite: failing test | new suite: failing test
+< becomes <=               |                         |
+discount not applied       |                         |
+send call removed          |                         |
+
+Smells removed
+1. sleep:
+2. real date:
+3. shared list:
+4. no assertion:
+"""),
 )
 
 lesson(
@@ -2247,9 +2786,55 @@ lesson(
       ["The final stage contains only the compiled artifact and runtime, not the compiler and build caches", "It compresses better", "It skips the base image", "It runs the build at container start"], 0,
       "Build tools stay in the builder stage; COPY --from brings only what runs into a minimal base.")],
     task("Shrink and speed up a Dockerfile",
-         "Containerise a small app (Node, Python or Go). Start with a naive Dockerfile (COPY . . first, full base image, build tools left in). Measure image size (docker images) and rebuild time after a one-line code change. Then rewrite it: dependency layers first, .dockerignore, a multi-stage build, a slim or distroless runtime, a non-root user and a pinned base. Inspect layers with docker history (or dive) and compare.",
-         ["Both Dockerfiles and the .dockerignore", "A table: image size and rebuild time after a code change, before and after", "docker history output for the final image with notes on each large layer", "A note on what you would scan for (vulnerabilities, secrets) in CI"],
-         ["Code changes no longer reinstall dependencies", "The runtime image contains no compilers or package caches", "The container runs as non-root", "Numbers are measured, not estimated"]),
+         "You'll work out an image's size from its layers, then rewrite a naive Dockerfile so code edits rebuild fast and the runtime image is small. It needs Docker; without it, do the arithmetic, write both Dockerfiles, and give the results you expect. Paste everything into the answer box.",
+         ["The arithmetic for both images: size and wasted MB",
+          "Both Dockerfiles and the `.dockerignore`",
+          "A table: image size and rebuild time after a one-line change, before and after",
+          "`docker history` of the final image, with a note on each layer over 1 MB",
+          "Two or three lines on what CI should scan"],
+         ["Naive: 1,100 + 160 + 340 + 3 + 0 = 1,603 MB, of which 40 MB is wasted (the npm cache deleted in a later layer still ships)",
+          "Rewritten: 200 + 1 + 80 + 3 = 284 MB, with nothing wasted; the 1,100 MB base and dev dependencies stay in the build stage",
+          "After a source edit, the new Dockerfile shows the install step as `CACHED`; the naive one reruns `npm ci`",
+          "The runtime image has no compilers, dev dependencies or package cache, and `docker run --rm <image> whoami` prints a non-root user",
+          "The measured sizes and times come from `docker images` and the build output, not from the arithmetic",
+          "The scan list covers vulnerabilities in the base and packages (for example Trivy or Grype) and secrets left in layers"],
+         minutes=50,
+         steps=[
+             "**Compute the naive image.** Sizes in MB; a file deleted in a later layer still ships. `FROM node:20` (1,100); `COPY . .` (160: 2 of source, 150 of local `node_modules`, 8 of `.git`); `RUN npm ci` (adds 300 of modules and a 40 npm cache); `RUN npm run build` (adds a 3 `dist`); `RUN rm -rf ~/.npm` (deletes the cache). Give the total size and the wasted MB.",
+             "**Compute the rewritten image.** Keep that as the build stage, then add a runtime stage: `FROM node:20-slim` (200); `COPY package*.json ./` (1); `RUN npm ci --omit=dev && npm cache clean --force` (80 of modules; its 15 of cache is removed in the same RUN); `COPY --from=build /app/dist ./dist` (3). Give the final size.",
+             "**Write both Dockerfiles** for a real small app, plus a `.dockerignore` with at least `node_modules`, `.git` and `.env`. The new one copies the package files and installs before copying source, pins the base by tag or digest, and switches to a non-root user (`USER node`).",
+             "**Measure.** For each Dockerfile: the image size from `docker images`, and the rebuild time after changing one line of source. Note which steps ran and which said `CACHED`.",
+             "**Read the layers** with `docker history` on the final image, and add a note beside each layer over 1 MB.",
+             "**List what CI should scan**, in two or three lines.",
+         ],
+         template="""1. Naive image (MB)
+layer              | size
+FROM node:20       | 1100
+COPY . .           |
+RUN npm ci         |
+RUN npm run build  |
+RUN rm -rf ~/.npm  |
+total =            wasted =
+
+2. Rewritten runtime stage (MB)
+layer                          | size
+FROM node:20-slim              | 200
+COPY package*.json             |
+RUN npm ci --omit=dev ...      |
+COPY --from=build dist         |
+total =
+
+3. Dockerfiles and .dockerignore:
+
+4. Measured
+Dockerfile | image size | rebuild after a code change
+naive      |            |
+rewritten  |            |
+
+5. docker history:
+
+6. CI scans:
+"""),
 )
 
 lesson(
@@ -2274,9 +2859,49 @@ lesson(
       ["Parse and validate all config at startup and refuse to boot on errors", "Use default values for everything", "Catch the exception and continue", "Read config from a file instead"], 0,
       "Fail fast: a bad deploy is rejected immediately (and health checks keep the old version serving) instead of failing on live traffic.")],
     task("Write a compose file for a full local stack",
-         "Write compose.yaml for an app with Postgres, Redis and a background worker. Use healthchecks and depends_on conditions, named volumes for the database, a .env file for local secrets (gitignored) and an .env.example committed to the repo. Add a config module in the app that validates every environment variable at startup and prints all errors at once. Show a fresh clone going from zero to a working stack with one command.",
-         ["compose.yaml, .env.example and the config module", "Terminal output of docker compose up from a clean state", "Output of the app refusing to start with two invalid variables", "A table of every config variable: type, default, required, secret or not"],
-         ["Services use service names, not localhost", "The app waits for healthy dependencies", "No secret is committed", "Config errors are reported together at boot"]),
+         "You'll write one compose file that starts an app, a worker, Postgres and Redis in the right order, and a config module that refuses to boot on bad settings. It needs Docker Compose; without it, write the files and the output you expect. Paste the files and terminal output into the answer box.",
+         ["`compose.yaml`",
+          "The config table: name, type, default, required, secret",
+          "The config module",
+          "`.env.example` and the `.gitignore` line",
+          "The output of a clean start",
+          "The output of the refused start, and the two parsed values"],
+         ["The app connects to `postgres:5432` and `redis:6379`, never `localhost`",
+          "The app and worker start only after the Postgres and Redis healthchecks pass",
+          "The refused start lists both errors at once, in key order, `missing DATABASE_URL` then `invalid PORT`, and exits non-zero",
+          "`DEBUG=Yes` parses to true, and `ALLOWED_ORIGINS` to `[\"http://localhost:3000\", \"https://app.example.com\"]` (the empty item is dropped)",
+          "No real secret is in `compose.yaml`, `.env.example` or git; `.env` is ignored"],
+         minutes=50,
+         steps=[
+             "**Write `compose.yaml`** with services `app`, `worker`, `postgres` and `redis`. Postgres gets a named volume and a healthcheck (`pg_isready`); Redis a healthcheck (`redis-cli ping`). `app` and `worker` use `depends_on` with `condition: service_healthy` and read settings from `.env`.",
+             "**Write the config table** with these variables: `DATABASE_URL` (string, required, secret), `REDIS_URL` (string, required), `SECRET_KEY` (string, required, secret), `PORT` (int, default 8000, 1 to 65535), `DEBUG` (bool, default false), `WORKER_CONCURRENCY` (int, default 4, 1 to 32), `ALLOWED_ORIGINS` (list, default empty).",
+             "**Write the config module** with the code problem's rules: a value that is empty after trimming counts as unset; unset uses the default, else gives `missing NAME` if required; an int must be digits within min and max, else `invalid NAME`; a bool accepts true, 1, yes, on and false, 0, no, off; a list splits on commas and drops empty items. Check keys in alphabetical order, collect every error, print them all and exit non-zero.",
+             "**Write `.env.example`** with every variable and a placeholder for each secret, and add `.env` to `.gitignore`. In your own `.env`, set `DATABASE_URL=postgres://app:pw@postgres:5432/app` and `REDIS_URL=redis://redis:6379/0`.",
+             "**Show a clean start:** `docker compose down -v`, then `docker compose up`. Paste the lines that show Postgres healthy before the app starts.",
+             "**Show a refused start.** Unset `DATABASE_URL` and set `PORT=70000`; paste the output. Then fix both, set `DEBUG=Yes` and `ALLOWED_ORIGINS=http://localhost:3000, ,https://app.example.com`, and print the parsed values of those two.",
+         ],
+         template="""1. compose.yaml:
+
+2. Config
+name                | type   | default | required | secret
+DATABASE_URL        | string | -       | yes      | yes
+REDIS_URL           |        |         |          |
+SECRET_KEY          |        |         |          |
+PORT                |        |         |          |
+DEBUG               |        |         |          |
+WORKER_CONCURRENCY  |        |         |          |
+ALLOWED_ORIGINS     |        |         |          |
+
+3. Config module:
+
+4. .env.example and .gitignore:
+
+5. Clean start output:
+
+6. Refused start output:
+DEBUG =
+ALLOWED_ORIGINS =
+"""),
 )
 
 lesson(
@@ -2301,9 +2926,47 @@ lesson(
       ["A loop that repeatedly compares desired and actual state and acts to converge them", "A one-time script run at deploy", "A load balancer in front of nodes", "A database that stores YAML"], 0,
       "Controllers are reconcile loops. Because they are level-based and idempotent, they recover from missed events and manual changes.")],
     task("Deploy an app to a local cluster",
-         "Install kind, k3d or minikube on your laptop. Write manifests for a Deployment (3 replicas of a small web image), a ClusterIP Service and, optionally, an Ingress. Apply them, curl the service from a temporary pod, then experiment: delete a pod, scale to 5, break the Service selector, and change the image tag. Record what the cluster does each time with kubectl get pods -w and kubectl describe.",
-         ["The YAML manifests", "A log of each experiment: the action, what you observed, why it happened", "kubectl get endpoints output with the selector broken and fixed", "A diagram of Deployment, ReplicaSets, Pods and Service after the image change"],
-         ["Manifests apply cleanly and the app is reachable through the Service", "Each experiment is explained in terms of the reconcile loop", "The broken-selector case is diagnosed with endpoints", "The image change shows a new ReplicaSet"]),
+         "You'll deploy a three-replica web app to a local Kubernetes cluster, then break and change it on purpose and explain each result as the reconcile loop closing a gap. It needs kind, k3d or minikube; without one, write the manifests and the `kubectl` output you expect. Paste manifests, output and explanations into the answer box.",
+         ["The Deployment and Service manifests",
+          "The curl output through the Service",
+          "An experiment log: action, what you saw, desired vs actual and the action that closed the gap",
+          "`kubectl get endpoints web` and the curl, with the selector broken and fixed",
+          "A plain-text diagram of the objects after the image change"],
+         ["a) one new pod replaces the deleted one, with a new name and IP; b) 2 pods are created; d) 2 pods are deleted. Each is explained as desired vs actual",
+          "c) a new ReplicaSet with the new image scales up while the old one scales down to 0; the old one is kept for rollback",
+          "With the broken selector, `get endpoints web` shows `<none>` and curl fails although every pod is Running; after the fix it lists the pod IPs again",
+          "The diagram shows the Deployment owning two ReplicaSets (new: 5 pods of `nginx:1.27-alpine`; old: 0 of `nginx:1.27`) and the Service selecting the 5 pods by `app: web`",
+          "Clients reach the app by the Service name `web`, never by a pod IP"],
+         minutes=45,
+         steps=[
+             "**Write the manifests.** A Deployment `web` with 3 replicas of `nginx:1.27` (pod label `app: web`, container port 80), and a ClusterIP Service `web` on port 80 selecting `app: web`. Apply them with `kubectl apply -f`.",
+             "**Reach it through the Service** from a throwaway pod: `kubectl run tmp --rm -it --image=curlimages/curl --restart=Never -- curl -s http://web`.",
+             "**Run four experiments** in this order while `kubectl get pods -w` runs in another terminal: a) delete one pod; b) `kubectl scale deployment web --replicas=5`; c) `kubectl set image deployment/web nginx=nginx:1.27-alpine` (use your container's name) and then `kubectl get rs`; d) scale back to 3. For each, write the action, what you saw, and the reconcile step: desired, actual, and the action that closed the gap.",
+             "**Break the selector.** Change the Service selector to `app: website` and apply. Show `kubectl get endpoints web` and the curl from step 2. Fix it and show both again.",
+             "**Draw the objects** as they were right after experiment c, before d: the Deployment, both ReplicaSets with their replica counts and images, the pods, and the Service with the pods it selects.",
+         ],
+         template="""1. Manifests:
+
+2. curl through the Service:
+
+3. Experiments
+exp | action              | what you saw | desired vs actual -> action
+a   | delete one pod      |              |
+b   | scale to 5          |              |
+c   | image to 1.27-alpine|              |
+d   | scale to 3          |              |
+
+4. Selector app: website
+kubectl get endpoints web:
+curl:
+Fixed:
+
+5. Diagram after c:
+Deployment web
+  |
+  +-- ReplicaSet (new)
+  +-- ReplicaSet (old)
+"""),
 )
 
 lesson(
@@ -2328,9 +2991,46 @@ lesson(
       ["The rollout stalls and enough old pods keep serving, because unready new pods do not count as available", "All old pods are deleted immediately", "Kubernetes rolls back automatically and deletes the Deployment", "Traffic goes to the unready pods"], 0,
       "maxUnavailable limits how many old pods can be removed; without ready replacements the rollout halts (and progressDeadlineSeconds marks it failed) so you can roll back.")],
     task("Make a Deployment production-ready",
-         "Extend your local-cluster Deployment: add CPU and memory requests and limits, readiness and liveness probes against separate endpoints, a startup probe, graceful shutdown handling of SIGTERM, a rolling update strategy and a PodDisruptionBudget. Install metrics-server, add an HPA targeting 60% CPU and drive load with a simple loop until it scales up, then watch it scale down after the stabilisation window. Finally deploy an image whose readiness always fails and observe the rollout.",
-         ["The full manifest set (Deployment, Service, HPA, PDB)", "kubectl get hpa -w output during scale up and down, with the formula checked by hand", "The stalled-rollout evidence and the rollback command you used", "A note explaining your probe endpoints and what each checks"],
-         ["Requests and limits are set and justified", "Liveness does not depend on downstream services", "The HPA scales as the formula predicts", "A bad image cannot take the service down"]),
+         "You'll add resource limits, probes, graceful shutdown, a rolling update strategy and an autoscaler to a Deployment, check the autoscaler against its formula, and watch a broken release stall safely. It needs a local cluster (kind, k3d or minikube) with metrics-server; without one, write the manifests and work the formula and the rollout by hand. Paste everything into the answer box.",
+         ["The manifests (Deployment, Service, HPA), with one line of reasoning per resource value",
+          "One sentence per probe endpoint",
+          "The hand-worked replica count after each sample",
+          "`kubectl get hpa -w` output, with one scale-up line checked against the formula",
+          "The stall prediction, the rollout output and the rollback command"],
+         ["Over the memory limit the container is OOMKilled and restarted; over the CPU limit it is only throttled",
+          "Liveness never checks the database or any other service; readiness may",
+          "Replicas: 2, 5, 8, 8, 8, 8, 8, 3. ceil(2 × 150 / 60) = 5; ceil(5 × 95 / 60) = 8; 62 is within 10% of 60; the 20% samples recommend 3, but the window keeps 8 until t = 450",
+          "The checked line matches `ceil(current × utilization / target)`",
+          "With 4 replicas, maxSurge is 1 and maxUnavailable is 1, so the rollout stalls with 3 old pods serving and 2 new pods never ready; the service stays up, and `kubectl rollout undo deployment/web` brings back 4 old pods"],
+         minutes=60,
+         steps=[
+             "**Set resources.** Requests `cpu: 100m, memory: 128Mi`, limits `cpu: 500m, memory: 256Mi`, or your own values with a one-line reason each. Say what happens when the container goes over each limit.",
+             "**Add probes and shutdown.** Readiness on `/readyz` (may check the database); liveness on `/healthz` (only checks that the process responds); a startup probe that allows 60 s to boot. On SIGTERM the app stops taking new requests and finishes in-flight ones within `terminationGracePeriodSeconds: 30`. Write one sentence per endpoint saying what it checks.",
+             "**Work the autoscaler by hand.** Target 60% CPU, min 2, max 10, 300 s scale-down window, starting at 2 replicas. Samples (t in s, average CPU %): (0, 60), (30, 150), (60, 95), (90, 62), (120, 20), (240, 20), (330, 20), (450, 20). Rules: within 10% of the target, keep the count; otherwise `ceil(current × utilization / target)`, clamped to min and max; scale up at once; scale down only to the highest recommendation of the last 300 s. Write the replica count after each sample.",
+             "**Run it.** Apply an HPA with those settings, generate load (`kubectl run load --image=busybox -- /bin/sh -c 'while true; do wget -q -O- http://web; done'`), and paste `kubectl get hpa -w` while it scales up and, after you delete the load pod, down. Check one scale-up line against the formula.",
+             "**Break a release.** Use 4 replicas and `maxSurge: 25%`, `maxUnavailable: 25%` (surge rounds up, unavailable rounds down). Deploy an image whose readiness always fails. First predict how many old and new pods exist when it stalls, then paste `kubectl rollout status` and `kubectl get pods`, and roll back.",
+         ],
+         template="""1-2. Manifests, resource reasons, probe endpoints:
+
+3. Autoscaler by hand (target 60, min 2, max 10, window 300 s)
+t   | CPU % | recommendation | replicas after
+0   | 60    | within 10%: 2  | 2
+30  | 150   |                |
+60  | 95    |                |
+90  | 62    |                |
+120 | 20    |                |
+240 | 20    |                |
+330 | 20    |                |
+450 | 20    |                |
+
+4. kubectl get hpa -w, with one line checked:
+
+5. Stalled rollout
+predicted: old pods =    new pods =
+kubectl rollout status:
+kubectl get pods:
+rollback command:
+"""),
 )
 
 lesson(
@@ -2355,9 +3055,40 @@ lesson(
       ["Continuous deployment releases every passing change to production automatically; delivery keeps it releasable but a human decides", "They are synonyms", "Delivery skips tests", "Deployment only applies to mobile apps"], 0,
       "Both automate build and test; the difference is whether the final production step is automatic.")],
     task("Build a pipeline with a rollback",
-         "Write a GitHub Actions (or GitLab CI) workflow for a small service: lint and unit tests in parallel, build and push an image tagged with the commit SHA, deploy to a local kind cluster or a staging namespace, run a smoke test, then require a manual approval for production. Add a rollback job that redeploys the previous SHA. Break the smoke test on purpose and show the pipeline stopping and the rollback restoring service. You can run workflows locally with act if you do not want to push.",
-         ["The workflow file", "A screenshot or log of a green run and a failed run", "The rollback job and its output", "A short note on how a schema change would be released safely through this pipeline"],
-         ["The artifact is built once and promoted by digest or SHA", "Fast stages run first and in parallel", "A failed gate stops promotion", "Rollback is automated and tested"]),
+         "You'll write a CI/CD workflow that tests fast, builds one image per commit, promotes it through staging and production, and rolls back when a smoke test fails. Run it on GitHub Actions, or locally with `act` and a kind cluster; without those, write the workflow and the run log you expect. Paste the workflow, logs and notes into the answer box.",
+         ["The workflow file, including the rollback job",
+          "The predictions for both runs: ran, skipped, failed, what each environment runs after",
+          "The job list with statuses for a green run and a failed run, and the rollback job's output",
+          "The numbered steps for releasing the column rename"],
+         ["Run 1: lint, unit, build, deploy-staging and smoke-staging ran; smoke-staging failed; staging is rolled back to `a1b2c3d`; production never changed",
+          "Run 2: lint, unit and build ran; deploy-staging, smoke-staging and deploy-production were skipped (a skipped stage cannot fail); both environments stay on `a1b2c3d`",
+          "The image is built once, and every deploy uses that same SHA tag (or digest)",
+          "Lint and unit run first and in parallel, and production waits for an approval",
+          "The rename is expand then contract: add `full_name`, write both and backfill, switch reads, and drop `name` only in a later release, so every release can be rolled back"],
+         minutes=60,
+         steps=[
+             "**Write the workflow.** Jobs: `lint` and `unit` in parallel with a dependency cache; `build` (needs both) builds and pushes `app:${{ github.sha }}` once; then `deploy-staging`, `smoke-staging`, and `deploy-production` behind a manual approval (a GitHub environment with a required reviewer). Deploy jobs run only on `main` and deploy that same SHA tag; nothing is rebuilt.",
+             "**Write the rollback job.** It runs when a smoke job fails and redeploys the SHA that was live before this run to every environment this run deployed to.",
+             "**Predict two runs.** Staging and production both run `a1b2c3d`. Run 1: commit `e4f5a6b` on `main`, and `smoke-staging` fails. Run 2: the same commit on branch `feature-x`. For each, list the jobs that ran, the jobs skipped, the failed job, and what staging and production run afterwards.",
+             "**Run it** (or write the expected log): one green run, and one where you break the smoke test, for example by making `/health` return 500. Paste the job list with statuses and the rollback job's output.",
+             "**Release a column rename safely.** In four or five numbered steps, show how renaming `users.name` to `users.full_name` goes through this pipeline so that any release can still be rolled back.",
+         ],
+         template="""1-2. Workflow:
+
+3. Predictions (staging and production run a1b2c3d)
+run | branch    | ran | skipped | failed | staging after | production after
+1   | main      |     |         |        |               |
+2   | feature-x |     |         |        |               |
+
+4. Green run:
+Failed run and rollback output:
+
+5. Renaming users.name to users.full_name
+1.
+2.
+3.
+4.
+"""),
 )
 
 lesson(
@@ -2381,10 +3112,55 @@ lesson(
      ("Why should a metric not have a label containing the user id?",
       ["Each distinct label value creates a new time series, so cardinality explodes and the metrics system degrades", "User ids are always secret", "Labels cannot contain numbers", "It makes graphs less colourful"], 0,
       "Metrics are stored per label combination. Unbounded values like user ids belong in logs and traces, not metric labels.")],
-    task("Instrument a service and write an SLO alert",
-         "Run Prometheus and Grafana with Docker Compose next to a small app. Instrument the app with a request counter (by route and status class) and a latency histogram. Build a dashboard for the four golden signals. Define an availability SLO of 99.5% over 30 days and write Prometheus alerting rules for a fast burn (page) and a slow burn (ticket). Inject errors with a flag and show the alerts firing at the right time.",
-         ["Instrumentation code and the Prometheus config", "A dashboard screenshot with all four golden signals", "The alert rules with the burn-rate thresholds explained", "A runbook entry for the page alert"],
-         ["Latency uses a histogram and percentiles, not an average", "Alerts fire on user-facing symptoms", "The thresholds are derived from the SLO, with the arithmetic shown", "No unbounded labels are used"]),
+    task("Instrument a service and write SLO alerts",
+         "You'll add request metrics to a small app, chart the four golden signals, turn a 99.5% availability SLO into burn-rate alerts, and check them against injected errors. It needs Docker Compose for Prometheus and Grafana; without it, write the code, queries and rules, and work out which alert each test triggers. Paste everything into the answer box.",
+         ["The instrumentation code and the Prometheus scrape config",
+          "The four dashboard panels and their queries",
+          "The budget arithmetic",
+          "The `page` and `ticket` alert rules",
+          "The predictions for a, b and c, and the page alert firing for a",
+          "A runbook entry for the page alert"],
+         ["Budget: 0.5% of 43,200 min = 216 min (3.6 h). Page at 7.2% errors over 1 h or 3% over 6 h; ticket at 0.5% over 72 h. One hour at burn 14.4 uses 14.4 / 720 = 2% of the budget",
+          "a) burn 10% / 0.5% = 20, at least 14.4: page. b) burn 4: neither. c) burn 3 never pages; the 72 h burn reaches 1 after 21 hours: ticket",
+          "Latency is a histogram read as a percentile, not an average",
+          "Labels are bounded: route templates and status classes, no user ids or raw URLs",
+          "The alerts fire on the error ratio users feel, not on CPU, and the runbook's first step is a concrete action"],
+         minutes=60,
+         steps=[
+             "**Instrument the app.** A counter `http_requests_total{route, status_class}` (route as a template like `/orders/:id`, status class `2xx`, `4xx` or `5xx`) and a histogram `http_request_duration_seconds{route}`. Add an `ERROR_RATE` setting that makes that fraction of requests return 500.",
+             "**Chart the golden signals** in Grafana. Traffic: `sum(rate(http_requests_total[5m]))`. Errors: `sum(rate(http_requests_total{status_class=\"5xx\"}[5m])) / sum(rate(http_requests_total[5m]))`. Latency: `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))`. Saturation: CPU or in-flight requests. List the panels and their queries.",
+             "**Do the budget arithmetic** for 99.5% over 30 days: the budget in minutes, and the error ratio each threshold means: page if the 1 h burn rate is at least 14.4 or the 6 h burn rate at least 6; ticket if the 72 h burn rate is at least 1. Also: what share of the budget does one hour at burn 14.4 use?",
+             "**Write the alert rules** in Prometheus YAML. Burn rate over a window = error ratio over that window ÷ 0.005 (use the error query from step 2 with `[1h]`, `[6h]` and `[72h]`). One rule for `page`, one for `ticket`.",
+             "**Predict, then inject.** Traffic is 6,000 requests an hour with 0.1% errors in the background. Which alert fires for: a) `ERROR_RATE=0.10` for one hour; b) `ERROR_RATE=0.02` for one hour; c) `ERROR_RATE=0.015` kept on: after how many hours does an alert fire, and which? Then run a) and paste the page alert going to firing.",
+             "**Write the runbook entry** for the page alert: what it means, the first three checks, and how to mitigate.",
+         ],
+         template="""1. Instrumentation and scrape config:
+
+2. Panels
+signal     | query
+traffic    |
+errors     |
+latency    |
+saturation |
+
+3. Budget (99.5% over 30 days = 43,200 min)
+budget =      min
+page:   burn1h >= 14.4 means error ratio >=
+        burn6h >= 6    means error ratio >=
+ticket: burn72h >= 1   means error ratio >=
+one hour at burn 14.4 uses      of the budget
+
+4. Alert rules:
+
+5. Predictions
+case                  | burn rate | alert
+a) 10% for 1 h        |           |
+b) 2% for 1 h         |           |
+c) 1.5% kept on       |           |
+Firing evidence for a):
+
+6. Runbook:
+"""),
 )
 
 

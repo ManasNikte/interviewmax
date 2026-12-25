@@ -5,15 +5,40 @@
 // - resumes where this learner stopped in this lesson (state().pos), starts over once the video has ended
 // - "watched" is credited once 80% of the video's seconds have actually played (seeks never count); the seconds
 //   played are kept per lesson (state().seen), so watching in two sittings counts too
-// - the source is VIDEO_BASE (config.js); a local copy that is missing falls back to the GitHub release
+// - live site: the lesson streams as AES-128 encrypted HLS from the media worker (config.js MEDIA_BASE), only for a
+//   signed-in learner (every request carries their access token; the worker fetches the key from Supabase). There is
+//   no plain file to save: segments are encrypted, decrypted in memory by hls.js, and played from a MediaSource blob.
+// - localhost: the plain local copy in videos/lessons/ (development and tests only)
+// - a faint, moving watermark with the learner's name sits over the picture (also in full screen), so a screen
+//   recording can be traced back to the account
 import { esc, icon, fmtTime } from "./ui.js";
 import { state, save, mergeRanges } from "./store.js";
-import { VIDEO_BASE, RELEASE_VIDEO_BASE } from "./config.js";
+import { VIDEO_BASE, MEDIA_BASE, IS_LOCAL } from "./config.js";
+import { accessToken, currentUser } from "./cloud.js";
+
+const HLS_SRC = "assets/vendor/hls-1.5.17.min.js";
+let hlsLoading = null;
+function loadHls() {
+  hlsLoading ||= new Promise((res, rej) => {
+    if (window.Hls) return res(window.Hls);
+    const s = document.createElement("script"); s.src = HLS_SRC; s.async = true;
+    s.onload = () => (window.Hls ? res(window.Hls) : rej(new Error("player failed to load")));
+    s.onerror = () => { hlsLoading = null; rej(new Error("player failed to load")); };
+    document.head.appendChild(s);
+  });
+  return hlsLoading;
+}
+const secure = () => !IS_LOCAL;
 
 const SPEEDS = [1, 1.25, 1.5, 2];
 export const WATCHED_SHARE = 0.8;
 export const hasVideo = (l) => !!(l && l.video && l.duration > 0);
-export const videoSources = (l) => (hasVideo(l) ? [...new Set([VIDEO_BASE + l.video, RELEASE_VIDEO_BASE + l.video])] : []);
+export const videoSources = (l) => (hasVideo(l) ? [IS_LOCAL ? VIDEO_BASE + l.video : `${MEDIA_BASE}/v/${l.id}.m3u8`] : []);
+function watermarkText() {
+  const u = currentUser();
+  const who = u?.email || state()?.profile?.name || "";
+  return who ? `${who} · ${(u?.id || "").slice(0, 8)}`.replace(/ · $/, "") : "";
+}
 export function chapterAt(l, t) {
   const ch = l.chapters || []; let i = 0;
   ch.forEach((c, k) => { if (t >= c.t - 0.05) i = k; });
@@ -30,10 +55,11 @@ export function lessonPlayer(l, opts = {}) {
   const html = `
   <div class="theatre" style="--cc:${opts.color || "var(--accent)"}">
     <div class="player">
-      <video playsinline preload="metadata" poster="${esc(l.poster || "")}"></video>
+      <video playsinline preload="metadata" poster="${esc(l.poster || "")}" controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture disableremoteplayback draggable="false"></video>
+      <div class="wm" aria-hidden="true"></div>
       <button type="button" class="big-play" aria-label="Play">${icon("play")}</button>
       <div class="over" hidden>${opts.overlay || ""}</div>
-      <div class="over err" hidden><div class="over-in"><p class="over-h">This video didn't load</p><p class="over-s">Check your connection and try again.</p><button type="button" class="btn on-media" data-p="retry">Try again</button></div></div>
+      <div class="over err" hidden><div class="over-in"><p class="over-h">This video didn't load</p><p class="over-s" data-p="errmsg">Check your connection and try again.</p><button type="button" class="btn on-media" data-p="retry">Try again</button></div></div>
     </div>
     <div class="pctl" role="group" aria-label="Video controls">
       <button type="button" class="pbtn" data-p="play" aria-label="Play">${icon("play")}</button>
@@ -94,13 +120,37 @@ export function lessonPlayer(l, opts = {}) {
     const toggle = () => { if (v.paused) play(); else v.pause(); };
     const jump = (t) => { over.hidden = true; v.currentTime = Math.max(0, Math.min(D - 0.05, t)); };
 
-    const load = () => { v.src = srcs[srcI]; v.load(); };
-    v.addEventListener("error", () => {
+    let hls = null;
+    const fail = (msg) => { if (destroyed) return; if (msg) q("errmsg").textContent = msg; errBox.hidden = false; setPlayIcon(); };
+    const load = async () => {
+      if (!secure()) { v.src = srcs[srcI]; v.load(); return; }
+      if (!accessToken()) return fail("Sign in to watch the lesson videos.");
+      let Hls;
+      try { Hls = await loadHls(); } catch { return fail(); }
       if (destroyed) return;
-      if (srcI + 1 < srcs.length) { srcI++; load(); return; }     // a missing local copy: try the release
-      errBox.hidden = false; setPlayIcon();
-    });
+      if (!Hls.isSupported()) return fail("This browser can't play protected videos. Use a current Chrome, Edge, Firefox or Safari (iOS 17.1 or later).");
+      hls?.destroy();
+      hls = new Hls({ enableWorker: true, maxBufferLength: 30, backBufferLength: 30,
+        xhrSetup: (xhr, url) => { if (url.startsWith(MEDIA_BASE)) { xhr.withCredentials = false; xhr.setRequestHeader("Authorization", `Bearer ${accessToken() || ""}`); } } });
+      hls.on(Hls.Events.ERROR, (_, d) => {
+        if (!d.fatal) return;
+        const code = d.response?.code;
+        if (code === 401) return fail("Your sign-in expired. Reload the page to keep watching.");
+        if (code === 429) return fail("You've reached today's video limit for this account. Try again tomorrow.");
+        if (d.type === Hls.ErrorTypes.NETWORK_ERROR) return fail();
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR) { hls.recoverMediaError(); return; }
+        fail();
+      });
+      hls.loadSource(srcs[0]); hls.attachMedia(v);
+    };
+    v.addEventListener("error", () => { if (!destroyed && !secure()) fail(); });
     q("retry").addEventListener("click", () => { srcI = 0; errBox.hidden = true; load(); });
+    // no save / copy-address menu, no dragging the picture out; the watermark moves every 20 s
+    wrap.querySelector(".player").addEventListener("contextmenu", (e) => e.preventDefault());
+    v.addEventListener("dragstart", (e) => e.preventDefault());
+    const wm = wrap.querySelector(".wm"); wm.textContent = watermarkText();
+    const moveWm = () => { wm.style.left = `${6 + Math.random() * 58}%`; wm.style.top = `${8 + Math.random() * 62}%`; };
+    moveWm(); const wmT = setInterval(moveWm, 20000);
     let started = false;
     v.addEventListener("loadedmetadata", () => {
       if (Number.isFinite(v.duration) && v.duration > 1 && Math.abs(v.duration - D) > 0.5) {
@@ -173,7 +223,7 @@ export function lessonPlayer(l, opts = {}) {
       play, rewatch: () => { jump(0); play(); },
       resetSeen: () => { seen.clear(); credited = false; delete S.seen[l.id]; save(); },
       destroy: () => {
-        persist(true); destroyed = true; v.pause();
+        persist(true); destroyed = true; v.pause(); clearInterval(wmT); hls?.destroy(); hls = null;
         document.removeEventListener("fullscreenchange", onFs); document.removeEventListener("visibilitychange", onHide);
         if (document.fullscreenElement === wrap) document.exitFullscreen().catch(() => {});
         v.removeAttribute("src"); v.load();

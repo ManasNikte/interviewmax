@@ -1,6 +1,7 @@
 // Dashboard ("This week"): the next lesson, the week day by day, courses, reviews and study activity.
 import { esc, icon, ring, miniRing, pct, modal, toast, fmtTime, modKey } from "../ui.js";
 import { hairline } from "../hairline.js";
+import { chooseCourses } from "./courses.js";
 import { state, save, lessonDone, stepDone, stepsDone, STEPS, streak, localDate } from "../store.js";
 import { COURSES, course, plan, nextLesson, allLessons, allProblems, weekKey } from "../data.js";
 
@@ -43,6 +44,7 @@ function bestStreak(act) {
 }
 
 export function home() {
+  if (!(state().courses || []).length) return chooseCourses(true);   // a new learner picks their courses first
   const S = state(), pl = plan(), nx = nextLesson();
   const lessons = allLessons(), probs = allProblems();
   const solved = probs.filter((p) => S.problems[p.id]?.solvedAt).length;
